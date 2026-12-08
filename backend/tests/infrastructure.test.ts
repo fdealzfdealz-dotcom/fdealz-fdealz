@@ -194,8 +194,8 @@ describe("Query Utilities", () => {
     expect(where).toEqual({
       isActive: true,
       OR: [
-        { name: { contains: "copper", mode: "insensitive" } },
-        { slug: { contains: "copper", mode: "insensitive" } },
+        { name: { contains: "copper" } },
+        { slug: { contains: "copper" } },
       ],
     });
   });

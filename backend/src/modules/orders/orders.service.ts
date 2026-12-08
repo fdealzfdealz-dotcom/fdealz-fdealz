@@ -22,10 +22,10 @@ export const orderService = {
     const searchFilter: Prisma.OrderWhereInput | undefined = term
       ? {
           OR: [
-            { orderNumber: { contains: term, mode: "insensitive" } },
-            { guestEmail: { contains: term, mode: "insensitive" } },
-            { guestPhone: { contains: term, mode: "insensitive" } },
-            { user: { email: { contains: term, mode: "insensitive" } } },
+            { orderNumber: { contains: term } },
+            { guestEmail: { contains: term } },
+            { guestPhone: { contains: term } },
+            { user: { email: { contains: term } } },
           ],
         }
       : undefined;

@@ -1,4 +1,4 @@
-const { spawn } = require("child_process");
+const { spawn, execSync } = require("child_process");
 const path = require("path");
 
 const rootDir = __dirname;
@@ -14,9 +14,20 @@ const children = [];
 function startBackend(port) {
   if (!process.env.DATABASE_URL) {
     console.warn(
-      "[server] DATABASE_URL is not set; skipping backend startup. Configure a PostgreSQL DATABASE_URL in Hostinger environment variables to enable API routes."
+      "[server] DATABASE_URL is not set; skipping backend startup. Configure DATABASE_URL in Hostinger environment variables to enable API routes."
     );
     return null;
+  }
+
+  try {
+    console.log("[server] Syncing Prisma schema to database...");
+    execSync("npx prisma db push --skip-generate", {
+      cwd: backendDir,
+      stdio: "inherit",
+      env: process.env,
+    });
+  } catch (err) {
+    console.warn("[server] prisma db push failed (continuing startup):", err?.message || err);
   }
 
   const child = spawn("node", ["dist/server.js"], {

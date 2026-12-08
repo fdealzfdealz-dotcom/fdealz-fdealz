@@ -63,16 +63,16 @@ export const productService = {
     const searchFilter: Prisma.ProductWhereInput | undefined = term
       ? {
           OR: [
-            { name: { contains: term, mode: "insensitive" } },
-            { sku: { contains: term, mode: "insensitive" } },
-            { modelNumber: { contains: term, mode: "insensitive" } },
-            { partNumber: { contains: term, mode: "insensitive" } },
-            { shortDescription: { contains: term, mode: "insensitive" } },
-            { brand: { name: { contains: term, mode: "insensitive" } } },
+            { name: { contains: term } },
+            { sku: { contains: term } },
+            { modelNumber: { contains: term } },
+            { partNumber: { contains: term } },
+            { shortDescription: { contains: term } },
+            { brand: { name: { contains: term } } },
             {
               categories: {
                 some: {
-                  category: { name: { contains: term, mode: "insensitive" } },
+                  category: { name: { contains: term } },
                 },
               },
             },
@@ -184,8 +184,8 @@ export const productService = {
           query.specValue && {
             specifications: {
               some: {
-                label: { equals: query.specLabel, mode: "insensitive" },
-                value: { contains: query.specValue, mode: "insensitive" },
+                label: { equals: query.specLabel },
+                value: { contains: query.specValue },
               },
             },
           }),

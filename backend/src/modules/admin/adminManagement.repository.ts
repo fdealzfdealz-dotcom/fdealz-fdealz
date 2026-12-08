@@ -5,7 +5,7 @@ export const adminManagementRepository = {
   // Coupons
   listCoupons(skip: number, take: number, search?: string) {
     const where: Prisma.CouponWhereInput = search
-      ? { code: { contains: search, mode: "insensitive" } }
+      ? { code: { contains: search } }
       : {};
     return Promise.all([
       prisma.coupon.findMany({
@@ -75,9 +75,9 @@ export const adminManagementRepository = {
       ...(search
         ? {
             OR: [
-              { email: { contains: search, mode: "insensitive" } },
-              { firstName: { contains: search, mode: "insensitive" } },
-              { lastName: { contains: search, mode: "insensitive" } },
+              { email: { contains: search } },
+              { firstName: { contains: search } },
+              { lastName: { contains: search } },
             ],
           }
         : {}),

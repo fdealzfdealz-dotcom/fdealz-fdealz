@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -382,7 +382,7 @@ model Product {
   modelNumber      String?       @map("model_number")
   partNumber       String?       @map("part_number")
   shortDescription String?       @map("short_description")
-  description      String?
+  description      String?       @db.Text
   highlights       Json?
   brandId          String?       @map("brand_id")
   basePrice        Decimal       @map("base_price") @db.Decimal(12, 2)
@@ -1047,7 +1047,7 @@ model CMSPage {
   id              String    @id @default(uuid())
   title           String
   slug            String    @unique
-  content         String
+  content         String    @db.LongText
   excerpt         String?
   isPublished     Boolean   @default(false) @map("is_published")
   publishedAt     DateTime? @map("published_at")

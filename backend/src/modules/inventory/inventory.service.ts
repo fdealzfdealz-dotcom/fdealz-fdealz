@@ -18,9 +18,9 @@ export const inventoryService = {
       ? {
           variant: {
             OR: [
-              { sku: { contains: term, mode: "insensitive" } },
-              { name: { contains: term, mode: "insensitive" } },
-              { product: { name: { contains: term, mode: "insensitive" } } },
+              { sku: { contains: term } },
+              { name: { contains: term } },
+              { product: { name: { contains: term } } },
             ],
           },
         }

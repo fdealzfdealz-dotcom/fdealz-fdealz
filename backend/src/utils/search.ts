@@ -14,7 +14,6 @@ export function buildSearchFilter(
     OR: fields.map((field) => ({
       [field]: {
         contains: term,
-        mode: "insensitive",
       },
     })),
   };
