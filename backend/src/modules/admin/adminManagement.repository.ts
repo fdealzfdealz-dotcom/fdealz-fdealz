@@ -1,0 +1,191 @@
+import type { DiscountType, Prisma } from "@prisma/client";
+import { prisma } from "../../config/prisma";
+
+export const adminManagementRepository = {
+  // Coupons
+  listCoupons(skip: number, take: number, search?: string) {
+    const where: Prisma.CouponWhereInput = search
+      ? { code: { contains: search, mode: "insensitive" } }
+      : {};
+    return Promise.all([
+      prisma.coupon.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.coupon.count({ where }),
+    ]);
+  },
+  createCoupon(data: {
+    code: string;
+    description?: string;
+    discountType: DiscountType;
+    discountValue: string;
+    minOrderAmount?: string;
+    maxDiscountAmount?: string;
+    usageLimit?: number;
+    startsAt: Date;
+    expiresAt: Date;
+    isActive?: boolean;
+  }) {
+    return prisma.coupon.create({ data: { ...data, code: data.code.toUpperCase() } });
+  },
+  updateCoupon(id: string, data: Prisma.CouponUpdateInput) {
+    return prisma.coupon.update({ where: { id }, data });
+  },
+  deleteCoupon(id: string) {
+    return prisma.coupon.delete({ where: { id } });
+  },
+
+  // Banners
+  listBanners() {
+    return prisma.banner.findMany({
+      orderBy: [{ placement: "asc" }, { sortOrder: "asc" }],
+    });
+  },
+  createBanner(data: Prisma.BannerCreateInput) {
+    return prisma.banner.create({ data });
+  },
+  updateBanner(id: string, data: Prisma.BannerUpdateInput) {
+    return prisma.banner.update({ where: { id }, data });
+  },
+  deleteBanner(id: string) {
+    return prisma.banner.delete({ where: { id } });
+  },
+
+  // CMS Pages
+  listCmsPages() {
+    return prisma.cMSPage.findMany({ orderBy: { updatedAt: "desc" } });
+  },
+  createCmsPage(data: Prisma.CMSPageCreateInput) {
+    return prisma.cMSPage.create({ data });
+  },
+  updateCmsPage(id: string, data: Prisma.CMSPageUpdateInput) {
+    return prisma.cMSPage.update({ where: { id }, data });
+  },
+  deleteCmsPage(id: string) {
+    return prisma.cMSPage.delete({ where: { id } });
+  },
+
+  // Customers
+  listCustomers(skip: number, take: number, search?: string) {
+    const where: Prisma.UserWhereInput = {
+      roles: { some: { role: { name: "CUSTOMER" } } },
+      ...(search
+        ? {
+            OR: [
+              { email: { contains: search, mode: "insensitive" } },
+              { firstName: { contains: search, mode: "insensitive" } },
+              { lastName: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    };
+    return Promise.all([
+      prisma.user.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          phone: true,
+          isActive: true,
+          createdAt: true,
+          _count: { select: { orders: true } },
+        },
+      }),
+      prisma.user.count({ where }),
+    ]);
+  },
+
+  // Staff, Roles & Permissions
+  listStaff() {
+    return prisma.user.findMany({
+      where: {
+        roles: { some: { role: { name: { not: "CUSTOMER" } } } },
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        isActive: true,
+        lastLoginAt: true,
+        roles: { include: { role: true } },
+      },
+    });
+  },
+  createStaffUser(data: {
+    email: string;
+    passwordHash: string;
+    firstName: string;
+    lastName: string;
+    roleId: string;
+  }) {
+    return prisma.user.create({
+      data: {
+        email: data.email,
+        passwordHash: data.passwordHash,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        emailVerified: true,
+        roles: { create: { roleId: data.roleId } },
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        roles: { include: { role: true } },
+      },
+    });
+  },
+  listRoles() {
+    return prisma.role.findMany({
+      include: { permissions: { include: { permission: true } } },
+      orderBy: { name: "asc" },
+    });
+  },
+  listPermissions() {
+    return prisma.permission.findMany({ orderBy: { code: "asc" } });
+  },
+
+  // Settings
+  listSettings() {
+    return prisma.storeSetting.findMany({ orderBy: { key: "asc" } });
+  },
+  upsertSetting(
+    key: string,
+    value: Prisma.InputJsonValue,
+    group = "general",
+    description?: string,
+    adminUserId?: string
+  ) {
+    return prisma.storeSetting.upsert({
+      where: { key },
+      update: { value, group, description, updatedById: adminUserId },
+      create: { key, value, group, description, updatedById: adminUserId },
+    });
+  },
+
+  // Notifications
+  listNotifications(userId: string) {
+    return prisma.notification.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+  },
+  markNotificationRead(id: string, userId: string) {
+    return prisma.notification.updateMany({
+      where: { id, userId },
+      data: { isRead: true, readAt: new Date() },
+    });
+  },
+};

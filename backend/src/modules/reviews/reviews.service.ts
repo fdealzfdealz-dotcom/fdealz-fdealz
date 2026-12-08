@@ -1,0 +1,63 @@
+import type { Prisma, ReviewStatus } from "@prisma/client";
+import { AppError } from "../../utils/AppError";
+import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
+import { reviewsRepository } from "./reviews.repository";
+
+export const reviewsService = {
+  async listAdmin(query: {
+    page?: number;
+    limit?: number;
+    status?: ReviewStatus;
+  }) {
+    const { page, limit, skip } = parsePagination(query);
+    const where: Prisma.ReviewWhereInput = query.status
+      ? { status: query.status }
+      : {};
+    const [items, total] = await reviewsRepository.findMany(where, skip, limit);
+    return {
+      items,
+      pagination: buildPaginationMeta(total, page, limit),
+    };
+  },
+
+  listPublicByProductSlug(slug: string) {
+    return reviewsRepository.findApprovedByProductSlug(slug);
+  },
+
+  async submitCustomerReview(
+    userId: string,
+    dto: {
+      productId: string;
+      rating: number;
+      title?: string;
+      comment?: string;
+      images?: string[];
+    }
+  ) {
+    const deliveredOrder = await reviewsRepository.findDeliveredOrderForProduct(
+      userId,
+      dto.productId
+    );
+
+    return reviewsRepository.upsertCustomerReview(userId, dto.productId, {
+      orderId: deliveredOrder?.id,
+      rating: dto.rating,
+      title: dto.title,
+      comment: dto.comment,
+      images: dto.images as unknown as Prisma.InputJsonValue | undefined,
+      isVerifiedPurchase: Boolean(deliveredOrder),
+    });
+  },
+
+  async moderate(
+    id: string,
+    status: ReviewStatus,
+    moderationNotes?: string
+  ) {
+    const existing = await reviewsRepository.findById(id);
+    if (!existing) {
+      throw new AppError("Review not found.", 404);
+    }
+    return reviewsRepository.moderate(id, status, moderationNotes);
+  },
+};

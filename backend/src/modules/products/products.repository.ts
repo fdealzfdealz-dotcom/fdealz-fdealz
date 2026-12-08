@@ -1,0 +1,143 @@
+import type { Prisma } from "@prisma/client";
+import { prisma } from "../../config/prisma";
+
+type DbClient = Prisma.TransactionClient | typeof prisma;
+
+export const productDetailInclude = {
+  brand: true,
+  categories: {
+    orderBy: [{ isPrimary: "desc" as const }, { sortOrder: "asc" as const }],
+    include: {
+      category: {
+        select: { id: true, name: true, slug: true },
+      },
+    },
+  },
+  images: { orderBy: { sortOrder: "asc" as const } },
+  variants: {
+    orderBy: [{ isDefault: "desc" as const }, { createdAt: "asc" as const }],
+    include: { inventory: true },
+  },
+  attributeValues: {
+    include: {
+      attribute: true,
+      option: true,
+    },
+  },
+  specifications: { orderBy: { sortOrder: "asc" as const } },
+  warranty: true,
+  documents: { orderBy: { sortOrder: "asc" as const } },
+};
+
+export const productRepository = {
+  findMany(
+    where: Prisma.ProductWhereInput,
+    skip: number,
+    take: number,
+    orderBy: Prisma.ProductOrderByWithRelationInput[] = [
+      { isFeatured: "desc" },
+      { createdAt: "desc" },
+    ],
+    db: DbClient = prisma
+  ) {
+    return db.product.findMany({
+      where,
+      skip,
+      take,
+      orderBy,
+      include: productDetailInclude,
+    });
+  },
+
+  count(where: Prisma.ProductWhereInput, db: DbClient = prisma): Promise<number> {
+    return db.product.count({ where });
+  },
+
+  findById(id: string, db: DbClient = prisma) {
+    return db.product.findUnique({
+      where: { id },
+      include: productDetailInclude,
+    });
+  },
+
+  findByIds(ids: string[], db: DbClient = prisma) {
+    return db.product.findMany({
+      where: {
+        id: { in: ids },
+        status: "ACTIVE",
+      },
+      include: productDetailInclude,
+    });
+  },
+
+  findBySlug(slug: string, db: DbClient = prisma) {
+    return db.product.findUnique({
+      where: { slug },
+      include: productDetailInclude,
+    });
+  },
+
+  findBySku(sku: string, db: DbClient = prisma) {
+    return db.product.findUnique({ where: { sku } });
+  },
+
+  findRelated(
+    productId: string,
+    categoryIds: string[],
+    brandId: string | null,
+    take = 6,
+    db: DbClient = prisma
+  ) {
+    return db.product.findMany({
+      where: {
+        id: { not: productId },
+        status: "ACTIVE",
+        OR: [
+          ...(categoryIds.length > 0
+            ? [{ categories: { some: { categoryId: { in: categoryIds } } } }]
+            : []),
+          ...(brandId ? [{ brandId }] : []),
+        ],
+      },
+      take,
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      include: {
+        brand: true,
+        images: { orderBy: { sortOrder: "asc" } },
+        variants: { where: { isActive: true }, take: 1 },
+      },
+    });
+  },
+
+  create(data: Prisma.ProductCreateInput, db: DbClient = prisma) {
+    return db.product.create({
+      data,
+      include: productDetailInclude,
+    });
+  },
+
+  update(id: string, data: Prisma.ProductUpdateInput, db: DbClient = prisma) {
+    return db.product.update({
+      where: { id },
+      data,
+      include: productDetailInclude,
+    });
+  },
+
+  findImageById(imageId: string, productId: string, db: DbClient = prisma) {
+    return db.productImage.findFirst({
+      where: { id: imageId, productId },
+    });
+  },
+
+  updateImageOrder(imageId: string, sortOrder: number, db: DbClient = prisma) {
+    return db.productImage.update({
+      where: { id: imageId },
+      data: { sortOrder },
+    });
+  },
+
+  deleteImage(imageId: string, db: DbClient = prisma) {
+    return db.productImage.delete({ where: { id: imageId } });
+  },
+};

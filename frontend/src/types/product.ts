@@ -1,0 +1,108 @@
+export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
+
+export interface ProductVariant {
+  id: string;
+  sku: string;
+  name: string;
+  price: string;
+  compareAtPrice: string | null;
+  isDefault: boolean;
+  isActive: boolean;
+  options: Record<string, string | number | boolean> | null;
+  inventory: {
+    quantityOnHand: number;
+    quantityReserved: number;
+  } | null;
+}
+
+export interface ProductImage {
+  id: string;
+  url: string;
+  altText: string | null;
+  isPrimary: boolean;
+  sortOrder: number;
+}
+
+export interface ProductDetail {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  modelNumber: string | null;
+  partNumber: string | null;
+  shortDescription: string | null;
+  description: string | null;
+  highlights: string[] | null;
+  basePrice: string;
+  compareAtPrice: string | null;
+  discountPercent: string | null;
+  taxRate: string;
+  hsnCode: string | null;
+  status: ProductStatus;
+  isFeatured: boolean;
+  weightKg: string | null;
+  shippingInfo: string | null;
+  brand: { id: string; name: string; slug: string } | null;
+  categories: Array<{
+    categoryId: string;
+    isPrimary: boolean;
+    category: { id: string; name: string; slug: string };
+  }>;
+  images: ProductImage[];
+  variants: ProductVariant[];
+  specifications: Array<{
+    id: string;
+    groupName: string;
+    label: string;
+    value: string;
+    unit: string | null;
+  }>;
+  warranty: {
+    durationMonths: number;
+    warrantyType: string;
+    coverageDetails: string | null;
+  } | null;
+  documents: Array<{
+    id: string;
+    title: string;
+    documentType: string;
+    fileUrl: string;
+  }>;
+}
+
+export interface CreateProductPayload {
+  name: string;
+  slug: string;
+  sku: string;
+  modelNumber?: string | null;
+  partNumber?: string | null;
+  description?: string | null;
+  highlights?: string[];
+  brandId?: string | null;
+  categoryIds: string[];
+  basePrice: number;
+  compareAtPrice?: number | null;
+  discountPercent?: number | null;
+  taxRate?: number;
+  hsnCode?: string | null;
+  status?: ProductStatus;
+  weightKg?: number | null;
+  shippingInfo?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  variants: Array<{
+    sku: string;
+    name: string;
+    price: number;
+    initialStock: number;
+    options?: Record<string, string>;
+  }>;
+  images?: Array<{ url: string; altText?: string; isPrimary?: boolean }>;
+  specifications?: Array<{ label: string; value: string; unit?: string }>;
+  warranty?: {
+    durationMonths: number;
+    warrantyType: string;
+    coverageDetails?: string;
+  } | null;
+  attributeValues?: Array<{ attributeId: string; value: unknown }>;
+}

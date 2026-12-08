@@ -1,0 +1,260 @@
+import crypto from "crypto";
+import { OrderStatus, RefundStatus, ReturnStatus, type Prisma } from "@prisma/client";
+import { AppError } from "../../utils/AppError";
+import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
+import { withTransaction } from "../../utils/transaction";
+import { notificationService, extractOrderContact } from "../notifications/notification.service";
+import { paymentService } from "../payments/payments.service";
+import { returnsRepository } from "./returns.repository";
+
+const DEFAULT_RETURN_WINDOW_DAYS = 7;
+
+export const returnsService = {
+  async getReturnWindowDays(): Promise<number> {
+    const setting = await returnsRepository.findReturnWindowSetting();
+    const val = setting?.value as { days?: number } | null;
+    return typeof val?.days === "number" ? val.days : DEFAULT_RETURN_WINDOW_DAYS;
+  },
+
+  updateReturnWindowDays(days: number, adminUserId?: string) {
+    return returnsRepository.upsertReturnWindowSetting(days, adminUserId);
+  },
+
+  async listAdmin(query: {
+    page?: number;
+    limit?: number;
+    status?: ReturnStatus;
+  }) {
+    const { page, limit, skip } = parsePagination(query);
+    const where: Prisma.ReturnRequestWhereInput = query.status
+      ? { status: query.status }
+      : {};
+    const [items, total] = await returnsRepository.findMany(where, skip, limit);
+    return {
+      items,
+      pagination: buildPaginationMeta(total, page, limit),
+    };
+  },
+
+  async requestReturn(
+    userId: string,
+    dto: {
+      orderId: string;
+      reason: string;
+      customerNotes?: string;
+      images?: string[];
+      items: Array<{ orderItemId: string; quantity: number; reason?: string }>;
+    }
+  ) {
+    const order = await returnsRepository.findOrderForReturn(dto.orderId);
+    if (!order) {
+      throw new AppError("Order not found.", 404);
+    }
+    if (order.userId !== userId) {
+      throw new AppError(
+        "Forbidden: cannot request a return for another user's order.",
+        403
+      );
+    }
+    if (order.status !== OrderStatus.DELIVERED) {
+      throw new AppError(
+        "Returns can only be requested for delivered orders.",
+        400,
+        [{ message: "Order not delivered", code: "ORDER_NOT_DELIVERED" }]
+      );
+    }
+
+    const globalWindowDays = await this.getReturnWindowDays();
+    const referenceDate = order.shipments[0]?.deliveredAt ?? order.placedAt;
+    const daysSinceDelivery =
+      (Date.now() - referenceDate.getTime()) / (24 * 60 * 60 * 1000);
+
+    for (const reqItem of dto.items) {
+      const orderItem = order.items.find((i) => i.id === reqItem.orderItemId);
+      if (!orderItem) {
+        throw new AppError(
+          `Order item "${reqItem.orderItemId}" does not belong to this order.`,
+          400
+        );
+      }
+      if (reqItem.quantity > orderItem.quantity) {
+        throw new AppError(
+          `Requested return quantity exceeds purchased quantity for "${orderItem.productName}".`,
+          400
+        );
+      }
+      if (orderItem.product && !orderItem.product.isReturnable) {
+        throw new AppError(
+          `Product "${orderItem.productName}" is not eligible for return.`,
+          400,
+          [{ message: "Product not returnable", code: "NOT_RETURNABLE" }]
+        );
+      }
+
+      const effectiveWindow =
+        orderItem.product?.returnWindowDays ?? globalWindowDays;
+      if (daysSinceDelivery > effectiveWindow) {
+        throw new AppError(
+          `Return window of ${effectiveWindow} days has expired for "${orderItem.productName}".`,
+          400,
+          [{ message: "Return window expired", code: "RETURN_WINDOW_EXPIRED" }]
+        );
+      }
+    }
+
+    const returnNumber = `RET-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+
+    return withTransaction((tx) =>
+      returnsRepository.createReturn(
+        {
+          returnNumber,
+          order: { connect: { id: order.id } },
+          user: { connect: { id: userId } },
+          status: ReturnStatus.REQUESTED,
+          reason: dto.reason,
+          customerNotes: dto.customerNotes,
+          ...(dto.images && { images: dto.images as Prisma.InputJsonValue }),
+          items: {
+            create: dto.items.map((item) => ({
+              orderItemId: item.orderItemId,
+              quantity: item.quantity,
+              reason: item.reason,
+            })),
+          },
+        },
+        tx
+      )
+    );
+  },
+
+  async approve(id: string, adminNotes?: string) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret) throw new AppError("Return request not found.", 404);
+    if (ret.status !== ReturnStatus.REQUESTED) {
+      throw new AppError("Only REQUESTED returns can be approved.", 400);
+    }
+    const updated = await returnsRepository.updateReturn(id, {
+      status: ReturnStatus.APPROVED,
+      adminNotes,
+    });
+    const contact = ret.order ? extractOrderContact(ret.order) : { email: null, customerName: "Customer" };
+    notificationService
+      .sendReturnStatus({
+        userId: ret.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: ret.order?.orderNumber ?? ret.orderId,
+        status: ReturnStatus.APPROVED,
+        notes: adminNotes,
+      })
+      .catch(() => {});
+    return updated;
+  },
+
+  async reject(id: string, adminNotes?: string) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret) throw new AppError("Return request not found.", 404);
+    if (ret.status !== ReturnStatus.REQUESTED) {
+      throw new AppError("Only REQUESTED returns can be rejected.", 400);
+    }
+    const updated = await returnsRepository.updateReturn(id, {
+      status: ReturnStatus.REJECTED,
+      adminNotes,
+      resolvedAt: new Date(),
+    });
+    const contact = ret.order ? extractOrderContact(ret.order) : { email: null, customerName: "Customer" };
+    notificationService
+      .sendReturnStatus({
+        userId: ret.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: ret.order?.orderNumber ?? ret.orderId,
+        status: ReturnStatus.REJECTED,
+        notes: adminNotes,
+      })
+      .catch(() => {});
+    return updated;
+  },
+
+  async schedulePickup(
+    id: string,
+    dto: { pickupCarrier: string; pickupTrackingNumber: string }
+  ) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret) throw new AppError("Return request not found.", 404);
+    if (ret.status !== ReturnStatus.APPROVED) {
+      throw new AppError("Return must be APPROVED before scheduling pickup.", 400);
+    }
+    return returnsRepository.updateReturn(id, {
+      pickupCarrier: dto.pickupCarrier,
+      pickupTrackingNumber: dto.pickupTrackingNumber,
+    });
+  },
+
+  async recordInspection(
+    id: string,
+    dto: { inspectionPassed: boolean; inspectionNotes?: string }
+  ) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret) throw new AppError("Return request not found.", 404);
+    if (ret.status !== ReturnStatus.APPROVED) {
+      throw new AppError("Return must be APPROVED before inspection.", 400);
+    }
+    const updated = await returnsRepository.updateReturn(id, {
+      status: ReturnStatus.ITEM_RECEIVED,
+      inspectionPassed: dto.inspectionPassed,
+      inspectionNotes: dto.inspectionNotes,
+    });
+    const contact = ret.order ? extractOrderContact(ret.order) : { email: null, customerName: "Customer" };
+    notificationService
+      .sendReturnStatus({
+        userId: ret.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: ret.order?.orderNumber ?? ret.orderId,
+        status: ReturnStatus.ITEM_RECEIVED,
+        notes: dto.inspectionNotes,
+      })
+      .catch(() => {});
+    return updated;
+  },
+
+  async initiateRefundForReturn(
+    id: string,
+    dto: { amount: number; reason: string }
+  ) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret) throw new AppError("Return request not found.", 404);
+
+    if (ret.status !== ReturnStatus.ITEM_RECEIVED || !ret.inspectionPassed) {
+      throw new AppError(
+        "Return is not eligible for refund until item is received and passes inspection.",
+        400,
+        [{ message: "Refund ineligible", code: "REFUND_INELIGIBLE" }]
+      );
+    }
+
+    const capturedPayment = ret.order.payments[0];
+    if (!capturedPayment) {
+      throw new AppError("No captured payment found for this order.", 400);
+    }
+
+    // Never fabricate refunds: delegate to real payment provider integration
+    const refund = await paymentService.initiateRefund({
+      paymentId: capturedPayment.id,
+      amount: dto.amount,
+      reason: dto.reason,
+      returnRequestId: ret.id,
+    });
+
+    // Only mark return REFUNDED if provider confirmed SUCCEEDED
+    if (refund.status === RefundStatus.SUCCEEDED) {
+      await returnsRepository.updateReturn(ret.id, {
+        status: ReturnStatus.REFUNDED,
+        resolvedAt: new Date(),
+      });
+    }
+
+    return refund;
+  },
+};

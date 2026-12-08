@@ -1,0 +1,136 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { ApiClientError, apiRequest } from "@/services";
+import type { ApiResponse } from "@/types";
+
+export default function AdminStaffPage() {
+  const [staff, setStaff] = useState<Array<{ id: string; email: string; firstName: string | null; roles: Array<{ role: { name: string } }> }>>([]);
+  const [roles, setRoles] = useState<Array<{ id: string; name: string }>>([]);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [roleId, setRoleId] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [sRes, rRes] = await Promise.all([
+        apiRequest<ApiResponse<typeof staff>>("/admin/staff"),
+        apiRequest<ApiResponse<typeof roles>>("/admin/roles"),
+      ]);
+      setStaff(sRes.data ?? []);
+      setRoles((rRes.data ?? []).filter((r) => r.name !== "CUSTOMER"));
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Load failed");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function handleCreateStaff(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      await apiRequest("/admin/staff", {
+        method: "POST",
+        body: JSON.stringify({ email, password, firstName, lastName, roleId }),
+      });
+      setEmail("");
+      setPassword("");
+      setFirstName("");
+      setLastName("");
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Create failed");
+    }
+  }
+
+  return (
+    <AdminShell title="Staff, Roles & Permissions">
+      <div className="space-y-6">
+        {error && (
+          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleCreateStaff}
+          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm sm:grid-cols-3"
+        >
+          <input
+            type="text"
+            required
+            placeholder="First Name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            className="rounded border border-slate-300 px-3 py-2"
+          />
+          <input
+            type="text"
+            required
+            placeholder="Last Name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            className="rounded border border-slate-300 px-3 py-2"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Staff Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="rounded border border-slate-300 px-3 py-2"
+          />
+          <input
+            type="password"
+            required
+            minLength={8}
+            placeholder="Password (min 8)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="rounded border border-slate-300 px-3 py-2"
+          />
+          <select
+            required
+            value={roleId}
+            onChange={(e) => setRoleId(e.target.value)}
+            className="rounded border border-slate-300 px-3 py-2"
+          >
+            <option value="">Select Role</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="rounded bg-slate-900 px-4 py-2 font-medium text-white"
+          >
+            Create Staff User
+          </button>
+        </form>
+
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          {staff.map((s) => (
+            <div
+              key={s.id}
+              className="flex items-center justify-between rounded border border-slate-100 p-3 text-sm"
+            >
+              <span>{s.email}</span>
+              <span className="font-mono text-xs text-slate-600">
+                {s.roles.map((r) => r.role.name).join(", ")}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </AdminShell>
+  );
+}

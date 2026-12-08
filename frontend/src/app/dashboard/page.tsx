@@ -1,0 +1,318 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { Container } from "@/components";
+import { SiteFooter } from "@/components/navigation/SiteFooter";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { useAuth } from "@/hooks";
+import { ApiClientError, authService, customerService } from "@/services";
+import type {
+  CustomerAddress,
+  CustomerOrder,
+  CustomerReturn,
+  CustomerReview,
+} from "@/services/customerService";
+
+type Tab = "profile" | "addresses" | "orders" | "returns" | "reviews";
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const { user, isLoading, setUser, logout } = useAuth();
+  const [tab, setTab] = useState<Tab>("profile");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [returns, setReturns] = useState<CustomerReturn[]>([]);
+  const [reviews, setReviews] = useState<CustomerReview[]>([]);
+
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace("/login");
+    } else if (user) {
+      setFirstName(user.firstName ?? "");
+      setLastName(user.lastName ?? "");
+      customerService.listAddresses().then((r) => setAddresses(r.data ?? [])).catch(() => {});
+      customerService.listOrders().then((r) => setOrders(r.data?.items ?? [])).catch(() => {});
+      customerService.listReturns().then((r) => setReturns(r.data ?? [])).catch(() => {});
+      customerService.listReviews().then((r) => setReviews(r.data ?? [])).catch(() => {});
+    }
+  }, [isLoading, user, router]);
+
+  async function handleProfileUpdate(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setStatusMessage(null);
+    try {
+      const res = await authService.updateProfile({ firstName, lastName });
+      if (res.data) setUser(res.data);
+      setStatusMessage("Profile updated.");
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Update failed");
+    }
+  }
+
+  async function handleChangePassword(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setStatusMessage(null);
+    try {
+      await authService.changePassword({ currentPassword, newPassword });
+      setCurrentPassword("");
+      setNewPassword("");
+      setStatusMessage("Password changed.");
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Change failed");
+    }
+  }
+
+  async function handleLogout() {
+    await logout(false);
+    router.push("/login");
+  }
+
+  if (isLoading || !user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <p className="text-sm text-slate-600">Loading account...</p>
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <SiteHeader />
+      <Container className="max-w-5xl py-8">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">My Account</h1>
+              <p className="text-sm text-slate-600">{user.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Sign Out
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3 text-xs font-medium">
+            {(["profile", "addresses", "orders", "returns", "reviews"] as Tab[]).map(
+              (t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTab(t)}
+                  className={`rounded-md px-3 py-1.5 capitalize ${
+                    tab === t
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {t}
+                </button>
+              )
+            )}
+          </div>
+
+          {error && (
+            <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+          {statusMessage && (
+            <div className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-700">
+              {statusMessage}
+            </div>
+          )}
+
+          {tab === "profile" && (
+            <div className="mt-6 grid gap-8 md:grid-cols-2">
+              <form onSubmit={handleProfileUpdate} className="space-y-4">
+                <h2 className="font-semibold text-slate-900">Profile Details</h2>
+                <input
+                  type="text"
+                  placeholder="First Name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  placeholder="Last Name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                >
+                  Save Profile
+                </button>
+              </form>
+
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <h2 className="font-semibold text-slate-900">Change Password</h2>
+                <input
+                  type="password"
+                  required
+                  placeholder="Current Password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="New Password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="rounded-md border border-slate-900 px-4 py-2 text-sm font-medium text-slate-900"
+                >
+                  Update Password
+                </button>
+              </form>
+            </div>
+          )}
+
+          {tab === "addresses" && (
+            <div className="mt-6 space-y-3 text-sm">
+              {addresses.length === 0 ? (
+                <p className="text-slate-500">No saved addresses yet.</p>
+              ) : (
+                addresses.map((addr) => (
+                  <div
+                    key={addr.id}
+                    className="flex items-center justify-between rounded-lg border border-slate-200 p-4"
+                  >
+                    <div>
+                      <p className="font-semibold">{addr.fullName}</p>
+                      <p className="text-xs text-slate-600">
+                        {addr.addressLine1}, {addr.city}, {addr.state}{" "}
+                        {addr.postalCode}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        customerService
+                          .deleteAddress(addr.id)
+                          .then(() =>
+                            setAddresses((prev) =>
+                              prev.filter((a) => a.id !== addr.id)
+                            )
+                          )
+                      }
+                      className="text-xs text-red-600"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {tab === "orders" && (
+            <div className="mt-6 space-y-3 text-sm">
+              {orders.length === 0 ? (
+                <p className="text-slate-500">No orders placed yet.</p>
+              ) : (
+                orders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="rounded-lg border border-slate-200 p-4"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-mono font-semibold">
+                          {order.orderNumber}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Status: {order.status} · Payment: {order.paymentStatus}
+                        </p>
+                      </div>
+                      <span className="font-mono font-bold">
+                        ₹{order.grandTotal}
+                      </span>
+                    </div>
+                    {order.shipments && order.shipments.length > 0 && (
+                      <div className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
+                        Courier: <strong>{order.shipments[0].carrier}</strong> ·
+                        Tracking:{" "}
+                        <span className="font-mono">
+                          {order.shipments[0].trackingNumber ??
+                            order.shipments[0].awbCode ??
+                            "Pending"}
+                        </span>{" "}
+                        · Shipment Status: {order.shipments[0].status}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {tab === "returns" && (
+            <div className="mt-6 space-y-3 text-sm">
+              {returns.length === 0 ? (
+                <p className="text-slate-500">No return requests found.</p>
+              ) : (
+                returns.map((ret) => (
+                  <div
+                    key={ret.id}
+                    className="rounded-lg border border-slate-200 p-4"
+                  >
+                    <p className="font-mono font-semibold">
+                      {ret.returnNumber} ({ret.status})
+                    </p>
+                    <p className="text-xs text-slate-600">{ret.reason}</p>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {tab === "reviews" && (
+            <div className="mt-6 space-y-3 text-sm">
+              {reviews.length === 0 ? (
+                <p className="text-slate-500">No reviews submitted yet.</p>
+              ) : (
+                reviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-lg border border-slate-200 p-4"
+                  >
+                    <p className="font-semibold">
+                      {rev.product.name} — {rev.rating}/5
+                    </p>
+                    {rev.comment && (
+                      <p className="text-xs text-slate-600">{rev.comment}</p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      </Container>
+      <SiteFooter />
+    </div>
+  );
+}

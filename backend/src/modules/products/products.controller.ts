@@ -1,0 +1,248 @@
+import type { NextFunction, Request, Response } from "express";
+import { uploadImageBufferToCloudinary } from "../../config/cloudinary";
+import { sendSuccess } from "../../utils/apiResponse";
+import { AppError } from "../../utils/AppError";
+import { productService } from "./products.service";
+import type { ListProductsQuery } from "./products.types";
+
+export const productController = {
+  async listAdmin(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const result = await productService.list(
+        req.query as unknown as ListProductsQuery,
+        false
+      );
+      sendSuccess(res, result, "Products fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async listPublic(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const result = await productService.list(
+        req.query as unknown as ListProductsQuery,
+        true
+      );
+      sendSuccess(res, result, "Products fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getFeatured(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const limit = Number(req.query.limit ?? 12);
+      const items = await productService.getFeatured(
+        Number.isFinite(limit) && limit > 0 ? Math.min(limit, 50) : 12
+      );
+      sendSuccess(res, items, "Featured products fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async compare(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const ids = (req.query.ids as unknown as string[]) ?? [];
+      const items = await productService.compareProducts(ids);
+      sendSuccess(res, items, "Product comparison fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const product = await productService.getById(String(req.params.id));
+      sendSuccess(res, product, "Product fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getBySlug(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const product = await productService.getBySlugForCustomer(
+        String(req.params.slug)
+      );
+      sendSuccess(res, product, "Product fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getRelated(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const items = await productService.getRelatedBySlug(
+        String(req.params.slug)
+      );
+      sendSuccess(res, items, "Related products fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async create(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const product = await productService.create(req.body);
+      sendSuccess(res, product, "Product created successfully", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async update(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const product = await productService.update(
+        String(req.params.id),
+        req.body
+      );
+      sendSuccess(res, product, "Product updated successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async updateStatus(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const product = await productService.updateStatus(
+        String(req.params.id),
+        req.body.status
+      );
+      sendSuccess(res, product, "Product status updated successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async reorderImages(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const product = await productService.reorderImages(
+        String(req.params.id),
+        req.body.orderedImageIds
+      );
+      sendSuccess(res, product, "Product images reordered successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async deleteImage(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const deleted = await productService.deleteImage(
+        String(req.params.id),
+        String(req.params.imageId)
+      );
+      sendSuccess(res, deleted, "Product image deleted successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async bulkImport(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const result = await productService.bulkImport(req.body.products);
+      sendSuccess(res, result, "Bulk import completed", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async bulkExport(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const items = await productService.bulkExport();
+      sendSuccess(res, items, "Bulk export generated successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async uploadImage(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      if (!req.file) {
+        throw new AppError("Image file is required.", 400, [
+          { field: "image", message: "No image uploaded", code: "FILE_REQUIRED" },
+        ]);
+      }
+      const uploaded = await uploadImageBufferToCloudinary(
+        req.file.buffer,
+        "electrical-ecommerce/products/images",
+        "image"
+      );
+      sendSuccess(res, uploaded, "Product image uploaded successfully", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async uploadDocument(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      if (!req.file) {
+        throw new AppError("Document file is required.", 400, [
+          { field: "document", message: "No document uploaded", code: "FILE_REQUIRED" },
+        ]);
+      }
+      const uploaded = await uploadImageBufferToCloudinary(
+        req.file.buffer,
+        "electrical-ecommerce/products/documents",
+        "raw"
+      );
+      sendSuccess(res, uploaded, "Product document uploaded successfully", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+};

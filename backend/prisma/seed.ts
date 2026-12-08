@@ -1,0 +1,586 @@
+import {
+  AttributeInputType,
+  InventoryMovementType,
+  PrismaClient,
+  ProductStatus,
+} from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+async function seedRolesAndPermissions() {
+  const roles = [
+    { name: "SUPER_ADMIN", description: "Full system access", isSystem: true },
+    { name: "PRODUCT_MANAGER", description: "Manage products and specifications", isSystem: true },
+    { name: "CATEGORY_MANAGER", description: "Manage categories and attributes", isSystem: true },
+    { name: "INVENTORY_MANAGER", description: "Manage stock and warehouse movements", isSystem: true },
+    { name: "ORDER_MANAGER", description: "Manage orders, shipments, and returns", isSystem: true },
+    { name: "CUSTOMER_SUPPORT", description: "Support customers, orders, and returns", isSystem: true },
+    { name: "MARKETING_MANAGER", description: "Manage banners, coupons, and CMS pages", isSystem: true },
+    { name: "CUSTOMER", description: "Standard customer access", isSystem: true },
+  ];
+
+  for (const role of roles) {
+    await prisma.role.upsert({
+      where: { name: role.name },
+      update: { description: role.description },
+      create: role,
+    });
+  }
+
+  const permissions = [
+    { code: "catalog:read", module: "catalog", description: "View catalog" },
+    { code: "catalog:write", module: "catalog", description: "Manage catalog" },
+    { code: "inventory:read", module: "inventory", description: "View inventory" },
+    { code: "inventory:write", module: "inventory", description: "Manage inventory" },
+    { code: "orders:read", module: "orders", description: "View orders" },
+    { code: "orders:write", module: "orders", description: "Manage orders" },
+    { code: "customers:read", module: "customers", description: "View customers" },
+    { code: "marketing:write", module: "marketing", description: "Manage promotions & CMS" },
+    { code: "users:read", module: "users", description: "View users" },
+    { code: "users:write", module: "users", description: "Manage users" },
+    { code: "settings:write", module: "settings", description: "Manage store settings" },
+  ];
+
+  for (const perm of permissions) {
+    await prisma.permission.upsert({
+      where: { code: perm.code },
+      update: { module: perm.module, description: perm.description },
+      create: perm,
+    });
+  }
+
+  const superAdmin = await prisma.role.findUnique({ where: { name: "SUPER_ADMIN" } });
+  const allPerms = await prisma.permission.findMany();
+
+  if (superAdmin) {
+    for (const perm of allPerms) {
+      await prisma.rolePermission.upsert({
+        where: {
+          roleId_permissionId: {
+            roleId: superAdmin.id,
+            permissionId: perm.id,
+          },
+        },
+        update: {},
+        create: {
+          roleId: superAdmin.id,
+          permissionId: perm.id,
+        },
+      });
+    }
+  }
+}
+
+async function seedStoreSettings() {
+  const settings = [
+    {
+      key: "store_name",
+      value: { value: "Electrical Ecommerce" },
+      group: "general",
+      description: "Public storefront name",
+    },
+    {
+      key: "default_currency",
+      value: { code: "INR", symbol: "₹" },
+      group: "localization",
+      description: "Default store currency",
+    },
+  ];
+
+  for (const setting of settings) {
+    await prisma.storeSetting.upsert({
+      where: { key: setting.key },
+      update: { value: setting.value, description: setting.description },
+      create: setting,
+    });
+  }
+}
+
+async function seedCategoriesAndAttributes() {
+  // Root categories
+  const electricalRoot = await prisma.category.upsert({
+    where: { slug: "electrical-and-audio" },
+    update: {},
+    create: {
+      name: "Electrical & Audio",
+      slug: "electrical-and-audio",
+      description: "Electrical components, cables, and audio equipment",
+      isActive: true,
+      sortOrder: 1,
+      metaTitle: "Electrical & Audio Equipment",
+      metaDescription: "Browse electrical components, cables, and audio gear.",
+    },
+  });
+
+  // Child level 1
+  const cablesCat = await prisma.category.upsert({
+    where: { slug: "cables" },
+    update: {},
+    create: {
+      name: "Cables",
+      slug: "cables",
+      description: "Power, signal, and audio cables",
+      parentId: electricalRoot.id,
+      isActive: true,
+      sortOrder: 1,
+      metaTitle: "Electrical & Audio Cables",
+      metaDescription: "High-conductivity electrical and audio cables.",
+    },
+  });
+
+  const speakersCat = await prisma.category.upsert({
+    where: { slug: "speakers" },
+    update: {},
+    create: {
+      name: "Speakers",
+      slug: "speakers",
+      description: "Wired and wireless speakers",
+      parentId: electricalRoot.id,
+      isActive: true,
+      sortOrder: 2,
+      metaTitle: "Speakers & Audio Systems",
+      metaDescription: "Studio, home, and portable speakers.",
+    },
+  });
+
+  // Child level 2 (arbitrary nesting)
+  const audioCablesCat = await prisma.category.upsert({
+    where: { slug: "audio-cables" },
+    update: {},
+    create: {
+      name: "Audio Cables",
+      slug: "audio-cables",
+      description: "AUX, XLR, and RCA audio interconnect cables",
+      parentId: cablesCat.id,
+      isActive: true,
+      sortOrder: 1,
+      metaTitle: "Audio Cables",
+      metaDescription: "Shielded audio cables for speakers and amplifiers.",
+    },
+  });
+
+  // Cable attributes
+  const cableAttributes: Array<{
+    name: string;
+    code: string;
+    inputType: AttributeInputType;
+    unit?: string;
+    options?: string[];
+  }> = [
+    {
+      name: "Connector Type",
+      code: "connector_type",
+      inputType: AttributeInputType.SELECT,
+      options: ["3.5mm AUX", "XLR", "RCA", "USB-C"],
+    },
+    {
+      name: "Cable Length",
+      code: "cable_length",
+      inputType: AttributeInputType.MEASUREMENT,
+      unit: "m",
+    },
+    {
+      name: "Wire Material",
+      code: "wire_material",
+      inputType: AttributeInputType.SELECT,
+      options: ["Oxygen-Free Copper", "Tinned Copper", "PVC"],
+    },
+    {
+      name: "Cable Type",
+      code: "cable_type",
+      inputType: AttributeInputType.SELECT,
+      options: ["Coaxial", "Twisted Pair", "Shielded Audio"],
+    },
+  ];
+
+  for (let i = 0; i < cableAttributes.length; i++) {
+    const attrDef = cableAttributes[i];
+    const attr = await prisma.categoryAttribute.upsert({
+      where: { code: attrDef.code },
+      update: {
+        name: attrDef.name,
+        inputType: attrDef.inputType,
+        unit: attrDef.unit,
+        sortOrder: i + 1,
+      },
+      create: {
+        name: attrDef.name,
+        code: attrDef.code,
+        inputType: attrDef.inputType,
+        unit: attrDef.unit,
+        isFilterable: true,
+        isComparable: true,
+        sortOrder: i + 1,
+      },
+    });
+
+    await prisma.categoryAttributeCategory.upsert({
+      where: {
+        attributeId_categoryId: {
+          attributeId: attr.id,
+          categoryId: cablesCat.id,
+        },
+      },
+      update: {},
+      create: {
+        attributeId: attr.id,
+        categoryId: cablesCat.id,
+      },
+    });
+
+    if (attrDef.options) {
+      for (let j = 0; j < attrDef.options.length; j++) {
+        const label = attrDef.options[j];
+        const value = label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        await prisma.categoryAttributeOption.upsert({
+          where: {
+            attributeId_value: {
+              attributeId: attr.id,
+              value,
+            },
+          },
+          update: { label, sortOrder: j + 1 },
+          create: {
+            attributeId: attr.id,
+            label,
+            value,
+            sortOrder: j + 1,
+          },
+        });
+      }
+    }
+  }
+
+  // Speaker attributes
+  const speakerAttributes: Array<{
+    name: string;
+    code: string;
+    inputType: AttributeInputType;
+    unit?: string;
+    options?: string[];
+  }> = [
+    {
+      name: "Output Power",
+      code: "output_power",
+      inputType: AttributeInputType.MEASUREMENT,
+      unit: "W",
+    },
+    {
+      name: "Connectivity",
+      code: "connectivity",
+      inputType: AttributeInputType.MULTI_SELECT,
+      options: ["Bluetooth", "AUX", "Optical", "Wi-Fi"],
+    },
+    {
+      name: "Frequency Response",
+      code: "frequency_response",
+      inputType: AttributeInputType.TEXT,
+      unit: "Hz",
+    },
+    {
+      name: "Impedance",
+      code: "impedance",
+      inputType: AttributeInputType.MEASUREMENT,
+      unit: "Ohm",
+    },
+  ];
+
+  for (let i = 0; i < speakerAttributes.length; i++) {
+    const attrDef = speakerAttributes[i];
+    const attr = await prisma.categoryAttribute.upsert({
+      where: { code: attrDef.code },
+      update: {
+        name: attrDef.name,
+        inputType: attrDef.inputType,
+        unit: attrDef.unit,
+        sortOrder: i + 1,
+      },
+      create: {
+        name: attrDef.name,
+        code: attrDef.code,
+        inputType: attrDef.inputType,
+        unit: attrDef.unit,
+        isFilterable: true,
+        isComparable: true,
+        sortOrder: i + 1,
+      },
+    });
+
+    await prisma.categoryAttributeCategory.upsert({
+      where: {
+        attributeId_categoryId: {
+          attributeId: attr.id,
+          categoryId: speakersCat.id,
+        },
+      },
+      update: {},
+      create: {
+        attributeId: attr.id,
+        categoryId: speakersCat.id,
+      },
+    });
+
+    if (attrDef.options) {
+      for (let j = 0; j < attrDef.options.length; j++) {
+        const label = attrDef.options[j];
+        const value = label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        await prisma.categoryAttributeOption.upsert({
+          where: {
+            attributeId_value: {
+              attributeId: attr.id,
+              value,
+            },
+          },
+          update: { label, sortOrder: j + 1 },
+          create: {
+            attributeId: attr.id,
+            label,
+            value,
+            sortOrder: j + 1,
+          },
+        });
+      }
+    }
+  }
+
+  return { cablesCat, audioCablesCat, speakersCat };
+}
+
+async function seedSampleCatalog(categories: {
+  cablesCat: { id: string };
+  audioCablesCat: { id: string };
+}) {
+  const brand = await prisma.brand.upsert({
+    where: { slug: "polycab" },
+    update: {},
+    create: {
+      name: "Polycab",
+      slug: "polycab",
+      description: "Electrical wires, cables, and accessories",
+      isActive: true,
+    },
+  });
+
+  const product = await prisma.product.upsert({
+    where: { slug: "braided-ofc-aux-audio-cable-2m" },
+    update: {},
+    create: {
+      name: "Braided OFC 3.5mm AUX Audio Cable",
+      slug: "braided-ofc-aux-audio-cable-2m",
+      sku: "ELEC-CBL-AUX-001",
+      shortDescription: "Gold-plated 3.5mm stereo audio cable with braided jacket",
+      description:
+        "Shielded oxygen-free copper audio interconnect cable designed for low-noise signal transfer.",
+      brandId: brand.id,
+      basePrice: "499.00",
+      compareAtPrice: "699.00",
+      taxRate: "18.00",
+      status: ProductStatus.ACTIVE,
+      isFeatured: true,
+      weightKg: "0.120",
+      metaTitle: "Braided OFC 3.5mm AUX Audio Cable",
+      metaDescription: "2m braided oxygen-free copper 3.5mm AUX cable.",
+    },
+  });
+
+  // Assign product to multiple categories
+  await prisma.productCategory.upsert({
+    where: {
+      productId_categoryId: {
+        productId: product.id,
+        categoryId: audioCablesCat.id,
+      },
+    },
+    update: { isPrimary: true },
+    create: {
+      productId: product.id,
+      categoryId: audioCablesCat.id,
+      isPrimary: true,
+      sortOrder: 1,
+    },
+  });
+
+  await prisma.productCategory.upsert({
+    where: {
+      productId_categoryId: {
+        productId: product.id,
+        categoryId: categories.cablesCat.id,
+      },
+    },
+    update: { isPrimary: false },
+    create: {
+      productId: product.id,
+      categoryId: categories.cablesCat.id,
+      isPrimary: false,
+      sortOrder: 2,
+    },
+  });
+
+  const variant = await prisma.productVariant.upsert({
+    where: { sku: "ELEC-CBL-AUX-001-2M" },
+    update: {},
+    create: {
+      productId: product.id,
+      sku: "ELEC-CBL-AUX-001-2M",
+      name: "2 Meter / Black",
+      price: "499.00",
+      compareAtPrice: "699.00",
+      isDefault: true,
+      isActive: true,
+      options: { length: "2m", color: "Black" },
+    },
+  });
+
+  const existingInventory = await prisma.inventory.findUnique({
+    where: { variantId: variant.id },
+  });
+
+  if (!existingInventory) {
+    await prisma.$transaction(async (tx) => {
+      const inv = await tx.inventory.create({
+        data: {
+          variantId: variant.id,
+          quantityOnHand: 50,
+          quantityReserved: 0,
+          reorderLevel: 10,
+          warehouseLocation: "WH-A1",
+        },
+      });
+
+      await tx.inventoryMovement.create({
+        data: {
+          inventoryId: inv.id,
+          type: InventoryMovementType.RESTOCK,
+          quantityDelta: 50,
+          referenceType: "SEED",
+          notes: "Initial development stock",
+        },
+      });
+    });
+  }
+
+  await prisma.productWarranty.upsert({
+    where: { productId: product.id },
+    update: {},
+    create: {
+      productId: product.id,
+      durationMonths: 12,
+      warrantyType: "Manufacturer Replacement Warranty",
+      coverageDetails: "Covers manufacturing defects and connector failure.",
+    },
+  });
+}
+
+async function seedCmsPages() {
+  const now = new Date();
+  const pages = [
+    {
+      slug: "about",
+      title: "About Us",
+      excerpt: "Learn about Electrical Ecommerce, our sourcing standards, and technical support.",
+      content:
+        "Electrical Ecommerce supplies certified electrical components, industrial cables, connectors, and professional audio electronics across India.\n\nEvery SKU is sourced from authorized distributors and inspected for compliance, safety ratings, and manufacturer warranty support.",
+      metaTitle: "About Us | Electrical Ecommerce",
+      metaDescription:
+        "Certified electrical components, cables, and audio electronics sourced from authorized brands across India.",
+    },
+    {
+      slug: "contact",
+      title: "Contact Us",
+      excerpt: "Reach our customer support and technical sales desk.",
+      content:
+        "Customer Support Hours: Monday to Saturday, 9:30 AM – 6:30 PM IST\nEmail: support@electricalecommerce.in\nPhone: +91-80-4000-1234\n\nFor bulk B2B quotes or technical compatibility questions, include the product SKU or model number in your message.",
+      metaTitle: "Contact Us | Electrical Ecommerce",
+      metaDescription: "Get in touch with Electrical Ecommerce customer support and technical sales.",
+    },
+    {
+      slug: "privacy",
+      title: "Privacy Policy",
+      excerpt: "How we collect, store, and protect your personal information.",
+      content:
+        "We respect your privacy and collect only the information needed to fulfill orders, verify payments, arrange shipping, and provide customer support.\n\nAnalytics tracking is strictly opt-in and only activated after your explicit consent. Payment card and UPI details are processed securely by Razorpay and never stored on our servers.",
+      metaTitle: "Privacy Policy | Electrical Ecommerce",
+      metaDescription: "Read our privacy practices, opt-in analytics policy, and data protection standards.",
+    },
+    {
+      slug: "terms",
+      title: "Terms & Conditions",
+      excerpt: "Terms governing use of our storefront and product purchases.",
+      content:
+        "All orders placed on Electrical Ecommerce are subject to stock availability, PIN code serviceability, and payment verification.\n\nPrices are listed in INR inclusive of applicable GST unless stated otherwise. Technical specifications are provided as supplied by manufacturers.",
+      metaTitle: "Terms & Conditions | Electrical Ecommerce",
+      metaDescription: "Terms and conditions for purchasing electrical components on Electrical Ecommerce.",
+    },
+    {
+      slug: "shipping-policy",
+      title: "Shipping Policy",
+      excerpt: "Dispatch timelines, courier partners, and PIN code delivery coverage.",
+      content:
+        "Confirmed orders are dispatched within 1–2 business days via Shiprocket-enabled courier partners.\n\nDelivery timelines typically range from 2–7 business days depending on your PIN code. Live tracking details and AWB numbers are shared as soon as your shipment is picked up.",
+      metaTitle: "Shipping Policy | Electrical Ecommerce",
+      metaDescription: "Pan-India shipping coverage, dispatch timelines, and courier tracking details.",
+    },
+    {
+      slug: "return-policy",
+      title: "Return & Refund Policy",
+      excerpt: "Return eligibility, inspection process, and Razorpay refund timelines.",
+      content:
+        "Eligible products can be requested for return within the configured return window (default 7 days from delivery) if unused, undamaged, and in original packaging.\n\nOnce returned items pass warehouse inspection, refunds are initiated back to your original payment method via Razorpay and typically reflect within 5–7 business days.",
+      metaTitle: "Return & Refund Policy | Electrical Ecommerce",
+      metaDescription: "How returns, pickups, inspections, and Razorpay refunds work at Electrical Ecommerce.",
+    },
+    {
+      slug: "faq",
+      title: "Frequently Asked Questions",
+      excerpt: "Answers to common questions on ordering, GST invoices, shipping, and warranty.",
+      content:
+        "Q: Do you provide GST invoices?\nA: Yes, every order includes a downloadable GST tax invoice.\n\nQ: How do I track my shipment?\nA: Log in to your customer dashboard and open Order Details to view live courier tracking and AWB status.\n\nQ: Are products covered by manufacturer warranty?\nA: Yes, warranty duration and coverage type are listed on each product page.",
+      metaTitle: "FAQ | Electrical Ecommerce",
+      metaDescription: "Frequently asked questions about orders, GST invoices, shipping, and warranty.",
+    },
+  ];
+
+  for (const page of pages) {
+    await prisma.cMSPage.upsert({
+      where: { slug: page.slug },
+      update: {
+        title: page.title,
+        excerpt: page.excerpt,
+        content: page.content,
+        metaTitle: page.metaTitle,
+        metaDescription: page.metaDescription,
+        isPublished: true,
+        publishedAt: now,
+      },
+      create: {
+        slug: page.slug,
+        title: page.title,
+        excerpt: page.excerpt,
+        content: page.content,
+        metaTitle: page.metaTitle,
+        metaDescription: page.metaDescription,
+        isPublished: true,
+        publishedAt: now,
+      },
+    });
+  }
+}
+
+async function main() {
+  console.log("[seed] Starting idempotent development seed...");
+  await seedRolesAndPermissions();
+  await seedStoreSettings();
+  const categories = await seedCategoriesAndAttributes();
+  await seedSampleCatalog(categories);
+  await seedCmsPages();
+  console.log("[seed] Development seed completed.");
+}
+
+main()
+  .catch((error) => {
+    console.error("[seed] Seed failed:", error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

@@ -1,0 +1,361 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Container } from "@/components";
+import { ApiClientError, attributeService, categoryService } from "@/services";
+import type {
+  AttributeInputType,
+  AttributePayload,
+  CategoryAttribute,
+  CategoryTreeNode,
+} from "@/types";
+
+function flattenCategories(
+  nodes: CategoryTreeNode[],
+  depth = 0
+): Array<{ id: string; label: string }> {
+  const result: Array<{ id: string; label: string }> = [];
+  for (const node of nodes) {
+    result.push({
+      id: node.id,
+      label: `${"— ".repeat(depth)}${node.name}`,
+    });
+    if (node.children.length > 0) {
+      result.push(...flattenCategories(node.children, depth + 1));
+    }
+  }
+  return result;
+}
+
+export default function AdminAttributesPage() {
+  const [attributes, setAttributes] = useState<CategoryAttribute[]>([]);
+  const [categories, setCategories] = useState<Array<{ id: string; label: string }>>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<CategoryAttribute | null>(null);
+
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [inputType, setInputType] = useState<AttributeInputType>("TEXT");
+  const [unit, setUnit] = useState("");
+  const [isRequired, setIsRequired] = useState(false);
+  const [isFilterable, setIsFilterable] = useState(true);
+  const [isComparable, setIsComparable] = useState(true);
+  const [sortOrder, setSortOrder] = useState(0);
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
+  const [optionsText, setOptionsText] = useState("");
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [attrRes, catRes] = await Promise.all([
+        attributeService.listAdmin(),
+        categoryService.getAdminTree(),
+      ]);
+      setAttributes(attrRes.data?.items ?? []);
+      setCategories(flattenCategories(catRes.data ?? []));
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Failed to load attributes"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  function openCreate() {
+    setEditing(null);
+    setName("");
+    setCode("");
+    setInputType("TEXT");
+    setUnit("");
+    setIsRequired(false);
+    setIsFilterable(true);
+    setIsComparable(true);
+    setSortOrder(0);
+    setSelectedCategoryIds([]);
+    setOptionsText("");
+    setShowForm(true);
+  }
+
+  function openEdit(attr: CategoryAttribute) {
+    setEditing(attr);
+    setName(attr.name);
+    setCode(attr.code);
+    setInputType(attr.inputType);
+    setUnit(attr.unit ?? "");
+    setIsRequired(attr.isRequired);
+    setIsFilterable(attr.isFilterable);
+    setIsComparable(attr.isComparable);
+    setSortOrder(attr.sortOrder);
+    setSelectedCategoryIds(attr.categories.map((c) => c.categoryId));
+    setOptionsText(attr.options.map((o) => o.label).join(", "));
+    setShowForm(true);
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    const parsedOptions = optionsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((label, idx) => ({
+        label,
+        value: label.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
+        sortOrder: idx,
+      }));
+
+    const payload: AttributePayload = {
+      name: name.trim(),
+      code: code.trim(),
+      inputType,
+      unit: unit.trim() || null,
+      isRequired,
+      isFilterable,
+      isComparable,
+      sortOrder: Number(sortOrder) || 0,
+      categoryIds: selectedCategoryIds,
+      ...(inputType === "SELECT" || inputType === "MULTI_SELECT"
+        ? { options: parsedOptions }
+        : {}),
+    };
+
+    try {
+      if (editing) {
+        await attributeService.update(editing.id, payload);
+      } else {
+        await attributeService.create(payload);
+      }
+      setShowForm(false);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Save failed");
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-50 p-6">
+      <Container className="max-w-5xl space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div>
+            <Link href="/admin" className="text-xs text-slate-500 hover:underline">
+              ← Back to Admin Portal
+            </Link>
+            <h1 className="mt-1 text-xl font-bold text-slate-900">
+              Dynamic Product Attributes
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          >
+            + Add Attribute
+          </button>
+        </div>
+
+        {error && (
+          <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {showForm && (
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-sm shadow-sm"
+          >
+            <h2 className="text-base font-semibold text-slate-900">
+              {editing ? "Edit Attribute" : "Create Attribute"}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                required
+                placeholder="Attribute Name (e.g. Output Power)"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (!editing) {
+                    setCode(
+                      e.target.value
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[^a-z0-9]+/g, "_")
+                        .replace(/^_+|_+$/g, "")
+                    );
+                  }
+                }}
+                className="rounded-md border border-slate-300 px-3 py-2"
+              />
+              <input
+                type="text"
+                required
+                placeholder="snake_case_code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                className="rounded-md border border-slate-300 px-3 py-2 font-mono"
+              />
+              <select
+                value={inputType}
+                onChange={(e) =>
+                  setInputType(e.target.value as AttributeInputType)
+                }
+                className="rounded-md border border-slate-300 px-3 py-2"
+              >
+                <option value="TEXT">Text</option>
+                <option value="NUMBER">Number</option>
+                <option value="BOOLEAN">Boolean</option>
+                <option value="SELECT">Dropdown (Select)</option>
+                <option value="MULTI_SELECT">Multi-select</option>
+                <option value="MEASUREMENT">Measurement Value</option>
+              </select>
+              <input
+                type="text"
+                placeholder="Unit (e.g. W, m, Ohm, Hz)"
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                className="rounded-md border border-slate-300 px-3 py-2"
+              />
+            </div>
+
+            {(inputType === "SELECT" || inputType === "MULTI_SELECT") && (
+              <input
+                type="text"
+                placeholder="Comma-separated options (e.g. Bluetooth, AUX, Optical)"
+                value={optionsText}
+                onChange={(e) => setOptionsText(e.target.value)}
+                className="w-full rounded-md border border-slate-300 px-3 py-2"
+              />
+            )}
+
+            <div>
+              <p className="mb-1.5 font-medium text-slate-700">
+                Applicable Categories
+              </p>
+              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-md border border-slate-200 p-3 sm:grid-cols-2">
+                {categories.map((cat) => (
+                  <label key={cat.id} className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={selectedCategoryIds.includes(cat.id)}
+                      onChange={(e) => {
+                        setSelectedCategoryIds((prev) =>
+                          e.target.checked
+                            ? [...prev, cat.id]
+                            : prev.filter((id) => id !== cat.id)
+                        );
+                      }}
+                    />
+                    {cat.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-5">
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={isRequired}
+                  onChange={(e) => setIsRequired(e.target.checked)}
+                />
+                Required
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={isFilterable}
+                  onChange={(e) => setIsFilterable(e.target.checked)}
+                />
+                Filterable
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={isComparable}
+                  onChange={(e) => setIsComparable(e.target.checked)}
+                />
+                Comparable
+              </label>
+              <label className="flex items-center gap-2">
+                Order:
+                <input
+                  type="number"
+                  min={0}
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(Number(e.target.value))}
+                  className="w-20 rounded-md border border-slate-300 px-2 py-1"
+                />
+              </label>
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white"
+              >
+                Save Attribute
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="rounded-md border border-slate-300 px-4 py-2"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          {loading ? (
+            <p className="text-sm text-slate-500">Loading attributes...</p>
+          ) : attributes.length === 0 ? (
+            <p className="text-sm text-slate-500">No attributes configured.</p>
+          ) : (
+            attributes.map((attr) => (
+              <div
+                key={attr.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm"
+              >
+                <div>
+                  <span className="font-semibold text-slate-900">
+                    {attr.name}
+                  </span>
+                  <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
+                    {attr.inputType}
+                    {attr.unit ? ` (${attr.unit})` : ""}
+                  </span>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Categories:{" "}
+                    {attr.categories.map((c) => c.category.name).join(", ") ||
+                      "None"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openEdit(attr)}
+                  className="rounded border border-slate-200 px-2.5 py-1 text-xs"
+                >
+                  Edit
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </Container>
+    </main>
+  );
+}

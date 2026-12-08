@@ -1,0 +1,318 @@
+import crypto from "crypto";
+import {
+  DiscountType,
+  OrderStatus,
+  PaymentStatus,
+  ProductStatus,
+  type Prisma,
+} from "@prisma/client";
+import { AppError } from "../../utils/AppError";
+import { withTransaction } from "../../utils/transaction";
+import { notificationService } from "../notifications/notification.service";
+import { cartRepository } from "../cart/cart.repository";
+import type { CartActor } from "../cart/cart.types";
+import { checkoutRepository } from "./checkout.repository";
+import type {
+  CheckoutConfirmDTO,
+  CheckoutPreviewDTO,
+} from "./checkout.types";
+import { checkIndianPinServiceability } from "./shipping.service";
+
+const CHECKOUT_EXPIRY_MS = 15 * 60 * 1000;
+
+async function loadAndValidateCheckoutCart(
+  actor: CartActor,
+  couponCode?: string
+) {
+  const cart = actor.userId
+    ? await cartRepository.findByUserId(actor.userId)
+    : actor.sessionId
+      ? await cartRepository.findBySessionId(actor.sessionId)
+      : null;
+
+  if (!cart || cart.items.length === 0) {
+    throw new AppError("Cannot proceed to checkout with an empty cart.", 400, [
+      { message: "Cart is empty", code: "EMPTY_CART" },
+    ]);
+  }
+
+  let subtotal = 0;
+  let taxTotal = 0;
+
+  const lineItems = cart.items.map((item) => {
+    if (!item.variant.isActive || item.variant.product.status !== ProductStatus.ACTIVE) {
+      throw new AppError(
+        `Product "${item.variant.product.name}" is no longer available.`,
+        400,
+        [{ field: "items", message: "Unavailable product", code: "UNAVAILABLE_PRODUCT" }]
+      );
+    }
+
+    const available =
+      (item.variant.inventory?.quantityOnHand ?? 0) -
+      (item.variant.inventory?.quantityReserved ?? 0);
+
+    if (item.quantity > available || !item.variant.inventory) {
+      throw new AppError(
+        `Insufficient inventory for "${item.variant.product.name}". Available: ${Math.max(0, available)}.`,
+        400,
+        [{ field: "items", message: "Insufficient inventory", code: "OUT_OF_STOCK" }]
+      );
+    }
+
+    const unitPrice = Number(item.variant.price);
+    const lineSubtotal = unitPrice * item.quantity;
+    const taxRate = Number(item.variant.product.taxRate ?? 0);
+    const taxAmount = (lineSubtotal * taxRate) / 100;
+
+    subtotal += lineSubtotal;
+    taxTotal += taxAmount;
+
+    return {
+      cartItem: item,
+      inventoryId: item.variant.inventory.id,
+      unitPrice,
+      taxAmount,
+      lineSubtotal,
+    };
+  });
+
+  let discountTotal = 0;
+  let freeShipping = false;
+  let appliedCoupon: { id: string; code: string } | null = null;
+
+  if (couponCode) {
+    const coupon = await cartRepository.findCouponByCode(couponCode);
+    const now = Date.now();
+    if (
+      !coupon ||
+      !coupon.isActive ||
+      coupon.startsAt.getTime() > now ||
+      coupon.expiresAt.getTime() < now
+    ) {
+      throw new AppError("Coupon is invalid or expired.", 400, [
+        { field: "couponCode", message: "Invalid or expired coupon", code: "INVALID_COUPON" },
+      ]);
+    }
+    if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
+      throw new AppError("Coupon usage limit reached.", 400);
+    }
+    if (coupon.minOrderAmount !== null && subtotal < Number(coupon.minOrderAmount)) {
+      throw new AppError(
+        `Minimum order amount of ₹${coupon.minOrderAmount} required.`,
+        400
+      );
+    }
+
+    appliedCoupon = { id: coupon.id, code: coupon.code };
+    if (coupon.discountType === DiscountType.PERCENTAGE) {
+      discountTotal = (subtotal * Number(coupon.discountValue)) / 100;
+      if (coupon.maxDiscountAmount !== null) {
+        discountTotal = Math.min(discountTotal, Number(coupon.maxDiscountAmount));
+      }
+    } else if (coupon.discountType === DiscountType.FIXED_AMOUNT) {
+      discountTotal = Math.min(subtotal, Number(coupon.discountValue));
+    } else if (coupon.discountType === DiscountType.FREE_SHIPPING) {
+      freeShipping = true;
+    }
+  }
+
+  return {
+    cart,
+    lineItems,
+    subtotal,
+    discountTotal,
+    taxTotal,
+    freeShipping,
+    appliedCoupon,
+  };
+}
+
+export const checkoutService = {
+  async preview(actor: CartActor, dto: CheckoutPreviewDTO) {
+    const {
+      lineItems,
+      subtotal,
+      discountTotal,
+      taxTotal,
+      freeShipping,
+      appliedCoupon,
+    } = await loadAndValidateCheckoutCart(actor, dto.couponCode);
+
+    const discountedSubtotal = Math.max(0, subtotal - discountTotal);
+    const shipping = checkIndianPinServiceability(
+      dto.address.pinCode,
+      discountedSubtotal,
+      freeShipping
+    );
+
+    const grandTotal = discountedSubtotal + taxTotal + shipping.shippingFee;
+    const checkoutExpiresAt = new Date(Date.now() + CHECKOUT_EXPIRY_MS);
+
+    return {
+      items: lineItems.map((l) => ({
+        variantId: l.cartItem.variantId,
+        productName: l.cartItem.variant.product.name,
+        variantName: l.cartItem.variant.name,
+        sku: l.cartItem.variant.sku,
+        quantity: l.cartItem.quantity,
+        unitPrice: l.unitPrice.toFixed(2),
+        taxAmount: l.taxAmount.toFixed(2),
+        lineTotal: (l.lineSubtotal + l.taxAmount).toFixed(2),
+      })),
+      shipping,
+      pricing: {
+        subtotal: subtotal.toFixed(2),
+        discountTotal: discountTotal.toFixed(2),
+        taxTotal: taxTotal.toFixed(2),
+        shippingTotal: shipping.shippingFee.toFixed(2),
+        grandTotal: grandTotal.toFixed(2),
+        couponCode: appliedCoupon?.code ?? null,
+      },
+      checkoutExpiresAt: checkoutExpiresAt.toISOString(),
+    };
+  },
+
+  async confirm(actor: CartActor, dto: CheckoutConfirmDTO) {
+    if (!dto.idempotencyKey) {
+      throw new AppError("Idempotency key is required for order confirmation.", 400, [
+        { field: "idempotencyKey", message: "Missing idempotency key", code: "IDEMPOTENCY_REQUIRED" },
+      ]);
+    }
+
+    if (dto.checkoutExpiresAt) {
+      const expiresAtMs = new Date(dto.checkoutExpiresAt).getTime();
+      if (Number.isFinite(expiresAtMs) && expiresAtMs < Date.now()) {
+        throw new AppError("Checkout session has expired. Please review your cart again.", 400, [
+          { message: "Checkout expired", code: "CHECKOUT_EXPIRED" },
+        ]);
+      }
+    }
+
+    // Idempotency / duplicate order prevention
+    const existingOrder = await checkoutRepository.findOrderByIdempotencyKey(
+      dto.idempotencyKey
+    );
+    if (existingOrder) {
+      return existingOrder;
+    }
+
+    const {
+      cart,
+      lineItems,
+      subtotal,
+      discountTotal,
+      taxTotal,
+      freeShipping,
+      appliedCoupon,
+    } = await loadAndValidateCheckoutCart(actor, dto.couponCode);
+
+    const discountedSubtotal = Math.max(0, subtotal - discountTotal);
+    const shipping = checkIndianPinServiceability(
+      dto.address.pinCode,
+      discountedSubtotal,
+      freeShipping
+    );
+
+    if (dto.paymentMethod === "COD" && !shipping.codAvailable) {
+      throw new AppError(
+        "Cash on Delivery is not available for orders above ₹50,000.",
+        400
+      );
+    }
+
+    const grandTotal = discountedSubtotal + taxTotal + shipping.shippingFee;
+    const createdOrder = await withTransaction(async (tx) => {
+      const orderNumber = `ORD-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+      // Reserve stock for every line item
+      for (const line of lineItems) {
+        await checkoutRepository.reserveInventory(
+          line.inventoryId,
+          line.cartItem.quantity,
+          orderNumber,
+          actor.userId,
+          tx
+        );
+      }
+
+      const order = await checkoutRepository.createOrder(
+        {
+          orderNumber,
+          idempotencyKey: dto.idempotencyKey,
+          ...(actor.userId
+            ? { user: { connect: { id: actor.userId } } }
+            : {}),
+          guestEmail: actor.userId ? null : dto.address.email,
+          guestPhone: actor.userId ? null : dto.address.mobile,
+          status: OrderStatus.PENDING,
+          paymentStatus: PaymentStatus.PENDING, // Never paid until verification succeeds
+          currency: "INR",
+          subtotal: subtotal.toFixed(2),
+          discountTotal: discountTotal.toFixed(2),
+          taxTotal: taxTotal.toFixed(2),
+          shippingTotal: shipping.shippingFee.toFixed(2),
+          grandTotal: grandTotal.toFixed(2),
+          couponCode: appliedCoupon?.code ?? null,
+          shippingAddressSnapshot: dto.address as unknown as Prisma.InputJsonValue,
+          billingAddressSnapshot: (dto.billingAddress ?? dto.address) as unknown as Prisma.InputJsonValue,
+          notes: dto.notes,
+          checkoutExpiresAt: new Date(Date.now() + CHECKOUT_EXPIRY_MS),
+          items: {
+            create: lineItems.map((l) => ({
+              productId: l.cartItem.variant.product.id,
+              variantId: l.cartItem.variantId,
+              productName: l.cartItem.variant.product.name,
+              productSlug: l.cartItem.variant.product.slug,
+              sku: l.cartItem.variant.sku,
+              variantName: l.cartItem.variant.name,
+              imageUrl: l.cartItem.variant.product.images[0]?.url ?? null,
+              quantity: l.cartItem.quantity,
+              unitPrice: l.unitPrice.toFixed(2),
+              taxAmount: l.taxAmount.toFixed(2),
+              discountAmount: "0.00",
+              totalPrice: (l.lineSubtotal + l.taxAmount).toFixed(2),
+            })),
+          },
+          statusHistory: {
+            create: {
+              fromStatus: null,
+              toStatus: OrderStatus.PENDING,
+              comment: "Order created at checkout; awaiting payment verification",
+              changedById: actor.userId,
+            },
+          },
+          payments: {
+            create: {
+              provider: dto.paymentMethod,
+              status: PaymentStatus.PENDING,
+              amount: grandTotal.toFixed(2),
+              currency: "INR",
+            },
+          },
+        },
+        tx
+      );
+
+      if (appliedCoupon) {
+        await checkoutRepository.incrementCouponUsage(appliedCoupon.id, tx);
+      }
+
+      await checkoutRepository.clearCartItems(cart.id, tx);
+
+      return order;
+    });
+
+    notificationService
+      .sendOrderConfirmation({
+        userId: createdOrder.userId,
+        email: dto.address.email ?? createdOrder.guestEmail,
+        customerName: dto.address.fullName || "Customer",
+        orderNumber: createdOrder.orderNumber,
+        totalAmount: Number(createdOrder.grandTotal),
+        paymentMethod: dto.paymentMethod,
+      })
+      .catch(() => {});
+
+    return createdOrder;
+  },
+};

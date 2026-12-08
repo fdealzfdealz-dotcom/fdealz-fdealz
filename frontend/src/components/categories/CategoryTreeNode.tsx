@@ -1,0 +1,215 @@
+"use client";
+
+import { useState, type DragEvent } from "react";
+import type { CategoryTreeNode } from "@/types";
+
+interface CategoryTreeRowProps {
+  node: CategoryTreeNode;
+  siblings: CategoryTreeNode[];
+  searchTerm: string;
+  statusFilter: "all" | "active" | "inactive";
+  draggedId: string | null;
+  onDragStart: (id: string) => void;
+  onDropReorder: (draggedId: string, targetNode: CategoryTreeNode, siblings: CategoryTreeNode[]) => void;
+  onAddChild: (parent: CategoryTreeNode) => void;
+  onEdit: (category: CategoryTreeNode) => void;
+  onToggleStatus: (category: CategoryTreeNode) => void;
+  onDelete: (category: CategoryTreeNode) => void;
+}
+
+function matchesFilter(
+  node: CategoryTreeNode,
+  searchTerm: string,
+  statusFilter: "all" | "active" | "inactive"
+): boolean {
+  const term = searchTerm.trim().toLowerCase();
+  const selfMatchesSearch =
+    !term ||
+    node.name.toLowerCase().includes(term) ||
+    node.slug.toLowerCase().includes(term);
+  const selfMatchesStatus =
+    statusFilter === "all" ||
+    (statusFilter === "active" ? node.isActive : !node.isActive);
+
+  if (selfMatchesSearch && selfMatchesStatus) {
+    return true;
+  }
+
+  return node.children.some((child) =>
+    matchesFilter(child, searchTerm, statusFilter)
+  );
+}
+
+/**
+ * Recursive category tree item supporting arbitrary nesting depth.
+ */
+export function CategoryTreeRow({
+  node,
+  siblings,
+  searchTerm,
+  statusFilter,
+  draggedId,
+  onDragStart,
+  onDropReorder,
+  onAddChild,
+  onEdit,
+  onToggleStatus,
+  onDelete,
+}: CategoryTreeRowProps) {
+  const [expanded, setExpanded] = useState(true);
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  if (!matchesFilter(node, searchTerm, statusFilter)) {
+    return null;
+  }
+
+  const hasChildren = node.children.length > 0;
+
+  function handleDragStart(e: DragEvent<HTMLDivElement>) {
+    e.stopPropagation();
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", node.id);
+    onDragStart(node.id);
+  }
+
+  function handleDragOver(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (draggedId && draggedId !== node.id) {
+      setIsDragOver(true);
+    }
+  }
+
+  function handleDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    const sourceId = draggedId ?? e.dataTransfer.getData("text/plain");
+    if (sourceId && sourceId !== node.id) {
+      onDropReorder(sourceId, node, siblings);
+    }
+  }
+
+  return (
+    <div className="select-none">
+      <div
+        draggable
+        onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragLeave={() => setIsDragOver(false)}
+        onDrop={handleDrop}
+        className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition ${
+          isDragOver
+            ? "border-blue-500 bg-blue-50"
+            : "border-slate-200 bg-white hover:bg-slate-50"
+        }`}
+      >
+        <div className="flex items-center gap-2.5">
+          <span
+            className="cursor-grab text-slate-400 hover:text-slate-600"
+            title="Drag to reorder or move"
+          >
+            ⋮⋮
+          </span>
+
+          {hasChildren ? (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="flex h-5 w-5 items-center justify-center rounded text-xs text-slate-600 hover:bg-slate-200"
+              aria-label={expanded ? "Collapse" : "Expand"}
+            >
+              {expanded ? "▾" : "▸"}
+            </button>
+          ) : (
+            <span className="inline-block w-5 text-center text-xs text-slate-300">
+              •
+            </span>
+          )}
+
+          {node.image ? (
+            <img
+              src={node.image}
+              alt={node.name}
+              className="h-7 w-7 rounded object-cover"
+            />
+          ) : (
+            <div className="flex h-7 w-7 items-center justify-center rounded bg-slate-100 text-xs font-medium text-slate-500">
+              {node.name.slice(0, 1).toUpperCase()}
+            </div>
+          )}
+
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-slate-900">{node.name}</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
+                /{node.fullPath}
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                  node.isActive
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-700"
+                }`}
+              >
+                {node.isActive ? "Active" : "Disabled"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onAddChild(node)}
+            className="rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            + Child
+          </button>
+          <button
+            type="button"
+            onClick={() => onEdit(node)}
+            className="rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggleStatus(node)}
+            className="rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            {node.isActive ? "Disable" : "Enable"}
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(node)}
+            className="rounded border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      {expanded && hasChildren && (
+        <div className="ml-6 mt-1.5 space-y-1.5 border-l border-slate-200 pl-3">
+          {node.children.map((child) => (
+            <CategoryTreeRow
+              key={child.id}
+              node={child}
+              siblings={node.children}
+              searchTerm={searchTerm}
+              statusFilter={statusFilter}
+              draggedId={draggedId}
+              onDragStart={onDragStart}
+              onDropReorder={onDropReorder}
+              onAddChild={onAddChild}
+              onEdit={onEdit}
+              onToggleStatus={onToggleStatus}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
