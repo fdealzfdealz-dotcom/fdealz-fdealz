@@ -286,85 +286,12 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Right: Unique 3D Electrical Power-Rail Pedestal with AnimatedHeroShowcase */}
-                <div className="relative pb-5 lg:col-span-6">
-                  {/* Soft ambient teal & contact shadow beneath the products */}
+                {/* Right: Clean AnimatedHeroShowcase */}
+                <div className="relative lg:col-span-6">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-6 left-1/2 h-20 w-56 -translate-x-1/2 rounded-full bg-teal-400/30 blur-2xl"
+                    className="pointer-events-none absolute bottom-2 left-1/2 h-16 w-72 -translate-x-1/2 rounded-full bg-teal-400/25 blur-2xl"
                   />
-
-                  {/* Unique 3D-perspective Electrical Power-Rail & Copper Busbar Pedestal */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-0 left-1/2 z-0 w-[92%] -translate-x-1/2"
-                  >
-                    <svg
-                      viewBox="0 0 600 76"
-                      className="h-auto w-full drop-shadow-[0_14px_22px_rgba(15,23,42,0.22)]"
-                      fill="none"
-                    >
-                      <defs>
-                        <linearGradient id="pedestal-top" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#cbd5e1" />
-                          <stop offset="25%" stopColor="#f1f5f9" />
-                          <stop offset="50%" stopColor="#ffffff" />
-                          <stop offset="75%" stopColor="#e2e8f0" />
-                          <stop offset="100%" stopColor="#94a3b8" />
-                        </linearGradient>
-                        <linearGradient id="pedestal-front" x1="0" y1="42" x2="600" y2="42" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#0f172a" />
-                          <stop offset="50%" stopColor="#1e293b" />
-                          <stop offset="100%" stopColor="#0f172a" />
-                        </linearGradient>
-                        <linearGradient id="copper-bar" x1="120" y1="0" x2="480" y2="0" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#b45309" />
-                          <stop offset="50%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#b45309" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Angled brushed-metal top deck */}
-                      <path
-                        d="M54 8 L546 8 L586 42 L14 42 Z"
-                        fill="url(#pedestal-top)"
-                        stroke="#94a3b8"
-                        strokeOpacity="0.6"
-                        strokeWidth="1"
-                      />
-
-                      {/* Subtle recessed circuit & copper busbar lines on deck */}
-                      <path d="M92 26 H235 L252 18 H348 L365 26 H508" stroke="#0f766e" strokeOpacity="0.35" strokeWidth="1.5" />
-                      <path
-                        d="M92 26 H235 L252 18 H348 L365 26 H508"
-                        stroke="#14b8a6"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeDasharray="48 260"
-                        className="animate-wire-pulse"
-                      />
-
-                      {/* Copper terminal pins along deck */}
-                      <rect x="86" y="23" width="10" height="5" rx="1.5" fill="url(#copper-bar)" />
-                      <rect x="504" y="23" width="10" height="5" rx="1.5" fill="url(#copper-bar)" />
-                      <circle cx="252" cy="18" r="2.5" fill="#0f766e" />
-                      <circle cx="348" cy="18" r="2.5" fill="#0f766e" />
-
-                      {/* Dark anodized front bezel with live teal power strip */}
-                      <path
-                        d="M14 42 L586 42 L578 58 C577 61 574 63 570 63 L30 63 C26 63 23 61 22 58 Z"
-                        fill="url(#pedestal-front)"
-                      />
-                      {/* Glowing teal power-rail accent along front edge */}
-                      <rect x="56" y="49" width="488" height="2.5" rx="1.25" fill="#0f766e" fillOpacity="0.55" />
-                      <rect x="210" y="48.5" width="180" height="3.5" rx="1.75" fill="#14b8a6" />
-
-                      {/* Copper power-status terminal accents */}
-                      <circle cx="42" cy="51" r="2.5" fill="#14b8a6" />
-                      <circle cx="558" cy="51" r="2.5" fill="#f59e0b" />
-                    </svg>
-                  </div>
-
                   <div className="relative z-10">
                     <AnimatedHeroShowcase />
                   </div>
