@@ -8,8 +8,19 @@ export function SiteFooter() {
       <Container className="max-w-7xl py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <h3 className="text-base font-bold text-white">{env.appName}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <Link
+              href="/"
+              className="inline-flex rounded-lg bg-white px-2.5 py-1.5"
+              aria-label={env.appName}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/fdealz-logo.png"
+                alt={env.appName}
+                className="h-7 w-auto object-contain"
+              />
+            </Link>
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
               Precision electrical components, industrial cabling, and audio
               electronics engineered for reliability.
             </p>

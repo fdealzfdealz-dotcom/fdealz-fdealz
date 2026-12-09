@@ -47,9 +47,15 @@ export function SiteHeader() {
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="text-lg font-bold tracking-tight text-slate-900"
+              className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900"
+              aria-label={env.appName}
             >
-              {env.appName}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/fdealz-logo.png"
+                alt={env.appName}
+                className="h-9 w-auto object-contain"
+              />
             </Link>
             <MobileCategoryNav tree={tree} />
           </div>

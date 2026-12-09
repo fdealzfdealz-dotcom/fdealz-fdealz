@@ -37,6 +37,12 @@ export default function AdminLoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-900 p-6">
       <Container className="max-w-md rounded-xl border border-slate-800 bg-white p-8 shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/fdealz-logo.png"
+          alt="FDealz"
+          className="mb-4 h-9 w-auto object-contain"
+        />
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Restricted Portal
         </p>
