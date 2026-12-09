@@ -113,7 +113,7 @@ export function AnimatedHeroShowcase() {
       className="relative w-full select-none"
       style={{ perspective: "1200px" }}
     >
-      <div className="relative h-[230px] w-full overflow-visible sm:h-[390px]">
+      <div className="relative h-[210px] w-full overflow-visible sm:h-[320px]">
         {/* Top label & 3D replay control */}
         <div className="mb-2 flex items-center justify-between gap-2 sm:absolute sm:left-2 sm:right-2 sm:top-0 sm:z-40 sm:mb-0">
           <span className="rounded-full border border-slate-200 bg-white/95 px-3 py-1 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur">

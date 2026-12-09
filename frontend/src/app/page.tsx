@@ -164,7 +164,7 @@ export default function HomePage() {
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-72 -rotate-12 rounded-[48px] bg-gradient-to-tr from-teal-700/85 via-teal-500/70 to-teal-300/40 blur-[1px]"
           />
-          <Container className="relative max-w-7xl py-10 md:py-14">
+          <Container className="relative max-w-7xl py-6 md:py-8">
             {activeHero ? (
               <div className="grid items-center gap-8 md:grid-cols-2">
                 <div>
@@ -188,11 +188,11 @@ export default function HomePage() {
                 <img
                   src={activeHero.imageUrl}
                   alt={activeHero.title}
-                  className="h-64 w-full rounded-xl object-cover shadow-sm md:h-80"
+                  className="h-52 w-full rounded-xl object-cover shadow-sm md:h-64"
                 />
               </div>
             ) : (
-              <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="grid items-center gap-6 lg:grid-cols-12">
                 <div className="max-w-2xl lg:col-span-6">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -201,21 +201,21 @@ export default function HomePage() {
                     <span className="h-0.5 w-8 rounded-full bg-teal-600" />
                   </div>
 
-                  <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
+                  <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-[38px] lg:leading-[1.1]">
                     Precision Electrical
                     <br />
                     Components &amp;
                     <br />
                     <span className="text-teal-700">Audio Systems</span>
                   </h1>
-                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-600 md:text-base">
+                  <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-slate-600">
                     Browse certified cables, switchgear, power solutions, and
                     pro-grade audio equipment sourced directly from our live
                     catalog.
                   </p>
 
                   {/* 3 Inline Trust Badges */}
-                  <div className="mt-6 flex flex-wrap items-center gap-5">
+                  <div className="mt-4 flex flex-wrap items-center gap-5">
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-200">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
@@ -262,17 +262,17 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="mt-7 flex flex-wrap gap-3">
+                  <div className="mt-5 flex flex-wrap gap-3">
                     <Link
                       href="/categories"
-                      className="inline-flex items-center gap-2 rounded-xl bg-teal-800 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-900"
+                      className="inline-flex items-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-900"
                     >
                       <span>Browse Categories</span>
                       <span aria-hidden="true">→</span>
                     </Link>
                     <Link
                       href="/products"
-                      className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
+                      className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
                     >
                       View All Products
                     </Link>
