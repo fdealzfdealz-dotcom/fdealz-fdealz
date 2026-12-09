@@ -352,7 +352,7 @@ export default function ProductDetailPage() {
                 )}
 
                 {product.description && (
-                  <p className="border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600">
+                  <p className="whitespace-pre-line border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600">
                     {product.description}
                   </p>
                 )}

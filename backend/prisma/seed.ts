@@ -493,9 +493,9 @@ async function seedSampleCatalog(categories: {
       modelNumber: "B0BXNT22PK",
       partNumber: "FDZ-BNP-24K-1PR",
       shortDescription:
-        "24K gold-plated 4mm open-screw banana audio connector plugs (1 Black + 1 Red) for 12–18 AWG speaker wire and home theater systems.",
+        "24K gold-plated brass open-screw banana audio connector plugs (1 Black + 1 Red) for 8–20 AWG speaker wire and home theater systems.",
       description:
-        "fdealz® 1 Pair (2 Pieces: 1 Black + 1 Red) Open Screw Type Banana Audio Connector Plugs designed for clean, solderless speaker wire termination in home theater systems, AV receivers, and amplifiers.\n\n• 24K Gold-Plated 4mm Connectors: Corrosion-resistant plating ensures minimal signal loss and high-fidelity audio transfer.\n• Open-Screw Solderless Locking: Dual screw terminals firmly clamp 12 to 18 AWG bare speaker wire or spades.\n• Color-Coded Polarity: 1 Black + 1 Red sleeve for quick, mistake-free positive/negative channel identification.",
+        "• Attach speaker wire and provides a clear sound from home theater / audio video receiver / amplifiers and other sound systems; corrosion-resistant, 24K Gold Plated Brass Plug. Isolates wires to keep them from shorting out and keeps connections secure for a cleaner installation.\n• Color-coded Black/Red rings for maintaining proper polarity. The open-screw design makes the wire connection solid with solder-free technology and standard size that fits most speakers.\n• Accepts bare wire or spades and supports 8 to 20 AWG speaker wires. Red and black color-coded sleeves provide easy polarity identification while finishing exposed speaker wire ends neatly.\n• Color: Gold Plated with Red/Black Ring ; Height: 38mm ; Plug Diameter: 5mm ; Plug Length: 15mm ; Audio Cable Diameter: 4mm\n• Package Contents: 2 x Banana Plugs [ 1 Pair ]",
       brandId: fdealzBrand.id,
       basePrice: "285.00",
       compareAtPrice: "599.00",
@@ -550,12 +550,15 @@ async function seedSampleCatalog(categories: {
     data: [
       { productId: bananaPlugProduct.id, label: "Connector Type", value: "4mm Open Screw Banana Plug", groupName: "General", sortOrder: 1 },
       { productId: bananaPlugProduct.id, label: "Body Material", value: "Brass Body Construction (Corrosion Resistant)", groupName: "Construction", sortOrder: 2 },
-      { productId: bananaPlugProduct.id, label: "Plating", value: "24K Gold-Plated Connectors", groupName: "Construction", sortOrder: 3 },
-      { productId: bananaPlugProduct.id, label: "Dimensions", value: "38mm (1.50\") × 9mm (0.35\")", groupName: "Dimensions", sortOrder: 4 },
-      { productId: bananaPlugProduct.id, label: "Pack Contents", value: "1 Pair / 2 Pieces (1 Black + 1 Red)", groupName: "General", sortOrder: 5 },
-      { productId: bananaPlugProduct.id, label: "Wire Gauge Compatibility", value: "12 to 18 AWG Speaker Wire", groupName: "Compatibility", sortOrder: 6 },
-      { productId: bananaPlugProduct.id, label: "Termination Method", value: "Solderless Dual Open-Screw Clamp", groupName: "Installation", sortOrder: 7 },
-      { productId: bananaPlugProduct.id, label: "Application", value: "Speaker Wire, Home Theater, AV Receivers & Amplifiers", groupName: "Compatibility", sortOrder: 8 },
+      { productId: bananaPlugProduct.id, label: "Plating", value: "24K Gold-Plated Connectors (Minimal Signal Loss)", groupName: "Construction", sortOrder: 3 },
+      { productId: bananaPlugProduct.id, label: "Color", value: "Gold Plated with Red / Black Ring", groupName: "General", sortOrder: 4 },
+      { productId: bananaPlugProduct.id, label: "Height", value: "38mm", groupName: "Dimensions", sortOrder: 5 },
+      { productId: bananaPlugProduct.id, label: "Plug Diameter", value: "5mm", groupName: "Dimensions", sortOrder: 6 },
+      { productId: bananaPlugProduct.id, label: "Plug Length", value: "15mm", groupName: "Dimensions", sortOrder: 7 },
+      { productId: bananaPlugProduct.id, label: "Audio Cable Diameter", value: "4mm", groupName: "Dimensions", sortOrder: 8 },
+      { productId: bananaPlugProduct.id, label: "Wire Gauge Compatibility", value: "8 to 20 AWG Speaker Wire (Bare Wire or Spades)", groupName: "Compatibility", sortOrder: 9 },
+      { productId: bananaPlugProduct.id, label: "Termination Method", value: "Solder-Free Dual Open-Screw Locking", groupName: "Installation", sortOrder: 10 },
+      { productId: bananaPlugProduct.id, label: "Package Contents", value: "2 x Banana Plugs [ 1 Pair ] (1 Black + 1 Red)", groupName: "General", sortOrder: 11 },
     ],
   });
 
