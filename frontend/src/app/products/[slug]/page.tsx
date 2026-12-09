@@ -190,13 +190,13 @@ export default function ProductDetailPage() {
                 </div>
 
                 {product.images.length > 1 && (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
                     {product.images.map((img, idx) => (
                       <button
                         key={img.id}
                         type="button"
                         onClick={() => setActiveImageIdx(idx)}
-                        className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 p-1 transition ${
+                        className={`h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition sm:h-14 sm:w-14 ${
                           idx === activeImageIdx
                             ? "border-teal-700 ring-2 ring-teal-200"
                             : "border-slate-200 hover:border-teal-500"
