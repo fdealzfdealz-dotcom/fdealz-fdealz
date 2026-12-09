@@ -469,6 +469,143 @@ async function seedSampleCatalog(categories: {
       coverageDetails: "Covers manufacturing defects and connector failure.",
     },
   });
+
+  // Brand: fdealz
+  const fdealzBrand = await prisma.brand.upsert({
+    where: { slug: "fdealz" },
+    update: {},
+    create: {
+      name: "fdealz",
+      slug: "fdealz",
+      description: "Precision electrical & home theater audio connectors and accessories",
+      isActive: true,
+    },
+  });
+
+  // Product: fdealz 1 Pair (2 Pieces: 1 Black + 1 Red) Banana Audio Connector Plug (ASIN B0BXNT22PK)
+  const bananaPlugProduct = await prisma.product.upsert({
+    where: { slug: "fdealz-banana-audio-connector-plug-1-pair-black-red" },
+    update: {},
+    create: {
+      name: "fdealz® 1 Pair (2 Pieces: 1 Black + 1 Red) Banana Audio Connector Plug — Open Screw Type, 24K Gold-Plated",
+      slug: "fdealz-banana-audio-connector-plug-1-pair-black-red",
+      sku: "FDZ-BNP-1PR-BR",
+      modelNumber: "B0BXNT22PK",
+      partNumber: "FDZ-BNP-24K-1PR",
+      shortDescription:
+        "24K gold-plated 4mm open-screw banana audio connector plugs (1 Black + 1 Red) for 12–18 AWG speaker wire and home theater systems.",
+      description:
+        "fdealz® 1 Pair (2 Pieces: 1 Black + 1 Red) Open Screw Type Banana Audio Connector Plugs designed for clean, solderless speaker wire termination in home theater systems, AV receivers, and amplifiers.\n\n• 24K Gold-Plated 4mm Connectors: Corrosion-resistant plating ensures minimal signal loss and high-fidelity audio transfer.\n• Open-Screw Solderless Locking: Dual screw terminals firmly clamp 12 to 18 AWG bare speaker wire or spades.\n• Color-Coded Polarity: 1 Black + 1 Red sleeve for quick, mistake-free positive/negative channel identification.",
+      brandId: fdealzBrand.id,
+      basePrice: "299.00",
+      compareAtPrice: "599.00",
+      discountPercent: "50.00",
+      taxRate: "18.00",
+      status: ProductStatus.ACTIVE,
+      isFeatured: true,
+      weightKg: "0.050",
+      metaTitle: "fdealz® Banana Audio Connector Plug (1 Pair - Black & Red) | 24K Gold-Plated",
+      metaDescription:
+        "Buy fdealz® 1 Pair (1 Black + 1 Red) Open Screw Type 24K Gold-Plated Banana Audio Connector Plugs for speaker wire and home theater setups.",
+    },
+  });
+
+  await prisma.productCategory.upsert({
+    where: {
+      productId_categoryId: {
+        productId: bananaPlugProduct.id,
+        categoryId: audioCablesCat.id,
+      },
+    },
+    update: { isPrimary: true },
+    create: {
+      productId: bananaPlugProduct.id,
+      categoryId: audioCablesCat.id,
+      isPrimary: true,
+      sortOrder: 1,
+    },
+  });
+
+  await prisma.productImage.deleteMany({
+    where: { productId: bananaPlugProduct.id },
+  });
+  await prisma.productImage.create({
+    data: {
+      productId: bananaPlugProduct.id,
+      url: "/images/products/fdealz-banana-plug-pair.svg",
+      altText: "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Open Screw Banana Audio Connector Plugs",
+      isPrimary: true,
+      sortOrder: 1,
+    },
+  });
+
+  await prisma.productSpecification.deleteMany({
+    where: { productId: bananaPlugProduct.id },
+  });
+  await prisma.productSpecification.createMany({
+    data: [
+      { productId: bananaPlugProduct.id, label: "Connector Type", value: "4mm Open Screw Banana Plug", groupName: "General", sortOrder: 1 },
+      { productId: bananaPlugProduct.id, label: "Plating", value: "24K Gold-Plated", groupName: "Construction", sortOrder: 2 },
+      { productId: bananaPlugProduct.id, label: "Pack Contents", value: "1 Pair / 2 Pieces (1 Black + 1 Red)", groupName: "General", sortOrder: 3 },
+      { productId: bananaPlugProduct.id, label: "Wire Gauge Compatibility", value: "12 to 18 AWG Speaker Wire", groupName: "Compatibility", sortOrder: 4 },
+      { productId: bananaPlugProduct.id, label: "Termination Method", value: "Solderless Dual Open-Screw Clamp", groupName: "Installation", sortOrder: 5 },
+      { productId: bananaPlugProduct.id, label: "Application", value: "Speaker Wire, Home Theater, AV Receivers & Amplifiers", groupName: "Compatibility", sortOrder: 6 },
+    ],
+  });
+
+  const bananaVariant = await prisma.productVariant.upsert({
+    where: { sku: "FDZ-BNP-1PR-BR-STD" },
+    update: {},
+    create: {
+      productId: bananaPlugProduct.id,
+      sku: "FDZ-BNP-1PR-BR-STD",
+      name: "1 Pair (1 Black + 1 Red)",
+      price: "299.00",
+      compareAtPrice: "599.00",
+      isDefault: true,
+      isActive: true,
+      options: { packSize: "1 Pair (2 Pieces)", colors: "1 Black + 1 Red", plating: "24K Gold" },
+    },
+  });
+
+  const existingBananaInv = await prisma.inventory.findUnique({
+    where: { variantId: bananaVariant.id },
+  });
+
+  if (!existingBananaInv) {
+    await prisma.$transaction(async (tx) => {
+      const inv = await tx.inventory.create({
+        data: {
+          variantId: bananaVariant.id,
+          quantityOnHand: 100,
+          quantityReserved: 0,
+          reorderLevel: 15,
+          warehouseLocation: "WH-A2",
+        },
+      });
+
+      await tx.inventoryMovement.create({
+        data: {
+          inventoryId: inv.id,
+          type: InventoryMovementType.RESTOCK,
+          quantityDelta: 100,
+          referenceType: "SEED",
+          notes: "Initial stock for fdealz Banana Audio Connector Plug (1 Pair)",
+        },
+      });
+    });
+  }
+
+  await prisma.productWarranty.upsert({
+    where: { productId: bananaPlugProduct.id },
+    update: {},
+    create: {
+      productId: bananaPlugProduct.id,
+      durationMonths: 12,
+      warrantyType: "Manufacturer Replacement Warranty",
+      coverageDetails: "Covers manufacturing defects and plating/terminal faults.",
+    },
+  });
 }
 
 async function seedCmsPages() {

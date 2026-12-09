@@ -37,10 +37,12 @@ function initBackend() {
     pushProc.on("exit", (code) => {
       if (code === 0) {
         try {
-          const { bootstrapAdminUser } = require(path.join(backendDir, "dist", "config", "bootstrapAdmin"));
-          bootstrapAdminUser().catch((err) =>
-            console.warn("[server] admin bootstrap failed:", err?.message || err)
+          const { bootstrapAdminUser, bootstrapInitialCatalog } = require(
+            path.join(backendDir, "dist", "config", "bootstrapAdmin")
           );
+          bootstrapAdminUser()
+            .then(() => bootstrapInitialCatalog())
+            .catch((err) => console.warn("[server] startup bootstrap failed:", err?.message || err));
         } catch {
           // ignore if not built
         }
