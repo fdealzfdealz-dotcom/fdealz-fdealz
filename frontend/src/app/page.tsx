@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
+import { AnimatedHeroShowcase } from "@/components/home/AnimatedHeroShowcase";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
@@ -112,13 +113,13 @@ export default function HomePage() {
                 />
               </div>
             ) : (
-              <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-                <div className="max-w-2xl">
+              <div className="grid items-center gap-8 lg:grid-cols-12">
+                <div className="max-w-2xl lg:col-span-5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-                    Industrial & Consumer Electronics
+                    Industrial &amp; Consumer Electronics
                   </p>
                   <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                    Precision Electrical Components & Audio Systems
+                    Precision Electrical Components &amp; Audio Systems
                   </h1>
                   <p className="mt-3 text-sm text-slate-600 md:text-base">
                     Browse certified cables, switchgear, power solutions, and
@@ -139,6 +140,9 @@ export default function HomePage() {
                       View All Products
                     </Link>
                   </div>
+                </div>
+                <div className="lg:col-span-7">
+                  <AnimatedHeroShowcase />
                 </div>
               </div>
             )}
