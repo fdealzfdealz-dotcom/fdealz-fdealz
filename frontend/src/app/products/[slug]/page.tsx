@@ -140,15 +140,48 @@ export default function ProductDetailPage() {
             <div className="grid gap-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-2">
               {/* Image Gallery */}
               <div className="space-y-3">
-                <div className="overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                <div className="relative overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
                   {product.images[activeImageIdx] ? (
-                    <img
-                      src={product.images[activeImageIdx].url}
-                      alt={
-                        product.images[activeImageIdx].altText ?? product.name
-                      }
-                      className="h-96 w-full object-contain p-4"
-                    />
+                    <>
+                      <img
+                        src={product.images[activeImageIdx].url}
+                        alt={
+                          product.images[activeImageIdx].altText ?? product.name
+                        }
+                        className="h-96 w-full object-contain p-4"
+                      />
+                      {product.images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label="Previous image"
+                            onClick={() =>
+                              setActiveImageIdx((prev) =>
+                                prev === 0 ? product.images.length - 1 : prev - 1
+                              )
+                            }
+                            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-sm font-bold text-slate-800 shadow-sm hover:bg-white"
+                          >
+                            ‹
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Next image"
+                            onClick={() =>
+                              setActiveImageIdx((prev) =>
+                                prev === product.images.length - 1 ? 0 : prev + 1
+                              )
+                            }
+                            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-sm font-bold text-slate-800 shadow-sm hover:bg-white"
+                          >
+                            ›
+                          </button>
+                          <span className="absolute bottom-3 right-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                            {activeImageIdx + 1} / {product.images.length}
+                          </span>
+                        </>
+                      )}
+                    </>
                   ) : (
                     <div className="flex h-96 items-center justify-center text-sm text-slate-400">
                       No Product Image
@@ -157,16 +190,16 @@ export default function ProductDetailPage() {
                 </div>
 
                 {product.images.length > 1 && (
-                  <div className="flex gap-2 overflow-x-auto">
+                  <div className="flex flex-wrap gap-2">
                     {product.images.map((img, idx) => (
                       <button
                         key={img.id}
                         type="button"
                         onClick={() => setActiveImageIdx(idx)}
-                        className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border p-1 ${
+                        className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 p-1 transition ${
                           idx === activeImageIdx
-                            ? "border-teal-700"
-                            : "border-slate-200"
+                            ? "border-teal-700 ring-2 ring-teal-200"
+                            : "border-slate-200 hover:border-teal-500"
                         }`}
                       >
                         <img
