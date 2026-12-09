@@ -84,12 +84,7 @@ export function SiteHeader() {
       </div>
 
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-      {/* Low-opacity electrical wire backdrop + animated power-supply pulse */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden bg-cover bg-center opacity-[0.12]"
-        style={{ backgroundImage: "url('/images/announcement-wire-bg.jpg')" }}
-      />
+      {/* Subtle low-opacity animated power-supply pulse */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.20]"
