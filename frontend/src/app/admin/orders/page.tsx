@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Container } from "@/components";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -90,16 +89,8 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
-      <Container className="max-w-6xl space-y-5">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <Link href="/admin" className="text-xs text-slate-500 hover:underline">
-            ← Back to Admin Portal
-          </Link>
-          <h1 className="mt-1 text-xl font-bold text-slate-900">
-            Order Management
-          </h1>
-        </div>
+    <AdminShell title="Order Management">
+      <div className="space-y-5">
 
         <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <input
@@ -179,7 +170,7 @@ export default function AdminOrdersPage() {
             ))
           )}
         </div>
-      </Container>
-    </main>
+      </div>
+    </AdminShell>
   );
 }

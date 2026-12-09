@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Container } from "@/components";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { CategoryFormModal } from "@/components/categories/CategoryFormModal";
 import { CategoryTreeRow } from "@/components/categories/CategoryTreeNode";
 import { ApiClientError, categoryService } from "@/services";
@@ -104,20 +103,14 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
-      <Container className="max-w-5xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <AdminShell title="Category Management">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
-            <Link
-              href="/admin"
-              className="text-xs font-medium text-slate-500 hover:underline"
-            >
-              ← Back to Admin Portal
-            </Link>
-            <h1 className="mt-1 text-xl font-bold text-slate-900">
-              Category Management
-            </h1>
-            <p className="text-sm text-slate-600">
+            <h2 className="text-base font-bold text-slate-900">
+              Category Hierarchy
+            </h2>
+            <p className="text-xs text-slate-600">
               Unlimited-depth hierarchy with drag-and-drop reordering and cycle protection.
             </p>
           </div>
@@ -183,7 +176,7 @@ export default function AdminCategoriesPage() {
             ))
           )}
         </div>
-      </Container>
+      </div>
 
       <CategoryFormModal
         isOpen={modalOpen}
@@ -193,6 +186,6 @@ export default function AdminCategoriesPage() {
         onClose={() => setModalOpen(false)}
         onSaved={loadTree}
       />
-    </main>
+    </AdminShell>
   );
 }

@@ -99,9 +99,9 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Collapsible Sidebar */}
+      {/* Sticky Collapsible Sidebar */}
       <aside
-        className={`flex flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-all duration-200 ${
+        className={`sticky top-0 flex h-screen flex-shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-all duration-200 ${
           collapsed ? "w-16" : "w-64"
         }`}
       >

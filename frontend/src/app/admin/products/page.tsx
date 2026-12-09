@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Container } from "@/components";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { DynamicCategoryAttributesForm } from "@/components/attributes/DynamicCategoryAttributesForm";
 import {
   ApiClientError,
@@ -164,16 +163,13 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6">
-      <Container className="max-w-6xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <AdminShell title="Product Management">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
-            <Link href="/admin" className="text-xs text-slate-500 hover:underline">
-              ← Back to Admin Portal
-            </Link>
-            <h1 className="mt-1 text-xl font-bold text-slate-900">
-              Product Management
-            </h1>
+            <h2 className="text-base font-bold text-slate-900">
+              Catalog Products
+            </h2>
           </div>
           <div className="flex gap-2">
             <button
@@ -465,7 +461,7 @@ export default function AdminProductsPage() {
             ))
           )}
         </div>
-      </Container>
-    </main>
+      </div>
+    </AdminShell>
   );
 }
