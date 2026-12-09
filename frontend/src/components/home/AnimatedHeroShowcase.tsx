@@ -20,7 +20,7 @@ const HERO_ITEMS: HeroItemSpec[] = [
     label: "MCB Panels & Copper Wires",
     src: "/images/hero/switchboard-wires.png",
     href: "/products?search=switch",
-    positionClass: "left-[29%] top-[10%] z-10 w-[33%] sm:w-[30%]",
+    positionClass: "left-[29%] top-[8%] z-10 w-[35%] sm:w-[32%]",
     assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "translate-x-0 -translate-y-14 rotate-3 scale-75 opacity-0",
     delayMs: 100,
@@ -30,7 +30,7 @@ const HERO_ITEMS: HeroItemSpec[] = [
     label: "Power Drills & Toolboxes",
     src: "/images/hero/drill-toolbox.png",
     href: "/products?search=drill",
-    positionClass: "left-[3%] top-[20%] z-20 w-[31%] sm:w-[29%]",
+    positionClass: "left-[3%] top-[18%] z-20 w-[33%] sm:w-[30%]",
     assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "-translate-x-16 -translate-y-10 -rotate-12 scale-75 opacity-0",
     delayMs: 220,
@@ -40,7 +40,7 @@ const HERO_ITEMS: HeroItemSpec[] = [
     label: "PVC Conduits & Brass Valves",
     src: "/images/hero/pipes-valves.png",
     href: "/products?search=pipe",
-    positionClass: "right-[16%] top-[18%] z-20 w-[32%] sm:w-[29%]",
+    positionClass: "right-[14%] top-[16%] z-20 w-[33%] sm:w-[30%]",
     assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "translate-x-16 -translate-y-10 rotate-12 scale-75 opacity-0",
     delayMs: 340,
@@ -50,7 +50,7 @@ const HERO_ITEMS: HeroItemSpec[] = [
     label: "Safety Gear & Hand Tools",
     src: "/images/hero/helmet-tools.png",
     href: "/products?search=tools",
-    positionClass: "bottom-[2%] left-[12%] z-30 w-[33%] sm:w-[30%]",
+    positionClass: "bottom-[2%] left-[12%] z-30 w-[34%] sm:w-[31%]",
     assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "-translate-x-16 translate-y-12 -rotate-12 scale-75 opacity-0",
     delayMs: 460,
@@ -60,7 +60,7 @@ const HERO_ITEMS: HeroItemSpec[] = [
     label: "Faucets & Fastener Kits",
     src: "/images/hero/faucet-hardware.png",
     href: "/products?search=hardware",
-    positionClass: "bottom-[2%] right-[3%] z-30 w-[33%] sm:w-[30%]",
+    positionClass: "bottom-[2%] right-[3%] z-30 w-[34%] sm:w-[31%]",
     assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "translate-x-16 translate-y-12 rotate-12 scale-75 opacity-0",
     delayMs: 580,
@@ -82,36 +82,24 @@ export function AnimatedHeroShowcase() {
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-md">
-      <div className="relative h-[320px] w-full overflow-hidden sm:h-[380px]">
-        {/* Photorealistic warehouse & workbench backdrop */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero/warehouse-bg.jpg"
-          alt="Hardware and electrical supply warehouse"
-          className="h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/20"
-        />
-
+    <div className="relative w-full">
+      <div className="relative h-[320px] w-full overflow-visible sm:h-[380px]">
         {/* Top status & reassemble control */}
-        <div className="absolute left-4 right-4 top-3 z-40 flex items-center justify-between gap-2">
-          <span className="rounded-full bg-slate-950/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur">
+        <div className="absolute left-2 right-2 top-0 z-40 flex items-center justify-between gap-2">
+          <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-700 shadow-sm">
             {activeLabel}
           </span>
           <button
             type="button"
             onClick={replayAssembly}
-            className="rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50"
+            className="rounded-full border border-blue-200 bg-white px-3 py-1 text-[11px] font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50"
           >
             ↻ Reassemble Parts
           </button>
         </div>
 
-        {/* Transparent cutout product parts assembling directly onto the workbench */}
-        <div className="absolute inset-0 mx-auto max-w-[640px]">
+        {/* Transparent cutout products assembling directly with no background image */}
+        <div className="relative mx-auto h-full max-w-[640px]">
           {HERO_ITEMS.map((item) => (
             <Link
               key={item.id}
@@ -126,15 +114,12 @@ export function AnimatedHeroShowcase() {
               <img
                 src={item.src}
                 alt={item.label}
-                className="aspect-square w-full object-contain drop-shadow-[0_14px_16px_rgba(0,0,0,0.45)]"
+                className="aspect-square w-full object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.18)]"
               />
             </Link>
           ))}
         </div>
       </div>
-
-      {/* Bottom accent bar */}
-      <div className="h-2.5 w-full bg-blue-900" />
     </div>
   );
 }
