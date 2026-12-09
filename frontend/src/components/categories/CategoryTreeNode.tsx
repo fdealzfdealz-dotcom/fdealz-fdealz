@@ -6,6 +6,7 @@ import type { CategoryTreeNode } from "@/types";
 interface CategoryTreeRowProps {
   node: CategoryTreeNode;
   siblings: CategoryTreeNode[];
+  depth?: number;
   searchTerm: string;
   statusFilter: "all" | "active" | "inactive";
   draggedId: string | null;
@@ -46,6 +47,7 @@ function matchesFilter(
 export function CategoryTreeRow({
   node,
   siblings,
+  depth = 0,
   searchTerm,
   statusFilter,
   draggedId,
@@ -64,6 +66,7 @@ export function CategoryTreeRow({
   }
 
   const hasChildren = node.children.length > 0;
+  const isMainCategory = depth === 0;
 
   function handleDragStart(e: DragEvent<HTMLDivElement>) {
     e.stopPropagation();
@@ -98,10 +101,12 @@ export function CategoryTreeRow({
         onDragOver={handleDragOver}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={handleDrop}
-        className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition ${
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-sm transition ${
           isDragOver
             ? "border-teal-600 bg-teal-50"
-            : "border-slate-200 bg-white hover:bg-slate-50"
+            : isMainCategory
+            ? "border-slate-200 border-l-4 border-l-teal-700 bg-white shadow-sm hover:bg-slate-50/70"
+            : "border-slate-200 bg-slate-50/70 hover:bg-slate-100/70"
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -140,8 +145,31 @@ export function CategoryTreeRow({
           )}
 
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-900">{node.name}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={
+                  isMainCategory
+                    ? "font-bold text-slate-950"
+                    : "font-medium text-slate-800"
+                }
+              >
+                {node.name}
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                  isMainCategory
+                    ? "border border-teal-200 bg-teal-50 text-teal-800"
+                    : "border border-slate-200 bg-white text-slate-600"
+                }`}
+              >
+                {isMainCategory ? "Main Category" : "Subcategory"}
+              </span>
+              {isMainCategory && (
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  {node.children.length}{" "}
+                  {node.children.length === 1 ? "Subcategory" : "Subcategories"}
+                </span>
+              )}
               <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
                 /{node.fullPath}
               </span>
@@ -191,12 +219,13 @@ export function CategoryTreeRow({
       </div>
 
       {expanded && hasChildren && (
-        <div className="ml-6 mt-1.5 space-y-1.5 border-l border-slate-200 pl-3">
+        <div className="ml-6 mt-1.5 space-y-1.5 border-l-2 border-teal-200 pl-3.5">
           {node.children.map((child) => (
             <CategoryTreeRow
               key={child.id}
               node={child}
               siblings={node.children}
+              depth={depth + 1}
               searchTerm={searchTerm}
               statusFilter={statusFilter}
               draggedId={draggedId}

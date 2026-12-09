@@ -108,19 +108,30 @@ export default function AdminCategoriesPage() {
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
             <h2 className="text-base font-bold text-slate-900">
-              Category Hierarchy
+              Main Categories &amp; Subcategories
             </h2>
             <p className="text-xs text-slate-600">
-              Unlimited-depth hierarchy with drag-and-drop reordering and cycle protection.
+              All main categories are highlighted on the left; drag to reorder or click + Child to add a subcategory.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={openCreateRoot}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            + Add Root Category
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-semibold text-teal-800">
+                Main Categories: {tree.length}
+              </span>
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-700">
+                Subcategories:{" "}
+                {tree.reduce((sum, node) => sum + node.children.length, 0)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={openCreateRoot}
+              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+            >
+              + Add Main Category
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
