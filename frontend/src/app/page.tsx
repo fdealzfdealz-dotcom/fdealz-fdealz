@@ -301,19 +301,24 @@ export default function HomePage() {
         {/* Main Categories */}
         <section>
           <Container className="max-w-7xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">
-                Main Categories
-              </h2>
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Browse By Category
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  Shop Electrical &amp; Audio Categories
+                </h2>
+              </div>
               <Link
                 href="/categories"
-                className="text-xs font-semibold text-teal-700 hover:underline"
+                className="rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
               >
-                View All →
+                View All Categories →
               </Link>
             </div>
             {categories.length === 0 ? (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {DEFAULT_CATEGORY_CARDS.map((card) => (
                   <Link
                     key={card.id}
@@ -346,7 +351,7 @@ export default function HomePage() {
                 ))}
               </div>
             ) : (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
@@ -383,17 +388,24 @@ export default function HomePage() {
 
         {/* Popular Subcategories */}
         {popularCategories.length > 0 && (
-          <section>
+          <section className="border-y border-slate-100 bg-slate-50/70 py-10">
             <Container className="max-w-7xl">
-              <h2 className="text-xl font-bold text-slate-900">
-                Popular Categories
-              </h2>
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Quick Access
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold text-slate-900">
+                    Popular Subcategories
+                  </h2>
+                </div>
+              </div>
               <div className="mt-5 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {popularCategories.map((cat) => (
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-medium text-slate-800 hover:border-teal-300 hover:bg-white"
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-center text-xs font-semibold text-slate-800 shadow-sm transition hover:border-teal-600 hover:text-teal-700"
                   >
                     {cat.name}
                   </Link>
@@ -403,52 +415,39 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* Featured Brands */}
+        {/* Featured Products / Best Sellers */}
         <section>
           <Container className="max-w-7xl">
-            <h2 className="text-xl font-bold text-slate-900">
-              Featured Brands
-            </h2>
-            {brands.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">
-                No brands published yet.
-              </p>
-            ) : (
-              <div className="mt-5 grid gap-4 grid-cols-2 sm:grid-cols-4 lg:grid-cols-8">
-                {brands.map((brand) => (
-                  <Link
-                    key={brand.id}
-                    href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                    className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm hover:border-teal-300"
-                  >
-                    <span className="text-sm font-semibold text-slate-900">
-                      {brand.name}
-                    </span>
-                  </Link>
-                ))}
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Top Picks
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  Featured Products
+                </h2>
               </div>
-            )}
-          </Container>
-        </section>
-
-        {/* Best Sellers */}
-        <section>
-          <Container className="max-w-7xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">Best Sellers</h2>
               <Link
                 href="/products?sort=featured"
-                className="text-xs font-semibold text-teal-700 hover:underline"
+                className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-teal-600 hover:text-teal-700"
               >
                 Shop All →
               </Link>
             </div>
             {bestSellers.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">
-                No featured products available yet.
-              </p>
+              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+                <p className="text-sm font-medium text-slate-700">
+                  Products published from the Admin Panel appear here automatically.
+                </p>
+                <Link
+                  href="/products"
+                  className="mt-3 inline-block rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                >
+                  Browse Full Catalog
+                </Link>
+              </div>
             ) : (
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {bestSellers.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -457,7 +456,7 @@ export default function HomePage() {
           </Container>
         </section>
 
-        {/* Promotional Banners */}
+        {/* Promotional Banners (Admin Marketing) */}
         {promoBanners.length > 0 && (
           <section>
             <Container className="max-w-7xl">
@@ -466,17 +465,20 @@ export default function HomePage() {
                   <Link
                     key={banner.id}
                     href={banner.linkUrl ?? "/products"}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-900 p-6 text-white shadow-sm"
+                    className="group flex items-center justify-between rounded-2xl bg-gradient-to-r from-slate-900 to-teal-900 p-6 text-white shadow-md transition hover:shadow-lg"
                   >
                     <div>
-                      <h3 className="text-lg font-bold">{banner.title}</h3>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                        Special Offer
+                      </span>
+                      <h3 className="mt-1 text-lg font-bold">{banner.title}</h3>
                       {banner.subtitle && (
-                        <p className="mt-1 text-xs text-slate-300">
+                        <p className="mt-1 text-xs text-slate-200">
                           {banner.subtitle}
                         </p>
                       )}
                     </div>
-                    <span className="text-xs font-semibold text-teal-500">
+                    <span className="rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:bg-teal-600">
                       Explore →
                     </span>
                   </Link>
@@ -487,39 +489,84 @@ export default function HomePage() {
         )}
 
         {/* New Arrivals */}
-        <section>
-          <Container className="max-w-7xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">New Arrivals</h2>
-              <Link
-                href="/products?sort=newest"
-                className="text-xs font-semibold text-teal-700 hover:underline"
-              >
-                View Newest →
-              </Link>
-            </div>
-            {newArrivals.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">
-                No new arrivals yet.
-              </p>
-            ) : (
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {newArrivals.length > 0 && (
+          <section className="border-t border-slate-100 bg-slate-50/50 py-12">
+            <Container className="max-w-7xl">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Just Added
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                    New Arrivals
+                  </h2>
+                </div>
+                <Link
+                  href="/products?sort=newest"
+                  className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-teal-600 hover:text-teal-700"
+                >
+                  View Newest →
+                </Link>
+              </div>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {newArrivals.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
-            )}
-          </Container>
-        </section>
+            </Container>
+          </section>
+        )}
+
+        {/* Featured Brands (Admin Brands) */}
+        {brands.length > 0 && (
+          <section>
+            <Container className="max-w-7xl">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Authorized Partners
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                    Featured Brands
+                  </h2>
+                </div>
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+                {brands.map((brand) => (
+                  <Link
+                    key={brand.id}
+                    href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                    className="group flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-200">
+                      {brand.name.slice(0, 2).toUpperCase()}
+                    </span>
+                    <span className="mt-2.5 text-sm font-semibold text-slate-900 group-hover:text-teal-700">
+                      {brand.name}
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-slate-500">
+                      Shop Brand →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </Container>
+          </section>
+        )}
 
         {/* Trending Products */}
         {trending.length > 0 && (
           <section>
             <Container className="max-w-7xl">
-              <h2 className="text-xl font-bold text-slate-900">
-                Trending Products
-              </h2>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Customer Favorites
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  Trending Products
+                </h2>
+              </div>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {trending.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -554,6 +601,58 @@ export default function HomePage() {
             </Container>
           </section>
         )}
+
+        {/* Storefront Value Propositions */}
+        <section className="border-t border-slate-200 bg-slate-50 py-12">
+          <Container className="max-w-7xl">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  GST Billing
+                </p>
+                <h3 className="mt-1 font-semibold text-slate-900">
+                  100% Tax Invoice Ready
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Instant GST-compliant invoice generation for personal and B2B electrical orders.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  Pan-India Shipping
+                </p>
+                <h3 className="mt-1 font-semibold text-slate-900">
+                  Live PIN Serviceability
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Tracked courier dispatch via Shiprocket with real-time AWB status updates.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  Secure Checkout
+                </p>
+                <h3 className="mt-1 font-semibold text-slate-900">
+                  UPI, Cards &amp; Netbanking
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Protected Razorpay payment verification with server-side stock reservation.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  Warranty &amp; Returns
+                </p>
+                <h3 className="mt-1 font-semibold text-slate-900">
+                  Hassle-Free Support
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Manufacturer warranty coverage and transparent return tracking from your account.
+                </p>
+              </div>
+            </div>
+          </Container>
+        </section>
       </main>
 
       <SiteFooter />
