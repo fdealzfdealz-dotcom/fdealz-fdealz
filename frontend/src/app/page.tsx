@@ -17,6 +17,57 @@ import {
 import { useStorefront } from "@/store";
 import type { Brand, CategoryTreeNode, ProductDetail } from "@/types";
 
+const DEFAULT_CATEGORY_CARDS = [
+  {
+    id: "cables",
+    name: "Wires & Cables",
+    description: "PVC-insulated copper coils, house wiring, and heavy-duty power cables.",
+    image: "/images/hero/cables-coils.png",
+    href: "/products?search=cable",
+    tag: "Cables",
+  },
+  {
+    id: "mcb",
+    name: "MCBs & Circuit Breakers",
+    description: "DIN-rail MCBs, isolators, RCCBs, and distribution protection units.",
+    image: "/images/hero/mcb-breakers.png",
+    href: "/products?search=mcb",
+    tag: "Switchgear",
+  },
+  {
+    id: "lighting",
+    name: "LED Bulbs & Tube Lights",
+    description: "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
+    image: "/images/hero/led-lighting.png",
+    href: "/products?search=led",
+    tag: "Lighting",
+  },
+  {
+    id: "switches",
+    name: "Switches, Sockets & Plugs",
+    description: "Modular switches, universal power sockets, and 3-pin plugs.",
+    image: "/images/hero/switches-sockets.png",
+    href: "/products?search=socket",
+    tag: "Modular",
+  },
+  {
+    id: "extension",
+    name: "Extension Boards",
+    description: "Multi-way surge-protected power strips with individual switch indicators.",
+    image: "/images/hero/extension-board.png",
+    href: "/products?search=extension",
+    tag: "Power Strips",
+  },
+  {
+    id: "tools",
+    name: "Electrical Tools & Testers",
+    description: "VDE insulated pliers, voltage testers, and electrician screwdrivers.",
+    image: "/images/hero/electrical-tools.png",
+    href: "/products?search=tools",
+    tag: "Tools",
+  },
+];
+
 function flattenPopularCategories(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
   const result: CategoryTreeNode[] = [];
   for (const node of nodes) {
@@ -164,26 +215,71 @@ export default function HomePage() {
               </Link>
             </div>
             {categories.length === 0 ? (
-              <p className="mt-4 text-sm text-slate-500">
-                No categories published yet.
-              </p>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {DEFAULT_CATEGORY_CARDS.map((card) => (
+                  <Link
+                    key={card.id}
+                    href={card.href}
+                    className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
+                  >
+                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={card.image}
+                        alt={card.name}
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-block rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-teal-800">
+                        {card.tag}
+                      </span>
+                      <h3 className="mt-1 font-semibold text-slate-900 group-hover:text-teal-700">
+                        {card.name}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                        {card.description}
+                      </p>
+                      <p className="mt-2 text-xs font-semibold text-teal-700">
+                        Explore →
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             ) : (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {categories.map((cat) => (
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
-                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-300"
+                    className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
-                    <h3 className="font-semibold text-slate-900">{cat.name}</h3>
-                    {cat.description && (
-                      <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                        {cat.description}
+                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2 text-lg font-bold text-teal-700">
+                      {cat.imageUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={cat.imageUrl}
+                          alt={cat.name}
+                          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                        />
+                      ) : (
+                        cat.name.slice(0, 2).toUpperCase()
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-slate-900 group-hover:text-teal-700">
+                        {cat.name}
+                      </h3>
+                      {cat.description && (
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                          {cat.description}
+                        </p>
+                      )}
+                      <p className="mt-2 text-xs font-semibold text-teal-700">
+                        {cat.children.length} subcategories →
                       </p>
-                    )}
-                    <p className="mt-3 text-xs font-medium text-teal-700">
-                      {cat.children.length} subcategories →
-                    </p>
+                    </div>
                   </Link>
                 ))}
               </div>
