@@ -111,10 +111,12 @@ export function SiteHeader() {
             </div>
           </form>
 
-          <div className="order-2 flex items-center gap-2 text-xs font-medium text-slate-700 sm:gap-3 md:order-3">
+          <div className="order-2 flex items-center gap-1.5 text-slate-700 sm:gap-2 md:order-3">
             <Link
               href={isAuthenticated ? "/dashboard" : "/login"}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:bg-slate-100 hover:text-teal-700"
+              aria-label={isAuthenticated ? "Account" : "Sign In"}
+              title={isAuthenticated ? "Account" : "Sign In"}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -130,14 +132,13 @@ export function SiteHeader() {
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
-              <span className="hidden sm:inline">
-                {isAuthenticated ? "Account" : "Sign In"}
-              </span>
             </Link>
 
             <Link
               href="/wishlist"
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:bg-slate-100 hover:text-teal-700"
+              aria-label={`Wishlist (${wishlistCount})`}
+              title="Wishlist"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -152,9 +153,8 @@ export function SiteHeader() {
               >
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
               </svg>
-              <span className="hidden sm:inline">Wishlist</span>
               {wishlistCount > 0 && (
-                <span className="rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-800">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">
                   {wishlistCount}
                 </span>
               )}
@@ -163,15 +163,37 @@ export function SiteHeader() {
             {compareIds.length > 0 && (
               <Link
                 href="/compare"
-                className="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 hover:text-teal-700"
+                aria-label={`Compare (${compareIds.length})`}
+                title={`Compare (${compareIds.length})`}
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
               >
-                Compare ({compareIds.length})
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M16 3h5v5" />
+                  <path d="M8 21H3v-5" />
+                  <path d="M21 3l-7 7" />
+                  <path d="M3 21l7-7" />
+                </svg>
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">
+                  {compareIds.length}
+                </span>
               </Link>
             )}
 
             <Link
               href="/cart"
-              className="flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2 font-semibold text-white transition hover:bg-slate-800"
+              aria-label={`Cart (${cartCount})`}
+              title="Cart"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white transition hover:bg-teal-800"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -188,8 +210,7 @@ export function SiteHeader() {
                 <circle cx="20" cy="21" r="1" />
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
               </svg>
-              <span>Cart</span>
-              <span className="rounded-full bg-teal-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-600 px-1 text-[10px] font-bold text-white">
                 {cartCount}
               </span>
             </Link>
