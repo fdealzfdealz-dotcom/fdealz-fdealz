@@ -96,19 +96,33 @@ export async function bootstrapAdminUser(): Promise<void> {
  * Ensures core categories, fdealz brand, and initial products exist if the catalog is empty.
  */
 export async function bootstrapInitialCatalog(): Promise<void> {
+  const galleryImages = [
+    { url: "/images/products/banana-plug/1.jpg", altText: "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Banana Audio Connector Plugs", isPrimary: true, sortOrder: 1 },
+    { url: "/images/products/banana-plug/2.jpg", altText: "Color coded black and red rings for polarity identification on AVR terminals", isPrimary: false, sortOrder: 2 },
+    { url: "/images/products/banana-plug/3.jpg", altText: "Brass body construction and 24K gold-plated corrosion resistant connectors", isPrimary: false, sortOrder: 3 },
+    { url: "/images/products/banana-plug/4.png", altText: "Open screw disassembled plug with red polarity ring", isPrimary: false, sortOrder: 4 },
+    { url: "/images/products/banana-plug/5.png", altText: "Product dimensions 38mm length by 9mm width", isPrimary: false, sortOrder: 5 },
+    { url: "/images/products/banana-plug/6.jpg", altText: "Open screw disassembled plug with black polarity ring", isPrimary: false, sortOrder: 6 },
+    { url: "/images/products/banana-plug/7.jpg", altText: "Dual angled pair close-up of knurled gold-plated banana plugs", isPrimary: false, sortOrder: 7 },
+    { url: "/images/products/banana-plug/8.png", altText: "Single gold-plated banana plug studio view", isPrimary: false, sortOrder: 8 },
+    { url: "/images/products/banana-plug/9.png", altText: "Internal threaded open-screw chamber view", isPrimary: false, sortOrder: 9 },
+  ];
+
   const existingProduct = await prisma.product.findUnique({
     where: { slug: "fdealz-banana-audio-connector-plug-1-pair-black-red" },
   });
   if (existingProduct) {
-    await prisma.productImage.updateMany({
-      where: {
-        productId: existingProduct.id,
-        url: "/images/products/fdealz-banana-plug-pair.svg",
-      },
-      data: {
-        url: "/images/products/fdealz-banana-plug-pair.png",
-      },
+    const imgCount = await prisma.productImage.count({
+      where: { productId: existingProduct.id },
     });
+    if (imgCount < 9) {
+      await prisma.productImage.deleteMany({
+        where: { productId: existingProduct.id },
+      });
+      await prisma.productImage.createMany({
+        data: galleryImages.map((img) => ({ ...img, productId: existingProduct.id })),
+      });
+    }
     return;
   }
 
@@ -177,23 +191,18 @@ export async function bootstrapInitialCatalog(): Promise<void> {
         ],
       },
       images: {
-        create: [
-          {
-            url: "/images/products/fdealz-banana-plug-pair.png",
-            altText: "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Open Screw Banana Audio Connector Plugs",
-            isPrimary: true,
-            sortOrder: 1,
-          },
-        ],
+        create: galleryImages,
       },
       specifications: {
         create: [
           { label: "Connector Type", value: "4mm Open Screw Banana Plug", groupName: "General", sortOrder: 1 },
-          { label: "Plating", value: "24K Gold-Plated", groupName: "Construction", sortOrder: 2 },
-          { label: "Pack Contents", value: "1 Pair / 2 Pieces (1 Black + 1 Red)", groupName: "General", sortOrder: 3 },
-          { label: "Wire Gauge Compatibility", value: "12 to 18 AWG Speaker Wire", groupName: "Compatibility", sortOrder: 4 },
-          { label: "Termination Method", value: "Solderless Dual Open-Screw Clamp", groupName: "Installation", sortOrder: 5 },
-          { label: "Application", value: "Speaker Wire, Home Theater, AV Receivers & Amplifiers", groupName: "Compatibility", sortOrder: 6 },
+          { label: "Body Material", value: "Brass Body Construction (Corrosion Resistant)", groupName: "Construction", sortOrder: 2 },
+          { label: "Plating", value: "24K Gold-Plated Connectors", groupName: "Construction", sortOrder: 3 },
+          { label: "Dimensions", value: "38mm (1.50\") × 9mm (0.35\")", groupName: "Dimensions", sortOrder: 4 },
+          { label: "Pack Contents", value: "1 Pair / 2 Pieces (1 Black + 1 Red)", groupName: "General", sortOrder: 5 },
+          { label: "Wire Gauge Compatibility", value: "12 to 18 AWG Speaker Wire", groupName: "Compatibility", sortOrder: 6 },
+          { label: "Termination Method", value: "Solderless Dual Open-Screw Clamp", groupName: "Installation", sortOrder: 7 },
+          { label: "Application", value: "Speaker Wire, Home Theater, AV Receivers & Amplifiers", groupName: "Compatibility", sortOrder: 8 },
         ],
       },
       variants: {
