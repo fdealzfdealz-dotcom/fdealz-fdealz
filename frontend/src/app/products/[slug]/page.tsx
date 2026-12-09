@@ -259,24 +259,50 @@ export default function ProductDetailPage() {
 
                 {product.variants.length > 0 && (
                   <div className="space-y-2 pt-1">
-                    <p className="text-xs font-semibold uppercase text-slate-500">
-                      Configuration
+                    <p className="text-xs text-slate-600">
+                      Style Name:{" "}
+                      <strong className="text-slate-900">
+                        {activeVariant?.name}
+                      </strong>
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                      {product.variants.map((variant) => (
-                        <button
-                          key={variant.id}
-                          type="button"
-                          onClick={() => setSelectedVariantId(variant.id)}
-                          className={`rounded-md border px-3 py-1.5 text-xs font-medium ${
-                            variant.id === activeVariant?.id
-                              ? "border-slate-900 bg-slate-900 text-white"
-                              : "border-slate-300 text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          {variant.name}
-                        </button>
-                      ))}
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {product.variants.map((variant) => {
+                        const isSelected = variant.id === activeVariant?.id;
+                        const vPrice = Number(variant.price);
+                        const vMrp = Number(variant.compareAtPrice ?? 0);
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() => setSelectedVariantId(variant.id)}
+                            className={`overflow-hidden rounded-lg border text-left transition ${
+                              isSelected
+                                ? "border-teal-700 ring-2 ring-teal-200"
+                                : "border-slate-300 hover:border-teal-500"
+                            }`}
+                          >
+                            <div
+                              className={`border-b px-2.5 py-1.5 text-xs font-semibold ${
+                                isSelected
+                                  ? "border-teal-200 bg-teal-50 text-teal-900"
+                                  : "border-slate-200 bg-slate-50 text-slate-800"
+                              }`}
+                            >
+                              {variant.name}
+                            </div>
+                            <div className="bg-white px-2.5 py-1.5">
+                              <p className="text-xs font-bold text-slate-900">
+                                ₹{vPrice.toFixed(2)}
+                              </p>
+                              {vMrp > vPrice && (
+                                <p className="text-[11px] text-slate-400 line-through">
+                                  ₹{vMrp.toFixed(2)}
+                                </p>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

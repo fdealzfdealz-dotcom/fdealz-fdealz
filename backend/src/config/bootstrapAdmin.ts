@@ -172,6 +172,65 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     },
   });
 
+  const bananaPackVariants = [
+    {
+      sku: "FDZ-BNP-1PR-BR-STD",
+      name: "1 Pair / 2 Pieces [ 1 Black + 1 Red ]",
+      price: "285.00",
+      compareAtPrice: "599.00",
+      isDefault: true,
+      options: { packSize: "1 Pair (2 Pieces)", colors: "1 Black + 1 Red", plating: "24K Gold" },
+    },
+    {
+      sku: "FDZ-BNP-2PR-BR",
+      name: "2 Pair / 4 Pieces [ 2 Black + 2 Red ]",
+      price: "465.00",
+      compareAtPrice: "999.00",
+      isDefault: false,
+      options: { packSize: "2 Pair (4 Pieces)", colors: "2 Black + 2 Red", plating: "24K Gold" },
+    },
+    {
+      sku: "FDZ-BNP-4PR-BR",
+      name: "4 Pair / 8 Pieces [ 4 Black + 4 Red ]",
+      price: "849.00",
+      compareAtPrice: "1699.00",
+      isDefault: false,
+      options: { packSize: "4 Pair (8 Pieces)", colors: "4 Black + 4 Red", plating: "24K Gold" },
+    },
+    {
+      sku: "FDZ-BNP-6PR-BR",
+      name: "6 Pair / 12 Pieces [ 6 Black + 6 Red ]",
+      price: "1199.00",
+      compareAtPrice: "2299.00",
+      isDefault: false,
+      options: { packSize: "6 Pair (12 Pieces)", colors: "6 Black + 6 Red", plating: "24K Gold" },
+    },
+    {
+      sku: "FDZ-BNP-12PR-BR",
+      name: "12 Pair / 24 Pieces [ 12 Black + 12 Red ]",
+      price: "2222.00",
+      compareAtPrice: "3900.00",
+      isDefault: false,
+      options: { packSize: "12 Pair (24 Pieces)", colors: "12 Black + 12 Red", plating: "24K Gold" },
+    },
+    {
+      sku: "FDZ-BNP-16PR-BR",
+      name: "16 Pair / 32 Pieces [ 16 Black + 16 Red ]",
+      price: "2799.00",
+      compareAtPrice: "4599.00",
+      isDefault: false,
+      options: { packSize: "16 Pair (32 Pieces)", colors: "16 Black + 16 Red", plating: "24K Gold" },
+    },
+    {
+      sku: "FDZ-BNP-24PR-BR",
+      name: "24 Pair / 48 Pieces [ 24 Black + 24 Red ]",
+      price: "3999.00",
+      compareAtPrice: "6899.00",
+      isDefault: false,
+      options: { packSize: "24 Pair (48 Pieces)", colors: "24 Black + 24 Red", plating: "24K Gold" },
+    },
+  ];
+
   const existingProduct = await prisma.product.findUnique({
     where: { slug: "fdealz-banana-audio-connector-plug-1-pair-black-red" },
   });
@@ -184,10 +243,41 @@ export async function bootstrapInitialCatalog(): Promise<void> {
         discountPercent: "52.00",
       },
     });
-    await prisma.productVariant.updateMany({
-      where: { productId: existingProduct.id, sku: "FDZ-BNP-1PR-BR-STD" },
-      data: { price: "285.00", compareAtPrice: "599.00" },
-    });
+    for (const v of bananaPackVariants) {
+      const upsertedVariant = await prisma.productVariant.upsert({
+        where: { sku: v.sku },
+        update: {
+          name: v.name,
+          price: v.price,
+          compareAtPrice: v.compareAtPrice,
+          isDefault: v.isDefault,
+          isActive: true,
+          options: v.options,
+        },
+        create: {
+          productId: existingProduct.id,
+          sku: v.sku,
+          name: v.name,
+          price: v.price,
+          compareAtPrice: v.compareAtPrice,
+          isDefault: v.isDefault,
+          isActive: true,
+          options: v.options,
+        },
+      });
+      const inv = await prisma.inventory.findUnique({ where: { variantId: upsertedVariant.id } });
+      if (!inv) {
+        await prisma.inventory.create({
+          data: {
+            variantId: upsertedVariant.id,
+            quantityOnHand: 100,
+            quantityReserved: 0,
+            reorderLevel: 15,
+            warehouseLocation: "WH-A2",
+          },
+        });
+      }
+    }
     await prisma.productCategory.upsert({
       where: {
         productId_categoryId: {
@@ -298,25 +388,23 @@ export async function bootstrapInitialCatalog(): Promise<void> {
         ],
       },
       variants: {
-        create: [
-          {
-            sku: "FDZ-BNP-1PR-BR-STD",
-            name: "1 Pair (1 Black + 1 Red)",
-            price: "285.00",
-            compareAtPrice: "599.00",
-            isDefault: true,
-            isActive: true,
-            options: { packSize: "1 Pair (2 Pieces)", colors: "1 Black + 1 Red", plating: "24K Gold" },
-            inventory: {
-              create: {
-                quantityOnHand: 100,
-                quantityReserved: 0,
-                reorderLevel: 15,
-                warehouseLocation: "WH-A2",
-              },
+        create: bananaPackVariants.map((v) => ({
+          sku: v.sku,
+          name: v.name,
+          price: v.price,
+          compareAtPrice: v.compareAtPrice,
+          isDefault: v.isDefault,
+          isActive: true,
+          options: v.options,
+          inventory: {
+            create: {
+              quantityOnHand: 100,
+              quantityReserved: 0,
+              reorderLevel: 15,
+              warehouseLocation: "WH-A2",
             },
           },
-        ],
+        })),
       },
       warranty: {
         create: {
