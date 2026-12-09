@@ -68,7 +68,14 @@ const DEFAULT_CATEGORY_CARDS = [
   },
 ];
 
-function getCategoryImage(cat: { slug: string; name: string }): string {
+function getCategoryImage(cat: {
+  slug: string;
+  name: string;
+  imageUrl?: string | null;
+}): string {
+  if (cat.imageUrl) {
+    return cat.imageUrl;
+  }
   const key = `${cat.slug} ${cat.name}`.toLowerCase();
   if (key.includes("connector") || key.includes("audio") || key.includes("speaker")) {
     return "/images/products/banana-plug/1.jpg";
@@ -407,9 +414,19 @@ export default function HomePage() {
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-center text-xs font-semibold text-slate-800 shadow-sm transition hover:border-teal-600 hover:text-teal-700"
+                    className="group flex flex-col items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
-                    {cat.name}
+                    <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-teal-50/70 p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getCategoryImage(cat)}
+                        alt={cat.name}
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                      />
+                    </div>
+                    <span className="line-clamp-2 text-xs font-semibold text-slate-800 group-hover:text-teal-700">
+                      {cat.name}
+                    </span>
                   </Link>
                 ))}
               </div>
