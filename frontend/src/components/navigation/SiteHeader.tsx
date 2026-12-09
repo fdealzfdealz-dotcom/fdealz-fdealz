@@ -12,6 +12,16 @@ import { env } from "@/utils";
 import { DesktopMegaMenu } from "./DesktopMegaMenu";
 import { MobileCategoryNav } from "./MobileCategoryNav";
 
+const QUICK_NAV_LINKS = [
+  { label: "All Products", href: "/products" },
+  { label: "Categories", href: "/categories" },
+  { label: "Audio Connectors", href: "/products?search=banana" },
+  { label: "Cables & Wires", href: "/products?search=cable" },
+  { label: "Switchgear & MCB", href: "/products?search=mcb" },
+  { label: "LED Lighting", href: "/products?search=led" },
+  { label: "Tools & Testers", href: "/products?search=tools" },
+];
+
 export function SiteHeader() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
@@ -41,98 +51,205 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+      {/* Top utility bar */}
+      <div className="bg-slate-900 text-[11px] text-slate-300">
+        <Container className="flex max-w-7xl items-center justify-between py-1.5">
+          <p className="truncate">
+            Pan-India Delivery · Genuine Electrical &amp; Audio Components · GST Invoice Included
+          </p>
+          <div className="hidden items-center gap-4 sm:flex">
+            <Link href="/pages/about" className="hover:text-white">
+              About
+            </Link>
+            <Link href="/pages/shipping-policy" className="hover:text-white">
+              Shipping
+            </Link>
+            <Link href="/pages/contact" className="hover:text-white">
+              Support
+            </Link>
+          </div>
+        </Container>
+      </div>
+
+      {/* Main header row */}
       <Container className="max-w-7xl py-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <MobileCategoryNav tree={tree} />
             <Link
               href="/"
-              className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900"
+              className="flex items-center gap-2 transition hover:opacity-90"
               aria-label={env.appName}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/fdealz-logo.png"
                 alt={env.appName}
-                className="h-9 w-auto object-contain"
+                className="h-9 w-auto object-contain sm:h-10"
               />
             </Link>
-            <MobileCategoryNav tree={tree} />
           </div>
 
           <form
             onSubmit={handleSearch}
-            className="order-3 flex w-full max-w-md flex-1 md:order-2"
+            className="order-3 flex w-full max-w-xl flex-1 md:order-2"
           >
-            <input
-              type="search"
-              placeholder="Search cables, speakers, switchgear, SKU..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-l-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="rounded-r-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              Search
-            </button>
+            <div className="flex w-full overflow-hidden rounded-full border border-slate-300 bg-slate-50 transition focus-within:border-teal-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-100">
+              <input
+                type="search"
+                placeholder="Search cables, banana plugs, switchgear, SKU..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="bg-teal-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-teal-800"
+              >
+                Search
+              </button>
+            </div>
           </form>
 
-          <div className="order-2 flex items-center gap-4 text-xs font-medium text-slate-700 md:order-3">
+          <div className="order-2 flex items-center gap-2 text-xs font-medium text-slate-700 sm:gap-3 md:order-3">
             <Link
               href={isAuthenticated ? "/dashboard" : "/login"}
-              className="hover:text-teal-700"
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:bg-slate-100 hover:text-teal-700"
             >
-              {isAuthenticated ? "Account" : "Sign In"}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span className="hidden sm:inline">
+                {isAuthenticated ? "Account" : "Sign In"}
+              </span>
             </Link>
-            <Link href="/wishlist" className="hover:text-teal-700">
-              Wishlist ({wishlistCount})
+
+            <Link
+              href="/wishlist"
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition hover:bg-slate-100 hover:text-teal-700"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+              <span className="hidden sm:inline">Wishlist</span>
+              {wishlistCount > 0 && (
+                <span className="rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-800">
+                  {wishlistCount}
+                </span>
+              )}
             </Link>
+
             {compareIds.length > 0 && (
-              <Link href="/compare" className="hover:text-teal-700">
+              <Link
+                href="/compare"
+                className="rounded-lg px-2.5 py-2 transition hover:bg-slate-100 hover:text-teal-700"
+              >
                 Compare ({compareIds.length})
               </Link>
             )}
+
             <Link
               href="/cart"
-              className="rounded-md bg-teal-700 px-3 py-1.5 text-white hover:bg-teal-800"
+              className="flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2 font-semibold text-white transition hover:bg-slate-800"
             >
-              Cart ({cartCount})
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+              </svg>
+              <span>Cart</span>
+              <span className="rounded-full bg-teal-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {cartCount}
+              </span>
             </Link>
           </div>
         </div>
 
-        <div className="mt-2 hidden items-center justify-between border-t border-slate-100 pt-2 md:flex">
-          <DesktopMegaMenu tree={tree} />
+        {/* Navigation row */}
+        <div className="mt-2.5 hidden items-center justify-between border-t border-slate-100 pt-2 md:flex">
+          {tree.length > 0 ? (
+            <DesktopMegaMenu tree={tree} />
+          ) : (
+            <nav aria-label="Store Navigation" className="flex items-center gap-5">
+              {QUICK_NAV_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
-          <div
-            className="relative"
-            onMouseEnter={() => setBrandsOpen(true)}
-            onMouseLeave={() => setBrandsOpen(false)}
-          >
-            <button
-              type="button"
-              className="py-1.5 text-sm font-medium text-slate-700 hover:text-slate-950"
+          <div className="flex items-center gap-5">
+            <div
+              className="relative"
+              onMouseEnter={() => setBrandsOpen(true)}
+              onMouseLeave={() => setBrandsOpen(false)}
             >
-              Brands ▾
-            </button>
-            {brandsOpen && brands.length > 0 && (
-              <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-                <ul className="space-y-1 text-sm">
-                  {brands.map((brand) => (
-                    <li key={brand.id}>
-                      <Link
-                        href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                        className="block rounded px-2 py-1 text-slate-700 hover:bg-slate-50 hover:text-teal-700"
-                      >
-                        {brand.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+              <button
+                type="button"
+                className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+              >
+                Brands ▾
+              </button>
+              {brandsOpen && brands.length > 0 && (
+                <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                  <ul className="space-y-1 text-sm">
+                    {brands.map((brand) => (
+                      <li key={brand.id}>
+                        <Link
+                          href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                          className="block rounded px-2 py-1 text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                        >
+                          {brand.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            <Link
+              href="/products?sort=featured"
+              className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+            >
+              Featured Deals
+            </Link>
           </div>
         </div>
       </Container>
