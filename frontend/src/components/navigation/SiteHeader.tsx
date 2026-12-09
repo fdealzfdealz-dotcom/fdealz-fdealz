@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Container } from "@/components/Container";
 import { useAuth } from "@/hooks";
 import { brandService, categoryService } from "@/services";
@@ -30,6 +30,14 @@ export function SiteHeader() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [brandsOpen, setBrandsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     categoryService
@@ -107,44 +115,98 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          {/* Compact Search Bar */}
-          <form
-            onSubmit={handleSearch}
-            className="order-3 w-full lg:order-none lg:max-w-xs lg:flex-1"
-          >
-            <div className="flex w-full items-center overflow-hidden rounded-full border border-slate-300 bg-slate-50 px-3 transition focus-within:border-teal-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-100">
-              <input
-                type="search"
-                placeholder="Search products, SKU..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
-              />
+          {/* Expandable Inline Search Bar (opens within navbar space when icon clicked) */}
+          {searchOpen && (
+            <form
+              onSubmit={handleSearch}
+              className="order-3 w-full lg:order-none lg:w-60 xl:w-72"
+            >
+              <div className="flex w-full items-center overflow-hidden rounded-full border border-teal-700 bg-white px-2.5 ring-2 ring-teal-100 transition">
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder="Search products, SKU..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setSearchOpen(false);
+                    }
+                  }}
+                  className="w-full bg-transparent py-1.5 pl-1 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Submit search"
+                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-teal-700 transition hover:bg-teal-50"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Close search"
+                  title="Close search"
+                  className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Icon-only Actions */}
+          <div className="order-2 flex items-center gap-1.5 text-slate-700 sm:gap-2 lg:order-none">
+            {!searchOpen && (
               <button
-                type="submit"
-                aria-label="Search"
-                className="ml-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-teal-700 transition hover:bg-teal-50"
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Open search"
+                title="Search"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth="1.9"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="h-3.5 w-3.5"
+                  className="h-[18px] w-[18px]"
                   aria-hidden="true"
                 >
                   <circle cx="11" cy="11" r="8" />
                   <path d="m21 21-4.3-4.3" />
                 </svg>
               </button>
-            </div>
-          </form>
-
-          {/* Icon-only Actions */}
-          <div className="order-2 flex items-center gap-1.5 text-slate-700 sm:gap-2 lg:order-none">
+            )}
             <Link
               href={isAuthenticated ? "/dashboard" : "/login"}
               aria-label={isAuthenticated ? "Account" : "Sign In"}
