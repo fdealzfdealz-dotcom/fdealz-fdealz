@@ -162,7 +162,17 @@ export function AnimatedHeroShowcase() {
               <img
                 src={item.src}
                 alt={item.label}
-                className="aspect-square w-full object-contain drop-shadow-[0_16px_20px_rgba(15,23,42,0.22)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-110"
+                style={
+                  assembled
+                    ? {
+                        animationDuration: `${4.2 + (ITEMS_3D.indexOf(item) % 3) * 0.7}s`,
+                        animationDelay: `${ITEMS_3D.indexOf(item) * 0.35}s`,
+                      }
+                    : undefined
+                }
+                className={`aspect-square w-full object-contain drop-shadow-[0_16px_20px_rgba(15,23,42,0.22)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-110 ${
+                  assembled ? "animate-float-3d" : ""
+                }`}
               />
             </Link>
           ))}
