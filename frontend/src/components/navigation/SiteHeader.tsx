@@ -58,8 +58,8 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-      {/* Top utility bar */}
+    <>
+      {/* Top announcement bar (scrolls with page, not sticky) */}
       <div className="bg-slate-900 text-[11px] text-slate-300">
         <Container className="flex max-w-7xl items-center justify-between py-1.5">
           <p className="truncate">
@@ -78,6 +78,8 @@ export function SiteHeader() {
           </div>
         </Container>
       </div>
+
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
 
       {/* Main single-line navbar */}
       <Container className="max-w-7xl py-2.5">
@@ -357,6 +359,7 @@ export function SiteHeader() {
           </div>
         )}
       </Container>
-    </header>
+      </header>
+    </>
   );
 }
