@@ -135,8 +135,13 @@ export default function HomePage() {
 
       <main className="space-y-14 pb-16">
         {/* Hero Banner */}
-        <section className="border-b border-slate-100 bg-slate-50">
-          <Container className="max-w-7xl py-12 md:py-16">
+        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-slate-50 via-teal-50/40 to-slate-100">
+          {/* Subtle futuristic radial glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-teal-200/25 blur-3xl"
+          />
+          <Container className="relative max-w-7xl py-10 md:py-14">
             {activeHero ? (
               <div className="grid items-center gap-8 md:grid-cols-2">
                 <div>
@@ -165,14 +170,31 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="grid items-center gap-8 lg:grid-cols-12">
-                <div className="max-w-2xl lg:col-span-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                    Industrial &amp; Consumer Electronics
-                  </p>
-                  <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-                    Precision Electrical Components &amp; Audio Systems
+                <div className="max-w-2xl lg:col-span-6">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-teal-700"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <span>Industrial &amp; Consumer Electronics</span>
+                  </div>
+
+                  <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+                    Precision Electrical{" "}
+                    <span className="text-teal-700">Components</span> &amp; Audio
+                    Systems
                   </h1>
-                  <p className="mt-3 text-sm text-slate-600 md:text-base">
+                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 md:text-base">
                     Browse certified cables, switchgear, power solutions, and
                     pro-grade audio equipment sourced directly from our live
                     catalog.
@@ -180,20 +202,91 @@ export default function HomePage() {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Link
                       href="/categories"
-                      className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                      className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
                     >
-                      Browse Categories
+                      <span>Browse Categories</span>
+                      <span aria-hidden="true">→</span>
                     </Link>
                     <Link
                       href="/products"
-                      className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                      className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
                     >
                       View All Products
                     </Link>
                   </div>
+
+                  {/* 4 Trust Badges */}
+                  <div className="mt-8 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-5 sm:grid-cols-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm ring-1 ring-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">100% Certified</p>
+                        <p className="text-[11px] text-slate-500">Quality Assured</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm ring-1 ring-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                          <circle cx="12" cy="8" r="6" />
+                          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                        </svg>
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">Wide Range</p>
+                        <p className="text-[11px] text-slate-500">Genuine Catalog</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm ring-1 ring-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                          <path d="M15 18H9" />
+                          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                          <circle cx="17" cy="18" r="2" />
+                          <circle cx="7" cy="18" r="2" />
+                        </svg>
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">Fast Delivery</p>
+                        <p className="text-[11px] text-slate-500">Across India</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm ring-1 ring-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                        </svg>
+                      </span>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900">Expert Support</p>
+                        <p className="text-[11px] text-slate-500">Customer Care</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="lg:col-span-7">
-                  <AnimatedHeroShowcase />
+
+                {/* Right: Futuristic glowing arch & podium framing AnimatedHeroShowcase untouched */}
+                <div className="relative lg:col-span-6">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-teal-400/50 shadow-[0_0_50px_rgba(20,184,166,0.3)] sm:h-80 sm:w-80"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-1 left-1/2 h-10 w-[86%] -translate-x-1/2 rounded-[100%] bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400/80 shadow-[0_6px_28px_rgba(15,118,110,0.28)] ring-2 ring-teal-400/60"
+                  />
+                  <div className="relative z-10">
+                    <AnimatedHeroShowcase />
+                  </div>
                 </div>
               </div>
             )}
