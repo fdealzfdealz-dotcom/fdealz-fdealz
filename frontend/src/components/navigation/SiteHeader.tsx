@@ -380,10 +380,13 @@ export function SiteHeader() {
             </Link>
           </div>
         </div>
+      </Container>
+      </header>
 
-        {/* Category Mega Menu & Brands Strip */}
-        {(tree.length > 0 || brands.length > 0) && (
-          <div className="mt-1 hidden items-center justify-between border-t border-slate-100 pt-1 md:flex">
+      {/* Non-sticky Category Mega Menu & Brands Strip */}
+      {(tree.length > 0 || brands.length > 0) && (
+        <div className="relative z-20 hidden border-b border-slate-200 bg-white md:block">
+          <Container className="flex max-w-7xl items-center justify-between py-1">
             <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
             <div className="flex items-center gap-5">
               {brands.length > 0 && (
@@ -423,10 +426,9 @@ export function SiteHeader() {
                 Featured Deals
               </Link>
             </div>
-          </div>
-        )}
-      </Container>
-      </header>
+          </Container>
+        </div>
+      )}
     </>
   );
 }
