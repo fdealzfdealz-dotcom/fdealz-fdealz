@@ -58,65 +58,98 @@ export function SiteHeader() {
             Pan-India Delivery · Genuine Electrical &amp; Audio Components · GST Invoice Included
           </p>
           <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/pages/about" className="hover:text-white">
-              About
-            </Link>
             <Link href="/pages/shipping-policy" className="hover:text-white">
               Shipping
             </Link>
-            <Link href="/pages/contact" className="hover:text-white">
-              Support
+            <Link href="/pages/return-policy" className="hover:text-white">
+              Returns
+            </Link>
+            <Link href="/pages/faq" className="hover:text-white">
+              FAQ
             </Link>
           </div>
         </Container>
       </div>
 
-      {/* Main header row */}
-      <Container className="max-w-7xl py-3">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Main single-line navbar */}
+      <Container className="max-w-7xl py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
+          {/* Logo + Mobile Menu */}
           <div className="flex items-center gap-3">
             <MobileCategoryNav tree={tree} />
             <Link
               href="/"
-              className="flex items-center gap-2 transition hover:opacity-90"
+              className="flex flex-shrink-0 items-center transition hover:opacity-90"
               aria-label={env.appName}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/fdealz-logo.png"
                 alt={env.appName}
-                className="h-9 w-auto object-contain sm:h-10"
+                className="h-9 w-auto object-contain"
               />
             </Link>
           </div>
 
+          {/* Primary Navigation Links */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-5 lg:flex"
+          >
+            {STORE_NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="whitespace-nowrap text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Compact Search Bar */}
           <form
             onSubmit={handleSearch}
-            className="order-3 flex w-full max-w-xl flex-1 md:order-2"
+            className="order-3 w-full lg:order-none lg:max-w-xs lg:flex-1"
           >
-            <div className="flex w-full overflow-hidden rounded-full border border-slate-300 bg-slate-50 transition focus-within:border-teal-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-100">
+            <div className="flex w-full items-center overflow-hidden rounded-full border border-slate-300 bg-slate-50 px-3 transition focus-within:border-teal-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-100">
               <input
                 type="search"
-                placeholder="Search cables, banana plugs, switchgear, SKU..."
+                placeholder="Search products, SKU..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="w-full bg-transparent py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
               <button
                 type="submit"
-                className="bg-teal-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-teal-800"
+                aria-label="Search"
+                className="ml-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-teal-700 transition hover:bg-teal-50"
               >
-                Search
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
               </button>
             </div>
           </form>
 
-          <div className="order-2 flex items-center gap-1.5 text-slate-700 sm:gap-2 md:order-3">
+          {/* Icon-only Actions */}
+          <div className="order-2 flex items-center gap-1.5 text-slate-700 sm:gap-2 lg:order-none">
             <Link
               href={isAuthenticated ? "/dashboard" : "/login"}
               aria-label={isAuthenticated ? "Account" : "Sign In"}
               title={isAuthenticated ? "Account" : "Sign In"}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -138,7 +171,7 @@ export function SiteHeader() {
               href="/wishlist"
               aria-label={`Wishlist (${wishlistCount})`}
               title="Wishlist"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -165,7 +198,7 @@ export function SiteHeader() {
                 href="/compare"
                 aria-label={`Compare (${compareIds.length})`}
                 title={`Compare (${compareIds.length})`}
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -193,7 +226,7 @@ export function SiteHeader() {
               href="/cart"
               aria-label={`Cart (${cartCount})`}
               title="Cart"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white transition hover:bg-teal-800"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white transition hover:bg-teal-800"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -217,64 +250,50 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Navigation row */}
-        <div className="mt-2.5 hidden items-center justify-between border-t border-slate-100 pt-2 md:flex">
-          <div className="flex items-center gap-6">
-            <nav aria-label="Store Navigation" className="flex items-center gap-5">
-              {STORE_NAV_LINKS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+        {/* Category Mega Menu & Brands Strip */}
+        {(tree.length > 0 || brands.length > 0) && (
+          <div className="mt-2 hidden items-center justify-between border-t border-slate-100 pt-1.5 md:flex">
+            <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
+            <div className="flex items-center gap-5">
+              {brands.length > 0 && (
+                <div
+                  className="relative"
+                  onMouseEnter={() => setBrandsOpen(true)}
+                  onMouseLeave={() => setBrandsOpen(false)}
                 >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-            {tree.length > 0 && (
-              <div className="border-l border-slate-200 pl-4">
-                <DesktopMegaMenu tree={tree} />
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-5">
-            <div
-              className="relative"
-              onMouseEnter={() => setBrandsOpen(true)}
-              onMouseLeave={() => setBrandsOpen(false)}
-            >
-              <button
-                type="button"
-                className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
-              >
-                Brands ▾
-              </button>
-              {brandsOpen && brands.length > 0 && (
-                <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-                  <ul className="space-y-1 text-sm">
-                    {brands.map((brand) => (
-                      <li key={brand.id}>
-                        <Link
-                          href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                          className="block rounded px-2 py-1 text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-                        >
-                          {brand.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <button
+                    type="button"
+                    className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+                  >
+                    Brands ▾
+                  </button>
+                  {brandsOpen && (
+                    <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                      <ul className="space-y-1 text-sm">
+                        {brands.map((brand) => (
+                          <li key={brand.id}>
+                            <Link
+                              href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                              className="block rounded px-2 py-1 text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                            >
+                              {brand.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
+              <Link
+                href="/products?sort=featured"
+                className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+              >
+                Featured Deals
+              </Link>
             </div>
-            <Link
-              href="/products?sort=featured"
-              className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
-            >
-              Featured Deals
-            </Link>
           </div>
-        </div>
+        )}
       </Container>
     </header>
   );
