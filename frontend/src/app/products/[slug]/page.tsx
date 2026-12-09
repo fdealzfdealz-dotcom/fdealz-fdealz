@@ -138,8 +138,8 @@ export default function ProductDetailPage() {
               }}
             />
             <div className="grid gap-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-2">
-              {/* Image Gallery */}
-              <div className="space-y-3">
+              {/* Sticky Image Gallery */}
+              <div className="space-y-3 lg:sticky lg:top-20 lg:self-start">
                 <div className="relative overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
                   {product.images[activeImageIdx] ? (
                     <>
