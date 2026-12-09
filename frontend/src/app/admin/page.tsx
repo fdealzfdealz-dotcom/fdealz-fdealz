@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, apiRequest } from "@/services";
@@ -78,8 +79,52 @@ export default function AdminDashboardPage() {
   return (
     <AdminShell title="Dashboard & Analytics">
       <div className="space-y-6">
+        {/* Quick Admin Shortcuts */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-900 to-teal-900 p-5 text-white shadow-sm">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
+              Store Operations
+            </p>
+            <h2 className="mt-0.5 text-base font-bold">
+              Manage catalog, orders, and storefront content
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <Link
+              href="/admin/products"
+              className="rounded-lg bg-teal-600 px-3.5 py-2 text-white transition hover:bg-teal-500"
+            >
+              + Products
+            </Link>
+            <Link
+              href="/admin/categories"
+              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
+            >
+              Categories
+            </Link>
+            <Link
+              href="/admin/orders"
+              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
+            >
+              Orders
+            </Link>
+            <Link
+              href="/admin/inventory"
+              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
+            >
+              Inventory
+            </Link>
+            <Link
+              href="/admin/marketing"
+              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
+            >
+              Banners &amp; CMS
+            </Link>
+          </div>
+        </div>
+
         {/* Date Filters & Export */}
-        <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-end gap-3 text-xs">
             <div>
               <label className="block font-medium text-slate-600">
@@ -139,55 +184,75 @@ export default function AdminDashboardPage() {
           <>
             {/* KPI Cards */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Total Revenue</p>
-                <p className="mt-1 font-mono text-2xl font-bold">
+              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-700 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Total Revenue
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                   ₹{metrics.totalRevenue}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Daily Sales</p>
-                <p className="mt-1 font-mono text-2xl font-bold">
+              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Daily Sales
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                   ₹{metrics.dailySales.amount}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {metrics.dailySales.orders} order(s)
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Monthly Sales</p>
-                <p className="mt-1 font-mono text-2xl font-bold">
+              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Monthly Sales
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                   ₹{metrics.monthlySales.amount}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500">
                   {metrics.monthlySales.orders} order(s)
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Average Order Value</p>
-                <p className="mt-1 font-mono text-2xl font-bold">
+              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-700 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Average Order Value
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                   ₹{metrics.averageOrderValue}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Total Orders</p>
-                <p className="mt-1 text-2xl font-bold">{metrics.totalOrders}</p>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Total Orders
+                </p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">
+                  {metrics.totalOrders}
+                </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Pending Orders</p>
-                <p className="mt-1 text-2xl font-bold text-amber-700">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Pending Orders
+                </p>
+                <p className="mt-2 text-2xl font-bold text-amber-700">
                   {metrics.pendingOrders}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Delivered Orders</p>
-                <p className="mt-1 text-2xl font-bold text-emerald-700">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Delivered Orders
+                </p>
+                <p className="mt-2 text-2xl font-bold text-teal-700">
                   {metrics.deliveredOrders}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs text-slate-500">Customers</p>
-                <p className="mt-1 text-2xl font-bold">{metrics.customers}</p>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Customers
+                </p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">
+                  {metrics.customers}
+                </p>
               </div>
             </div>
 

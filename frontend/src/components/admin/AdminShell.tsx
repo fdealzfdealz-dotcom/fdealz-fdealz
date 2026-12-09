@@ -101,27 +101,37 @@ export function AdminShell({
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
       {/* Collapsible Sidebar */}
       <aside
-        className={`flex flex-col border-r border-slate-200 bg-slate-900 text-slate-200 transition-all ${
+        className={`flex flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-all duration-200 ${
           collapsed ? "w-16" : "w-64"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 px-4 py-4">
+        <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-3.5">
           {!collapsed && (
-            <span className="text-sm font-bold tracking-tight text-white">
-              Admin Console
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="rounded-md bg-white px-2 py-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/fdealz-logo.png"
+                  alt="FDealz"
+                  className="h-5 w-auto object-contain"
+                />
+              </div>
+              <span className="rounded bg-teal-700/30 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                Admin
+              </span>
+            </div>
           )}
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="rounded p-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white"
             aria-label="Toggle sidebar"
           >
             {collapsed ? "»" : "«"}
           </button>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto p-2 text-xs">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3 text-xs">
           {visibleNav.map((item) => {
             const active = pathname === item.href;
             return (
@@ -129,47 +139,103 @@ export function AdminShell({
                 key={item.href}
                 href={item.href}
                 title={item.label}
-                className={`block rounded-md px-3 py-2 font-medium transition ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition ${
                   active
-                    ? "bg-teal-700 text-white"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    ? "bg-teal-700 text-white shadow-sm"
+                    : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
                 }`}
               >
-                {collapsed ? item.label.slice(0, 2).toUpperCase() : item.label}
+                <span
+                  className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${
+                    active ? "bg-teal-200" : "bg-slate-600"
+                  }`}
+                />
+                <span className="truncate">
+                  {collapsed ? item.label.slice(0, 2).toUpperCase() : item.label}
+                </span>
               </Link>
             );
           })}
         </nav>
+
+        {!collapsed && (
+          <div className="border-t border-slate-800 p-3">
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-teal-600 hover:text-white"
+            >
+              <span>View Storefront</span>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        )}
       </aside>
 
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-x-hidden">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
-          <h1 className="text-lg font-bold text-slate-900">{title}</h1>
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-6 py-3 shadow-sm backdrop-blur">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+              FDealz Management
+            </p>
+            <h1 className="text-lg font-bold tracking-tight text-slate-900">
+              {title}
+            </h1>
+          </div>
 
-          <div className="flex items-center gap-4">
-            <input
-              type="search"
-              placeholder="Quick search..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && searchTerm.trim()) {
-                  router.push(
-                    `/admin/products?search=${encodeURIComponent(searchTerm.trim())}`
-                  );
-                }
-              }}
-              className="hidden rounded-md border border-slate-300 px-3 py-1.5 text-xs sm:block"
-            />
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 focus-within:border-teal-700 focus-within:bg-white sm:flex">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="mr-2 h-3.5 w-3.5 text-slate-400"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Search products, SKU..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && searchTerm.trim()) {
+                    router.push(
+                      `/admin/products?search=${encodeURIComponent(searchTerm.trim())}`
+                    );
+                  }
+                }}
+                className="w-44 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+              />
+            </div>
 
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}
-                className="rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                aria-label="Notifications"
+                className="relative flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition hover:border-teal-600 hover:text-teal-700"
               >
-                Notifications ({unreadCount})
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+                <span className="rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {unreadCount}
+                </span>
               </button>
               {notifOpen && (
                 <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
@@ -197,17 +263,25 @@ export function AdminShell({
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs">
-              <span className="hidden font-medium text-slate-700 md:inline">
-                {user.email} ({user.roles[0]})
-              </span>
+            <div className="flex items-center gap-2.5 border-l border-slate-200 pl-3 text-xs">
+              <div className="hidden items-center gap-2 md:flex">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
+                  {user.email.slice(0, 2).toUpperCase()}
+                </span>
+                <div className="leading-tight">
+                  <p className="font-semibold text-slate-800">{user.email}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-teal-700">
+                    {user.roles[0]}
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={async () => {
                   await logout(true);
                   router.push("/admin/login");
                 }}
-                className="rounded border border-slate-300 px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
               >
                 Sign Out
               </button>
