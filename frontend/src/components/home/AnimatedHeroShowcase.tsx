@@ -18,50 +18,50 @@ const HERO_ITEMS: HeroItemSpec[] = [
   {
     id: "switchboard",
     label: "MCB Panels & Copper Wires",
-    src: "/images/hero/switchboard-wires.jpg",
+    src: "/images/hero/switchboard-wires.png",
     href: "/products?search=switch",
-    positionClass: "left-[28%] top-[14%] z-10 w-[30%] sm:w-[27%]",
+    positionClass: "left-[29%] top-[10%] z-10 w-[33%] sm:w-[30%]",
     assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
-    explodedClass: "translate-x-0 -translate-y-12 rotate-3 scale-75 opacity-0",
+    explodedClass: "translate-x-0 -translate-y-14 rotate-3 scale-75 opacity-0",
     delayMs: 100,
   },
   {
     id: "drill",
     label: "Power Drills & Toolboxes",
-    src: "/images/hero/drill-toolbox.jpg",
+    src: "/images/hero/drill-toolbox.png",
     href: "/products?search=drill",
-    positionClass: "left-[4%] top-[24%] z-20 w-[29%] sm:w-[26%]",
-    assembledClass: "translate-x-0 translate-y-0 -rotate-2 scale-100 opacity-100",
+    positionClass: "left-[3%] top-[20%] z-20 w-[31%] sm:w-[29%]",
+    assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "-translate-x-16 -translate-y-10 -rotate-12 scale-75 opacity-0",
     delayMs: 220,
   },
   {
     id: "pipes",
     label: "PVC Conduits & Brass Valves",
-    src: "/images/hero/pipes-valves.jpg",
+    src: "/images/hero/pipes-valves.png",
     href: "/products?search=pipe",
-    positionClass: "right-[20%] top-[22%] z-20 w-[29%] sm:w-[26%]",
-    assembledClass: "translate-x-0 translate-y-0 rotate-2 scale-100 opacity-100",
-    explodedClass: "translate-x-14 -translate-y-10 rotate-12 scale-75 opacity-0",
+    positionClass: "right-[16%] top-[18%] z-20 w-[32%] sm:w-[29%]",
+    assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
+    explodedClass: "translate-x-16 -translate-y-10 rotate-12 scale-75 opacity-0",
     delayMs: 340,
   },
   {
     id: "helmet",
     label: "Safety Gear & Hand Tools",
-    src: "/images/hero/helmet-tools.jpg",
+    src: "/images/hero/helmet-tools.png",
     href: "/products?search=tools",
-    positionClass: "bottom-[7%] left-[12%] z-30 w-[30%] sm:w-[27%]",
-    assembledClass: "translate-x-0 translate-y-0 rotate-1 scale-100 opacity-100",
+    positionClass: "bottom-[2%] left-[12%] z-30 w-[33%] sm:w-[30%]",
+    assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "-translate-x-16 translate-y-12 -rotate-12 scale-75 opacity-0",
     delayMs: 460,
   },
   {
     id: "faucet",
     label: "Faucets & Fastener Kits",
-    src: "/images/hero/faucet-hardware.jpg",
+    src: "/images/hero/faucet-hardware.png",
     href: "/products?search=hardware",
-    positionClass: "bottom-[6%] right-[4%] z-30 w-[31%] sm:w-[28%]",
-    assembledClass: "translate-x-0 translate-y-0 -rotate-1 scale-100 opacity-100",
+    positionClass: "bottom-[2%] right-[3%] z-30 w-[33%] sm:w-[30%]",
+    assembledClass: "translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100",
     explodedClass: "translate-x-16 translate-y-12 rotate-12 scale-75 opacity-0",
     delayMs: 580,
   },
@@ -93,7 +93,7 @@ export function AnimatedHeroShowcase() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/10 to-slate-950/25"
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/20"
         />
 
         {/* Top status & reassemble control */}
@@ -110,15 +110,15 @@ export function AnimatedHeroShowcase() {
           </button>
         </div>
 
-        {/* Assembling product parts on the workbench */}
-        <div className="absolute inset-0 mx-auto max-w-[620px]">
+        {/* Transparent cutout product parts assembling directly onto the workbench */}
+        <div className="absolute inset-0 mx-auto max-w-[640px]">
           {HERO_ITEMS.map((item) => (
             <Link
               key={item.id}
               href={item.href}
               onMouseEnter={() => setActiveLabel(item.label)}
               style={{ transitionDelay: `${item.delayMs}ms` }}
-              className={`group absolute ${item.positionClass} overflow-hidden rounded-xl border-2 border-white/90 bg-white p-1 shadow-2xl transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:z-40 hover:-translate-y-1.5 hover:scale-105 ${
+              className={`group absolute ${item.positionClass} transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:z-40 hover:-translate-y-2 hover:scale-105 ${
                 assembled ? item.assembledClass : item.explodedClass
               }`}
             >
@@ -126,11 +126,8 @@ export function AnimatedHeroShowcase() {
               <img
                 src={item.src}
                 alt={item.label}
-                className="aspect-square w-full rounded-lg object-cover"
+                className="aspect-square w-full object-contain drop-shadow-[0_14px_16px_rgba(0,0,0,0.45)]"
               />
-              <span className="pointer-events-none absolute inset-x-1 bottom-1 rounded-b-lg bg-slate-950/75 px-2 py-0.5 text-center text-[10px] font-medium text-white opacity-0 transition group-hover:opacity-100">
-                {item.label}
-              </span>
             </Link>
           ))}
         </div>
