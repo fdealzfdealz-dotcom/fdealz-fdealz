@@ -34,6 +34,18 @@ function initBackend() {
       stdio: "inherit",
       env: process.env,
     });
+    pushProc.on("exit", (code) => {
+      if (code === 0) {
+        try {
+          const { bootstrapAdminUser } = require(path.join(backendDir, "dist", "config", "bootstrapAdmin"));
+          bootstrapAdminUser().catch((err) =>
+            console.warn("[server] admin bootstrap failed:", err?.message || err)
+          );
+        } catch {
+          // ignore if not built
+        }
+      }
+    });
     pushProc.on("error", (err) => {
       console.warn("[server] prisma db push error:", err.message);
     });
