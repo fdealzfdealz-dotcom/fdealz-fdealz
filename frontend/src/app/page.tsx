@@ -256,16 +256,7 @@ export default function HomePage() {
                     className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
                     <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2 text-lg font-bold text-teal-700">
-                      {cat.imageUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={cat.imageUrl}
-                          alt={cat.name}
-                          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                        />
-                      ) : (
-                        cat.name.slice(0, 2).toUpperCase()
-                      )}
+                      {cat.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-semibold text-slate-900 group-hover:text-teal-700">
