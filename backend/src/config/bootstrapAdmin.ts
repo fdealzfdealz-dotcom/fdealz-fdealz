@@ -109,8 +109,6 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     create: {
       name: "Cables & Wires",
       slug: "cables-wires",
-      path: "cables-wires",
-      level: 0,
       description: "Electrical and audio cabling solutions",
       isActive: true,
       sortOrder: 1,
@@ -123,9 +121,7 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     create: {
       name: "Audio Connectors & Cables",
       slug: "audio-cables",
-      path: "cables-wires/audio-cables",
       parentId: cablesCat.id,
-      level: 1,
       description: "Banana plugs, speaker wire, and home theater audio connectors",
       isActive: true,
       sortOrder: 1,
