@@ -68,6 +68,29 @@ const DEFAULT_CATEGORY_CARDS = [
   },
 ];
 
+function getCategoryImage(cat: { slug: string; name: string }): string {
+  const key = `${cat.slug} ${cat.name}`.toLowerCase();
+  if (key.includes("connector") || key.includes("audio") || key.includes("speaker")) {
+    return "/images/products/banana-plug/1.jpg";
+  }
+  if (key.includes("cable") || key.includes("wire")) {
+    return "/images/hero/cables-coils.png";
+  }
+  if (key.includes("light") || key.includes("led") || key.includes("bulb")) {
+    return "/images/hero/led-lighting.png";
+  }
+  if (key.includes("socket") || key.includes("switch")) {
+    return "/images/hero/switches-sockets.png";
+  }
+  if (key.includes("extension") || key.includes("power")) {
+    return "/images/hero/extension-board.png";
+  }
+  if (key.includes("tool") || key.includes("tester")) {
+    return "/images/hero/electrical-tools.png";
+  }
+  return "/images/hero/mcb-breakers.png";
+}
+
 function flattenPopularCategories(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
   const result: CategoryTreeNode[] = [];
   for (const node of nodes) {
@@ -330,8 +353,13 @@ export default function HomePage() {
                     href={`/categories/${cat.fullPath}`}
                     className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
-                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2 text-lg font-bold text-teal-700">
-                      {cat.name.slice(0, 2).toUpperCase()}
+                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getCategoryImage(cat)}
+                        alt={cat.name}
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-semibold text-slate-900 group-hover:text-teal-700">
