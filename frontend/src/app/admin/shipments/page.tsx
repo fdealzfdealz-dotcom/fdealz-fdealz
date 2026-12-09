@@ -154,7 +154,7 @@ export default function AdminShipmentsPage() {
                       href={s.labelUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded border border-blue-200 px-2.5 py-1 text-xs text-blue-600"
+                      className="rounded border border-teal-200 px-2.5 py-1 text-xs text-teal-700"
                     >
                       Print Label
                     </a>

@@ -165,7 +165,7 @@ export default function ProductDetailPage() {
                         onClick={() => setActiveImageIdx(idx)}
                         className={`h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border p-1 ${
                           idx === activeImageIdx
-                            ? "border-blue-600"
+                            ? "border-teal-700"
                             : "border-slate-200"
                         }`}
                       >
@@ -183,7 +183,7 @@ export default function ProductDetailPage() {
               {/* Product Details */}
               <div className="space-y-4">
                 {product.brand && (
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
                     {product.brand.name}
                   </p>
                 )}
@@ -205,7 +205,7 @@ export default function ProductDetailPage() {
                     </span>
                   )}
                   {discountPct > 0 && (
-                    <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+                    <span className="rounded bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">
                       Save {discountPct}%
                     </span>
                   )}
@@ -280,7 +280,7 @@ export default function ProductDetailPage() {
                     type="button"
                     disabled={!isAvailable}
                     onClick={() => handleAddToCart(true)}
-                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                    className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40"
                   >
                     Buy Now
                   </button>
@@ -317,7 +317,7 @@ export default function ProductDetailPage() {
                           href={doc.fileUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-slate-50"
+                          className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-slate-50"
                         >
                           {doc.title} ({doc.documentType})
                         </a>

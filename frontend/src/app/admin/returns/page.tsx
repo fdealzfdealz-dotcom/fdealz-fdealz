@@ -185,7 +185,7 @@ export default function AdminReturnsPage() {
                           reason: ret.reason,
                         })
                       }
-                      className="rounded bg-blue-600 px-2.5 py-1 text-xs font-medium text-white"
+                      className="rounded bg-teal-700 px-2.5 py-1 text-xs font-medium text-white"
                     >
                       Initiate Refund
                     </button>

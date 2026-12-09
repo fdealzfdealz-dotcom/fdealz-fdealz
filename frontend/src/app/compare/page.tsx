@@ -78,7 +78,7 @@ export default function ComparePage() {
                     <th key={p.id} className="p-4 align-top">
                       <Link
                         href={`/products/${p.slug}`}
-                        className="font-semibold text-slate-900 hover:text-blue-600"
+                        className="font-semibold text-slate-900 hover:text-teal-700"
                       >
                         {p.name}
                       </Link>

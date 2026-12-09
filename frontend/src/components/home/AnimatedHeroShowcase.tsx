@@ -131,7 +131,7 @@ export function AnimatedHeroShowcase() {
         {/* Cinematic soft studio aura */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-teal-200/35 via-blue-200/25 to-amber-100/30 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-teal-200/40 via-teal-100/25 to-slate-200/30 blur-3xl"
         />
         <div
           aria-hidden="true"

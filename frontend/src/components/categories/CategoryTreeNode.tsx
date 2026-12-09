@@ -100,7 +100,7 @@ export function CategoryTreeRow({
         onDrop={handleDrop}
         className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition ${
           isDragOver
-            ? "border-blue-500 bg-blue-50"
+            ? "border-teal-600 bg-teal-50"
             : "border-slate-200 bg-white hover:bg-slate-50"
         }`}
       >

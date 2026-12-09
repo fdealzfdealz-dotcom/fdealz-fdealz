@@ -100,7 +100,7 @@ export default function HomePage() {
                   <div className="mt-6 flex gap-3">
                     <Link
                       href={activeHero.linkUrl ?? "/products"}
-                      className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                      className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
                     >
                       Explore Catalog
                     </Link>
@@ -115,7 +115,7 @@ export default function HomePage() {
             ) : (
               <div className="grid items-center gap-8 lg:grid-cols-12">
                 <div className="max-w-2xl lg:col-span-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
                     Industrial &amp; Consumer Electronics
                   </p>
                   <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
@@ -158,7 +158,7 @@ export default function HomePage() {
               </h2>
               <Link
                 href="/categories"
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-semibold text-teal-700 hover:underline"
               >
                 View All →
               </Link>
@@ -173,7 +173,7 @@ export default function HomePage() {
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
-                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300"
+                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-300"
                   >
                     <h3 className="font-semibold text-slate-900">{cat.name}</h3>
                     {cat.description && (
@@ -181,7 +181,7 @@ export default function HomePage() {
                         {cat.description}
                       </p>
                     )}
-                    <p className="mt-3 text-xs font-medium text-blue-600">
+                    <p className="mt-3 text-xs font-medium text-teal-700">
                       {cat.children.length} subcategories →
                     </p>
                   </Link>
@@ -203,7 +203,7 @@ export default function HomePage() {
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-medium text-slate-800 hover:border-blue-300 hover:bg-white"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-medium text-slate-800 hover:border-teal-300 hover:bg-white"
                   >
                     {cat.name}
                   </Link>
@@ -229,7 +229,7 @@ export default function HomePage() {
                   <Link
                     key={brand.id}
                     href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                    className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm hover:border-blue-300"
+                    className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm hover:border-teal-300"
                   >
                     <span className="text-sm font-semibold text-slate-900">
                       {brand.name}
@@ -248,7 +248,7 @@ export default function HomePage() {
               <h2 className="text-xl font-bold text-slate-900">Best Sellers</h2>
               <Link
                 href="/products?sort=featured"
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-semibold text-teal-700 hover:underline"
               >
                 Shop All →
               </Link>
@@ -286,7 +286,7 @@ export default function HomePage() {
                         </p>
                       )}
                     </div>
-                    <span className="text-xs font-semibold text-blue-400">
+                    <span className="text-xs font-semibold text-teal-500">
                       Explore →
                     </span>
                   </Link>
@@ -303,7 +303,7 @@ export default function HomePage() {
               <h2 className="text-xl font-bold text-slate-900">New Arrivals</h2>
               <Link
                 href="/products?sort=newest"
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-semibold text-teal-700 hover:underline"
               >
                 View Newest →
               </Link>

@@ -141,7 +141,7 @@ export default function CategoryCatchAllPage() {
                         <Link
                           key={child.id}
                           href={`/categories/${currentPath}/${child.slug}`}
-                          className="rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-slate-800 shadow-sm hover:border-blue-300"
+                          className="rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-slate-800 shadow-sm hover:border-teal-300"
                         >
                           {child.name} →
                         </Link>

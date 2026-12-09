@@ -21,8 +21,8 @@ function RecursiveSubmenu({
             href={`/categories/${node.fullPath}`}
             className={
               depth === 1
-                ? "block text-sm font-semibold text-slate-900 hover:text-blue-600"
-                : "block text-xs text-slate-600 hover:text-blue-600"
+                ? "block text-sm font-semibold text-slate-900 hover:text-teal-700"
+                : "block text-xs text-slate-600 hover:text-teal-700"
             }
           >
             {node.name}

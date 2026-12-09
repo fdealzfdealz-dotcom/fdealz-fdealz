@@ -69,7 +69,7 @@ export function SiteHeader() {
               placeholder="Search cables, speakers, switchgear, SKU..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-l-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-l-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
             />
             <button
               type="submit"
@@ -82,21 +82,21 @@ export function SiteHeader() {
           <div className="order-2 flex items-center gap-4 text-xs font-medium text-slate-700 md:order-3">
             <Link
               href={isAuthenticated ? "/dashboard" : "/login"}
-              className="hover:text-blue-600"
+              className="hover:text-teal-700"
             >
               {isAuthenticated ? "Account" : "Sign In"}
             </Link>
-            <Link href="/wishlist" className="hover:text-blue-600">
+            <Link href="/wishlist" className="hover:text-teal-700">
               Wishlist ({wishlistCount})
             </Link>
             {compareIds.length > 0 && (
-              <Link href="/compare" className="hover:text-blue-600">
+              <Link href="/compare" className="hover:text-teal-700">
                 Compare ({compareIds.length})
               </Link>
             )}
             <Link
               href="/cart"
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700"
+              className="rounded-md bg-teal-700 px-3 py-1.5 text-white hover:bg-teal-800"
             >
               Cart ({cartCount})
             </Link>
@@ -124,7 +124,7 @@ export function SiteHeader() {
                     <li key={brand.id}>
                       <Link
                         href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                        className="block rounded px-2 py-1 text-slate-700 hover:bg-slate-50 hover:text-blue-600"
+                        className="block rounded px-2 py-1 text-slate-700 hover:bg-slate-50 hover:text-teal-700"
                       >
                         {brand.name}
                       </Link>

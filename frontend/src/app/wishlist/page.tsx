@@ -99,7 +99,7 @@ export default function WishlistPage() {
                 <div>
                   <Link
                     href={`/products/${item.product.slug}`}
-                    className="font-semibold text-slate-900 hover:text-blue-600"
+                    className="font-semibold text-slate-900 hover:text-teal-700"
                   >
                     {item.product.name}
                   </Link>

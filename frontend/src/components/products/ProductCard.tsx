@@ -25,7 +25,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
 
   return (
-    <div className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+    <div className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-300 hover:shadow-md">
       <div>
         <div className="relative mb-3 overflow-hidden rounded-lg bg-slate-50">
           <Link href={`/products/${product.slug}`} className="block">
@@ -43,7 +43,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </Link>
 
           {discountPct > 0 && (
-            <span className="absolute left-2 top-2 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="absolute left-2 top-2 rounded bg-teal-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
               {discountPct}% OFF
             </span>
           )}
@@ -77,7 +77,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         </p>
         <Link
           href={`/products/${product.slug}`}
-          className="mt-1 line-clamp-2 block text-sm font-semibold text-slate-900 hover:text-blue-600"
+          className="mt-1 line-clamp-2 block text-sm font-semibold text-slate-900 hover:text-teal-700"
         >
           {product.name}
         </Link>
@@ -99,7 +99,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           onClick={() => toggleCompare(product.id)}
           className={`rounded border px-2 py-0.5 text-[11px] font-medium ${
             inCompare
-              ? "border-blue-600 bg-blue-50 text-blue-700"
+              ? "border-teal-700 bg-teal-50 text-teal-800"
               : "border-slate-200 text-slate-600 hover:bg-slate-50"
           }`}
         >

@@ -153,7 +153,7 @@ function ProductsCatalogContent() {
             <button
               type="button"
               onClick={() => router.replace("/products")}
-              className="text-xs text-blue-600 hover:underline"
+              className="text-xs text-teal-700 hover:underline"
             >
               Reset
             </button>

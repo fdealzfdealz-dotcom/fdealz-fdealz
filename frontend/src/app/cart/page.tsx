@@ -114,7 +114,7 @@ export default function CartPage() {
                   <div>
                     <Link
                       href={`/products/${item.variant.product.slug}`}
-                      className="font-semibold text-slate-900 hover:text-blue-600"
+                      className="font-semibold text-slate-900 hover:text-teal-700"
                     >
                       {item.variant.product.name}
                     </Link>
@@ -205,7 +205,7 @@ export default function CartPage() {
 
                 <Link
                   href="/checkout"
-                  className="block w-full rounded-lg bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-700"
+                  className="block w-full rounded-lg bg-teal-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-teal-800"
                 >
                   Proceed to Checkout
                 </Link>

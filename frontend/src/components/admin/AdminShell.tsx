@@ -131,7 +131,7 @@ export function AdminShell({
                 title={item.label}
                 className={`block rounded-md px-3 py-2 font-medium transition ${
                   active
-                    ? "bg-blue-600 text-white"
+                    ? "bg-teal-700 text-white"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
                 }`}
               >

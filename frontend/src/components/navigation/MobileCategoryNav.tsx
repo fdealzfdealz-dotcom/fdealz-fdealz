@@ -20,7 +20,7 @@ function MobileCategoryBranch({
         <Link
           href={`/categories/${node.fullPath}`}
           onClick={onNavigate}
-          className="text-sm font-medium text-slate-800 hover:text-blue-600"
+          className="text-sm font-medium text-slate-800 hover:text-teal-700"
         >
           {node.name}
         </Link>

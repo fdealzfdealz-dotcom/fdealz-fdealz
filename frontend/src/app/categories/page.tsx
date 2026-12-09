@@ -48,7 +48,7 @@ export default function CategoriesDirectoryPage() {
                       {cat.description}
                     </p>
                   )}
-                  <p className="mt-3 text-xs font-medium text-blue-600">
+                  <p className="mt-3 text-xs font-medium text-teal-700">
                     {cat.children.length} subcategories →
                   </p>
                 </Link>
