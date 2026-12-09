@@ -68,7 +68,7 @@ export function SiteHeader() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/35 via-slate-950/55 to-slate-950/35"
         />
-        <Container className="relative z-10 flex max-w-7xl items-center justify-center py-2">
+        <Container className="relative z-10 flex max-w-7xl items-center justify-center py-1.5">
           <Link
             href="/products"
             className="inline-flex items-center gap-1.5 truncate font-medium tracking-wide text-white/95 transition hover:text-teal-200"
@@ -149,7 +149,7 @@ export function SiteHeader() {
       </div>
 
       {/* Main single-line navbar */}
-      <Container className="relative z-10 max-w-7xl py-2.5">
+      <Container className="relative z-10 max-w-7xl py-1.5">
         <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
           {/* Logo + Mobile Menu */}
           <div className="flex items-center gap-3">
@@ -163,7 +163,7 @@ export function SiteHeader() {
               <img
                 src="/images/fdealz-logo.png"
                 alt={env.appName}
-                className="h-9 w-auto object-contain"
+                className="h-8 w-auto object-contain"
               />
             </Link>
           </div>
@@ -383,7 +383,7 @@ export function SiteHeader() {
 
         {/* Category Mega Menu & Brands Strip */}
         {(tree.length > 0 || brands.length > 0) && (
-          <div className="mt-2 hidden items-center justify-between border-t border-slate-100 pt-1.5 md:flex">
+          <div className="mt-1 hidden items-center justify-between border-t border-slate-100 pt-1 md:flex">
             <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
             <div className="flex items-center gap-5">
               {brands.length > 0 && (
