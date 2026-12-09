@@ -5,6 +5,7 @@ const rootDir = __dirname;
 const backendDir = path.join(rootDir, "backend");
 const frontendDir = path.join(rootDir, "frontend");
 
+const nodeBin = process.execPath;
 const publicPort = String(process.env.PORT || 3000);
 const backendPort = String(process.env.BACKEND_PORT || 5000);
 const appMode = process.env.HOSTINGER_APP || "all";
@@ -19,20 +20,15 @@ function startBackend(port) {
     return null;
   }
 
-  // Run schema push asynchronously so frontend binds Hostinger's PORT immediately
-  const pushProc = spawn("npx", ["prisma", "db", "push", "--skip-generate"], {
-    cwd: backendDir,
-    stdio: "inherit",
-    env: process.env,
-    shell: true,
-  });
+  let prismaBin;
+  try {
+    prismaBin = require.resolve("prisma/build/index.js", { paths: [backendDir] });
+  } catch {
+    prismaBin = null;
+  }
 
-  pushProc.on("exit", (pushCode) => {
-    if (pushCode !== 0) {
-      console.warn(`[server] prisma db push exited with code ${pushCode}; starting backend anyway.`);
-    }
-
-    const child = spawn("node", ["dist/server.js"], {
+  const launchBackendServer = () => {
+    const child = spawn(nodeBin, ["dist/server.js"], {
       cwd: backendDir,
       stdio: "inherit",
       env: {
@@ -46,14 +42,31 @@ function startBackend(port) {
     });
 
     children.push(child);
-  });
+  };
 
-  return pushProc;
+  if (prismaBin) {
+    const pushProc = spawn(nodeBin, [prismaBin, "db", "push", "--skip-generate"], {
+      cwd: backendDir,
+      stdio: "inherit",
+      env: process.env,
+    });
+
+    pushProc.on("exit", (pushCode) => {
+      if (pushCode !== 0) {
+        console.warn(`[server] prisma db push exited with code ${pushCode}; starting backend anyway.`);
+      }
+      launchBackendServer();
+    });
+  } else {
+    launchBackendServer();
+  }
+
+  return null;
 }
 
 function startFrontend(port) {
   const nextBin = path.join(frontendDir, "node_modules", "next", "dist", "bin", "next");
-  const child = spawn("node", [nextBin, "start", "-p", port, "-H", "0.0.0.0"], {
+  const child = spawn(nodeBin, [nextBin, "start", "-p", port, "-H", "0.0.0.0"], {
     cwd: frontendDir,
     stdio: "inherit",
     env: {
