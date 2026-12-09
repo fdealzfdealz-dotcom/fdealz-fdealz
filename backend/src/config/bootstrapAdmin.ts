@@ -110,7 +110,7 @@ export async function bootstrapInitialCatalog(): Promise<void> {
 
   const electronicsCat = await prisma.category.upsert({
     where: { slug: "electronics" },
-    update: { name: "Electronics", isActive: true },
+    update: { name: "Electronics", parentId: null, isActive: true },
     create: {
       name: "Electronics",
       slug: "electronics",
@@ -120,55 +120,31 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     },
   });
 
-  const homeAudioCat = await prisma.category.upsert({
-    where: { slug: "home-audio" },
-    update: { name: "Home Audio", parentId: electronicsCat.id, isActive: true },
-    create: {
-      name: "Home Audio",
-      slug: "home-audio",
-      parentId: electronicsCat.id,
-      description: "Home theater systems, amplifiers, and audio gear",
-      isActive: true,
-      sortOrder: 1,
-    },
-  });
-
-  const audioAccessoriesCat = await prisma.category.upsert({
-    where: { slug: "home-audio-accessories" },
-    update: { name: "Accessories", parentId: homeAudioCat.id, isActive: true },
-    create: {
-      name: "Accessories",
-      slug: "home-audio-accessories",
-      parentId: homeAudioCat.id,
-      description: "Home audio wiring and mounting accessories",
-      isActive: true,
-      sortOrder: 1,
-    },
-  });
-
-  const speakerPartsCat = await prisma.category.upsert({
-    where: { slug: "speaker-parts-components" },
-    update: { name: "Speaker Parts & Components", parentId: audioAccessoriesCat.id, isActive: true },
-    create: {
-      name: "Speaker Parts & Components",
-      slug: "speaker-parts-components",
-      parentId: audioAccessoriesCat.id,
-      description: "Speaker terminals, binding posts, and audio components",
-      isActive: true,
-      sortOrder: 1,
-    },
-  });
-
   const connectorsCat = await prisma.category.upsert({
     where: { slug: "connectors" },
-    update: { name: "Connectors", parentId: speakerPartsCat.id, isActive: true },
+    update: { name: "Connectors", parentId: electronicsCat.id, isActive: true },
     create: {
       name: "Connectors",
       slug: "connectors",
-      parentId: speakerPartsCat.id,
-      description: "Banana plugs, spade connectors, and audio terminals",
+      parentId: electronicsCat.id,
+      description: "Banana plugs, audio terminals, and electrical connectors",
       isActive: true,
       sortOrder: 1,
+    },
+  });
+
+  // Remove any previously seeded intermediate/extra categories so only 1 main + 1 subcategory remain
+  await prisma.category.deleteMany({
+    where: {
+      slug: {
+        in: [
+          "home-audio",
+          "home-audio-accessories",
+          "speaker-parts-components",
+          "cables-wires",
+          "audio-cables",
+        ],
+      },
     },
   });
 
@@ -336,31 +312,6 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     return;
   }
 
-  const cablesCat = await prisma.category.upsert({
-    where: { slug: "cables-wires" },
-    update: {},
-    create: {
-      name: "Cables & Wires",
-      slug: "cables-wires",
-      description: "Electrical and audio cabling solutions",
-      isActive: true,
-      sortOrder: 1,
-    },
-  });
-
-  const audioCat = await prisma.category.upsert({
-    where: { slug: "audio-cables" },
-    update: {},
-    create: {
-      name: "Audio Connectors & Cables",
-      slug: "audio-cables",
-      parentId: cablesCat.id,
-      description: "Banana plugs, speaker wire, and home theater audio connectors",
-      isActive: true,
-      sortOrder: 1,
-    },
-  });
-
   const brand = await prisma.brand.upsert({
     where: { slug: "fdealz" },
     update: {},
@@ -396,8 +347,6 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       categories: {
         create: [
           { categoryId: connectorsCat.id, isPrimary: true, sortOrder: 1 },
-          { categoryId: audioCat.id, isPrimary: false, sortOrder: 2 },
-          { categoryId: cablesCat.id, isPrimary: false, sortOrder: 3 },
         ],
       },
       images: {
