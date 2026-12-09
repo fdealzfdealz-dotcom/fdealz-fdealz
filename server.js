@@ -1,107 +1,82 @@
-const { spawn } = require("child_process");
+const http = require("http");
 const path = require("path");
+const { spawn } = require("child_process");
 
 const rootDir = __dirname;
 const backendDir = path.join(rootDir, "backend");
 const frontendDir = path.join(rootDir, "frontend");
+const port = Number(process.env.PORT || 3000);
 
-const nodeBin = process.execPath;
-const publicPort = String(process.env.PORT || 3000);
-const backendPort = String(process.env.BACKEND_PORT || 5000);
-const appMode = process.env.HOSTINGER_APP || "all";
+let apiApp = null;
+let apiInitError = null;
 
-const children = [];
-
-function startBackend(port) {
+function initBackend() {
   if (!process.env.DATABASE_URL) {
-    console.warn(
-      "[server] DATABASE_URL is not set; skipping backend startup. Configure DATABASE_URL in Hostinger environment variables to enable API routes."
-    );
-    return null;
+    apiInitError = "DATABASE_URL is not configured";
+    console.warn("[server] DATABASE_URL is not set; /api routes disabled until configured.");
+    return;
   }
 
-  let prismaBin;
   try {
-    prismaBin = require.resolve("prisma/build/index.js", { paths: [backendDir] });
-  } catch {
-    prismaBin = null;
+    const { createApp } = require(path.join(backendDir, "dist", "app"));
+    apiApp = createApp();
+    console.log("[server] Express API initialized in-process.");
+  } catch (err) {
+    apiInitError = err && err.message ? err.message : "Failed to initialize backend API";
+    console.error("[server] Failed to initialize Express API:", err);
   }
 
-  const launchBackendServer = () => {
-    const child = spawn(nodeBin, ["dist/server.js"], {
-      cwd: backendDir,
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        PORT: port,
-      },
-    });
-
-    child.on("exit", (code) => {
-      console.error(`[server] Backend exited with code ${code}`);
-    });
-
-    children.push(child);
-  };
-
-  if (prismaBin) {
-    const pushProc = spawn(nodeBin, [prismaBin, "db", "push", "--skip-generate"], {
+  // Sync MySQL schema in background without blocking HTTP port binding
+  try {
+    const prismaBin = require.resolve("prisma/build/index.js", { paths: [backendDir] });
+    const pushProc = spawn(process.execPath, [prismaBin, "db", "push", "--skip-generate"], {
       cwd: backendDir,
       stdio: "inherit",
       env: process.env,
     });
-
-    pushProc.on("exit", (pushCode) => {
-      if (pushCode !== 0) {
-        console.warn(`[server] prisma db push exited with code ${pushCode}; starting backend anyway.`);
-      }
-      launchBackendServer();
+    pushProc.on("error", (err) => {
+      console.warn("[server] prisma db push error:", err.message);
     });
-  } else {
-    launchBackendServer();
+  } catch {
+    // prisma CLI optional at runtime
   }
-
-  return null;
 }
 
-function startFrontend(port) {
-  const nextBin = path.join(frontendDir, "node_modules", "next", "dist", "bin", "next");
-  const child = spawn(nodeBin, [nextBin, "start", "-p", port, "-H", "0.0.0.0"], {
-    cwd: frontendDir,
-    stdio: "inherit",
-    env: {
-      ...process.env,
-      PORT: port,
-      BACKEND_INTERNAL_URL: process.env.BACKEND_INTERNAL_URL || `http://127.0.0.1:${backendPort}`,
-    },
-  });
+async function start() {
+  initBackend();
 
-  child.on("exit", (code) => {
-    console.error(`[server] Frontend exited with code ${code}`);
-    process.exit(code ?? 1);
-  });
+  const next = require(path.join(frontendDir, "node_modules", "next"));
+  const nextApp = next({ dev: false, dir: frontendDir });
+  const handle = nextApp.getRequestHandler();
 
-  children.push(child);
-  return child;
-}
+  await nextApp.prepare();
 
-if (appMode === "backend") {
-  startBackend(publicPort);
-} else {
-  if (appMode === "all") {
-    startBackend(backendPort);
-  }
-  startFrontend(publicPort);
-}
-
-function shutdown(signal) {
-  for (const child of children) {
-    if (child && !child.killed) {
-      child.kill(signal);
+  const server = http.createServer((req, res) => {
+    const url = req.url || "/";
+    if (url === "/api" || url.startsWith("/api/")) {
+      if (apiApp) {
+        return apiApp(req, res);
+      }
+      res.statusCode = 503;
+      res.setHeader("Content-Type", "application/json");
+      res.end(
+        JSON.stringify({
+          success: false,
+          message: apiInitError || "Backend API is not available",
+        })
+      );
+      return;
     }
-  }
-  process.exit(0);
+
+    return handle(req, res);
+  });
+
+  server.listen(port, () => {
+    console.log(`[server] Storefront + API listening on port ${port}`);
+  });
 }
 
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
+start().catch((err) => {
+  console.error("[server] Fatal startup error:", err);
+  process.exit(1);
+});
