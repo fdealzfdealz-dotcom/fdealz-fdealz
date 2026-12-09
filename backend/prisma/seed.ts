@@ -532,7 +532,7 @@ async function seedSampleCatalog(categories: {
   await prisma.productImage.create({
     data: {
       productId: bananaPlugProduct.id,
-      url: "/images/products/fdealz-banana-plug-pair.svg",
+      url: "/images/products/fdealz-banana-plug-pair.png",
       altText: "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Open Screw Banana Audio Connector Plugs",
       isPrimary: true,
       sortOrder: 1,

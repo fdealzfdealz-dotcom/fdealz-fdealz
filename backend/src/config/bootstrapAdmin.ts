@@ -100,6 +100,15 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     where: { slug: "fdealz-banana-audio-connector-plug-1-pair-black-red" },
   });
   if (existingProduct) {
+    await prisma.productImage.updateMany({
+      where: {
+        productId: existingProduct.id,
+        url: "/images/products/fdealz-banana-plug-pair.svg",
+      },
+      data: {
+        url: "/images/products/fdealz-banana-plug-pair.png",
+      },
+    });
     return;
   }
 
@@ -170,7 +179,7 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       images: {
         create: [
           {
-            url: "/images/products/fdealz-banana-plug-pair.svg",
+            url: "/images/products/fdealz-banana-plug-pair.png",
             altText: "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Open Screw Banana Audio Connector Plugs",
             isPrimary: true,
             sortOrder: 1,
