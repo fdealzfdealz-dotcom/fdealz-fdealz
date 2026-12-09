@@ -12,14 +12,13 @@ import { env } from "@/utils";
 import { DesktopMegaMenu } from "./DesktopMegaMenu";
 import { MobileCategoryNav } from "./MobileCategoryNav";
 
-const QUICK_NAV_LINKS = [
-  { label: "All Products", href: "/products" },
+const STORE_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/products" },
   { label: "Categories", href: "/categories" },
-  { label: "Audio Connectors", href: "/products?search=banana" },
-  { label: "Cables & Wires", href: "/products?search=cable" },
-  { label: "Switchgear & MCB", href: "/products?search=mcb" },
-  { label: "LED Lighting", href: "/products?search=led" },
-  { label: "Tools & Testers", href: "/products?search=tools" },
+  { label: "New Arrivals", href: "/products?sort=newest" },
+  { label: "About Us", href: "/pages/about" },
+  { label: "Contact", href: "/pages/contact" },
 ];
 
 export function SiteHeader() {
@@ -199,11 +198,9 @@ export function SiteHeader() {
 
         {/* Navigation row */}
         <div className="mt-2.5 hidden items-center justify-between border-t border-slate-100 pt-2 md:flex">
-          {tree.length > 0 ? (
-            <DesktopMegaMenu tree={tree} />
-          ) : (
+          <div className="flex items-center gap-6">
             <nav aria-label="Store Navigation" className="flex items-center gap-5">
-              {QUICK_NAV_LINKS.map((item) => (
+              {STORE_NAV_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -213,7 +210,12 @@ export function SiteHeader() {
                 </Link>
               ))}
             </nav>
-          )}
+            {tree.length > 0 && (
+              <div className="border-l border-slate-200 pl-4">
+                <DesktopMegaMenu tree={tree} />
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center gap-5">
             <div
