@@ -2,9 +2,25 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const hasAccessCookie = Boolean(request.cookies.get("access_token")?.value);
 
-  if (pathname.startsWith("/dashboard") && !hasAccessCookie) {
+  // Never redirect Next.js RSC / router prefetch requests in middleware;
+  // client shells (AdminShell / AuthProvider) handle token refresh & redirects cleanly
+  // without risking raw RSC payload responses in the browser.
+  const isRscOrPrefetch =
+    request.headers.has("rsc") ||
+    request.headers.has("next-router-prefetch") ||
+    request.nextUrl.searchParams.has("_rsc");
+
+  if (isRscOrPrefetch) {
+    return NextResponse.next();
+  }
+
+  const hasSessionCookie = Boolean(
+    request.cookies.get("access_token")?.value ||
+      request.cookies.get("refresh_token")?.value
+  );
+
+  if (pathname.startsWith("/dashboard") && !hasSessionCookie) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
@@ -13,7 +29,7 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/admin") &&
     pathname !== "/admin/login" &&
-    !hasAccessCookie
+    !hasSessionCookie
   ) {
     const adminLoginUrl = new URL("/admin/login", request.url);
     adminLoginUrl.searchParams.set("redirect", pathname);
