@@ -60,30 +60,39 @@ export function SiteHeader() {
   return (
     <>
       {/* Top announcement bar (scrolls with page, not sticky) */}
-      <div className="bg-slate-900 text-[11px] text-slate-300">
-        <Container className="flex max-w-7xl items-center justify-between py-1.5">
-          <p className="truncate">
-            Pan-India Delivery · Genuine Electrical &amp; Audio Components · GST Invoice Included
-          </p>
-          <div className="hidden items-center gap-4 sm:flex">
-            <Link href="/pages/shipping-policy" className="hover:text-white">
-              Shipping
-            </Link>
-            <Link href="/pages/return-policy" className="hover:text-white">
-              Returns
-            </Link>
-            <Link href="/pages/faq" className="hover:text-white">
-              FAQ
-            </Link>
-          </div>
+      <div
+        className="relative overflow-hidden bg-slate-900 bg-cover bg-center text-[11px] text-white"
+        style={{ backgroundImage: "url('/images/announcement-wire-bg.jpg')" }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/35 via-slate-950/55 to-slate-950/35"
+        />
+        <Container className="relative z-10 flex max-w-7xl items-center justify-center py-2">
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-1.5 truncate font-medium tracking-wide text-white/95 transition hover:text-teal-200"
+          >
+            <span>
+              Pan-India Delivery · Genuine Electrical &amp; Audio Components · GST Invoice Included
+            </span>
+            <span aria-hidden="true" className="text-teal-300">
+              ›
+            </span>
+          </Link>
         </Container>
       </div>
 
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-      {/* Subtle low-opacity animated power-supply wire in navbar background */}
+      {/* Low-opacity electrical wire backdrop + animated power-supply pulse */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.22]"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-cover bg-center opacity-[0.12]"
+        style={{ backgroundImage: "url('/images/announcement-wire-bg.jpg')" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.20]"
       >
         <svg
           viewBox="0 0 1440 110"
