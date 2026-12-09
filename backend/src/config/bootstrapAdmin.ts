@@ -108,10 +108,101 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     { url: "/images/products/banana-plug/9.png", altText: "Internal threaded open-screw chamber view", isPrimary: false, sortOrder: 9 },
   ];
 
+  const electronicsCat = await prisma.category.upsert({
+    where: { slug: "electronics" },
+    update: { name: "Electronics", isActive: true },
+    create: {
+      name: "Electronics",
+      slug: "electronics",
+      description: "Electrical and consumer electronics",
+      isActive: true,
+      sortOrder: 1,
+    },
+  });
+
+  const homeAudioCat = await prisma.category.upsert({
+    where: { slug: "home-audio" },
+    update: { name: "Home Audio", parentId: electronicsCat.id, isActive: true },
+    create: {
+      name: "Home Audio",
+      slug: "home-audio",
+      parentId: electronicsCat.id,
+      description: "Home theater systems, amplifiers, and audio gear",
+      isActive: true,
+      sortOrder: 1,
+    },
+  });
+
+  const audioAccessoriesCat = await prisma.category.upsert({
+    where: { slug: "home-audio-accessories" },
+    update: { name: "Accessories", parentId: homeAudioCat.id, isActive: true },
+    create: {
+      name: "Accessories",
+      slug: "home-audio-accessories",
+      parentId: homeAudioCat.id,
+      description: "Home audio wiring and mounting accessories",
+      isActive: true,
+      sortOrder: 1,
+    },
+  });
+
+  const speakerPartsCat = await prisma.category.upsert({
+    where: { slug: "speaker-parts-components" },
+    update: { name: "Speaker Parts & Components", parentId: audioAccessoriesCat.id, isActive: true },
+    create: {
+      name: "Speaker Parts & Components",
+      slug: "speaker-parts-components",
+      parentId: audioAccessoriesCat.id,
+      description: "Speaker terminals, binding posts, and audio components",
+      isActive: true,
+      sortOrder: 1,
+    },
+  });
+
+  const connectorsCat = await prisma.category.upsert({
+    where: { slug: "connectors" },
+    update: { name: "Connectors", parentId: speakerPartsCat.id, isActive: true },
+    create: {
+      name: "Connectors",
+      slug: "connectors",
+      parentId: speakerPartsCat.id,
+      description: "Banana plugs, spade connectors, and audio terminals",
+      isActive: true,
+      sortOrder: 1,
+    },
+  });
+
   const existingProduct = await prisma.product.findUnique({
     where: { slug: "fdealz-banana-audio-connector-plug-1-pair-black-red" },
   });
   if (existingProduct) {
+    await prisma.product.update({
+      where: { id: existingProduct.id },
+      data: {
+        basePrice: "285.00",
+        compareAtPrice: "599.00",
+        discountPercent: "52.00",
+      },
+    });
+    await prisma.productVariant.updateMany({
+      where: { productId: existingProduct.id, sku: "FDZ-BNP-1PR-BR-STD" },
+      data: { price: "285.00", compareAtPrice: "599.00" },
+    });
+    await prisma.productCategory.upsert({
+      where: {
+        productId_categoryId: {
+          productId: existingProduct.id,
+          categoryId: connectorsCat.id,
+        },
+      },
+      update: { isPrimary: true, sortOrder: 1 },
+      create: {
+        productId: existingProduct.id,
+        categoryId: connectorsCat.id,
+        isPrimary: true,
+        sortOrder: 1,
+      },
+    });
     const imgCount = await prisma.productImage.count({
       where: { productId: existingProduct.id },
     });
@@ -174,9 +265,9 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       description:
         "fdealz® 1 Pair (2 Pieces: 1 Black + 1 Red) Open Screw Type Banana Audio Connector Plugs designed for clean, solderless speaker wire termination in home theater systems, AV receivers, and amplifiers.\n\n• 24K Gold-Plated 4mm Connectors: Corrosion-resistant plating ensures minimal signal loss and high-fidelity audio transfer.\n• Open-Screw Solderless Locking: Dual screw terminals firmly clamp 12 to 18 AWG bare speaker wire or spades.\n• Color-Coded Polarity: 1 Black + 1 Red sleeve for quick, mistake-free positive/negative channel identification.",
       brandId: brand.id,
-      basePrice: "299.00",
+      basePrice: "285.00",
       compareAtPrice: "599.00",
-      discountPercent: "50.00",
+      discountPercent: "52.00",
       taxRate: "18.00",
       status: "ACTIVE",
       isFeatured: true,
@@ -186,8 +277,9 @@ export async function bootstrapInitialCatalog(): Promise<void> {
         "Buy fdealz® 1 Pair (1 Black + 1 Red) Open Screw Type 24K Gold-Plated Banana Audio Connector Plugs for speaker wire and home theater setups.",
       categories: {
         create: [
-          { categoryId: audioCat.id, isPrimary: true, sortOrder: 1 },
-          { categoryId: cablesCat.id, isPrimary: false, sortOrder: 2 },
+          { categoryId: connectorsCat.id, isPrimary: true, sortOrder: 1 },
+          { categoryId: audioCat.id, isPrimary: false, sortOrder: 2 },
+          { categoryId: cablesCat.id, isPrimary: false, sortOrder: 3 },
         ],
       },
       images: {
@@ -210,7 +302,7 @@ export async function bootstrapInitialCatalog(): Promise<void> {
           {
             sku: "FDZ-BNP-1PR-BR-STD",
             name: "1 Pair (1 Black + 1 Red)",
-            price: "299.00",
+            price: "285.00",
             compareAtPrice: "599.00",
             isDefault: true,
             isActive: true,
