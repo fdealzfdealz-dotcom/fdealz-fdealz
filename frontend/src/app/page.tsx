@@ -94,8 +94,8 @@ function getCategoryImage(cat: { slug: string; name: string }): string {
 function flattenPopularCategories(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
   const result: CategoryTreeNode[] = [];
   for (const node of nodes) {
-    for (const child of node.children) {
-      result.push(child);
+    if (node.children.length > 0) {
+      result.push(node.children[0]);
     }
   }
   return result.slice(0, 6);
@@ -376,7 +376,9 @@ export default function HomePage() {
                         </p>
                       )}
                       <p className="mt-2 text-xs font-semibold text-teal-700">
-                        {cat.children.length} subcategories →
+                        {cat.children.length > 0
+                          ? `${cat.children[0].name} →`
+                          : "Explore →"}
                       </p>
                     </div>
                   </Link>
