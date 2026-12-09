@@ -1,4 +1,4 @@
-const { spawn, execSync } = require("child_process");
+const { spawn } = require("child_process");
 const path = require("path");
 
 const rootDir = __dirname;
@@ -19,32 +19,36 @@ function startBackend(port) {
     return null;
   }
 
-  try {
-    console.log("[server] Syncing Prisma schema to database...");
-    execSync("npx prisma db push --skip-generate", {
-      cwd: backendDir,
-      stdio: "inherit",
-      env: process.env,
-    });
-  } catch (err) {
-    console.warn("[server] prisma db push failed (continuing startup):", err?.message || err);
-  }
-
-  const child = spawn("node", ["dist/server.js"], {
+  // Run schema push asynchronously so frontend binds Hostinger's PORT immediately
+  const pushProc = spawn("npx", ["prisma", "db", "push", "--skip-generate"], {
     cwd: backendDir,
     stdio: "inherit",
-    env: {
-      ...process.env,
-      PORT: port,
-    },
+    env: process.env,
+    shell: true,
   });
 
-  child.on("exit", (code) => {
-    console.error(`[server] Backend exited with code ${code}`);
+  pushProc.on("exit", (pushCode) => {
+    if (pushCode !== 0) {
+      console.warn(`[server] prisma db push exited with code ${pushCode}; starting backend anyway.`);
+    }
+
+    const child = spawn("node", ["dist/server.js"], {
+      cwd: backendDir,
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        PORT: port,
+      },
+    });
+
+    child.on("exit", (code) => {
+      console.error(`[server] Backend exited with code ${code}`);
+    });
+
+    children.push(child);
   });
 
-  children.push(child);
-  return child;
+  return pushProc;
 }
 
 function startFrontend(port) {
