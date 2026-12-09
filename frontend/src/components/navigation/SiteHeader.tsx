@@ -80,9 +80,72 @@ export function SiteHeader() {
       </div>
 
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+      {/* Subtle low-opacity animated power-supply wire in navbar background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.22]"
+      >
+        <svg
+          viewBox="0 0 1440 110"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+          fill="none"
+        >
+          <defs>
+            <filter id="wire-glow" x="-10%" y="-40%" width="120%" height="180%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* Base copper/teal circuit wire traces */}
+          <path
+            d="M0 32 H260 L292 52 H640 L672 30 H1020 L1052 52 H1440"
+            stroke="#0f766e"
+            strokeOpacity="0.35"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M0 78 H380 L410 62 H860 L892 80 H1440"
+            stroke="#0f766e"
+            strokeOpacity="0.25"
+            strokeWidth="1.2"
+          />
+
+          {/* Subtle circuit junction nodes */}
+          <circle cx="292" cy="52" r="2.5" fill="#0f766e" fillOpacity="0.45" />
+          <circle cx="672" cy="30" r="2.5" fill="#0f766e" fillOpacity="0.45" />
+          <circle cx="1052" cy="52" r="2.5" fill="#0f766e" fillOpacity="0.45" />
+          <circle cx="410" cy="62" r="2" fill="#0f766e" fillOpacity="0.4" />
+          <circle cx="892" cy="80" r="2" fill="#0f766e" fillOpacity="0.4" />
+
+          {/* Animated power supply current pulses */}
+          <path
+            d="M0 32 H260 L292 52 H640 L672 30 H1020 L1052 52 H1440"
+            stroke="#14b8a6"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeDasharray="65 295"
+            filter="url(#wire-glow)"
+            className="animate-wire-pulse"
+          />
+          <path
+            d="M0 78 H380 L410 62 H860 L892 80 H1440"
+            stroke="#0d9488"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray="48 312"
+            filter="url(#wire-glow)"
+            className="animate-wire-pulse-slow"
+          />
+        </svg>
+      </div>
 
       {/* Main single-line navbar */}
-      <Container className="max-w-7xl py-2.5">
+      <Container className="relative z-10 max-w-7xl py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
           {/* Logo + Mobile Menu */}
           <div className="flex items-center gap-3">

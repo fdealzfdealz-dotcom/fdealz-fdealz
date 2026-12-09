@@ -30,8 +30,27 @@ body {
   animation-iteration-count: infinite;
 }
 
+@keyframes wirePulse {
+  0% {
+    stroke-dashoffset: 360;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-wire-pulse {
+  animation: wirePulse 3.6s linear infinite;
+}
+
+.animate-wire-pulse-slow {
+  animation: wirePulse 5.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-3d {
+  .animate-float-3d,
+  .animate-wire-pulse,
+  .animate-wire-pulse-slow {
     animation: none;
   }
 }
