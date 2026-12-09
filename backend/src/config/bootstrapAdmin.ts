@@ -104,12 +104,12 @@ export async function bootstrapInitialCatalog(): Promise<void> {
   }
 
   const cablesCat = await prisma.category.upsert({
-    where: { fullPath: "cables-wires" },
+    where: { slug: "cables-wires" },
     update: {},
     create: {
       name: "Cables & Wires",
       slug: "cables-wires",
-      fullPath: "cables-wires",
+      path: "cables-wires",
       level: 0,
       description: "Electrical and audio cabling solutions",
       isActive: true,
@@ -118,12 +118,12 @@ export async function bootstrapInitialCatalog(): Promise<void> {
   });
 
   const audioCat = await prisma.category.upsert({
-    where: { fullPath: "cables-wires/audio-cables" },
+    where: { slug: "audio-cables" },
     update: {},
     create: {
       name: "Audio Connectors & Cables",
       slug: "audio-cables",
-      fullPath: "cables-wires/audio-cables",
+      path: "cables-wires/audio-cables",
       parentId: cablesCat.id,
       level: 1,
       description: "Banana plugs, speaker wire, and home theater audio connectors",
