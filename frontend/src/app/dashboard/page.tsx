@@ -5,6 +5,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Container } from "@/components";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import {
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+} from "@/components/admin/formStyles";
 import { useAuth } from "@/hooks";
 import { ApiClientError, authService, customerService } from "@/services";
 import type {
@@ -22,6 +27,9 @@ export default function DashboardPage() {
   const [tab, setTab] = useState<Tab>("profile");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [taxId, setTaxId] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
@@ -39,6 +47,9 @@ export default function DashboardPage() {
     } else if (user) {
       setFirstName(user.firstName ?? "");
       setLastName(user.lastName ?? "");
+      setPhone(user.phone ?? "");
+      setCompanyName(user.customerProfile?.companyName ?? "");
+      setTaxId(user.customerProfile?.taxId ?? "");
       customerService.listAddresses().then((r) => setAddresses(r.data ?? [])).catch(() => {});
       customerService.listOrders().then((r) => setOrders(r.data?.items ?? [])).catch(() => {});
       customerService.listReturns().then((r) => setReturns(r.data ?? [])).catch(() => {});
@@ -51,7 +62,13 @@ export default function DashboardPage() {
     setError(null);
     setStatusMessage(null);
     try {
-      const res = await authService.updateProfile({ firstName, lastName });
+      const res = await authService.updateProfile({
+        firstName,
+        lastName,
+        phone: phone.trim() || null,
+        companyName: companyName.trim() || null,
+        taxId: taxId.trim() || null,
+      });
       if (res.data) setUser(res.data);
       setStatusMessage("Profile updated.");
     } catch (err) {
@@ -136,57 +153,157 @@ export default function DashboardPage() {
           )}
 
           {tab === "profile" && (
-            <div className="mt-6 grid gap-8 md:grid-cols-2">
-              <form onSubmit={handleProfileUpdate} className="space-y-4">
-                <h2 className="font-semibold text-slate-900">Profile Details</h2>
-                <input
-                  type="text"
-                  placeholder="First Name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                />
-                <input
-                  type="text"
-                  placeholder="Last Name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                />
-                <button
-                  type="submit"
-                  className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-                >
-                  Save Profile
-                </button>
-              </form>
+            <div className="mt-6 space-y-6">
+              {/* Account Overview Strip */}
+              <div className="grid gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:grid-cols-4">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    Account Holder
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold text-slate-900">
+                    {[user.firstName, user.lastName].filter(Boolean).join(" ") || "Customer"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    Mobile Number
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-slate-800">
+                    {user.phone || "Not added"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    Account Status
+                  </p>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      {user.isActive ? "Active" : "Inactive"}
+                    </span>
+                    {user.emailVerified && (
+                      <span className="inline-flex rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
+                        Verified
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    Activity
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-slate-700">
+                    {orders.length} Orders · {addresses.length} Addresses
+                  </p>
+                </div>
+              </div>
 
-              <form onSubmit={handleChangePassword} className="space-y-4">
-                <h2 className="font-semibold text-slate-900">Change Password</h2>
-                <input
-                  type="password"
-                  required
-                  placeholder="Current Password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  placeholder="New Password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                />
-                <button
-                  type="submit"
-                  className="rounded-md border border-slate-900 px-4 py-2 text-sm font-medium text-slate-900"
-                >
-                  Update Password
-                </button>
-              </form>
+              <div className="grid gap-8 md:grid-cols-2">
+                <form onSubmit={handleProfileUpdate} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5">
+                  <h2 className="text-base font-bold text-slate-900">Profile Details</h2>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className={adminFormLabelClass}>First Name</label>
+                      <input
+                        type="text"
+                        placeholder="First Name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>Last Name</label>
+                      <input
+                        type="text"
+                        placeholder="Last Name"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={adminFormLabelClass}>Email Address</label>
+                    <input
+                      type="email"
+                      value={user.email}
+                      disabled
+                      className={`${adminInputClass} cursor-not-allowed opacity-70`}
+                    />
+                  </div>
+                  <div>
+                    <label className={adminFormLabelClass}>Mobile Number</label>
+                    <input
+                      type="tel"
+                      placeholder="e.g. +91 98765 43210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={adminInputClass}
+                    />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className={adminFormLabelClass}>Company Name (Optional)</label>
+                      <input
+                        type="text"
+                        placeholder="Business / Company"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>GSTIN / Tax ID (Optional)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 36AABCU9603R1ZM"
+                        value={taxId}
+                        onChange={(e) => setTaxId(e.target.value)}
+                        className={`${adminInputClass} font-mono uppercase`}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    className={adminPrimaryButtonClass}
+                  >
+                    Save Profile
+                  </button>
+                </form>
+
+                <form onSubmit={handleChangePassword} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5">
+                  <h2 className="text-base font-bold text-slate-900">Change Password</h2>
+                  <div>
+                    <label className={adminFormLabelClass}>Current Password</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Enter current password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className={adminInputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={adminFormLabelClass}>New Password</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      placeholder="Minimum 8 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className={adminInputClass}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+                  >
+                    Update Password
+                  </button>
+                </form>
+              </div>
             </div>
           )}
 
