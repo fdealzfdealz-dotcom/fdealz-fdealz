@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Container } from "@/components/Container";
 import { useAuth } from "@/hooks";
@@ -22,6 +22,7 @@ const STORE_NAV_LINKS = [
 ];
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { cartCount, wishlistCount, compareIds } = useStorefront();
@@ -83,11 +84,16 @@ export function SiteHeader() {
         </Container>
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-teal-900/10 bg-white/95 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md">
+      {/* Crisp brand-color top accent hairline */}
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-gradient-to-r from-slate-900 via-teal-600 to-slate-900"
+      />
       {/* Subtle low-opacity animated power-supply pulse */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.20]"
+        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
       >
         <svg
           viewBox="0 0 1440 110"
@@ -168,20 +174,31 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          {/* Primary Navigation Links */}
+          {/* Primary Navigation Links — Premium Pill Track */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden items-center gap-5 lg:flex"
+            className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/90 p-1 shadow-inner lg:flex"
           >
-            {STORE_NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap text-xs font-semibold text-slate-700 transition hover:text-teal-700"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {STORE_NAV_LINKS.map((item) => {
+              const baseHref = item.href.split("?")[0];
+              const isActive =
+                baseHref === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(baseHref) && !item.href.includes("?");
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    isActive
+                      ? "bg-teal-700 text-white shadow-sm"
+                      : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Expandable Inline Search Bar (opens within navbar space when icon clicked) */}
@@ -357,7 +374,7 @@ export function SiteHeader() {
               href="/cart"
               aria-label={`Cart (${cartCount})`}
               title="Cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white transition hover:bg-teal-800"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-teal-700 to-teal-900 text-white shadow-sm transition hover:from-teal-800 hover:to-slate-900"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -374,7 +391,7 @@ export function SiteHeader() {
                 <circle cx="20" cy="21" r="1" />
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
               </svg>
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-600 px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                 {cartCount}
               </span>
             </Link>
