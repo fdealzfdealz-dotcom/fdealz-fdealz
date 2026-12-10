@@ -2,6 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import {
+  EyeIcon,
+  PencilIcon,
+  PlusIcon,
+  PowerIcon,
+  TrashIcon,
+} from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CategoryFormModal } from "@/components/categories/CategoryFormModal";
 import { ApiClientError, categoryService } from "@/services";
@@ -280,37 +287,51 @@ export default function AdminCategoriesPage() {
                       <Link
                         href={`/categories/${cat.fullPath}`}
                         target="_blank"
-                        className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                        aria-label="View on Storefront"
+                        title="View on Storefront"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                       >
-                        View ↗
+                        <EyeIcon />
                       </Link>
                       <button
                         type="button"
                         onClick={() => openAddChild(cat)}
-                        className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        aria-label="Add Subcategory"
+                        title="Add Subcategory"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
                       >
-                        + Subcategory
+                        <PlusIcon />
                       </button>
                       <button
                         type="button"
                         onClick={() => openEdit(cat)}
-                        className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        aria-label="Edit Category"
+                        title="Edit Category"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
                       >
-                        Edit
+                        <PencilIcon />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(cat)}
-                        className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        aria-label={cat.isActive ? "Disable Category" : "Enable Category"}
+                        title={cat.isActive ? "Disable Category" : "Enable Category"}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                          cat.isActive
+                            ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        }`}
                       >
-                        {cat.isActive ? "Disable" : "Enable"}
+                        <PowerIcon />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(cat)}
-                        className="rounded border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                        aria-label="Delete Category"
+                        title="Delete Category"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                       >
-                        Delete
+                        <TrashIcon />
                       </button>
                     </div>
                   </div>
@@ -376,30 +397,42 @@ export default function AdminCategoriesPage() {
                     <Link
                       href={`/categories/${sub.fullPath}`}
                       target="_blank"
-                      className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                      aria-label="View on Storefront"
+                      title="View on Storefront"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                     >
-                      View ↗
+                      <EyeIcon />
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEdit(sub)}
-                      className="rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      aria-label="Edit Subcategory"
+                      title="Edit Subcategory"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
                     >
-                      Edit
+                      <PencilIcon />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(sub)}
-                      className="rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      aria-label={sub.isActive ? "Disable Subcategory" : "Enable Subcategory"}
+                      title={sub.isActive ? "Disable Subcategory" : "Enable Subcategory"}
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                        sub.isActive
+                          ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                      }`}
                     >
-                      {sub.isActive ? "Disable" : "Enable"}
+                      <PowerIcon />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(sub)}
-                      className="rounded border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                      aria-label="Delete Subcategory"
+                      title="Delete Subcategory"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                     >
-                      Delete
+                      <TrashIcon />
                     </button>
                   </div>
                 </div>

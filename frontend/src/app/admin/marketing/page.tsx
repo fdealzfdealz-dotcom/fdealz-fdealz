@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { EyeIcon, TrashIcon } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
@@ -189,9 +190,11 @@ export default function AdminMarketingPage() {
                     await apiRequest(`/admin/banners/${b.id}`, { method: "DELETE" });
                     await load();
                   }}
-                  className="rounded border border-red-200 px-2 py-0.5 text-red-600 hover:bg-red-50"
+                  aria-label="Delete Banner"
+                  title="Delete Banner"
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                 >
-                  Delete
+                  <TrashIcon />
                 </button>
               </li>
             ))}
@@ -246,9 +249,11 @@ export default function AdminMarketingPage() {
                     href={`/pages/${p.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-teal-800 hover:bg-teal-100"
+                    aria-label="View Page"
+                    title="View Page"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                   >
-                    View ↗
+                    <EyeIcon />
                   </a>
                   <button
                     type="button"
@@ -257,9 +262,11 @@ export default function AdminMarketingPage() {
                       await apiRequest(`/admin/cms/${p.id}`, { method: "DELETE" });
                       await load();
                     }}
-                    className="rounded border border-red-200 px-2 py-0.5 text-red-600 hover:bg-red-50"
+                    aria-label="Delete Page"
+                    title="Delete Page"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                   >
-                    Delete
+                    <TrashIcon />
                   </button>
                 </div>
               </li>

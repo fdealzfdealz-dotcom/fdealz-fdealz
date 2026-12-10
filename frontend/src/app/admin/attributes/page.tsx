@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { PencilIcon, TrashIcon } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, attributeService, categoryService } from "@/services";
 import type {
@@ -344,9 +345,11 @@ export default function AdminAttributesPage() {
                   <button
                     type="button"
                     onClick={() => openEdit(attr)}
-                    className="rounded border border-slate-200 px-2.5 py-1 text-xs hover:bg-slate-50"
+                    aria-label="Edit Attribute"
+                    title="Edit Attribute"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                   >
-                    Edit
+                    <PencilIcon />
                   </button>
                   <button
                     type="button"
@@ -361,9 +364,11 @@ export default function AdminAttributesPage() {
                         );
                       }
                     }}
-                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
+                    aria-label="Delete Attribute"
+                    title="Delete Attribute"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                   >
-                    Delete
+                    <TrashIcon />
                   </button>
                 </div>
               </div>

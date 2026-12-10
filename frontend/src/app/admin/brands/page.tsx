@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  EyeIcon,
+  PencilIcon,
+  TrashIcon,
+} from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, brandService } from "@/services";
 import type { Brand, BrandPayload } from "@/types";
@@ -240,27 +245,33 @@ export default function AdminBrandsPage() {
                     /{brand.slug}
                   </span>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <Link
                     href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
                     target="_blank"
-                    className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                    aria-label="View Brand Products"
+                    title="View Brand Products"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                   >
-                    View ↗
+                    <EyeIcon />
                   </Link>
                   <button
                     type="button"
                     onClick={() => openEdit(brand)}
-                    className="rounded border border-slate-200 px-2.5 py-1 text-xs"
+                    aria-label="Edit Brand"
+                    title="Edit Brand"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                   >
-                    Edit
+                    <PencilIcon />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(brand)}
-                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600"
+                    aria-label="Delete Brand"
+                    title="Delete Brand"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                   >
-                    Delete
+                    <TrashIcon />
                   </button>
                 </div>
               </div>

@@ -2,6 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  ArchiveIcon,
+  CheckCircleIcon,
+  EyeIcon,
+  PencilIcon,
+  PowerIcon,
+  TrashIcon,
+} from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DynamicCategoryAttributesForm } from "@/components/attributes/DynamicCategoryAttributesForm";
 import {
@@ -580,50 +588,62 @@ export default function AdminProductsPage() {
                   <button
                     type="button"
                     onClick={() => setViewingProduct(product)}
-                    className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                    aria-label="View Product"
+                    title="View Product"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                   >
-                    View
+                    <EyeIcon />
                   </button>
                   <button
                     type="button"
                     onClick={() => openEditProduct(product)}
-                    className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    aria-label="Edit Product"
+                    title="Edit Product"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                   >
-                    Edit
+                    <PencilIcon />
                   </button>
                   {product.status !== "ACTIVE" && (
                     <button
                       type="button"
                       onClick={() => handleStatusChange(product.id, "ACTIVE")}
-                      className="rounded border border-emerald-200 px-2.5 py-1 text-xs text-emerald-700"
+                      aria-label="Publish Product"
+                      title="Publish Product"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
                     >
-                      Publish
+                      <CheckCircleIcon />
                     </button>
                   )}
                   {product.status === "ACTIVE" && (
                     <button
                       type="button"
                       onClick={() => handleStatusChange(product.id, "DRAFT")}
-                      className="rounded border border-slate-200 px-2.5 py-1 text-xs text-slate-700"
+                      aria-label="Unpublish Product"
+                      title="Unpublish Product"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                     >
-                      Unpublish
+                      <PowerIcon />
                     </button>
                   )}
                   {product.status !== "ARCHIVED" && (
                     <button
                       type="button"
                       onClick={() => handleStatusChange(product.id, "ARCHIVED")}
-                      className="rounded border border-amber-200 px-2.5 py-1 text-xs text-amber-700"
+                      aria-label="Archive Product"
+                      title="Archive Product"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100"
                     >
-                      Archive
+                      <ArchiveIcon />
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => handleDeleteProduct(product)}
-                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
+                    aria-label="Delete Product"
+                    title="Delete Product"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                   >
-                    Delete
+                    <TrashIcon />
                   </button>
                 </div>
               </div>
