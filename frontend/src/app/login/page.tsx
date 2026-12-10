@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { useAuth } from "@/hooks";
 import { ApiClientError, authService, cartService } from "@/services";
 
@@ -34,35 +35,28 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-4 sm:px-10 lg:h-screen lg:overflow-hidden lg:px-14 lg:py-5">
-      {/* Subtle bottom-left curved brand accent & soft radial glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-96 -rotate-12 rounded-[60px] bg-gradient-to-tr from-teal-700/85 via-teal-600/75 to-teal-400/30"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-1/4 top-0 h-96 w-96 rounded-full bg-teal-200/35 blur-3xl"
-      />
+    <div className="flex min-h-screen flex-col lg:h-screen lg:overflow-hidden">
+      <SiteHeader />
+      <main className="relative flex flex-1 w-full flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-3 sm:px-10 lg:overflow-hidden lg:px-14 lg:py-4">
+        {/* Subtle bottom-left curved brand accent & soft radial glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-96 -rotate-12 rounded-[60px] bg-gradient-to-tr from-teal-700/85 via-teal-600/75 to-teal-400/30"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-1/4 top-0 h-96 w-96 rounded-full bg-teal-200/35 blur-3xl"
+        />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-        {/* Left: Brand Logo, Headline & Customer Perks Visual */}
-        <div className="flex flex-col items-start lg:col-span-6">
-          <Link href="/" className="inline-flex items-center transition hover:opacity-90">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/fdealz-logo.png"
-              alt="FDealz"
-              className="h-9 w-auto object-contain"
-            />
-          </Link>
-
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Welcome Back
-          </h1>
-          <p className="mt-2 max-w-lg text-sm text-slate-600">
-            Track your orders, download GST invoices, and shop genuine electrical &amp; audio gear faster.
-          </p>
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
+          {/* Left: Headline & Customer Perks Visual */}
+          <div className="flex flex-col items-start lg:col-span-6">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              Welcome Back
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-slate-600">
+              Track your orders, download GST invoices, and shop genuine electrical &amp; audio gear faster.
+            </p>
 
           {/* Clean Customer Account Highlights Card */}
           <div className="mt-5 w-full max-w-xl rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">
@@ -241,9 +235,10 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p className="relative z-10 mt-3 text-center text-xs text-slate-500">
+      <p className="relative z-10 mt-2 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} FDealz. All rights reserved.
       </p>
-    </main>
+      </main>
+    </div>
   );
 }
