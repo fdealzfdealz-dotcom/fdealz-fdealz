@@ -131,7 +131,7 @@ export function AdminShell({
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3 text-xs">
+        <nav className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2.5 py-2 text-xs">
           {visibleNav.map((item) => {
             const active = pathname === item.href;
             return (
@@ -139,7 +139,7 @@ export function AdminShell({
                 key={item.href}
                 href={item.href}
                 title={item.label}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 font-medium transition ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 font-medium transition ${
                   active
                     ? "bg-teal-700 text-white shadow-sm"
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
