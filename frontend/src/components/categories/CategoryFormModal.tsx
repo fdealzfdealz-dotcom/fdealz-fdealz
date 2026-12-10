@@ -6,6 +6,7 @@ import type { CategoryPayload, CategoryTreeNode } from "@/types";
 
 interface CategoryFormModalProps {
   isOpen: boolean;
+  mode?: "main" | "subcategory";
   editingCategory: CategoryTreeNode | null;
   initialParentId: string | null;
   tree: CategoryTreeNode[];
@@ -60,6 +61,7 @@ function toSlug(value: string): string {
 
 export function CategoryFormModal({
   isOpen,
+  mode = "main",
   editingCategory,
   initialParentId,
   tree,
@@ -97,13 +99,17 @@ export function CategoryFormModal({
       setSlug("");
       setDescription("");
       setImage("");
-      setParentId(initialParentId ?? "");
+      setParentId(
+        mode === "main"
+          ? ""
+          : initialParentId ?? tree[0]?.id ?? ""
+      );
       setIsActive(true);
       setSortOrder(0);
       setMetaTitle("");
       setMetaDescription("");
     }
-  }, [isOpen, editingCategory, initialParentId]);
+  }, [isOpen, mode, editingCategory, initialParentId, tree]);
 
   const parentOptions = useMemo(() => {
     const excluded = editingCategory
@@ -167,7 +173,11 @@ export function CategoryFormModal({
     <div className="rounded-xl border border-teal-200 bg-white p-6 shadow-sm">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <h2 className="text-base font-bold text-slate-900">
-          {editingCategory ? "Edit Category" : "Create New Category"}
+          {editingCategory
+            ? "Edit Category"
+            : mode === "subcategory"
+            ? "Create Subcategory"
+            : "Create Main Category"}
         </h2>
         <button
           type="button"
@@ -212,23 +222,32 @@ export function CategoryFormModal({
           </div>
         </div>
 
-          <div>
-            <label className="block font-medium text-slate-700">
-              Parent Category
-            </label>
-            <select
-              value={parentId}
-              onChange={(e) => setParentId(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            >
-              <option value="">None (Root Category)</option>
-              {parentOptions.map((opt) => (
-                <option key={opt.id} value={opt.id} disabled={opt.disabled}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {(editingCategory || mode === "subcategory") && (
+            <div>
+              <label className="block font-medium text-slate-700">
+                Parent Category
+              </label>
+              <select
+                required={!editingCategory && mode === "subcategory"}
+                value={parentId}
+                onChange={(e) => setParentId(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+              >
+                {editingCategory ? (
+                  <option value="">None (Root Category)</option>
+                ) : (
+                  <option value="" disabled>
+                    Select a Main Category...
+                  </option>
+                )}
+                {parentOptions.map((opt) => (
+                  <option key={opt.id} value={opt.id} disabled={opt.disabled}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="block font-medium text-slate-700">

@@ -15,6 +15,7 @@ export default function AdminCategoriesPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [formMode, setFormMode] = useState<"main" | "subcategory">("main");
   const [editingCategory, setEditingCategory] = useState<CategoryTreeNode | null>(null);
   const [initialParentId, setInitialParentId] = useState<string | null>(null);
 
@@ -39,15 +40,21 @@ export default function AdminCategoriesPage() {
     void loadTree();
   }, [loadTree]);
 
-  function openCreateRoot() {
+  function toggleFormMode(targetMode: "main" | "subcategory") {
+    if (modalOpen && !editingCategory && formMode === targetMode) {
+      setModalOpen(false);
+      return;
+    }
     setEditingCategory(null);
-    setInitialParentId(null);
+    setFormMode(targetMode);
+    setInitialParentId(targetMode === "subcategory" ? tree[0]?.id ?? null : null);
     setModalOpen(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function openAddChild(parent: CategoryTreeNode) {
     setEditingCategory(null);
+    setFormMode("subcategory");
     setInitialParentId(parent.id);
     setModalOpen(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -55,6 +62,7 @@ export default function AdminCategoriesPage() {
 
   function openEdit(category: CategoryTreeNode) {
     setEditingCategory(category);
+    setFormMode(category.parentId ? "subcategory" : "main");
     setInitialParentId(category.parentId);
     setModalOpen(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -127,17 +135,35 @@ export default function AdminCategoriesPage() {
             <option value="active">Active Only</option>
             <option value="inactive">Disabled Only</option>
           </select>
-          <button
-            type="button"
-            onClick={() => (modalOpen ? setModalOpen(false) : openCreateRoot())}
-            className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-          >
-            {modalOpen ? "Close Form" : "+ Add Main Category"}
-          </button>
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => toggleFormMode("main")}
+              className={`rounded-md px-3.5 py-1.5 transition ${
+                modalOpen && !editingCategory && formMode === "main"
+                  ? "bg-teal-700 text-white shadow-sm"
+                  : "text-slate-700 hover:bg-white hover:text-teal-700"
+              }`}
+            >
+              + Main Category
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleFormMode("subcategory")}
+              className={`rounded-md px-3.5 py-1.5 transition ${
+                modalOpen && !editingCategory && formMode === "subcategory"
+                  ? "bg-teal-700 text-white shadow-sm"
+                  : "text-slate-700 hover:bg-white hover:text-teal-700"
+              }`}
+            >
+              + Subcategory
+            </button>
+          </div>
         </div>
 
         <CategoryFormModal
           isOpen={modalOpen}
+          mode={formMode}
           editingCategory={editingCategory}
           initialParentId={initialParentId}
           tree={tree}
