@@ -355,7 +355,7 @@ export default function HomePage() {
                     <Link
                       key={card.id}
                       href={card.href}
-                      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
+                      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
                     >
                       {/* Top Pill & Heart Icon */}
                       <div className="relative z-10 flex items-center justify-between">
@@ -391,30 +391,30 @@ export default function HomePage() {
                       </div>
 
                       {/* Center Floating Product Visual over Soft Splash */}
-                      <div className="relative my-5 flex h-40 items-center justify-center">
+                      <div className="relative my-2.5 flex h-24 items-center justify-center">
                         <div
                           aria-hidden="true"
-                          className={`absolute h-32 w-44 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
+                          className={`absolute h-20 w-32 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
                         />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={card.image}
                           alt={card.name}
-                          className="relative z-10 h-36 w-full object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
+                          className="relative z-10 h-20 w-full object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
                         />
                       </div>
 
                       {/* Bottom Title, Subtitle & Circular Arrow */}
                       <div className="relative z-10">
-                        <h3 className="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
+                        <h3 className="text-base font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
                           {card.name}
                         </h3>
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
                           {card.description}
                         </p>
-                        <div className="mt-4">
+                        <div className="mt-2.5">
                           <span
-                            className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-base font-bold transition ${theme.arrow}`}
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition ${theme.arrow}`}
                           >
                             →
                           </span>
@@ -424,7 +424,7 @@ export default function HomePage() {
                       {/* Decorative Bottom-Right Corner Accent */}
                       <div
                         aria-hidden="true"
-                        className={`pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full ${theme.corner}`}
+                        className={`pointer-events-none absolute -bottom-7 -right-7 h-16 w-16 rounded-full ${theme.corner}`}
                       />
                     </Link>
                   );
@@ -438,7 +438,7 @@ export default function HomePage() {
                     <Link
                       key={cat.id}
                       href={`/categories/${cat.fullPath}`}
-                      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
+                      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
                     >
                       {/* Top Pill & Heart Icon */}
                       <div className="relative z-10 flex items-center justify-between">
@@ -474,30 +474,30 @@ export default function HomePage() {
                       </div>
 
                       {/* Center Floating Product Visual over Soft Splash */}
-                      <div className="relative my-5 flex h-40 items-center justify-center">
+                      <div className="relative my-2.5 flex h-24 items-center justify-center">
                         <div
                           aria-hidden="true"
-                          className={`absolute h-32 w-44 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
+                          className={`absolute h-20 w-32 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
                         />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={getCategoryImage(cat)}
                           alt={cat.name}
-                          className="relative z-10 h-36 w-full object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
+                          className="relative z-10 h-20 w-full object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
                         />
                       </div>
 
                       {/* Bottom Title, Subtitle & Circular Arrow */}
                       <div className="relative z-10">
-                        <h3 className="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
+                        <h3 className="text-base font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
                           {cat.name}
                         </h3>
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
                           {cat.description ?? "Explore certified products in this category."}
                         </p>
-                        <div className="mt-4">
+                        <div className="mt-2.5">
                           <span
-                            className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-base font-bold transition ${theme.arrow}`}
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition ${theme.arrow}`}
                           >
                             →
                           </span>
@@ -507,7 +507,7 @@ export default function HomePage() {
                       {/* Decorative Bottom-Right Corner Accent */}
                       <div
                         aria-hidden="true"
-                        className={`pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full ${theme.corner}`}
+                        className={`pointer-events-none absolute -bottom-7 -right-7 h-16 w-16 rounded-full ${theme.corner}`}
                       />
                     </Link>
                   );
