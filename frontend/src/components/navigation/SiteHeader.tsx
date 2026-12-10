@@ -267,29 +267,29 @@ export function SiteHeader() {
             </form>
           )}
 
-          {/* Icon-only Actions */}
-          <div className="order-2 flex items-center gap-1.5 text-slate-700 sm:gap-2 lg:order-none">
+          {/* Icon-only Actions (Duotone FDealz Logo-Colored Circular Icons) */}
+          <div className="order-2 flex items-center gap-2 text-slate-900 lg:order-none">
             {!searchOpen && (
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Open search"
                 title="Search"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="currentColor"
+                  stroke="#0f172a"
                   strokeWidth="1.9"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   className="h-[18px] w-[18px]"
                   aria-hidden="true"
                 >
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
+                  <circle cx="11" cy="11" r="7.5" fill="#ccfbf1" />
+                  <path d="m20.5 20.5-4.2-4.2" />
                 </svg>
               </button>
             )}
@@ -297,21 +297,24 @@ export function SiteHeader() {
               href={isAuthenticated ? "/dashboard" : "/login"}
               aria-label={isAuthenticated ? "Account" : "Sign In"}
               title={isAuthenticated ? "Account" : "Sign In"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+                stroke="#0f172a"
+                strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4"
+                className="h-[18px] w-[18px]"
                 aria-hidden="true"
               >
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
+                <path
+                  d="M19 20a7 7 0 0 0-14 0Z"
+                  fill="#ccfbf1"
+                />
+                <circle cx="12" cy="8.5" r="3.5" fill="#ffffff" />
               </svg>
             </Link>
 
@@ -319,23 +322,23 @@ export function SiteHeader() {
               href="/wishlist"
               aria-label={`Wishlist (${wishlistCount})`}
               title="Wishlist"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+                fill="#99f6e4"
+                stroke="#0f172a"
+                strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4"
+                className="h-[18px] w-[18px]"
                 aria-hidden="true"
               >
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
               </svg>
               {wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {wishlistCount}
                 </span>
               )}
@@ -346,17 +349,17 @@ export function SiteHeader() {
                 href="/compare"
                 aria-label={`Compare (${compareIds.length})`}
                 title={`Compare (${compareIds.length})`}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
+                  stroke="#0f172a"
+                  strokeWidth="1.9"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="h-4 w-4"
+                  className="h-[18px] w-[18px]"
                   aria-hidden="true"
                 >
                   <path d="M16 3h5v5" />
@@ -364,7 +367,7 @@ export function SiteHeader() {
                   <path d="M21 3l-7 7" />
                   <path d="M3 21l7-7" />
                 </svg>
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {compareIds.length}
                 </span>
               </Link>
@@ -374,24 +377,27 @@ export function SiteHeader() {
               href="/cart"
               aria-label={`Cart (${cartCount})`}
               title="Cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-teal-700 to-teal-900 text-white shadow-sm transition hover:from-teal-800 hover:to-slate-900"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+                stroke="#0f172a"
+                strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4"
+                className="h-[18px] w-[18px]"
                 aria-hidden="true"
               >
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                <path
+                  d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 3H2"
+                  fill="#ccfbf1"
+                />
+                <circle cx="9" cy="20" r="1.4" fill="#0f766e" />
+                <circle cx="18" cy="20" r="1.4" fill="#0f766e" />
               </svg>
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                 {cartCount}
               </span>
             </Link>
