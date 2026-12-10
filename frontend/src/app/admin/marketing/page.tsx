@@ -174,31 +174,54 @@ export default function AdminMarketingPage() {
               Add Banner
             </button>
           </form>
-          <ul className="space-y-2 text-xs">
-            {banners.map((b) => (
-              <li
-                key={b.id}
-                className="flex items-center justify-between gap-2 rounded border border-slate-100 p-2"
-              >
-                <span>
-                  {b.title} ({b.placement})
-                </span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!window.confirm(`Delete banner "${b.title}"?`)) return;
-                    await apiRequest(`/admin/banners/${b.id}`, { method: "DELETE" });
-                    await load();
-                  }}
-                  aria-label="Delete Banner"
-                  title="Delete Banner"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                >
-                  <TrashIcon />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
+                <tr>
+                  <th className="p-2.5">Title</th>
+                  <th className="p-2.5">Placement</th>
+                  <th className="p-2.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {banners.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="p-3 text-slate-500">
+                      No banners added yet.
+                    </td>
+                  </tr>
+                ) : (
+                  banners.map((b) => (
+                    <tr key={b.id} className="hover:bg-slate-50/70">
+                      <td className="p-2.5 font-medium text-slate-900">
+                        {b.title}
+                      </td>
+                      <td className="p-2.5 font-mono text-slate-600">
+                        {b.placement}
+                      </td>
+                      <td className="p-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm(`Delete banner "${b.title}"?`)) return;
+                            await apiRequest(`/admin/banners/${b.id}`, {
+                              method: "DELETE",
+                            });
+                            await load();
+                          }}
+                          aria-label="Delete Banner"
+                          title="Delete Banner"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -235,43 +258,66 @@ export default function AdminMarketingPage() {
               Publish CMS Page
             </button>
           </form>
-          <ul className="space-y-2 text-xs">
-            {pages.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center justify-between gap-2 rounded border border-slate-100 p-2"
-              >
-                <span>
-                  {p.title} (/{p.slug})
-                </span>
-                <div className="flex gap-1.5">
-                  <a
-                    href={`/pages/${p.slug}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="View Page"
-                    title="View Page"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
-                  >
-                    <EyeIcon />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!window.confirm(`Delete page "${p.title}"?`)) return;
-                      await apiRequest(`/admin/cms/${p.id}`, { method: "DELETE" });
-                      await load();
-                    }}
-                    aria-label="Delete Page"
-                    title="Delete Page"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
+                <tr>
+                  <th className="p-2.5">Title</th>
+                  <th className="p-2.5">Slug</th>
+                  <th className="p-2.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {pages.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="p-3 text-slate-500">
+                      No CMS pages created yet.
+                    </td>
+                  </tr>
+                ) : (
+                  pages.map((p) => (
+                    <tr key={p.id} className="hover:bg-slate-50/70">
+                      <td className="p-2.5 font-medium text-slate-900">
+                        {p.title}
+                      </td>
+                      <td className="p-2.5 font-mono text-slate-600">
+                        /{p.slug}
+                      </td>
+                      <td className="p-2.5">
+                        <div className="flex justify-end gap-1.5">
+                          <a
+                            href={`/pages/${p.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="View Page"
+                            title="View Page"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                          >
+                            <EyeIcon />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!window.confirm(`Delete page "${p.title}"?`)) return;
+                              await apiRequest(`/admin/cms/${p.id}`, {
+                                method: "DELETE",
+                              });
+                              await load();
+                            }}
+                            aria-label="Delete Page"
+                            title="Delete Page"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
 

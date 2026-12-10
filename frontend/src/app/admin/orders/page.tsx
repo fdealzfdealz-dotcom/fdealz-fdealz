@@ -121,54 +121,69 @@ export default function AdminOrdersPage() {
           </div>
         )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <p className="text-sm text-slate-500">Loading orders...</p>
+            <p className="p-5 text-sm text-slate-500">Loading orders...</p>
           ) : orders.length === 0 ? (
-            <p className="text-sm text-slate-500">No orders found.</p>
+            <p className="p-5 text-sm text-slate-500">No orders found.</p>
           ) : (
-            orders.map((order) => (
-              <div
-                key={order.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-mono font-semibold text-slate-900">
-                    {order.orderNumber}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {order.user?.email ?? order.guestEmail ?? "Guest"} · Payment:{" "}
-                    {order.paymentStatus} · ₹{order.grandTotal}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <select
-                    value={order.status}
-                    onChange={(e) =>
-                      handleStatusUpdate(order.id, e.target.value)
-                    }
-                    className="rounded border border-slate-300 px-2 py-1 text-xs"
-                  >
-                    {ORDER_STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                  {order.status !== "CANCELLED" &&
-                    order.status !== "DELIVERED" && (
-                      <button
-                        type="button"
-                        onClick={() => handleCancel(order.id)}
-                        className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600"
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3.5">Order #</th>
+                  <th className="p-3.5">Customer</th>
+                  <th className="p-3.5">Payment</th>
+                  <th className="p-3.5">Total</th>
+                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {orders.map((order) => (
+                  <tr key={order.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-mono font-semibold text-slate-900">
+                      {order.orderNumber}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {order.user?.email ?? order.guestEmail ?? "Guest"}
+                    </td>
+                    <td className="p-3.5 text-xs font-medium text-slate-700">
+                      {order.paymentStatus}
+                    </td>
+                    <td className="p-3.5 font-mono text-xs font-semibold text-slate-900">
+                      ₹{order.grandTotal}
+                    </td>
+                    <td className="p-3.5">
+                      <select
+                        value={order.status}
+                        onChange={(e) =>
+                          handleStatusUpdate(order.id, e.target.value)
+                        }
+                        className="rounded border border-slate-300 px-2 py-1 text-xs"
                       >
-                        Cancel
-                      </button>
-                    )}
-                </div>
-              </div>
-            ))
+                        {ORDER_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="p-3.5 text-right">
+                      {order.status !== "CANCELLED" &&
+                        order.status !== "DELIVERED" && (
+                          <button
+                            type="button"
+                            onClick={() => handleCancel(order.id)}
+                            className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

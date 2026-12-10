@@ -102,78 +102,93 @@ export default function AdminShipmentsPage() {
           </div>
         )}
 
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <p className="text-sm text-slate-500">Loading shipments...</p>
+            <p className="p-5 text-sm text-slate-500">Loading shipments...</p>
           ) : shipments.length === 0 ? (
-            <p className="text-sm text-slate-500">No shipments created yet.</p>
+            <p className="p-5 text-sm text-slate-500">No shipments created yet.</p>
           ) : (
-            shipments.map((s) => (
-              <div
-                key={s.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-mono font-semibold text-slate-900">
-                    {s.order.orderNumber} · {s.carrier}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Status: {s.status} · AWB: {s.awbCode ?? "Not assigned"}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {!s.awbCode && (
-                    <button
-                      type="button"
-                      onClick={() => handleAction(s.id, "assign-awb")}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-xs"
-                    >
-                      Assign Courier & AWB
-                    </button>
-                  )}
-                  {!s.labelUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => handleAction(s.id, "label")}
-                      className="rounded border border-slate-300 px-2.5 py-1 text-xs"
-                    >
-                      Generate Label
-                    </button>
-                  ) : (
-                    <a
-                      href={s.labelUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded border border-teal-200 px-2.5 py-1 text-xs text-teal-700"
-                    >
-                      Print Label
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleAction(s.id, "pickup")}
-                    className="rounded border border-slate-300 px-2.5 py-1 text-xs"
-                  >
-                    Request Pickup
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAction(s.id, "sync-tracking")}
-                    className="rounded border border-slate-300 px-2.5 py-1 text-xs"
-                  >
-                    Track Order
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAction(s.id, "cancel")}
-                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ))
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3.5">Order #</th>
+                  <th className="p-3.5">Carrier</th>
+                  <th className="p-3.5">AWB</th>
+                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {shipments.map((s) => (
+                  <tr key={s.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-mono font-semibold text-slate-900">
+                      {s.order.orderNumber}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-700">{s.carrier}</td>
+                    <td className="p-3.5 font-mono text-xs text-slate-600">
+                      {s.awbCode ?? "Not assigned"}
+                    </td>
+                    <td className="p-3.5">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {s.status}
+                      </span>
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {!s.awbCode && (
+                          <button
+                            type="button"
+                            onClick={() => handleAction(s.id, "assign-awb")}
+                            className="rounded border border-slate-300 px-2 py-1 text-xs"
+                          >
+                            Assign AWB
+                          </button>
+                        )}
+                        {!s.labelUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => handleAction(s.id, "label")}
+                            className="rounded border border-slate-300 px-2 py-1 text-xs"
+                          >
+                            Label
+                          </button>
+                        ) : (
+                          <a
+                            href={s.labelUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded border border-teal-200 bg-teal-50 px-2 py-1 text-xs text-teal-800"
+                          >
+                            Print Label
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleAction(s.id, "pickup")}
+                          className="rounded border border-slate-300 px-2 py-1 text-xs"
+                        >
+                          Pickup
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAction(s.id, "sync-tracking")}
+                          className="rounded border border-slate-300 px-2 py-1 text-xs"
+                        >
+                          Track
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAction(s.id, "cancel")}
+                          className="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

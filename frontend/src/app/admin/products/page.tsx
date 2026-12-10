@@ -556,98 +556,111 @@ export default function AdminProductsPage() {
           </div>
         )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <p className="text-sm text-slate-500">Loading products...</p>
+            <p className="p-5 text-sm text-slate-500">Loading products...</p>
           ) : products.length === 0 ? (
-            <p className="text-sm text-slate-500">No products found.</p>
+            <p className="p-5 text-sm text-slate-500">No products found.</p>
           ) : (
-            products.map((product) => (
-              <div
-                key={product.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3.5">Product</th>
+                  <th className="p-3.5">SKU</th>
+                  <th className="p-3.5">Price</th>
+                  <th className="p-3.5">Variants</th>
+                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {products.map((product) => (
+                  <tr key={product.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-semibold text-slate-900">
                       {product.name}
-                    </span>
-                    <span className="font-mono text-xs text-slate-500">
+                    </td>
+                    <td className="p-3.5 font-mono text-xs text-slate-500">
                       {product.sku}
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                      {product.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500">
-                    ₹{product.basePrice} · {product.variants.length} variant(s)
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setViewingProduct(product)}
-                    aria-label="View Product"
-                    title="View Product"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
-                  >
-                    <EyeIcon />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openEditProduct(product)}
-                    aria-label="Edit Product"
-                    title="Edit Product"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
-                  >
-                    <PencilIcon />
-                  </button>
-                  {product.status !== "ACTIVE" && (
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(product.id, "ACTIVE")}
-                      aria-label="Publish Product"
-                      title="Publish Product"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
-                    >
-                      <CheckCircleIcon />
-                    </button>
-                  )}
-                  {product.status === "ACTIVE" && (
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(product.id, "DRAFT")}
-                      aria-label="Unpublish Product"
-                      title="Unpublish Product"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
-                    >
-                      <PowerIcon />
-                    </button>
-                  )}
-                  {product.status !== "ARCHIVED" && (
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(product.id, "ARCHIVED")}
-                      aria-label="Archive Product"
-                      title="Archive Product"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100"
-                    >
-                      <ArchiveIcon />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteProduct(product)}
-                    aria-label="Delete Product"
-                    title="Delete Product"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
-              </div>
-            ))
+                    </td>
+                    <td className="p-3.5 font-mono text-xs font-semibold text-slate-800">
+                      ₹{product.basePrice}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {product.variants.length}
+                    </td>
+                    <td className="p-3.5">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {product.status}
+                      </span>
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewingProduct(product)}
+                          aria-label="View Product"
+                          title="View Product"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                        >
+                          <EyeIcon />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditProduct(product)}
+                          aria-label="Edit Product"
+                          title="Edit Product"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                        >
+                          <PencilIcon />
+                        </button>
+                        {product.status !== "ACTIVE" && (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(product.id, "ACTIVE")}
+                            aria-label="Publish Product"
+                            title="Publish Product"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
+                          >
+                            <CheckCircleIcon />
+                          </button>
+                        )}
+                        {product.status === "ACTIVE" && (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(product.id, "DRAFT")}
+                            aria-label="Unpublish Product"
+                            title="Unpublish Product"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                          >
+                            <PowerIcon />
+                          </button>
+                        )}
+                        {product.status !== "ARCHIVED" && (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(product.id, "ARCHIVED")}
+                            aria-label="Archive Product"
+                            title="Archive Product"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100"
+                          >
+                            <ArchiveIcon />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProduct(product)}
+                          aria-label="Delete Product"
+                          title="Delete Product"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

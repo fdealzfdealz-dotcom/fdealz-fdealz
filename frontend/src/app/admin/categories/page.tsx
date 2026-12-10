@@ -220,12 +220,12 @@ export default function AdminCategoriesPage() {
             onSaved={loadTree}
           />
         ) : (
-          <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             {loading ? (
-              <p className="text-sm text-slate-500">Loading categories...</p>
+              <p className="p-5 text-sm text-slate-500">Loading categories...</p>
             ) : activeTab === "main" ? (
               visibleMainCategories.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-10 text-center">
+                <div className="flex flex-col items-center justify-center py-10 text-center">
                   <p className="text-sm font-medium text-slate-600">
                     No main categories found.
                   </p>
@@ -238,40 +238,49 @@ export default function AdminCategoriesPage() {
                   </button>
                 </div>
               ) : (
-                visibleMainCategories.map((cat) => (
-                  <div
-                    key={cat.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 border-l-4 border-l-teal-700 bg-white px-4 py-3 text-sm transition hover:bg-slate-50/70"
-                  >
-                    <div className="flex items-center gap-3">
-                      {cat.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={cat.image}
-                          alt={cat.name}
-                          className="h-9 w-9 rounded-lg object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
-                          {cat.name.slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-slate-900">
-                            {cat.name}
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="p-3.5">Category</th>
+                      <th className="p-3.5">Slug</th>
+                      <th className="p-3.5">Subcategories</th>
+                      <th className="p-3.5">Status</th>
+                      <th className="p-3.5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {visibleMainCategories.map((cat) => (
+                      <tr key={cat.id} className="hover:bg-slate-50/70">
+                        <td className="p-3.5">
+                          <div className="flex items-center gap-3">
+                            {cat.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={cat.image}
+                                alt={cat.name}
+                                className="h-8 w-8 rounded-lg object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
+                                {cat.name.slice(0, 1).toUpperCase()}
+                              </div>
+                            )}
+                            <span className="font-semibold text-slate-900">
+                              {cat.name}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-3.5 font-mono text-xs text-slate-600">
+                          /{cat.slug}
+                        </td>
+                        <td className="p-3.5">
+                          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+                            {cat.children.length}
                           </span>
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
-                            /{cat.slug}
-                          </span>
-                          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
-                            {cat.children.length}{" "}
-                            {cat.children.length === 1
-                              ? "Subcategory"
-                              : "Subcategories"}
-                          </span>
+                        </td>
+                        <td className="p-3.5">
                           <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                               cat.isActive
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-amber-50 text-amber-700"
@@ -279,66 +288,67 @@ export default function AdminCategoriesPage() {
                           >
                             {cat.isActive ? "Active" : "Disabled"}
                           </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Link
-                        href={`/categories/${cat.fullPath}`}
-                        target="_blank"
-                        aria-label="View on Storefront"
-                        title="View on Storefront"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
-                      >
-                        <EyeIcon />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => openAddChild(cat)}
-                        aria-label="Add Subcategory"
-                        title="Add Subcategory"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
-                      >
-                        <PlusIcon />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openEdit(cat)}
-                        aria-label="Edit Category"
-                        title="Edit Category"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
-                      >
-                        <PencilIcon />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStatus(cat)}
-                        aria-label={cat.isActive ? "Disable Category" : "Enable Category"}
-                        title={cat.isActive ? "Disable Category" : "Enable Category"}
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
-                          cat.isActive
-                            ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
-                            : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                        }`}
-                      >
-                        <PowerIcon />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(cat)}
-                        aria-label="Delete Category"
-                        title="Delete Category"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                      >
-                        <TrashIcon />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                        </td>
+                        <td className="p-3.5">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Link
+                              href={`/categories/${cat.fullPath}`}
+                              target="_blank"
+                              aria-label="View on Storefront"
+                              title="View on Storefront"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                            >
+                              <EyeIcon />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => openAddChild(cat)}
+                              aria-label="Add Subcategory"
+                              title="Add Subcategory"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
+                            >
+                              <PlusIcon />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEdit(cat)}
+                              aria-label="Edit Category"
+                              title="Edit Category"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
+                            >
+                              <PencilIcon />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(cat)}
+                              aria-label={cat.isActive ? "Disable Category" : "Enable Category"}
+                              title={cat.isActive ? "Disable Category" : "Enable Category"}
+                              className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                                cat.isActive
+                                  ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                                  : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              }`}
+                            >
+                              <PowerIcon />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(cat)}
+                              aria-label="Delete Category"
+                              title="Delete Category"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                            >
+                              <TrashIcon />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )
             ) : visibleSubcategories.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 py-10 text-center">
+              <div className="flex flex-col items-center justify-center py-10 text-center">
                 <p className="text-sm font-medium text-slate-600">
                   No subcategories found.
                 </p>
@@ -351,37 +361,49 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             ) : (
-              visibleSubcategories.map(({ node: sub, parentName }) => (
-                <div
-                  key={sub.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm transition hover:bg-slate-100/70"
-                >
-                  <div className="flex items-center gap-3">
-                    {sub.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={sub.image}
-                        alt={sub.name}
-                        className="h-9 w-9 rounded-lg object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-xs font-bold text-slate-600 ring-1 ring-slate-200">
-                        {sub.name.slice(0, 1).toUpperCase()}
-                      </div>
-                    )}
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-slate-900">
-                          {sub.name}
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="p-3.5">Subcategory</th>
+                    <th className="p-3.5">Parent Category</th>
+                    <th className="p-3.5">Path</th>
+                    <th className="p-3.5">Status</th>
+                    <th className="p-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {visibleSubcategories.map(({ node: sub, parentName }) => (
+                    <tr key={sub.id} className="hover:bg-slate-50/70">
+                      <td className="p-3.5">
+                        <div className="flex items-center gap-3">
+                          {sub.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={sub.image}
+                              alt={sub.name}
+                              className="h-8 w-8 rounded-lg object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">
+                              {sub.name.slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                          <span className="font-semibold text-slate-900">
+                            {sub.name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="p-3.5">
+                        <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+                          {parentName}
                         </span>
-                        <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800">
-                          Parent: {parentName}
-                        </span>
-                        <span className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
-                          /{sub.fullPath}
-                        </span>
+                      </td>
+                      <td className="p-3.5 font-mono text-xs text-slate-600">
+                        /{sub.fullPath}
+                      </td>
+                      <td className="p-3.5">
                         <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                             sub.isActive
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-amber-50 text-amber-700"
@@ -389,54 +411,55 @@ export default function AdminCategoriesPage() {
                         >
                           {sub.isActive ? "Active" : "Disabled"}
                         </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Link
-                      href={`/categories/${sub.fullPath}`}
-                      target="_blank"
-                      aria-label="View on Storefront"
-                      title="View on Storefront"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
-                    >
-                      <EyeIcon />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(sub)}
-                      aria-label="Edit Subcategory"
-                      title="Edit Subcategory"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
-                    >
-                      <PencilIcon />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(sub)}
-                      aria-label={sub.isActive ? "Disable Subcategory" : "Enable Subcategory"}
-                      title={sub.isActive ? "Disable Subcategory" : "Enable Subcategory"}
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
-                        sub.isActive
-                          ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
-                          : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                      }`}
-                    >
-                      <PowerIcon />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(sub)}
-                      aria-label="Delete Subcategory"
-                      title="Delete Subcategory"
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                    >
-                      <TrashIcon />
-                    </button>
-                  </div>
-                </div>
-              ))
+                      </td>
+                      <td className="p-3.5">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Link
+                            href={`/categories/${sub.fullPath}`}
+                            target="_blank"
+                            aria-label="View on Storefront"
+                            title="View on Storefront"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                          >
+                            <EyeIcon />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => openEdit(sub)}
+                            aria-label="Edit Subcategory"
+                            title="Edit Subcategory"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(sub)}
+                            aria-label={sub.isActive ? "Disable Subcategory" : "Enable Subcategory"}
+                            title={sub.isActive ? "Disable Subcategory" : "Enable Subcategory"}
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                              sub.isActive
+                                ? "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            }`}
+                          >
+                            <PowerIcon />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(sub)}
+                            aria-label="Delete Subcategory"
+                            title="Delete Subcategory"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
         )}

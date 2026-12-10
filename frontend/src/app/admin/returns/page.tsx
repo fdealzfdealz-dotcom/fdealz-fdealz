@@ -113,77 +113,95 @@ export default function AdminReturnsPage() {
           </div>
         )}
 
-        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <p className="text-sm text-slate-500">Loading return requests...</p>
+            <p className="p-5 text-sm text-slate-500">Loading return requests...</p>
           ) : returns.length === 0 ? (
-            <p className="text-sm text-slate-500">No return requests found.</p>
+            <p className="p-5 text-sm text-slate-500">No return requests found.</p>
           ) : (
-            returns.map((ret) => (
-              <div
-                key={ret.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-mono font-semibold text-slate-900">
-                    {ret.returnNumber} · {ret.status}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Order: {ret.order.orderNumber} · {ret.user.email} · Reason:{" "}
-                    {ret.reason}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {ret.status === "REQUESTED" && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleAction(ret.id, "approve")}
-                        className="rounded border border-emerald-200 px-2.5 py-1 text-xs text-emerald-700"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleAction(ret.id, "reject")}
-                        className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-                  {ret.status === "APPROVED" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAction(ret.id, "inspect", {
-                          inspectionPassed: true,
-                          inspectionNotes: "Verified in good condition",
-                        })
-                      }
-                      className="rounded border border-slate-300 px-2.5 py-1 text-xs"
-                    >
-                      Pass Inspection
-                    </button>
-                  )}
-                  {ret.status === "ITEM_RECEIVED" && ret.inspectionPassed && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAction(ret.id, "refund", {
-                          amount: Number(ret.order.grandTotal),
-                          reason: ret.reason,
-                        })
-                      }
-                      className="rounded bg-teal-700 px-2.5 py-1 text-xs font-medium text-white"
-                    >
-                      Initiate Refund
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3.5">Return #</th>
+                  <th className="p-3.5">Order #</th>
+                  <th className="p-3.5">Customer</th>
+                  <th className="p-3.5">Reason</th>
+                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {returns.map((ret) => (
+                  <tr key={ret.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-mono font-semibold text-slate-900">
+                      {ret.returnNumber}
+                    </td>
+                    <td className="p-3.5 font-mono text-xs text-slate-700">
+                      {ret.order.orderNumber}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {ret.user.email}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">{ret.reason}</td>
+                    <td className="p-3.5">
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {ret.status}
+                      </span>
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {ret.status === "REQUESTED" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleAction(ret.id, "approve")}
+                              className="rounded border border-emerald-200 px-2.5 py-1 text-xs text-emerald-700"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAction(ret.id, "reject")}
+                              className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                        {ret.status === "APPROVED" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAction(ret.id, "inspect", {
+                                inspectionPassed: true,
+                                inspectionNotes: "Verified in good condition",
+                              })
+                            }
+                            className="rounded border border-slate-300 px-2.5 py-1 text-xs"
+                          >
+                            Pass Inspection
+                          </button>
+                        )}
+                        {ret.status === "ITEM_RECEIVED" && ret.inspectionPassed && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAction(ret.id, "refund", {
+                                amount: Number(ret.order.grandTotal),
+                                reason: ret.reason,
+                              })
+                            }
+                            className="rounded bg-teal-700 px-2.5 py-1 text-xs font-medium text-white"
+                          >
+                            Initiate Refund
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

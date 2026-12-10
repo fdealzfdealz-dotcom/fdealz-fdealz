@@ -226,56 +226,64 @@ export default function AdminBrandsPage() {
           </form>
         )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <p className="text-sm text-slate-500">Loading brands...</p>
+            <p className="p-5 text-sm text-slate-500">Loading brands...</p>
           ) : brands.length === 0 ? (
-            <p className="text-sm text-slate-500">No brands found.</p>
+            <p className="p-5 text-sm text-slate-500">No brands found.</p>
           ) : (
-            brands.map((brand) => (
-              <div
-                key={brand.id}
-                className="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 text-sm"
-              >
-                <div>
-                  <span className="font-semibold text-slate-900">
-                    {brand.name}
-                  </span>
-                  <span className="ml-2 font-mono text-xs text-slate-500">
-                    /{brand.slug}
-                  </span>
-                </div>
-                <div className="flex gap-1.5">
-                  <Link
-                    href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                    target="_blank"
-                    aria-label="View Brand Products"
-                    title="View Brand Products"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
-                  >
-                    <EyeIcon />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => openEdit(brand)}
-                    aria-label="Edit Brand"
-                    title="Edit Brand"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
-                  >
-                    <PencilIcon />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(brand)}
-                    aria-label="Delete Brand"
-                    title="Delete Brand"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
-              </div>
-            ))
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3.5">Brand</th>
+                  <th className="p-3.5">Slug</th>
+                  <th className="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {brands.map((brand) => (
+                  <tr key={brand.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-semibold text-slate-900">
+                      {brand.name}
+                    </td>
+                    <td className="p-3.5 font-mono text-xs text-slate-500">
+                      /{brand.slug}
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex justify-end gap-1.5">
+                        <Link
+                          href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                          target="_blank"
+                          aria-label="View Brand Products"
+                          title="View Brand Products"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                        >
+                          <EyeIcon />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => openEdit(brand)}
+                          aria-label="Edit Brand"
+                          title="Edit Brand"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                        >
+                          <PencilIcon />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(brand)}
+                          aria-label="Delete Brand"
+                          title="Delete Brand"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

@@ -316,63 +316,73 @@ export default function AdminAttributesPage() {
           </form>
         )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <p className="text-sm text-slate-500">Loading attributes...</p>
+            <p className="p-5 text-sm text-slate-500">Loading attributes...</p>
           ) : attributes.length === 0 ? (
-            <p className="text-sm text-slate-500">No attributes configured.</p>
+            <p className="p-5 text-sm text-slate-500">No attributes configured.</p>
           ) : (
-            attributes.map((attr) => (
-              <div
-                key={attr.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm"
-              >
-                <div>
-                  <span className="font-semibold text-slate-900">
-                    {attr.name}
-                  </span>
-                  <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
-                    {attr.inputType}
-                    {attr.unit ? ` (${attr.unit})` : ""}
-                  </span>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Categories:{" "}
-                    {attr.categories.map((c) => c.category.name).join(", ") ||
-                      "None"}
-                  </p>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(attr)}
-                    aria-label="Edit Attribute"
-                    title="Edit Attribute"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
-                  >
-                    <PencilIcon />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!window.confirm(`Delete attribute "${attr.name}"?`)) return;
-                      try {
-                        await attributeService.remove(attr.id);
-                        await loadData();
-                      } catch (err) {
-                        setError(
-                          err instanceof ApiClientError ? err.message : "Delete failed"
-                        );
-                      }
-                    }}
-                    aria-label="Delete Attribute"
-                    title="Delete Attribute"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
-              </div>
-            ))
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="p-3.5">Attribute</th>
+                  <th className="p-3.5">Type</th>
+                  <th className="p-3.5">Assigned Categories</th>
+                  <th className="p-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {attributes.map((attr) => (
+                  <tr key={attr.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-semibold text-slate-900">
+                      {attr.name}
+                    </td>
+                    <td className="p-3.5">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
+                        {attr.inputType}
+                        {attr.unit ? ` (${attr.unit})` : ""}
+                      </span>
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {attr.categories.map((c) => c.category.name).join(", ") ||
+                        "None"}
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(attr)}
+                          aria-label="Edit Attribute"
+                          title="Edit Attribute"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                        >
+                          <PencilIcon />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm(`Delete attribute "${attr.name}"?`)) return;
+                            try {
+                              await attributeService.remove(attr.id);
+                              await loadData();
+                            } catch (err) {
+                              setError(
+                                err instanceof ApiClientError ? err.message : "Delete failed"
+                              );
+                            }
+                          }}
+                          aria-label="Delete Attribute"
+                          title="Delete Attribute"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </div>

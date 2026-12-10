@@ -107,27 +107,53 @@ export default function AdminCouponsPage() {
           </div>
         )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          {coupons.map((c) => (
-            <div
-              key={c.id}
-              className="flex items-center justify-between rounded-lg border border-slate-200 p-3 text-sm"
-            >
-              <div>
-                <span className="font-mono font-bold">{c.code}</span>
-                <span className="ml-2 text-xs text-slate-500">
-                  {c.discountType} ({c.discountValue}) · Used: {c.usedCount}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(c)}
-                className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600"
-              >
-                Delete
-              </button>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="p-3.5">Code</th>
+                <th className="p-3.5">Discount Type</th>
+                <th className="p-3.5">Value</th>
+                <th className="p-3.5">Used Count</th>
+                <th className="p-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {coupons.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-5 text-slate-500">
+                    No coupons created yet.
+                  </td>
+                </tr>
+              ) : (
+                coupons.map((c) => (
+                  <tr key={c.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-mono font-bold text-slate-900">
+                      {c.code}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {c.discountType}
+                    </td>
+                    <td className="p-3.5 font-mono text-xs font-semibold text-slate-800">
+                      {c.discountValue}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {c.usedCount}
+                    </td>
+                    <td className="p-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(c)}
+                        className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 

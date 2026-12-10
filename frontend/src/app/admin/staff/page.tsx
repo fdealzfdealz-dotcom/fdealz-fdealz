@@ -117,18 +117,35 @@ export default function AdminStaffPage() {
           </button>
         </form>
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          {staff.map((s) => (
-            <div
-              key={s.id}
-              className="flex items-center justify-between rounded border border-slate-100 p-3 text-sm"
-            >
-              <span>{s.email}</span>
-              <span className="font-mono text-xs text-slate-600">
-                {s.roles.map((r) => r.role.name).join(", ")}
-              </span>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="p-3.5">Email</th>
+                <th className="p-3.5">Assigned Roles</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {staff.length === 0 ? (
+                <tr>
+                  <td colSpan={2} className="p-5 text-slate-500">
+                    No staff users found.
+                  </td>
+                </tr>
+              ) : (
+                staff.map((s) => (
+                  <tr key={s.id} className="hover:bg-slate-50/70">
+                    <td className="p-3.5 font-medium text-slate-900">
+                      {s.email}
+                    </td>
+                    <td className="p-3.5 font-mono text-xs text-slate-600">
+                      {s.roles.map((r) => r.role.name).join(", ")}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </AdminShell>
