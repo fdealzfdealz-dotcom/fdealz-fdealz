@@ -192,11 +192,29 @@ export default function HomePage() {
 
       <main className="space-y-14 pb-16">
         {/* Hero Banner */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-slate-50 via-teal-50/40 to-slate-100">
-          {/* Subtle corner teal wave accent */}
+        <section className="relative overflow-hidden border-b border-teal-200/70 bg-gradient-to-br from-white via-teal-50/90 to-emerald-100/70">
+          {/* FDealz Logo-Colored Atmospheric Glows & Subtle Dot Matrix */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-72 -rotate-12 rounded-[48px] bg-gradient-to-tr from-teal-700/85 via-teal-500/70 to-teal-300/40 blur-[1px]"
+            className="pointer-events-none absolute inset-0 opacity-[0.22]"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 1px 1px, rgba(15, 118, 110, 0.35) 1px, transparent 0)",
+              backgroundSize: "26px 26px",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-teal-300/35 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-6 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-teal-400/25 blur-3xl"
+          />
+          {/* Bottom-right FDealz teal & charcoal wave accent */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-16 -right-16 h-60 w-80 -rotate-12 rounded-[52px] bg-gradient-to-tr from-slate-900/85 via-teal-700/90 to-teal-400/60 blur-[1px]"
           />
           <Container className="relative max-w-7xl py-6 md:py-8">
             {activeHero ? (
