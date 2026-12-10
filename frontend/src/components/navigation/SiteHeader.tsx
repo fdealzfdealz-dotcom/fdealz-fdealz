@@ -275,7 +275,7 @@ export function SiteHeader() {
                 onClick={() => setSearchOpen(true)}
                 aria-label="Open search"
                 title="Search"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -297,7 +297,7 @@ export function SiteHeader() {
               href={isAuthenticated ? "/dashboard" : "/login"}
               aria-label={isAuthenticated ? "Account" : "Sign In"}
               title={isAuthenticated ? "Account" : "Sign In"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -322,7 +322,7 @@ export function SiteHeader() {
               href="/wishlist"
               aria-label={`Wishlist (${wishlistCount})`}
               title="Wishlist"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -349,7 +349,7 @@ export function SiteHeader() {
                 href="/compare"
                 aria-label={`Compare (${compareIds.length})`}
                 title={`Compare (${compareIds.length})`}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -377,7 +377,7 @@ export function SiteHeader() {
               href="/cart"
               aria-label={`Cart (${cartCount})`}
               title="Cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50/90 shadow-sm transition hover:border-teal-600/60 hover:bg-white"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
