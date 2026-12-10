@@ -43,18 +43,21 @@ export default function AdminCategoriesPage() {
     setEditingCategory(null);
     setInitialParentId(null);
     setModalOpen(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function openAddChild(parent: CategoryTreeNode) {
     setEditingCategory(null);
     setInitialParentId(parent.id);
     setModalOpen(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function openEdit(category: CategoryTreeNode) {
     setEditingCategory(category);
     setInitialParentId(category.parentId);
     setModalOpen(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleToggleStatus(category: CategoryTreeNode) {
@@ -126,13 +129,22 @@ export default function AdminCategoriesPage() {
             </div>
             <button
               type="button"
-              onClick={openCreateRoot}
+              onClick={() => (modalOpen ? setModalOpen(false) : openCreateRoot())}
               className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
             >
-              + Add Main Category
+              {modalOpen ? "Close Form" : "+ Add Main Category"}
             </button>
           </div>
         </div>
+
+        <CategoryFormModal
+          isOpen={modalOpen}
+          editingCategory={editingCategory}
+          initialParentId={initialParentId}
+          tree={tree}
+          onClose={() => setModalOpen(false)}
+          onSaved={loadTree}
+        />
 
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <input
@@ -188,15 +200,6 @@ export default function AdminCategoriesPage() {
           )}
         </div>
       </div>
-
-      <CategoryFormModal
-        isOpen={modalOpen}
-        editingCategory={editingCategory}
-        initialParentId={initialParentId}
-        tree={tree}
-        onClose={() => setModalOpen(false)}
-        onSaved={loadTree}
-      />
     </AdminShell>
   );
 }
