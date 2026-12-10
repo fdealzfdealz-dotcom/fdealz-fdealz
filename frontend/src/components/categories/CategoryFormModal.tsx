@@ -169,188 +169,199 @@ export function CategoryFormModal({
     }
   }
 
+  const labelClass = "block text-xs font-semibold uppercase tracking-wide text-slate-600";
+  const fieldClass =
+    "mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100";
+
   return (
-    <div className="rounded-xl border border-teal-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 className="text-base font-bold text-slate-900">
-          {editingCategory
-            ? "Edit Category"
-            : mode === "subcategory"
-            ? "Create Subcategory"
-            : "Create Main Category"}
-        </h2>
+    <div className="rounded-2xl border border-teal-200/80 bg-white p-6 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+            Category Editor
+          </p>
+          <h2 className="mt-0.5 text-lg font-bold text-slate-900">
+            {editingCategory
+              ? "Edit Category"
+              : mode === "subcategory"
+              ? "Create Subcategory"
+              : "Create Main Category"}
+          </h2>
+        </div>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
         >
           Close
         </button>
       </div>
 
       {error && (
-        <div className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-sm">
+      <form onSubmit={handleSubmit} className="mt-5 space-y-5 text-sm">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block font-medium text-slate-700">Name</label>
+            <label className={labelClass}>Category Name</label>
             <input
               type="text"
               required
+              placeholder="e.g. Cables & Wires"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
                 if (!editingCategory) setSlug(toSlug(e.target.value));
               }}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+              className={fieldClass}
             />
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700">Slug</label>
+            <label className={labelClass}>URL Slug</label>
             <input
               type="text"
               required
+              placeholder="e.g. cables-and-wires"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-mono"
+              className={`${fieldClass} font-mono`}
             />
           </div>
         </div>
 
-          {(editingCategory || mode === "subcategory") && (
-            <div>
-              <label className="block font-medium text-slate-700">
-                Parent Category
-              </label>
-              <select
-                required={!editingCategory && mode === "subcategory"}
-                value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-              >
-                {editingCategory ? (
-                  <option value="">None (Root Category)</option>
-                ) : (
-                  <option value="" disabled>
-                    Select a Main Category...
-                  </option>
-                )}
-                {parentOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id} disabled={opt.disabled}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
+        {(editingCategory || mode === "subcategory") && (
           <div>
-            <label className="block font-medium text-slate-700">
-              Description
-            </label>
-            <textarea
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-            />
+            <label className={labelClass}>Parent Category</label>
+            <select
+              required={!editingCategory && mode === "subcategory"}
+              value={parentId}
+              onChange={(e) => setParentId(e.target.value)}
+              className={fieldClass}
+            >
+              {editingCategory ? (
+                <option value="">None (Root Category)</option>
+              ) : (
+                <option value="" disabled>
+                  Select a Main Category...
+                </option>
+              )}
+              {parentOptions.map((opt) => (
+                <option key={opt.id} value={opt.id} disabled={opt.disabled}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
+        )}
 
-          <div>
-            <label className="block font-medium text-slate-700">
-              Category Image (Cloudinary Upload or URL)
-            </label>
-            <div className="mt-1 flex gap-2">
-              <input
-                type="url"
-                placeholder="https://..."
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                className="flex-1 rounded-md border border-slate-300 px-3 py-2"
-              />
-              <label className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                {uploading ? "Uploading..." : "Upload"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
+        <div>
+          <label className={labelClass}>Description</label>
+          <textarea
+            rows={2}
+            placeholder="Brief description shown on storefront category cards..."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className={fieldClass}
+          />
+        </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-slate-700">
-                Display Order
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={sortOrder}
-                onChange={(e) => setSortOrder(Number(e.target.value))}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
-              />
-            </div>
-            <div className="flex items-end pb-2">
-              <label className="flex items-center gap-2 font-medium text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                />
-                Active
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-medium text-slate-700">
-              SEO Title
-            </label>
+        <div>
+          <label className={labelClass}>
+            Category Image (Cloudinary Upload or URL)
+          </label>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
             <input
-              type="text"
-              value={metaTitle}
-              onChange={(e) => setMetaTitle(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+              type="url"
+              placeholder="https://..."
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              className="min-w-[220px] flex-1 rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
             />
-          </div>
-
-          <div>
-            <label className="block font-medium text-slate-700">
-              SEO Description
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100">
+              <span>{uploading ? "Uploading..." : "Upload Image"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
             </label>
-            <textarea
-              rows={2}
-              value={metaDescription}
-              onChange={(e) => setMetaDescription(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={labelClass}>Display Order</label>
+            <input
+              type="number"
+              min={0}
+              value={sortOrder}
+              onChange={(e) => setSortOrder(Number(e.target.value))}
+              className={fieldClass}
             />
           </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-md border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || uploading}
-              className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-50"
-            >
-              {submitting ? "Saving..." : "Save Category"}
-            </button>
+          <div className="flex items-end">
+            <label className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-teal-300">
+              <span>Visible on Storefront (Active)</span>
+              <input
+                type="checkbox"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+              />
+            </label>
           </div>
-        </form>
+        </div>
+
+        <div className="space-y-4 rounded-xl border border-slate-200/80 bg-slate-50/40 p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            SEO &amp; Search Metadata (Optional)
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>SEO Title</label>
+              <input
+                type="text"
+                placeholder="Meta title for search engines"
+                value={metaTitle}
+                onChange={(e) => setMetaTitle(e.target.value)}
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>SEO Description</label>
+              <input
+                type="text"
+                placeholder="Meta description for search engines"
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+                className={fieldClass}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={submitting || uploading}
+            className="rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
+          >
+            {submitting ? "Saving..." : "Save Category"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
