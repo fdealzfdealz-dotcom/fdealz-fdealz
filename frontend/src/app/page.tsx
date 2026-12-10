@@ -68,6 +68,33 @@ const DEFAULT_CATEGORY_CARDS = [
   },
 ];
 
+const CARD_THEMES = [
+  {
+    bg: "from-white via-white to-emerald-50/50",
+    pill: "bg-emerald-100/80 text-emerald-900",
+    blob: "bg-emerald-100/70",
+    corner: "bg-emerald-200/60",
+    arrow: "bg-emerald-100/80 text-emerald-900 group-hover:bg-teal-700 group-hover:text-white",
+    spark: "text-emerald-400",
+  },
+  {
+    bg: "from-white via-white to-amber-50/55",
+    pill: "bg-amber-100/80 text-amber-900",
+    blob: "bg-amber-100/70",
+    corner: "bg-amber-200/60",
+    arrow: "bg-amber-100/80 text-amber-900 group-hover:bg-teal-700 group-hover:text-white",
+    spark: "text-amber-400",
+  },
+  {
+    bg: "from-white via-white to-teal-50/55",
+    pill: "bg-teal-100/80 text-teal-900",
+    blob: "bg-teal-100/70",
+    corner: "bg-teal-200/60",
+    arrow: "bg-teal-100/80 text-teal-900 group-hover:bg-teal-700 group-hover:text-white",
+    spark: "text-teal-400",
+  },
+];
+
 function getCategoryImage(cat: {
   slug: string;
   name: string;
@@ -321,71 +348,170 @@ export default function HomePage() {
               </Link>
             </div>
             {categories.length === 0 ? (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {DEFAULT_CATEGORY_CARDS.map((card) => (
-                  <Link
-                    key={card.id}
-                    href={card.href}
-                    className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
-                  >
-                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={card.image}
-                        alt={card.name}
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {DEFAULT_CATEGORY_CARDS.map((card, idx) => {
+                  const theme = CARD_THEMES[idx % CARD_THEMES.length];
+                  return (
+                    <Link
+                      key={card.id}
+                      href={card.href}
+                      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
+                    >
+                      {/* Top Pill & Heart Icon */}
+                      <div className="relative z-10 flex items-center justify-between">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${theme.pill}`}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          >
+                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                          </svg>
+                          {card.tag}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition group-hover:text-teal-700"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.9"
+                            className="h-4 w-4"
+                          >
+                            <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
+                          </svg>
+                        </span>
+                      </div>
+
+                      {/* Center Floating Product Visual over Soft Splash */}
+                      <div className="relative my-5 flex h-40 items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          className={`absolute h-32 w-44 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={card.image}
+                          alt={card.name}
+                          className="relative z-10 h-36 w-full object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+
+                      {/* Bottom Title, Subtitle & Circular Arrow */}
+                      <div className="relative z-10">
+                        <h3 className="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
+                          {card.name}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                          {card.description}
+                        </p>
+                        <div className="mt-4">
+                          <span
+                            className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-base font-bold transition ${theme.arrow}`}
+                          >
+                            →
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Decorative Bottom-Right Corner Accent */}
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full ${theme.corner}`}
                       />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span className="inline-block rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-teal-800">
-                        {card.tag}
-                      </span>
-                      <h3 className="mt-1 font-semibold text-slate-900 group-hover:text-teal-700">
-                        {card.name}
-                      </h3>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
-                        {card.description}
-                      </p>
-                      <p className="mt-2 text-xs font-semibold text-teal-700">
-                        Explore →
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             ) : (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.id}
-                    href={`/categories/${cat.fullPath}`}
-                    className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
-                  >
-                    <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50/70 p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={getCategoryImage(cat)}
-                        alt={cat.name}
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-slate-900 group-hover:text-teal-700">
-                        {cat.name}
-                      </h3>
-                      {cat.description && (
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {categories.map((cat, idx) => {
+                  const theme = CARD_THEMES[idx % CARD_THEMES.length];
+                  return (
+                    <Link
+                      key={cat.id}
+                      href={`/categories/${cat.fullPath}`}
+                      className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
+                    >
+                      {/* Top Pill & Heart Icon */}
+                      <div className="relative z-10 flex items-center justify-between">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${theme.pill}`}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          >
+                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                          </svg>
+                          {cat.children.length > 0 ? cat.children[0].name : "Category"}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition group-hover:text-teal-700"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.9"
+                            className="h-4 w-4"
+                          >
+                            <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
+                          </svg>
+                        </span>
+                      </div>
+
+                      {/* Center Floating Product Visual over Soft Splash */}
+                      <div className="relative my-5 flex h-40 items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          className={`absolute h-32 w-44 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={getCategoryImage(cat)}
+                          alt={cat.name}
+                          className="relative z-10 h-36 w-full object-contain drop-shadow-[0_12px_16px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+
+                      {/* Bottom Title, Subtitle & Circular Arrow */}
+                      <div className="relative z-10">
+                        <h3 className="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
+                          {cat.name}
+                        </h3>
                         <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                          {cat.description}
+                          {cat.description ?? "Explore certified products in this category."}
                         </p>
-                      )}
-                      <p className="mt-2 text-xs font-semibold text-teal-700">
-                        {cat.children.length > 0
-                          ? `${cat.children[0].name} →`
-                          : "Explore →"}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+                        <div className="mt-4">
+                          <span
+                            className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-base font-bold transition ${theme.arrow}`}
+                          >
+                            →
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Decorative Bottom-Right Corner Accent */}
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute -bottom-8 -right-8 h-24 w-24 rounded-full ${theme.corner}`}
+                      />
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </Container>
