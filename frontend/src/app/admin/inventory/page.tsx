@@ -84,18 +84,6 @@ export default function AdminInventoryPage() {
     }
   }
 
-  async function handleReleaseExpired() {
-    setError(null);
-    try {
-      await apiRequest("/admin/inventory/release-expired", { method: "POST" });
-      await loadData();
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Release expired failed"
-      );
-    }
-  }
-
   return (
     <AdminShell
       title="Inventory Management"
@@ -104,21 +92,6 @@ export default function AdminInventoryPage() {
       searchPlaceholder="Search by SKU or product name..."
     >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Stock &amp; Reservations
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={handleReleaseExpired}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Release Expired Checkouts
-          </button>
-        </div>
-
         {report && (
           <div className="grid gap-4 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
