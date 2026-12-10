@@ -313,8 +313,24 @@ export default function AdminBrandsPage() {
               <tbody className="divide-y divide-slate-100">
                 {brands.map((brand) => (
                   <tr key={brand.id} className="hover:bg-slate-50/70">
-                    <td className="p-3.5 font-semibold text-slate-900">
-                      {brand.name}
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-3">
+                        {brand.logoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={brand.logoUrl}
+                            alt={brand.name}
+                            className="h-8 w-8 flex-shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-contain p-0.5"
+                          />
+                        ) : (
+                          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
+                            {brand.name.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="font-semibold text-slate-900">
+                          {brand.name}
+                        </span>
+                      </div>
                     </td>
                     <td className="p-3.5 font-mono text-xs text-slate-500">
                       /{brand.slug}

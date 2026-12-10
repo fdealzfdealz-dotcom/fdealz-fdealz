@@ -494,16 +494,30 @@ export default function AdminProductsPage() {
         {viewingProduct && (
           <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                  Product Preview
-                </p>
-                <h3 className="text-base font-bold text-slate-900">
-                  {viewingProduct.name}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  SKU: {viewingProduct.sku} · Slug: /{viewingProduct.slug}
-                </p>
+              <div className="flex items-center gap-3">
+                {viewingProduct.images[0]?.url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={viewingProduct.images[0].url}
+                    alt={viewingProduct.name}
+                    className="h-14 w-14 flex-shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-base font-bold text-teal-800">
+                    {viewingProduct.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Product Preview
+                  </p>
+                  <h3 className="text-base font-bold text-slate-900">
+                    {viewingProduct.name}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    SKU: {viewingProduct.sku} · Slug: /{viewingProduct.slug}
+                  </p>
+                </div>
               </div>
               <div className="flex gap-2">
                 <Link
@@ -576,8 +590,27 @@ export default function AdminProductsPage() {
               <tbody className="divide-y divide-slate-100">
                 {products.map((product) => (
                   <tr key={product.id} className="hover:bg-slate-50/70">
-                    <td className="p-3.5 font-semibold text-slate-900">
-                      {product.name}
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-3">
+                        {product.images[0]?.url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={product.images[0].url}
+                            alt={product.name}
+                            className="h-9 w-9 flex-shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-contain p-0.5"
+                          />
+                        ) : (
+                          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
+                            {product.name.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
+                        <span
+                          title={product.name}
+                          className="max-w-[220px] truncate text-sm font-semibold text-slate-900"
+                        >
+                          {product.name}
+                        </span>
+                      </div>
                     </td>
                     <td className="p-3.5 font-mono text-xs text-slate-500">
                       {product.sku}
