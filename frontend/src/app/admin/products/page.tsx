@@ -163,7 +163,12 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <AdminShell title="Product Management">
+    <AdminShell
+      title="Product Management"
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder="Search products by name, SKU, model..."
+    >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
@@ -189,14 +194,10 @@ export default function AdminProductsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <input
-            type="search"
-            placeholder="Search by name, SKU, model, or part number..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="min-w-[240px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">
+            Filter products by publishing status
+          </p>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}

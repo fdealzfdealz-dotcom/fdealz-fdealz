@@ -97,7 +97,12 @@ export default function AdminInventoryPage() {
   }
 
   return (
-    <AdminShell title="Inventory Management">
+    <AdminShell
+      title="Inventory Management"
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder="Search by SKU or product name..."
+    >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
@@ -141,14 +146,7 @@ export default function AdminInventoryPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <input
-            type="search"
-            placeholder="Search by SKU or product name..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="min-w-[220px] flex-1 rounded border border-slate-300 px-3 py-2 text-sm"
-          />
+        <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"

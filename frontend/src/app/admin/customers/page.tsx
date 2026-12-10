@@ -26,16 +26,13 @@ export default function AdminCustomersPage() {
   }, [search]);
 
   return (
-    <AdminShell title="Customers">
+    <AdminShell
+      title="Customers"
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder="Search customers by email or name..."
+    >
       <div className="space-y-4">
-        <input
-          type="search"
-          placeholder="Search customers by email or name..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-        />
-
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">

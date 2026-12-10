@@ -89,17 +89,18 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <AdminShell title="Order Management">
+    <AdminShell
+      title="Order Management"
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder="Search by order number or customer email..."
+    >
       <div className="space-y-5">
 
-        <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <input
-            type="search"
-            placeholder="Search by order number or customer email..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="min-w-[220px] flex-1 rounded border border-slate-300 px-3 py-2 text-sm"
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">
+            Filter orders by fulfillment status
+          </p>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}

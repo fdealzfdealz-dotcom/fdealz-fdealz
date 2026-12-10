@@ -45,9 +45,15 @@ const NAV_ITEMS: NavItem[] = [
 
 export function AdminShell({
   title,
+  searchValue,
+  onSearchChange,
+  searchPlaceholder,
   children,
 }: {
   title: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  searchPlaceholder?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -211,14 +217,14 @@ export function AdminShell({
           </div>
 
           <div className="flex flex-shrink-0 items-center gap-2 lg:gap-3">
-            <div className="hidden items-center rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 focus-within:border-teal-700 focus-within:bg-white sm:flex">
+            <div className="flex items-center rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 focus-within:border-teal-700 focus-within:bg-white">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className="mr-2 h-3.5 w-3.5 text-slate-400"
+                className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-slate-400"
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="8" />
@@ -226,17 +232,23 @@ export function AdminShell({
               </svg>
               <input
                 type="search"
-                placeholder="Search products, SKU..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={searchPlaceholder ?? "Search products, SKU..."}
+                value={onSearchChange ? searchValue ?? "" : searchTerm}
+                onChange={(e) => {
+                  if (onSearchChange) {
+                    onSearchChange(e.target.value);
+                  } else {
+                    setSearchTerm(e.target.value);
+                  }
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && searchTerm.trim()) {
+                  if (!onSearchChange && e.key === "Enter" && searchTerm.trim()) {
                     router.push(
                       `/admin/products?search=${encodeURIComponent(searchTerm.trim())}`
                     );
                   }
                 }}
-                className="w-32 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none xl:w-44"
+                className="w-36 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none sm:w-48 xl:w-64"
               />
             </div>
 

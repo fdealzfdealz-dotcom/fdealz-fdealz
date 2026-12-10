@@ -114,16 +114,14 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <AdminShell title="Category Management">
+    <AdminShell
+      title="Category Management"
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+      searchPlaceholder="Search categories by name or slug..."
+    >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <input
-            type="search"
-            placeholder="Search categories by name or slug..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="min-w-[240px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <select
             value={statusFilter}
             onChange={(e) =>

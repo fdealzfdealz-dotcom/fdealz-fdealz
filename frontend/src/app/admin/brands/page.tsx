@@ -109,7 +109,12 @@ export default function AdminBrandsPage() {
   }
 
   return (
-    <AdminShell title="Brand Management">
+    <AdminShell
+      title="Brand Management"
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder="Search brands..."
+    >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div>
@@ -124,16 +129,6 @@ export default function AdminBrandsPage() {
           >
             + Add Brand
           </button>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <input
-            type="search"
-            placeholder="Search brands..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
         </div>
 
         {error && (
