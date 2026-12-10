@@ -42,7 +42,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-8 sm:px-10 lg:px-16">
+    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-4 sm:px-10 lg:h-screen lg:overflow-hidden lg:px-14 lg:py-5">
       {/* Subtle bottom-left curved brand accent & soft radial glow */}
       <div
         aria-hidden="true"
@@ -53,7 +53,7 @@ export default function RegisterPage() {
         className="pointer-events-none absolute right-1/4 top-0 h-96 w-96 rounded-full bg-teal-200/35 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
         {/* Left: Brand Logo, Headline & Customer Benefits */}
         <div className="flex flex-col items-start lg:col-span-6">
           <Link href="/" className="inline-flex items-center transition hover:opacity-90">
@@ -61,20 +61,20 @@ export default function RegisterPage() {
             <img
               src="/images/fdealz-logo.png"
               alt="FDealz"
-              className="h-10 w-auto object-contain"
+              className="h-9 w-auto object-contain"
             />
           </Link>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Join FDealz
           </h1>
-          <p className="mt-3 max-w-md text-base text-slate-600">
+          <p className="mt-2 max-w-lg text-sm text-slate-600">
             Create your free account for faster checkout, order tracking, wishlist sync, and GST-ready invoices.
           </p>
 
-          <div className="mt-8 w-full max-w-lg space-y-3 rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">
-            <div className="flex items-center gap-3.5 rounded-2xl border border-teal-100 bg-teal-50/60 p-3.5">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white">
+          <div className="mt-5 w-full max-w-xl space-y-2.5 rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">
+            <div className="flex items-center gap-3 rounded-xl border border-teal-100 bg-teal-50/60 p-2.5">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">
                 ✓
               </span>
               <div>
@@ -82,8 +82,8 @@ export default function RegisterPage() {
                 <p className="text-[11px] text-slate-600">Verified components shipped Pan-India</p>
               </div>
             </div>
-            <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
                 ₹
               </span>
               <div>
@@ -91,8 +91,8 @@ export default function RegisterPage() {
                 <p className="text-[11px] text-slate-600">UPI, Cards, NetBanking &amp; instant receipts</p>
               </div>
             </div>
-            <div className="flex items-center gap-3.5 rounded-2xl border border-teal-100 bg-teal-50/60 p-3.5">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white">
+            <div className="flex items-center gap-3 rounded-xl border border-teal-100 bg-teal-50/60 p-2.5">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">
                 ↺
               </span>
               <div>
@@ -105,8 +105,8 @@ export default function RegisterPage() {
 
         {/* Right: Floating White Create Account Card */}
         <div className="flex justify-center lg:col-span-6 lg:justify-end">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-7">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -115,7 +115,7 @@ export default function RegisterPage() {
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-8 w-8"
+                className="h-6 w-6"
                 aria-hidden="true"
               >
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -125,22 +125,22 @@ export default function RegisterPage() {
               </svg>
             </div>
 
-            <div className="mt-5 text-center">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <div className="mt-3 text-center">
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
                 Create Account
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-500">
                 Register as a FDealz customer
               </p>
             </div>
 
             {error && (
-              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <input
@@ -149,7 +149,7 @@ export default function RegisterPage() {
                     placeholder="First Name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                   />
                 </div>
                 <div>
@@ -159,7 +159,7 @@ export default function RegisterPage() {
                     placeholder="Last Name"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                   />
                 </div>
               </div>
@@ -177,7 +177,7 @@ export default function RegisterPage() {
                   placeholder="Email Address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2 pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                 />
               </div>
 
@@ -195,7 +195,7 @@ export default function RegisterPage() {
                   placeholder="Password (min 8 chars)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2 pl-10 pr-11 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                 />
                 <button
                   type="button"
@@ -222,13 +222,13 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-teal-800/20 transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
+                className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-teal-800/20 transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
               >
                 {submitting ? "Creating account..." : "Create Account"}
               </button>
             </form>
 
-            <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+            <div className="my-3.5 flex items-center gap-3 text-xs text-slate-400">
               <div className="h-px flex-1 bg-slate-200" />
               <span>Already registered?</span>
               <div className="h-px flex-1 bg-slate-200" />
@@ -236,7 +236,7 @@ export default function RegisterPage() {
 
             <Link
               href="/login"
-              className="flex w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+              className="flex w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
             >
               Sign In Instead →
             </Link>
@@ -244,7 +244,7 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <p className="relative z-10 mt-6 text-center text-xs text-slate-500">
+      <p className="relative z-10 mt-3 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} FDealz. All rights reserved.
       </p>
     </main>

@@ -34,7 +34,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-8 sm:px-10 lg:px-16">
+    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-4 sm:px-10 lg:h-screen lg:overflow-hidden lg:px-14 lg:py-5">
       {/* Subtle bottom-left curved brand accent & soft radial glow */}
       <div
         aria-hidden="true"
@@ -45,7 +45,7 @@ export default function LoginPage() {
         className="pointer-events-none absolute right-1/4 top-0 h-96 w-96 rounded-full bg-teal-200/35 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
         {/* Left: Brand Logo, Headline & Customer Perks Visual */}
         <div className="flex flex-col items-start lg:col-span-6">
           <Link href="/" className="inline-flex items-center transition hover:opacity-90">
@@ -53,21 +53,21 @@ export default function LoginPage() {
             <img
               src="/images/fdealz-logo.png"
               alt="FDealz"
-              className="h-10 w-auto object-contain"
+              className="h-9 w-auto object-contain"
             />
           </Link>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Welcome Back
           </h1>
-          <p className="mt-3 max-w-md text-base text-slate-600">
+          <p className="mt-2 max-w-lg text-sm text-slate-600">
             Track your orders, download GST invoices, and shop genuine electrical &amp; audio gear faster.
           </p>
 
           {/* Clean Customer Account Highlights Card */}
-          <div className="mt-8 w-full max-w-lg rounded-3xl border border-slate-200/80 bg-white/85 p-6 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-teal-100 bg-teal-50/60 p-4">
+          <div className="mt-5 w-full max-w-xl rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
                     <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
@@ -109,8 +109,8 @@ export default function LoginPage() {
 
         {/* Right: Floating White Customer Sign-In Card */}
         <div className="flex justify-center lg:col-span-6 lg:justify-end">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-7">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -119,7 +119,7 @@ export default function LoginPage() {
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-8 w-8"
+                className="h-6 w-6"
                 aria-hidden="true"
               >
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -127,22 +127,22 @@ export default function LoginPage() {
               </svg>
             </div>
 
-            <div className="mt-5 text-center">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <div className="mt-3 text-center">
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
                 Customer Sign In
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-500">
                 Sign in to access your FDealz account
               </p>
             </div>
 
             {error && (
-              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3">
               {/* Email Input */}
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
@@ -157,7 +157,7 @@ export default function LoginPage() {
                   placeholder="Email Address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2 pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
                 />
               </div>
 
@@ -219,13 +219,13 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-teal-800/20 transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
+                className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-teal-800/20 transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
               >
                 {submitting ? "Signing in..." : "Sign In"}
               </button>
             </form>
 
-            <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+            <div className="my-3.5 flex items-center gap-3 text-xs text-slate-400">
               <div className="h-px flex-1 bg-slate-200" />
               <span>New to FDealz?</span>
               <div className="h-px flex-1 bg-slate-200" />
@@ -233,7 +233,7 @@ export default function LoginPage() {
 
             <Link
               href="/register"
-              className="flex w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+              className="flex w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
             >
               Create Customer Account →
             </Link>
@@ -241,7 +241,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p className="relative z-10 mt-6 text-center text-xs text-slate-500">
+      <p className="relative z-10 mt-3 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} FDealz. All rights reserved.
       </p>
     </main>

@@ -35,7 +35,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-8 sm:px-10 lg:px-16">
+    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-4 sm:px-10 lg:h-screen lg:overflow-hidden lg:px-14 lg:py-5">
       {/* Subtle bottom-left curved brand accent & soft radial glows */}
       <div
         aria-hidden="true"
@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
         className="pointer-events-none absolute right-1/4 top-0 h-96 w-96 rounded-full bg-teal-200/35 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
         {/* Left: Brand Logo, Admin Panel Heading & Bespoke Analytics Laptop Visual */}
         <div className="flex flex-col items-start lg:col-span-6">
           <Link href="/" className="inline-flex items-center transition hover:opacity-90">
@@ -54,19 +54,19 @@ export default function AdminLoginPage() {
             <img
               src="/images/fdealz-logo.png"
               alt="FDealz"
-              className="h-10 w-auto object-contain"
+              className="h-9 w-auto object-contain"
             />
           </Link>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Admin Panel
           </h1>
-          <p className="mt-3 max-w-md text-base text-slate-600">
+          <p className="mt-1.5 max-w-lg text-sm text-slate-600">
             Manage products, orders and more with ease.
           </p>
 
           {/* Clean Bespoke Admin Dashboard Laptop Illustration (Teal + Charcoal) */}
-          <div className="relative mt-8 w-full max-w-lg">
+          <div className="relative mt-5 w-full max-w-lg">
             {/* Soft dot grid */}
             <div
               aria-hidden="true"
@@ -138,9 +138,9 @@ export default function AdminLoginPage() {
 
         {/* Right: Floating White Admin Login Card */}
         <div className="flex justify-center lg:col-span-6 lg:justify-end">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-10">
+          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-7">
             {/* Shield + Lock Badge */}
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -286,13 +286,13 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-teal-800/20 transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-teal-800/20 transition hover:from-teal-800 hover:to-slate-900 disabled:opacity-50"
               >
                 <span>{submitting ? "Signing in..." : "Login"}</span>
               </button>
             </form>
 
-            <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+            <div className="my-3.5 flex items-center gap-3 text-xs text-slate-400">
               <div className="h-px flex-1 bg-slate-200" />
               <span>or</span>
               <div className="h-px flex-1 bg-slate-200" />
@@ -300,7 +300,7 @@ export default function AdminLoginPage() {
 
             <Link
               href="/pages/contact"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-800"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-800"
             >
               <span>Need Help? Contact Support</span>
             </Link>
@@ -309,7 +309,7 @@ export default function AdminLoginPage() {
       </div>
 
       {/* Bottom Copyright */}
-      <p className="relative z-10 mt-6 text-center text-xs text-slate-500">
+      <p className="relative z-10 mt-3 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} FDealz. All rights reserved.
       </p>
     </main>
