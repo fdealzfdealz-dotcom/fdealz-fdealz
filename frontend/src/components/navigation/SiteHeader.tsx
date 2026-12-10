@@ -407,7 +407,7 @@ export function SiteHeader() {
       </header>
 
       {/* Non-sticky Category Mega Menu & Brands Strip */}
-      {(tree.length > 0 || brands.length > 0) && (
+      {pathname !== "/login" && pathname !== "/register" && (tree.length > 0 || brands.length > 0) && (
         <div className="relative z-20 hidden border-b border-slate-200 bg-white md:block">
           <Container className="flex max-w-7xl items-center justify-between py-1">
             <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
