@@ -182,7 +182,7 @@ export default function AdminMarketingPage() {
           </form>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-2.5">Title</th>
                   <th className="p-2.5">Placement</th>
@@ -266,7 +266,7 @@ export default function AdminMarketingPage() {
           </form>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-2.5">Title</th>
                   <th className="p-2.5">Slug</th>

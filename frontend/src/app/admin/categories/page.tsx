@@ -339,7 +339,7 @@ export default function AdminCategoriesPage() {
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <tr>
                       <th className="p-3.5">Category</th>
                       <th className="p-3.5">Slug</th>
@@ -465,7 +465,7 @@ export default function AdminCategoriesPage() {
               </div>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="p-3.5">Subcategory</th>
                     <th className="p-3.5">Parent Category</th>

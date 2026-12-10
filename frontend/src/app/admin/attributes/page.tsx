@@ -381,7 +381,7 @@ export default function AdminAttributesPage() {
             <p className="p-5 text-sm text-slate-500">No attributes configured.</p>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-3.5">Attribute</th>
                   <th className="p-3.5">Type</th>
