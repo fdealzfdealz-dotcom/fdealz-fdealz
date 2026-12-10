@@ -16,6 +16,7 @@ import {
   adminFormLabelClass,
   adminInputClass,
   adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
   adminSelectClass,
 } from "@/components/admin/formStyles";
 import { DynamicCategoryAttributesForm } from "@/components/attributes/DynamicCategoryAttributesForm";
@@ -305,11 +306,25 @@ export default function AdminProductsPage() {
         {showCreate && (
           <form
             onSubmit={handleCreate}
-            className={adminFormCardClass}
+            className={`${adminFormCardClass} border-teal-200/80`}
           >
-            <h2 className="text-base font-semibold text-slate-900">
-              {editingProduct ? "Edit Product" : "Create Product"}
-            </h2>
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+                  Product Editor
+                </p>
+                <h2 className="mt-0.5 text-base font-bold text-slate-900">
+                  {editingProduct ? "Edit Product" : "Create Product"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className={adminFormLabelClass}>Product Name *</label>
@@ -523,12 +538,21 @@ export default function AdminProductsPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              className={adminPrimaryButtonClass}
-            >
-              {editingProduct ? "Update Product" : "Create Product"}
-            </button>
+            <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
+              <button
+                type="submit"
+                className={adminPrimaryButtonClass}
+              >
+                {editingProduct ? "Update Product" : "Create Product"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className={adminSecondaryButtonClass}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         )}
 
@@ -611,6 +635,7 @@ export default function AdminProductsPage() {
           </div>
         )}
 
+        {!showCreate && (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <p className="p-5 text-sm text-slate-500">Loading products...</p>
@@ -737,6 +762,7 @@ export default function AdminProductsPage() {
             </table>
           )}
         </div>
+        )}
       </div>
     </AdminShell>
   );
