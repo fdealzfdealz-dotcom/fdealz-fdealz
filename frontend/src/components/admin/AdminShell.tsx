@@ -158,8 +158,8 @@ export function AdminShell({
           })}
         </nav>
 
-        {!collapsed && (
-          <div className="border-t border-slate-800 p-3">
+        <div className="space-y-2 border-t border-slate-800 p-3">
+          {!collapsed && (
             <Link
               href="/"
               target="_blank"
@@ -168,8 +168,34 @@ export function AdminShell({
               <span>View Storefront</span>
               <span aria-hidden="true">↗</span>
             </Link>
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            onClick={async () => {
+              await logout(true);
+              router.push("/admin/login");
+            }}
+            title="Sign Out"
+            className="flex w-full items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 hover:text-red-200"
+          >
+            {!collapsed && <span>Sign Out</span>}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`h-4 w-4 ${collapsed ? "mx-auto" : ""}`}
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
       </aside>
 
       {/* Main Content Area */}
@@ -263,7 +289,7 @@ export function AdminShell({
               )}
             </div>
 
-            <div className="flex items-center gap-2.5 border-l border-slate-200 pl-3 text-xs">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 text-xs">
               <div className="hidden items-center gap-2 md:flex">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
                   {user.email.slice(0, 2).toUpperCase()}
@@ -275,16 +301,6 @@ export function AdminShell({
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  await logout(true);
-                  router.push("/admin/login");
-                }}
-                className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-              >
-                Sign Out
-              </button>
             </div>
           </div>
         </header>
