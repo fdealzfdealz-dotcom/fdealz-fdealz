@@ -256,6 +256,249 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
+            {/* Analytics Graphs & Pie Charts */}
+            {(() => {
+              const dailyVal = Number(metrics.dailySales.amount) || 0;
+              const monthlyVal = Number(metrics.monthlySales.amount) || 0;
+              const totalVal = Number(metrics.totalRevenue) || 0;
+              const aovVal = Number(metrics.averageOrderValue) || 0;
+              const maxRevenueBar = Math.max(dailyVal, monthlyVal, totalVal, aovVal, 1);
+
+              const revenueBars = [
+                { label: "Daily", value: dailyVal, color: "#14b8a6" },
+                { label: "Monthly", value: monthlyVal, color: "#0d9488" },
+                { label: "Total", value: totalVal, color: "#0f766e" },
+                { label: "Avg Order", value: aovVal, color: "#1e293b" },
+              ];
+
+              const delivered = metrics.deliveredOrders;
+              const pending = metrics.pendingOrders;
+              const otherOrders = Math.max(0, metrics.totalOrders - delivered - pending);
+              const totalOrdersForPie = delivered + pending + otherOrders;
+              const radius = 52;
+              const circumference = 2 * Math.PI * radius;
+
+              const orderSlices =
+                totalOrdersForPie > 0
+                  ? [
+                      { label: "Delivered", count: delivered, color: "#0f766e" },
+                      { label: "Pending", count: pending, color: "#d97706" },
+                      { label: "Processing", count: otherOrders, color: "#64748b" },
+                    ]
+                  : [
+                      { label: "Delivered", count: 0, color: "#0f766e" },
+                      { label: "Pending", count: 0, color: "#d97706" },
+                      { label: "Processing", count: 0, color: "#64748b" },
+                    ];
+
+              let cumulativeOffset = 0;
+
+              const categoryItems = metrics.bestSellingCategories.slice(0, 4);
+              const categoryTotal = categoryItems.reduce(
+                (acc, c) => acc + (Number(c.revenue) || c.unitsSold || 0),
+                0
+              );
+              const catPalette = ["#0f766e", "#14b8a6", "#0f172a", "#d97706"];
+
+              return (
+                <div className="grid gap-6 lg:grid-cols-3">
+                  {/* 1. Revenue Comparison Bar Graph */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                          Revenue Graph
+                        </p>
+                        <h2 className="mt-0.5 text-sm font-bold text-slate-900">
+                          Sales Performance (₹)
+                        </h2>
+                      </div>
+                      <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                        Live
+                      </span>
+                    </div>
+
+                    <div className="mt-5 flex h-44 items-end justify-around gap-3 border-b border-slate-200 px-2 pb-2">
+                      {revenueBars.map((bar) => {
+                        const pct =
+                          totalVal === 0 && monthlyVal === 0 && dailyVal === 0
+                            ? 10
+                            : Math.max(12, Math.round((bar.value / maxRevenueBar) * 100));
+                        return (
+                          <div
+                            key={bar.label}
+                            className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                          >
+                            <span className="font-mono text-[10px] font-semibold text-slate-600">
+                              ₹{bar.value.toFixed(0)}
+                            </span>
+                            <div
+                              className="w-full max-w-[40px] rounded-t-lg transition-all duration-500"
+                              style={{
+                                height: `${pct}%`,
+                                backgroundColor: bar.color,
+                                opacity: bar.value === 0 ? 0.35 : 1,
+                              }}
+                              title={`${bar.label}: ₹${bar.value.toFixed(2)}`}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-2 flex justify-around px-2 text-[11px] font-semibold text-slate-600">
+                      {revenueBars.map((bar) => (
+                        <span key={bar.label}>{bar.label}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 2. Order Status Donut / Pie Chart */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                        Order Breakdown
+                      </p>
+                      <h2 className="mt-0.5 text-sm font-bold text-slate-900">
+                        Fulfillment Pie Chart
+                      </h2>
+                    </div>
+
+                    <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
+                      <div className="relative flex h-36 w-36 flex-shrink-0 items-center justify-center">
+                        <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90">
+                          <circle
+                            cx="70"
+                            cy="70"
+                            r={radius}
+                            fill="none"
+                            stroke="#e2e8f0"
+                            strokeWidth="18"
+                          />
+                          {totalOrdersForPie > 0 &&
+                            orderSlices.map((slice) => {
+                              if (slice.count === 0) return null;
+                              const dash = (slice.count / totalOrdersForPie) * circumference;
+                              const offset = -cumulativeOffset;
+                              cumulativeOffset += dash;
+                              return (
+                                <circle
+                                  key={slice.label}
+                                  cx="70"
+                                  cy="70"
+                                  r={radius}
+                                  fill="none"
+                                  stroke={slice.color}
+                                  strokeWidth="18"
+                                  strokeDasharray={`${dash} ${circumference}`}
+                                  strokeDashoffset={offset}
+                                />
+                              );
+                            })}
+                        </svg>
+                        <div className="absolute text-center">
+                          <p className="text-xl font-extrabold text-slate-900">
+                            {metrics.totalOrders}
+                          </p>
+                          <p className="text-[10px] font-semibold uppercase text-slate-500">
+                            Orders
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="w-full space-y-2.5 text-xs">
+                        {orderSlices.map((slice) => (
+                          <div
+                            key={slice.label}
+                            className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="h-2.5 w-2.5 rounded-full"
+                                style={{ backgroundColor: slice.color }}
+                              />
+                              <span className="font-medium text-slate-700">
+                                {slice.label}
+                              </span>
+                            </div>
+                            <span className="font-bold text-slate-900">
+                              {slice.count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3. Category Sales Distribution Chart */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                        Catalog Share
+                      </p>
+                      <h2 className="mt-0.5 text-sm font-bold text-slate-900">
+                        Category Revenue Split
+                      </h2>
+                    </div>
+
+                    {categoryItems.length === 0 ? (
+                      <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-10 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            className="h-5 w-5"
+                          >
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                            <path d="M22 12A10 10 0 0 0 12 2v10z" />
+                          </svg>
+                        </div>
+                        <p className="mt-2 text-xs font-semibold text-slate-700">
+                          No category sales yet
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Category split appears once orders arrive.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="mt-5 space-y-3">
+                        {categoryItems.map((cat, idx) => {
+                          const val = Number(cat.revenue) || cat.unitsSold || 0;
+                          const pct =
+                            categoryTotal > 0
+                              ? Math.round((val / categoryTotal) * 100)
+                              : 0;
+                          return (
+                            <div key={cat.id} className="space-y-1 text-xs">
+                              <div className="flex items-center justify-between">
+                                <span className="truncate font-semibold text-slate-800">
+                                  {cat.name}
+                                </span>
+                                <span className="font-mono text-slate-600">
+                                  ₹{cat.revenue} ({pct}%)
+                                </span>
+                              </div>
+                              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{
+                                    width: `${Math.max(6, pct)}%`,
+                                    backgroundColor: catPalette[idx % catPalette.length],
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Tables */}
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
