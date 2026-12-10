@@ -173,18 +173,18 @@ export function AdminShell({
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-x-hidden">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-6 py-3 shadow-sm backdrop-blur">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex flex-nowrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur lg:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] font-bold uppercase tracking-wider text-teal-700">
               FDealz Management
             </p>
-            <h1 className="text-lg font-bold tracking-tight text-slate-900">
+            <h1 className="truncate text-base font-bold tracking-tight text-slate-900 lg:text-lg">
               {title}
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-shrink-0 items-center gap-2 lg:gap-3">
             <div className="hidden items-center rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 focus-within:border-teal-700 focus-within:bg-white sm:flex">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -210,7 +210,7 @@ export function AdminShell({
                     );
                   }
                 }}
-                className="w-44 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                className="w-32 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none xl:w-44"
               />
             </div>
 
@@ -281,7 +281,7 @@ export function AdminShell({
                   await logout(true);
                   router.push("/admin/login");
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
               >
                 Sign Out
               </button>
