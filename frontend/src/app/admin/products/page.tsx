@@ -319,7 +319,7 @@ export default function AdminProductsPage() {
                       .replace(/^-+|-+$/g, "")
                   );
                 }}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
@@ -327,7 +327,7 @@ export default function AdminProductsPage() {
                 placeholder="product-slug"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 font-mono"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
               />
               <input
                 type="text"
@@ -335,26 +335,26 @@ export default function AdminProductsPage() {
                 placeholder="SKU (e.g. ELEC-001)"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 font-mono"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
               />
               <input
                 type="text"
                 placeholder="Model Number"
                 value={modelNumber}
                 onChange={(e) => setModelNumber(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Part Number"
                 value={partNumber}
                 onChange={(e) => setPartNumber(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <select
                 value={brandId}
                 onChange={(e) => setBrandId(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               >
                 <option value="">Select Brand</option>
                 {brands.map((b) => (
@@ -370,7 +370,7 @@ export default function AdminProductsPage() {
                 placeholder="Selling Price"
                 value={basePrice}
                 onChange={(e) => setBasePrice(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="number"
@@ -378,14 +378,14 @@ export default function AdminProductsPage() {
                 placeholder="MRP"
                 value={compareAtPrice}
                 onChange={(e) => setCompareAtPrice(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="HSN Code"
                 value={hsnCode}
                 onChange={(e) => setHsnCode(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="number"
@@ -393,21 +393,21 @@ export default function AdminProductsPage() {
                 placeholder="GST %"
                 value={taxRate}
                 onChange={(e) => setTaxRate(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Default Variant Name"
                 value={variantName}
                 onChange={(e) => setVariantName(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Variant SKU"
                 value={variantSku}
                 onChange={(e) => setVariantSku(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 font-mono"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
               />
               <input
                 type="number"
@@ -415,14 +415,14 @@ export default function AdminProductsPage() {
                 placeholder="Initial Stock"
                 value={initialStock}
                 onChange={(e) => setInitialStock(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="url"
                 placeholder="Primary Image URL"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 sm:col-span-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none sm:col-span-2"
               />
             </div>
 
@@ -431,7 +431,7 @@ export default function AdminProductsPage() {
               placeholder="Product Description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
 
             <div>

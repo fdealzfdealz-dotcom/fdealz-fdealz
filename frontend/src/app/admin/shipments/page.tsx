@@ -86,7 +86,7 @@ export default function AdminShipmentsPage() {
             placeholder="Order UUID to ship via Shiprocket..."
             value={orderIdInput}
             onChange={(e) => setOrderIdInput(e.target.value)}
-            className="min-w-[260px] flex-1 rounded border border-slate-300 px-3 py-2 text-sm font-mono"
+            className="min-w-[260px] flex-1 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none text-sm font-mono"
           />
           <button
             type="submit"

@@ -42,7 +42,7 @@ export default function AdminSettingsPage() {
             value={key}
             onChange={(e) => setKey(e.target.value)}
             placeholder="Setting Key"
-            className="rounded border border-slate-300 px-3 py-2 font-mono"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
           />
           <input
             type="text"
@@ -50,7 +50,7 @@ export default function AdminSettingsPage() {
             value={valueStr}
             onChange={(e) => setValueStr(e.target.value)}
             placeholder="Value"
-            className="flex-1 rounded border border-slate-300 px-3 py-2"
+            className="flex-1 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           />
           <button
             type="submit"

@@ -74,12 +74,12 @@ export default function AdminCouponsPage() {
             placeholder="Code (e.g. SAVE10)"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2 font-mono uppercase"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono uppercase"
           />
           <select
             value={discountType}
             onChange={(e) => setDiscountType(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           >
             <option value="PERCENTAGE">Percentage</option>
             <option value="FIXED_AMOUNT">Fixed Amount</option>
@@ -91,7 +91,7 @@ export default function AdminCouponsPage() {
             placeholder="Value"
             value={discountValue}
             onChange={(e) => setDiscountValue(e.target.value)}
-            className="w-28 rounded border border-slate-300 px-3 py-2"
+            className="w-28 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           />
           <button
             type="submit"

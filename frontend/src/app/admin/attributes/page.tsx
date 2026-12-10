@@ -195,7 +195,7 @@ export default function AdminAttributesPage() {
                     );
                   }
                 }}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
@@ -203,14 +203,14 @@ export default function AdminAttributesPage() {
                 placeholder="snake_case_code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 font-mono"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
               />
               <select
                 value={inputType}
                 onChange={(e) =>
                   setInputType(e.target.value as AttributeInputType)
                 }
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               >
                 <option value="TEXT">Text</option>
                 <option value="NUMBER">Number</option>
@@ -224,7 +224,7 @@ export default function AdminAttributesPage() {
                 placeholder="Unit (e.g. W, m, Ohm, Hz)"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -234,7 +234,7 @@ export default function AdminAttributesPage() {
                 placeholder="Comma-separated options (e.g. Bluetooth, AUX, Optical)"
                 value={optionsText}
                 onChange={(e) => setOptionsText(e.target.value)}
-                className="w-full rounded-md border border-slate-300 px-3 py-2"
+                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
             )}
 

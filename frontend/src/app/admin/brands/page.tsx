@@ -162,7 +162,7 @@ export default function AdminBrandsPage() {
                   setName(e.target.value);
                   if (!editing) setSlug(toSlug(e.target.value));
                 }}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
@@ -170,21 +170,21 @@ export default function AdminBrandsPage() {
                 placeholder="brand-slug"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 font-mono"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
               />
               <input
                 type="url"
                 placeholder="Logo URL (https://...)"
                 value={logoUrl}
                 onChange={(e) => setLogoUrl(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="SEO Title"
                 value={metaTitle}
                 onChange={(e) => setMetaTitle(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
               />
             </div>
             <textarea
@@ -192,14 +192,14 @@ export default function AdminBrandsPage() {
               placeholder="Brand Description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
             <textarea
               rows={2}
               placeholder="SEO Description"
               value={metaDescription}
               onChange={(e) => setMetaDescription(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
             <label className="flex items-center gap-2">
               <input

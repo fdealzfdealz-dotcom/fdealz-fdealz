@@ -113,7 +113,7 @@ export default function AdminInventoryPage() {
           <button
             type="button"
             onClick={handleReleaseExpired}
-            className="rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             Release Expired Checkouts
           </button>

@@ -69,7 +69,7 @@ export default function AdminStaffPage() {
             placeholder="First Name"
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           />
           <input
             type="text"
@@ -77,7 +77,7 @@ export default function AdminStaffPage() {
             placeholder="Last Name"
             value={lastName}
             onChange={(e) => setLastName(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           />
           <input
             type="email"
@@ -85,7 +85,7 @@ export default function AdminStaffPage() {
             placeholder="Staff Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           />
           <input
             type="password"
@@ -94,13 +94,13 @@ export default function AdminStaffPage() {
             placeholder="Password (min 8)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           />
           <select
             required
             value={roleId}
             onChange={(e) => setRoleId(e.target.value)}
-            className="rounded border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
           >
             <option value="">Select Role</option>
             {roles.map((r) => (

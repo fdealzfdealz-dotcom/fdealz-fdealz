@@ -163,7 +163,7 @@ export default function AdminMarketingPage() {
               placeholder="Banner Title"
               value={bannerTitle}
               onChange={(e) => setBannerTitle(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
             <input
               type="url"
@@ -171,7 +171,7 @@ export default function AdminMarketingPage() {
               placeholder="Image URL"
               value={bannerImage}
               onChange={(e) => setBannerImage(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
@@ -239,7 +239,7 @@ export default function AdminMarketingPage() {
               placeholder="Page Title"
               value={cmsTitle}
               onChange={(e) => setCmsTitle(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
             <input
               type="text"
@@ -247,7 +247,7 @@ export default function AdminMarketingPage() {
               placeholder="page-slug"
               value={cmsSlug}
               onChange={(e) => setCmsSlug(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2 font-mono"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
             />
             <textarea
               rows={2}
@@ -255,7 +255,7 @@ export default function AdminMarketingPage() {
               placeholder="Content"
               value={cmsContent}
               onChange={(e) => setCmsContent(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
@@ -373,7 +373,7 @@ export default function AdminMarketingPage() {
               type="text"
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
           </div>
           <div>
@@ -384,7 +384,7 @@ export default function AdminMarketingPage() {
               type="text"
               value={homepageHeroHeading}
               onChange={(e) => setHomepageHeroHeading(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -395,7 +395,7 @@ export default function AdminMarketingPage() {
               rows={2}
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2 md:col-span-2">
