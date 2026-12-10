@@ -264,8 +264,8 @@ export default function AdminDashboardPage() {
                       </h2>
                     </div>
 
-                    <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
-                      <div className="relative flex h-36 w-36 flex-shrink-0 items-center justify-center">
+                    <div className="mt-4 flex flex-col items-center gap-4">
+                      <div className="relative flex h-28 w-28 flex-shrink-0 items-center justify-center">
                         <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90">
                           <circle
                             cx="70"
@@ -306,7 +306,7 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
 
-                      <div className="w-full space-y-2.5 text-xs">
+                      <div className="w-full space-y-1.5 text-xs">
                         {orderSlices.map((slice) => (
                           <div
                             key={slice.label}
