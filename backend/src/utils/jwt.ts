@@ -22,8 +22,12 @@ export interface PasswordResetPayload {
 }
 
 export function signAccessToken(payload: AccessTokenPayload): string {
+  const expiresIn =
+    !env.jwtAccessExpiresIn || env.jwtAccessExpiresIn === "15m"
+      ? "2h"
+      : env.jwtAccessExpiresIn;
   return jwt.sign(payload, env.jwtAccessSecret, {
-    expiresIn: env.jwtAccessExpiresIn as SignOptions["expiresIn"],
+    expiresIn: expiresIn as SignOptions["expiresIn"],
   });
 }
 

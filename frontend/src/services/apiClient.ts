@@ -26,12 +26,43 @@ export class ApiClientError extends Error {
   }
 }
 
+let inFlightRefresh: Promise<boolean> | null = null;
+
+async function tryRefreshSession(): Promise<boolean> {
+  if (inFlightRefresh) {
+    return inFlightRefresh;
+  }
+
+  inFlightRefresh = (async () => {
+    try {
+      const csrfToken = getCookieValue("csrf_token");
+      const res = await fetch(`${env.apiBaseUrl}/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+      });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
 /**
  * Fetch wrapper configured with backend API base URL, HttpOnly cookies, and CSRF header.
+ * Automatically refreshes expired access tokens once on 401 before failing.
  */
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  hasRetried = false
 ): Promise<T> {
   const url = `${env.apiBaseUrl}${path}`;
   const method = (options.method ?? "GET").toUpperCase();
@@ -49,6 +80,20 @@ export async function apiRequest<T>(
       ...options.headers,
     },
   });
+
+  if (
+    response.status === 401 &&
+    !hasRetried &&
+    !path.startsWith("/auth/login") &&
+    !path.startsWith("/auth/admin/login") &&
+    !path.startsWith("/auth/register") &&
+    !path.startsWith("/auth/refresh")
+  ) {
+    const refreshed = await tryRefreshSession();
+    if (refreshed) {
+      return apiRequest<T>(path, options, true);
+    }
+  }
 
   const payload = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
 

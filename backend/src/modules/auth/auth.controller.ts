@@ -20,7 +20,7 @@ function setAuthCookies(
     httpOnly: true,
     secure: isProd,
     sameSite: env.cookieSameSite,
-    maxAge: 15 * 60 * 1000,
+    maxAge: 2 * 60 * 60 * 1000,
     path: "/",
   });
 
