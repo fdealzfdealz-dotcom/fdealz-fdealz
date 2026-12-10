@@ -75,6 +75,26 @@ const ITEMS_3D: ElectricalItem3D[] = [
     explodedTransform: "translate3d(155px, 115px, 120px) rotateX(-20deg) rotateY(-30deg) rotateZ(22deg) scale(0.62)",
     delayMs: 560,
   },
+  {
+    id: "multimeter",
+    label: "Digital Clamp Meters & Testers",
+    src: "/images/hero/multimeter.png",
+    href: "/products?search=multimeter",
+    positionClass: "left-[37%] top-[4%] z-30 w-[25%] sm:w-[23%]",
+    assembledTransform: "translate3d(0px, 0px, 70px) rotateX(0deg) rotateY(0deg) rotateZ(-4deg) scale(1)",
+    explodedTransform: "translate3d(10px, -145px, 130px) rotateX(26deg) rotateY(14deg) rotateZ(-18deg) scale(0.6)",
+    delayMs: 640,
+  },
+  {
+    id: "audio-connectors",
+    label: "24K Gold Banana Audio Connectors",
+    src: "/images/hero/audio-connectors.png",
+    href: "/products?search=banana",
+    positionClass: "bottom-[4%] left-[4%] z-40 w-[25%] sm:w-[23%]",
+    assembledTransform: "translate3d(0px, 0px, 95px) rotateX(0deg) rotateY(0deg) rotateZ(-6deg) scale(1)",
+    explodedTransform: "translate3d(-175px, 70px, 160px) rotateX(-22deg) rotateY(28deg) rotateZ(-26deg) scale(0.62)",
+    delayMs: 720,
+  },
 ];
 
 export function AnimatedHeroShowcase() {
