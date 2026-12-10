@@ -159,48 +159,50 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
 
-        <CategoryFormModal
-          isOpen={modalOpen}
-          mode={formMode}
-          editingCategory={editingCategory}
-          initialParentId={initialParentId}
-          tree={tree}
-          onClose={() => setModalOpen(false)}
-          onSaved={loadTree}
-        />
-
         {error && (
           <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          {loading ? (
-            <p className="text-sm text-slate-500">Loading category tree...</p>
-          ) : tree.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              No categories found. Create a root category to begin.
-            </p>
-          ) : (
-            tree.map((rootNode) => (
-              <CategoryTreeRow
-                key={rootNode.id}
-                node={rootNode}
-                siblings={tree}
-                searchTerm={searchTerm}
-                statusFilter={statusFilter}
-                draggedId={draggedId}
-                onDragStart={setDraggedId}
-                onDropReorder={handleDropReorder}
-                onAddChild={openAddChild}
-                onEdit={openEdit}
-                onToggleStatus={handleToggleStatus}
-                onDelete={handleDelete}
-              />
-            ))
-          )}
-        </div>
+        {modalOpen ? (
+          <CategoryFormModal
+            isOpen={modalOpen}
+            mode={formMode}
+            editingCategory={editingCategory}
+            initialParentId={initialParentId}
+            tree={tree}
+            onClose={() => setModalOpen(false)}
+            onSaved={loadTree}
+          />
+        ) : (
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            {loading ? (
+              <p className="text-sm text-slate-500">Loading category tree...</p>
+            ) : tree.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                No categories found. Create a root category to begin.
+              </p>
+            ) : (
+              tree.map((rootNode) => (
+                <CategoryTreeRow
+                  key={rootNode.id}
+                  node={rootNode}
+                  siblings={tree}
+                  searchTerm={searchTerm}
+                  statusFilter={statusFilter}
+                  draggedId={draggedId}
+                  onDragStart={setDraggedId}
+                  onDropReorder={handleDropReorder}
+                  onAddChild={openAddChild}
+                  onEdit={openEdit}
+                  onToggleStatus={handleToggleStatus}
+                  onDelete={handleDelete}
+                />
+              ))
+            )}
+          </div>
+        )}
       </div>
     </AdminShell>
   );
