@@ -108,44 +108,6 @@ export default function AdminCategoriesPage() {
   return (
     <AdminShell title="Category Management">
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Main Categories &amp; Subcategories
-            </h2>
-            <p className="text-xs text-slate-600">
-              All main categories are highlighted on the left; drag to reorder or click + Child to add a subcategory.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-semibold text-teal-800">
-                Main Categories: {tree.length}
-              </span>
-              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-700">
-                Subcategories:{" "}
-                {tree.reduce((sum, node) => sum + node.children.length, 0)}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => (modalOpen ? setModalOpen(false) : openCreateRoot())}
-              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-            >
-              {modalOpen ? "Close Form" : "+ Add Main Category"}
-            </button>
-          </div>
-        </div>
-
-        <CategoryFormModal
-          isOpen={modalOpen}
-          editingCategory={editingCategory}
-          initialParentId={initialParentId}
-          tree={tree}
-          onClose={() => setModalOpen(false)}
-          onSaved={loadTree}
-        />
-
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <input
             type="search"
@@ -165,7 +127,23 @@ export default function AdminCategoriesPage() {
             <option value="active">Active Only</option>
             <option value="inactive">Disabled Only</option>
           </select>
+          <button
+            type="button"
+            onClick={() => (modalOpen ? setModalOpen(false) : openCreateRoot())}
+            className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+          >
+            {modalOpen ? "Close Form" : "+ Add Main Category"}
+          </button>
         </div>
+
+        <CategoryFormModal
+          isOpen={modalOpen}
+          editingCategory={editingCategory}
+          initialParentId={initialParentId}
+          tree={tree}
+          onClose={() => setModalOpen(false)}
+          onSaved={loadTree}
+        />
 
         {error && (
           <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
