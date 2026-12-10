@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { PencilIcon, TrashIcon } from "@/components/admin/AdminActionIcons";
+import { EyeIcon, PencilIcon, TrashIcon } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, attributeService, categoryService } from "@/services";
 import type {
@@ -35,6 +35,7 @@ export default function AdminAttributesPage() {
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<CategoryAttribute | null>(null);
+  const [viewingAttr, setViewingAttr] = useState<CategoryAttribute | null>(null);
 
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -316,6 +317,63 @@ export default function AdminAttributesPage() {
           </form>
         )}
 
+        {viewingAttr && (
+          <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Attribute Details
+                </p>
+                <h3 className="text-base font-bold text-slate-900">
+                  {viewingAttr.name}
+                </h3>
+                <p className="font-mono text-xs text-slate-500">
+                  Code: {viewingAttr.code} · Type: {viewingAttr.inputType}
+                  {viewingAttr.unit ? ` (${viewingAttr.unit})` : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingAttr(null)}
+                className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-4">
+              <div>
+                <p className="font-semibold text-slate-500">Filterable</p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewingAttr.isFilterable ? "Yes" : "No"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Comparable</p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewingAttr.isComparable ? "Yes" : "No"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Required</p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewingAttr.isRequired ? "Yes" : "No"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Categories</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingAttr.categories.map((c) => c.category.name).join(", ") || "None"}
+                </p>
+              </div>
+            </div>
+            {viewingAttr.options.length > 0 && (
+              <p className="mt-3 text-xs text-slate-600">
+                Options: {viewingAttr.options.map((o) => o.label).join(", ")}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <p className="p-5 text-sm text-slate-500">Loading attributes...</p>
@@ -349,6 +407,15 @@ export default function AdminAttributesPage() {
                     </td>
                     <td className="p-3.5">
                       <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewingAttr(attr)}
+                          aria-label="View Attribute Details"
+                          title="View Attribute Details"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                        >
+                          <EyeIcon />
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEdit(attr)}

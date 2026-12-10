@@ -24,6 +24,12 @@ export default function AdminMarketingPage() {
   const [homepageShowPromo, setHomepageShowPromo] = useState(true);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [viewingPage, setViewingPage] = useState<{
+    id: string;
+    title: string;
+    slug: string;
+    isPublished: boolean;
+  } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -285,16 +291,15 @@ export default function AdminMarketingPage() {
                       </td>
                       <td className="p-2.5">
                         <div className="flex justify-end gap-1.5">
-                          <a
-                            href={`/pages/${p.slug}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label="View Page"
-                            title="View Page"
+                          <button
+                            type="button"
+                            onClick={() => setViewingPage(p)}
+                            aria-label="View Page Details"
+                            title="View Page Details"
                             className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                           >
                             <EyeIcon />
-                          </a>
+                          </button>
                           <button
                             type="button"
                             onClick={async () => {
@@ -320,6 +325,42 @@ export default function AdminMarketingPage() {
           </div>
         </section>
       </div>
+
+      {viewingPage && (
+        <section className="mt-6 rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+          <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                CMS Page Details
+              </p>
+              <h3 className="text-base font-bold text-slate-900">
+                {viewingPage.title}
+              </h3>
+              <p className="font-mono text-xs text-slate-500">
+                /pages/{viewingPage.slug} ·{" "}
+                {viewingPage.isPublished ? "Published" : "Draft"}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <a
+                href={`/pages/${viewingPage.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+              >
+                Open on Storefront ↗
+              </a>
+              <button
+                type="button"
+                onClick={() => setViewingPage(null)}
+                className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="font-semibold">Homepage Sections &amp; SEO Defaults</h2>

@@ -45,6 +45,10 @@ export default function AdminCategoriesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [formMode, setFormMode] = useState<"main" | "subcategory">("main");
   const [editingCategory, setEditingCategory] = useState<CategoryTreeNode | null>(null);
+  const [viewingCategory, setViewingCategory] = useState<{
+    node: CategoryTreeNode;
+    parentName?: string;
+  } | null>(null);
   const [initialParentId, setInitialParentId] = useState<string | null>(null);
 
   const loadTree = useCallback(async () => {
@@ -72,9 +76,11 @@ export default function AdminCategoriesPage() {
     setActiveTab(tab);
     setModalOpen(false);
     setEditingCategory(null);
+    setViewingCategory(null);
   }
 
   function openAddForActiveTab() {
+    setViewingCategory(null);
     setEditingCategory(null);
     setFormMode(activeTab);
     setInitialParentId(activeTab === "subcategory" ? tree[0]?.id ?? null : null);
@@ -83,6 +89,7 @@ export default function AdminCategoriesPage() {
   }
 
   function openAddChild(parent: CategoryTreeNode) {
+    setViewingCategory(null);
     setActiveTab("subcategory");
     setEditingCategory(null);
     setFormMode("subcategory");
@@ -92,6 +99,7 @@ export default function AdminCategoriesPage() {
   }
 
   function openEdit(category: CategoryTreeNode) {
+    setViewingCategory(null);
     setEditingCategory(category);
     setFormMode(category.parentId ? "subcategory" : "main");
     setInitialParentId(category.parentId);
@@ -209,6 +217,98 @@ export default function AdminCategoriesPage() {
           </div>
         )}
 
+        {viewingCategory && !modalOpen && (
+          <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-3">
+                {viewingCategory.node.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={viewingCategory.node.image}
+                    alt={viewingCategory.node.name}
+                    className="h-12 w-12 rounded-xl object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-base font-bold text-teal-800">
+                    {viewingCategory.node.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    {viewingCategory.parentName ? "Subcategory Details" : "Main Category Details"}
+                  </p>
+                  <h3 className="text-base font-bold text-slate-900">
+                    {viewingCategory.node.name}
+                  </h3>
+                  <p className="font-mono text-xs text-slate-500">
+                    /{viewingCategory.node.fullPath}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => openEdit(viewingCategory.node)}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Edit
+                </button>
+                <Link
+                  href={`/categories/${viewingCategory.node.fullPath}`}
+                  target="_blank"
+                  className="rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                >
+                  Open on Storefront ↗
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setViewingCategory(null)}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-4">
+              <div>
+                <p className="font-semibold text-slate-500">Status</p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewingCategory.node.isActive ? "Active" : "Disabled"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Display Order</p>
+                <p className="mt-0.5 font-mono text-slate-900">
+                  {viewingCategory.node.sortOrder}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">
+                  {viewingCategory.parentName ? "Parent Category" : "Subcategories"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingCategory.parentName
+                    ? viewingCategory.parentName
+                    : viewingCategory.node.children.length > 0
+                    ? viewingCategory.node.children.map((c) => c.name).join(", ")
+                    : "None"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">SEO Title</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingCategory.node.metaTitle ?? "—"}
+                </p>
+              </div>
+            </div>
+            {viewingCategory.node.description && (
+              <p className="mt-3 text-xs text-slate-600">
+                {viewingCategory.node.description}
+              </p>
+            )}
+          </div>
+        )}
+
         {modalOpen ? (
           <CategoryFormModal
             isOpen={modalOpen}
@@ -291,15 +391,18 @@ export default function AdminCategoriesPage() {
                         </td>
                         <td className="p-3.5">
                           <div className="flex items-center justify-end gap-1.5">
-                            <Link
-                              href={`/categories/${cat.fullPath}`}
-                              target="_blank"
-                              aria-label="View on Storefront"
-                              title="View on Storefront"
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setViewingCategory({ node: cat });
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+                              }}
+                              aria-label="View Category Details"
+                              title="View Category Details"
                               className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                             >
                               <EyeIcon />
-                            </Link>
+                            </button>
                             <button
                               type="button"
                               onClick={() => openAddChild(cat)}
@@ -414,15 +517,18 @@ export default function AdminCategoriesPage() {
                       </td>
                       <td className="p-3.5">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Link
-                            href={`/categories/${sub.fullPath}`}
-                            target="_blank"
-                            aria-label="View on Storefront"
-                            title="View on Storefront"
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewingCategory({ node: sub, parentName });
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }}
+                            aria-label="View Subcategory Details"
+                            title="View Subcategory Details"
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                           >
                             <EyeIcon />
-                          </Link>
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEdit(sub)}

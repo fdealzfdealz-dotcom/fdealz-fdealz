@@ -25,6 +25,7 @@ export default function AdminBrandsPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Brand | null>(null);
+  const [viewingBrand, setViewingBrand] = useState<Brand | null>(null);
   const [showForm, setShowForm] = useState(false);
 
   const [name, setName] = useState("");
@@ -226,6 +227,75 @@ export default function AdminBrandsPage() {
           </form>
         )}
 
+        {viewingBrand && (
+          <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Brand Details
+                </p>
+                <h3 className="text-base font-bold text-slate-900">
+                  {viewingBrand.name}
+                </h3>
+                <p className="font-mono text-xs text-slate-500">
+                  /{viewingBrand.slug}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewingBrand(null);
+                    openEdit(viewingBrand);
+                  }}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Edit
+                </button>
+                <Link
+                  href={`/products?brandSlug=${encodeURIComponent(viewingBrand.slug)}`}
+                  target="_blank"
+                  className="rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                >
+                  Open on Storefront ↗
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setViewingBrand(null)}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-3">
+              <div>
+                <p className="font-semibold text-slate-500">Status</p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewingBrand.isActive ? "Active" : "Inactive"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Website</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingBrand.websiteUrl ?? "—"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">SEO Title</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingBrand.metaTitle ?? "—"}
+                </p>
+              </div>
+            </div>
+            {viewingBrand.description && (
+              <p className="mt-3 text-xs text-slate-600">
+                {viewingBrand.description}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
           {loading ? (
             <p className="p-5 text-sm text-slate-500">Loading brands...</p>
@@ -251,15 +321,15 @@ export default function AdminBrandsPage() {
                     </td>
                     <td className="p-3.5">
                       <div className="flex justify-end gap-1.5">
-                        <Link
-                          href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                          target="_blank"
-                          aria-label="View Brand Products"
-                          title="View Brand Products"
+                        <button
+                          type="button"
+                          onClick={() => setViewingBrand(brand)}
+                          aria-label="View Brand Details"
+                          title="View Brand Details"
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                         >
                           <EyeIcon />
-                        </Link>
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEdit(brand)}
