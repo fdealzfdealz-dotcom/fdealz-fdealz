@@ -348,7 +348,7 @@ export default function HomePage() {
               </Link>
             </div>
             {categories.length === 0 ? (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {DEFAULT_CATEGORY_CARDS.map((card, idx) => {
                   const theme = CARD_THEMES[idx % CARD_THEMES.length];
                   return (
@@ -431,7 +431,7 @@ export default function HomePage() {
                 })}
               </div>
             ) : (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {categories.map((cat, idx) => {
                   const theme = CARD_THEMES[idx % CARD_THEMES.length];
                   return (
