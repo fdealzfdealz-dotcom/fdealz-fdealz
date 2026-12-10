@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { adminSelectClass } from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -104,7 +105,7 @@ export default function AdminOrdersPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none text-sm"
+            className={`${adminSelectClass} w-auto min-w-[180px]`}
           >
             <option value="">All Statuses</option>
             {ORDER_STATUSES.map((s) => (

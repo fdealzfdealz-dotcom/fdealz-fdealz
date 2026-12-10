@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { EyeIcon, PencilIcon, TrashIcon } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
+  adminSelectClass,
+} from "@/components/admin/formStyles";
 import { ApiClientError, attributeService, categoryService } from "@/services";
 import type {
   AttributeInputType,
@@ -172,79 +180,96 @@ export default function AdminAttributesPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-sm shadow-sm"
+            className={adminFormCardClass}
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editing ? "Edit Attribute" : "Create Attribute"}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                required
-                placeholder="Attribute Name (e.g. Output Power)"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (!editing) {
-                    setCode(
-                      e.target.value
-                        .toLowerCase()
-                        .trim()
-                        .replace(/[^a-z0-9]+/g, "_")
-                        .replace(/^_+|_+$/g, "")
-                    );
+              <div>
+                <label className={adminFormLabelClass}>Attribute Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Output Power"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (!editing) {
+                      setCode(
+                        e.target.value
+                          .toLowerCase()
+                          .trim()
+                          .replace(/[^a-z0-9]+/g, "_")
+                          .replace(/^_+|_+$/g, "")
+                      );
+                    }
+                  }}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Attribute Code *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. output_power"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  className={`${adminInputClass} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Input Type</label>
+                <select
+                  value={inputType}
+                  onChange={(e) =>
+                    setInputType(e.target.value as AttributeInputType)
                   }
-                }}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                required
-                placeholder="snake_case_code"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-              />
-              <select
-                value={inputType}
-                onChange={(e) =>
-                  setInputType(e.target.value as AttributeInputType)
-                }
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              >
-                <option value="TEXT">Text</option>
-                <option value="NUMBER">Number</option>
-                <option value="BOOLEAN">Boolean</option>
-                <option value="SELECT">Dropdown (Select)</option>
-                <option value="MULTI_SELECT">Multi-select</option>
-                <option value="MEASUREMENT">Measurement Value</option>
-              </select>
-              <input
-                type="text"
-                placeholder="Unit (e.g. W, m, Ohm, Hz)"
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
+                  className={adminSelectClass}
+                >
+                  <option value="TEXT">Text</option>
+                  <option value="NUMBER">Number</option>
+                  <option value="BOOLEAN">Boolean</option>
+                  <option value="SELECT">Dropdown (Select)</option>
+                  <option value="MULTI_SELECT">Multi-select</option>
+                  <option value="MEASUREMENT">Measurement Value</option>
+                </select>
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Unit</label>
+                <input
+                  type="text"
+                  placeholder="e.g. W, m, Ohm, Hz"
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
             </div>
 
             {(inputType === "SELECT" || inputType === "MULTI_SELECT") && (
-              <input
-                type="text"
-                placeholder="Comma-separated options (e.g. Bluetooth, AUX, Optical)"
-                value={optionsText}
-                onChange={(e) => setOptionsText(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
+              <div>
+                <label className={adminFormLabelClass}>
+                  Options (Comma-Separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Bluetooth, AUX, Optical"
+                  value={optionsText}
+                  onChange={(e) => setOptionsText(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
             )}
 
             <div>
-              <p className="mb-1.5 font-medium text-slate-700">
+              <p className={adminFormLabelClass}>
                 Applicable Categories
               </p>
-              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-md border border-slate-200 p-3 sm:grid-cols-2">
+              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/50 p-3 sm:grid-cols-2">
                 {categories.map((cat) => (
-                  <label key={cat.id} className="flex items-center gap-2 text-xs">
+                  <label key={cat.id} className="flex items-center gap-2 text-xs text-slate-700">
                     <input
                       type="checkbox"
                       checked={selectedCategoryIds.includes(cat.id)}
@@ -262,8 +287,8 @@ export default function AdminAttributesPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-5">
-              <label className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-5 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs text-slate-700">
+              <label className="flex items-center gap-2 font-medium">
                 <input
                   type="checkbox"
                   checked={isRequired}
@@ -271,7 +296,7 @@ export default function AdminAttributesPage() {
                 />
                 Required
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 font-medium">
                 <input
                   type="checkbox"
                   checked={isFilterable}
@@ -279,7 +304,7 @@ export default function AdminAttributesPage() {
                 />
                 Filterable
               </label>
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 font-medium">
                 <input
                   type="checkbox"
                   checked={isComparable}
@@ -287,14 +312,14 @@ export default function AdminAttributesPage() {
                 />
                 Comparable
               </label>
-              <label className="flex items-center gap-2">
-                Order:
+              <label className="flex items-center gap-2 font-medium">
+                Display Order
                 <input
                   type="number"
                   min={0}
                   value={sortOrder}
                   onChange={(e) => setSortOrder(Number(e.target.value))}
-                  className="w-20 rounded-md border border-slate-300 px-2 py-1"
+                  className="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs focus:border-teal-600 focus:outline-none"
                 />
               </label>
             </div>
@@ -302,14 +327,14 @@ export default function AdminAttributesPage() {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white"
+                className={adminPrimaryButtonClass}
               >
                 Save Attribute
               </button>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-md border border-slate-300 px-4 py-2"
+                className={adminSecondaryButtonClass}
               >
                 Cancel
               </button>

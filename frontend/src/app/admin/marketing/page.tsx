@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { EyeIcon, TrashIcon } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+} from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -156,26 +161,32 @@ export default function AdminMarketingPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-semibold">Banners</h2>
-          <form onSubmit={handleAddBanner} className="space-y-2 text-sm">
-            <input
-              type="text"
-              required
-              placeholder="Banner Title"
-              value={bannerTitle}
-              onChange={(e) => setBannerTitle(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
-            <input
-              type="url"
-              required
-              placeholder="Image URL"
-              value={bannerImage}
-              onChange={(e) => setBannerImage(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
+          <form onSubmit={handleAddBanner} className="space-y-3 text-sm">
+            <div>
+              <label className={adminFormLabelClass}>Banner Title *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Festive Deals 2026"
+                value={bannerTitle}
+                onChange={(e) => setBannerTitle(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className={adminFormLabelClass}>Banner Image URL *</label>
+              <input
+                type="url"
+                required
+                placeholder="https://..."
+                value={bannerImage}
+                onChange={(e) => setBannerImage(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
             <button
               type="submit"
-              className="rounded bg-slate-900 px-4 py-2 text-xs font-medium text-white"
+              className={adminPrimaryButtonClass}
             >
               Add Banner
             </button>
@@ -232,34 +243,43 @@ export default function AdminMarketingPage() {
 
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-semibold">CMS Pages</h2>
-          <form onSubmit={handleAddPage} className="space-y-2 text-sm">
-            <input
-              type="text"
-              required
-              placeholder="Page Title"
-              value={cmsTitle}
-              onChange={(e) => setCmsTitle(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
-            <input
-              type="text"
-              required
-              placeholder="page-slug"
-              value={cmsSlug}
-              onChange={(e) => setCmsSlug(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-            />
-            <textarea
-              rows={2}
-              required
-              placeholder="Content"
-              value={cmsContent}
-              onChange={(e) => setCmsContent(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
+          <form onSubmit={handleAddPage} className="space-y-3 text-sm">
+            <div>
+              <label className={adminFormLabelClass}>Page Title *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. About Us"
+                value={cmsTitle}
+                onChange={(e) => setCmsTitle(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className={adminFormLabelClass}>Page Slug *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. about-us"
+                value={cmsSlug}
+                onChange={(e) => setCmsSlug(e.target.value)}
+                className={`${adminInputClass} font-mono`}
+              />
+            </div>
+            <div>
+              <label className={adminFormLabelClass}>Page Content *</label>
+              <textarea
+                rows={2}
+                required
+                placeholder="Write page content..."
+                value={cmsContent}
+                onChange={(e) => setCmsContent(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
             <button
               type="submit"
-              className="rounded bg-slate-900 px-4 py-2 text-xs font-medium text-white"
+              className={adminPrimaryButtonClass}
             >
               Publish CMS Page
             </button>
@@ -366,36 +386,36 @@ export default function AdminMarketingPage() {
         <h2 className="font-semibold">Homepage Sections &amp; SEO Defaults</h2>
         <form onSubmit={handleSaveSeoAndHomepage} className="grid gap-3 text-sm md:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
+            <label className={adminFormLabelClass}>
               Default SEO Title
             </label>
             <input
               type="text"
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
+              className={adminInputClass}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
+            <label className={adminFormLabelClass}>
               Homepage Featured Section Heading
             </label>
             <input
               type="text"
               value={homepageHeroHeading}
               onChange={(e) => setHomepageHeroHeading(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
+              className={adminInputClass}
             />
           </div>
           <div className="md:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-slate-600">
+            <label className={adminFormLabelClass}>
               Default Meta Description
             </label>
             <textarea
               rows={2}
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
+              className={adminInputClass}
             />
           </div>
           <div className="flex items-center gap-2 md:col-span-2">
@@ -412,7 +432,7 @@ export default function AdminMarketingPage() {
           <div className="md:col-span-2">
             <button
               type="submit"
-              className="rounded bg-slate-900 px-4 py-2 text-xs font-medium text-white"
+              className={adminPrimaryButtonClass}
             >
               Save SEO &amp; Homepage Settings
             </button>

@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+} from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -81,22 +86,24 @@ export default function AdminReturnsPage() {
 
         <form
           onSubmit={handleSaveWindow}
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm"
+          className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 text-sm shadow-sm"
         >
-          <label className="font-medium text-slate-700">
-            Global Return Window (days):
-          </label>
-          <input
-            type="number"
-            min={1}
-            max={90}
-            value={windowDays}
-            onChange={(e) => setWindowDays(e.target.value)}
-            className="w-24 rounded border border-slate-300 px-3 py-1.5"
-          />
+          <div>
+            <label className={adminFormLabelClass}>
+              Global Return Window (Days)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={90}
+              value={windowDays}
+              onChange={(e) => setWindowDays(e.target.value)}
+              className={`${adminInputClass} w-28`}
+            />
+          </div>
           <button
             type="submit"
-            className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
+            className={adminPrimaryButtonClass}
           >
             Save Window
           </button>

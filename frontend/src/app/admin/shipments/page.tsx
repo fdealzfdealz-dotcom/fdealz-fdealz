@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+} from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -78,19 +84,22 @@ export default function AdminShipmentsPage() {
 
         <form
           onSubmit={handleCreateShipment}
-          className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+          className={`${adminFormCardClass} flex flex-wrap items-end gap-3`}
         >
-          <input
-            type="text"
-            required
-            placeholder="Order UUID to ship via Shiprocket..."
-            value={orderIdInput}
-            onChange={(e) => setOrderIdInput(e.target.value)}
-            className="min-w-[260px] flex-1 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none text-sm font-mono"
-          />
+          <div className="min-w-[260px] flex-1">
+            <label className={adminFormLabelClass}>Order ID (UUID) *</label>
+            <input
+              type="text"
+              required
+              placeholder="Paste order UUID to ship via Shiprocket"
+              value={orderIdInput}
+              onChange={(e) => setOrderIdInput(e.target.value)}
+              className={`${adminInputClass} font-mono`}
+            />
+          </div>
           <button
             type="submit"
-            className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            className={adminPrimaryButtonClass}
           >
             Create Shiprocket Shipment
           </button>

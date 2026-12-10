@@ -8,6 +8,13 @@ import {
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
+} from "@/components/admin/formStyles";
 import { ApiClientError, brandService } from "@/services";
 import type { Brand, BrandPayload } from "@/types";
 
@@ -147,61 +154,79 @@ export default function AdminBrandsPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 text-sm shadow-sm"
+            className={adminFormCardClass}
           >
             <h2 className="text-base font-semibold text-slate-900">
               {editing ? "Edit Brand" : "New Brand"}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                required
-                placeholder="Brand Name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (!editing) setSlug(toSlug(e.target.value));
-                }}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                required
-                placeholder="brand-slug"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-              />
-              <input
-                type="url"
-                placeholder="Logo URL (https://...)"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="SEO Title"
-                value={metaTitle}
-                onChange={(e) => setMetaTitle(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
+              <div>
+                <label className={adminFormLabelClass}>Brand Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Havells"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (!editing) setSlug(toSlug(e.target.value));
+                  }}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Brand Slug *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. havells"
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  className={`${adminInputClass} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Logo URL</label>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={logoUrl}
+                  onChange={(e) => setLogoUrl(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>SEO Title</label>
+                <input
+                  type="text"
+                  placeholder="Search engine title"
+                  value={metaTitle}
+                  onChange={(e) => setMetaTitle(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+            </div>
+            <div>
+              <label className={adminFormLabelClass}>Brand Description</label>
+              <textarea
+                rows={2}
+                placeholder="Short description about the brand"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className={adminInputClass}
               />
             </div>
-            <textarea
-              rows={2}
-              placeholder="Brand Description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
-            <textarea
-              rows={2}
-              placeholder="SEO Description"
-              value={metaDescription}
-              onChange={(e) => setMetaDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
-            <label className="flex items-center gap-2">
+            <div>
+              <label className={adminFormLabelClass}>SEO Description</label>
+              <textarea
+                rows={2}
+                placeholder="Meta description for search engines"
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+            <label className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-1.5 text-xs font-medium text-slate-700">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -212,14 +237,14 @@ export default function AdminBrandsPage() {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white"
+                className={adminPrimaryButtonClass}
               >
                 Save Brand
               </button>
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="rounded-md border border-slate-300 px-4 py-2"
+                className={adminSecondaryButtonClass}
               >
                 Cancel
               </button>

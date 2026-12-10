@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSelectClass,
+} from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -61,57 +68,72 @@ export default function AdminStaffPage() {
 
         <form
           onSubmit={handleCreateStaff}
-          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm sm:grid-cols-3"
+          className={`${adminFormCardClass} grid items-end gap-3 sm:grid-cols-3`}
         >
-          <input
-            type="text"
-            required
-            placeholder="First Name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Last Name"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          />
-          <input
-            type="email"
-            required
-            placeholder="Staff Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          />
-          <input
-            type="password"
-            required
-            minLength={8}
-            placeholder="Password (min 8)"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          />
-          <select
-            required
-            value={roleId}
-            onChange={(e) => setRoleId(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          >
-            <option value="">Select Role</option>
-            {roles.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
+          <div>
+            <label className={adminFormLabelClass}>First Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Rahul"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              className={adminInputClass}
+            />
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Last Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Sharma"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className={adminInputClass}
+            />
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Staff Email *</label>
+            <input
+              type="email"
+              required
+              placeholder="name@fdealz.in"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={adminInputClass}
+            />
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Password *</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              placeholder="Minimum 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={adminInputClass}
+            />
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Assigned Role *</label>
+            <select
+              required
+              value={roleId}
+              onChange={(e) => setRoleId(e.target.value)}
+              className={adminSelectClass}
+            >
+              <option value="">Select Role</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
             type="submit"
-            className="rounded bg-slate-900 px-4 py-2 font-medium text-white"
+            className={adminPrimaryButtonClass}
           >
             Create Staff User
           </button>

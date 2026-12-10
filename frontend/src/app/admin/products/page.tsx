@@ -11,6 +11,13 @@ import {
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSelectClass,
+} from "@/components/admin/formStyles";
 import { DynamicCategoryAttributesForm } from "@/components/attributes/DynamicCategoryAttributesForm";
 import {
   ApiClientError,
@@ -298,149 +305,194 @@ export default function AdminProductsPage() {
         {showCreate && (
           <form
             onSubmit={handleCreate}
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-sm shadow-sm"
+            className={adminFormCardClass}
           >
             <h2 className="text-base font-semibold text-slate-900">
-              Create Product
+              {editingProduct ? "Edit Product" : "Create Product"}
             </h2>
             <div className="grid gap-3 sm:grid-cols-3">
-              <input
-                type="text"
-                required
-                placeholder="Product Name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setSlug(
-                    e.target.value
-                      .toLowerCase()
-                      .trim()
-                      .replace(/[^a-z0-9]+/g, "-")
-                      .replace(/^-+|-+$/g, "")
-                  );
-                }}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                required
-                placeholder="product-slug"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-              />
-              <input
-                type="text"
-                required
-                placeholder="SKU (e.g. ELEC-001)"
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-              />
-              <input
-                type="text"
-                placeholder="Model Number"
-                value={modelNumber}
-                onChange={(e) => setModelNumber(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Part Number"
-                value={partNumber}
-                onChange={(e) => setPartNumber(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <select
-                value={brandId}
-                onChange={(e) => setBrandId(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              >
-                <option value="">Select Brand</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="number"
-                required
-                step="0.01"
-                placeholder="Selling Price"
-                value={basePrice}
-                onChange={(e) => setBasePrice(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="number"
-                step="0.01"
-                placeholder="MRP"
-                value={compareAtPrice}
-                onChange={(e) => setCompareAtPrice(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="HSN Code"
-                value={hsnCode}
-                onChange={(e) => setHsnCode(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="number"
-                step="0.01"
-                placeholder="GST %"
-                value={taxRate}
-                onChange={(e) => setTaxRate(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Default Variant Name"
-                value={variantName}
-                onChange={(e) => setVariantName(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="text"
-                placeholder="Variant SKU"
-                value={variantSku}
-                onChange={(e) => setVariantSku(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-              />
-              <input
-                type="number"
-                min={0}
-                placeholder="Initial Stock"
-                value={initialStock}
-                onChange={(e) => setInitialStock(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="url"
-                placeholder="Primary Image URL"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none sm:col-span-2"
+              <div>
+                <label className={adminFormLabelClass}>Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 24AWG Speaker Cable"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setSlug(
+                      e.target.value
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/^-+|-+$/g, "")
+                    );
+                  }}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>URL Slug *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. speaker-cable"
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  className={`${adminInputClass} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>SKU *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. ELEC-001"
+                  value={sku}
+                  onChange={(e) => setSku(e.target.value)}
+                  className={`${adminInputClass} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Model Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. FDZ-100"
+                  value={modelNumber}
+                  onChange={(e) => setModelNumber(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Part Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. PN-2026"
+                  value={partNumber}
+                  onChange={(e) => setPartNumber(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Brand</label>
+                <select
+                  value={brandId}
+                  onChange={(e) => setBrandId(e.target.value)}
+                  className={adminSelectClass}
+                >
+                  <option value="">Select Brand</option>
+                  {brands.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Selling Price (₹) *</label>
+                <input
+                  type="number"
+                  required
+                  step="0.01"
+                  placeholder="e.g. 285"
+                  value={basePrice}
+                  onChange={(e) => setBasePrice(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>MRP (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 499"
+                  value={compareAtPrice}
+                  onChange={(e) => setCompareAtPrice(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>HSN Code</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 8544"
+                  value={hsnCode}
+                  onChange={(e) => setHsnCode(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>GST (%)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 18"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Default Variant Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Standard"
+                  value={variantName}
+                  onChange={(e) => setVariantName(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Variant SKU</label>
+                <input
+                  type="text"
+                  placeholder="e.g. ELEC-001-STD"
+                  value={variantSku}
+                  onChange={(e) => setVariantSku(e.target.value)}
+                  className={`${adminInputClass} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Initial Stock</label>
+                <input
+                  type="number"
+                  min={0}
+                  placeholder="e.g. 50"
+                  value={initialStock}
+                  onChange={(e) => setInitialStock(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={adminFormLabelClass}>Primary Image URL</label>
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={adminFormLabelClass}>Product Description</label>
+              <textarea
+                rows={2}
+                placeholder="Describe key specs, usage, and compatibility..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className={adminInputClass}
               />
             </div>
 
-            <textarea
-              rows={2}
-              placeholder="Product Description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-            />
-
             <div>
-              <p className="mb-1.5 font-medium text-slate-700">
+              <p className={adminFormLabelClass}>
                 Categories (Multi-select)
               </p>
-              <div className="grid max-h-36 gap-1.5 overflow-y-auto rounded-md border border-slate-200 p-3 sm:grid-cols-3">
+              <div className="grid max-h-36 gap-1.5 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/50 p-3 sm:grid-cols-3">
                 {categories.map((cat) => (
-                  <label key={cat.id} className="flex items-center gap-2 text-xs">
+                  <label key={cat.id} className="flex items-center gap-2 text-xs text-slate-700">
                     <input
                       type="checkbox"
                       checked={selectedCategoryIds.includes(cat.id)}
@@ -458,8 +510,8 @@ export default function AdminProductsPage() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <p className={adminFormLabelClass}>
                 Category-Specific Attributes
               </p>
               <DynamicCategoryAttributesForm
@@ -473,7 +525,7 @@ export default function AdminProductsPage() {
 
             <button
               type="submit"
-              className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800"
+              className={adminPrimaryButtonClass}
             >
               {editingProduct ? "Update Product" : "Create Product"}
             </button>

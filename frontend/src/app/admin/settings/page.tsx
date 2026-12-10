@@ -2,6 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+} from "@/components/admin/formStyles";
 import { apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -34,27 +40,33 @@ export default function AdminSettingsPage() {
       <div className="space-y-5">
         <form
           onSubmit={handleSave}
-          className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm"
+          className={`${adminFormCardClass} grid items-end gap-3 sm:grid-cols-3`}
         >
-          <input
-            type="text"
-            required
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
-            placeholder="Setting Key"
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono"
-          />
-          <input
-            type="text"
-            required
-            value={valueStr}
-            onChange={(e) => setValueStr(e.target.value)}
-            placeholder="Value"
-            className="flex-1 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          />
+          <div>
+            <label className={adminFormLabelClass}>Setting Key *</label>
+            <input
+              type="text"
+              required
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder="e.g. store_name"
+              className={`${adminInputClass} font-mono`}
+            />
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Setting Value *</label>
+            <input
+              type="text"
+              required
+              value={valueStr}
+              onChange={(e) => setValueStr(e.target.value)}
+              placeholder="Enter value"
+              className={adminInputClass}
+            />
+          </div>
           <button
             type="submit"
-            className="rounded bg-slate-900 px-4 py-2 font-medium text-white"
+            className={adminPrimaryButtonClass}
           >
             Save Setting
           </button>

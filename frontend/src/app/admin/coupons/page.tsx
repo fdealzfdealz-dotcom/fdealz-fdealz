@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSelectClass,
+} from "@/components/admin/formStyles";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
@@ -66,36 +73,45 @@ export default function AdminCouponsPage() {
       <div className="space-y-5">
         <form
           onSubmit={handleCreate}
-          className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm"
+          className={`${adminFormCardClass} grid items-end gap-3 sm:grid-cols-4`}
         >
-          <input
-            type="text"
-            required
-            placeholder="Code (e.g. SAVE10)"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none font-mono uppercase"
-          />
-          <select
-            value={discountType}
-            onChange={(e) => setDiscountType(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          >
-            <option value="PERCENTAGE">Percentage</option>
-            <option value="FIXED_AMOUNT">Fixed Amount</option>
-            <option value="FREE_SHIPPING">Free Shipping</option>
-          </select>
-          <input
-            type="number"
-            required
-            placeholder="Value"
-            value={discountValue}
-            onChange={(e) => setDiscountValue(e.target.value)}
-            className="w-28 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-teal-700 focus:bg-white focus:outline-none"
-          />
+          <div>
+            <label className={adminFormLabelClass}>Coupon Code *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. SAVE10"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className={`${adminInputClass} font-mono uppercase`}
+            />
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Discount Type</label>
+            <select
+              value={discountType}
+              onChange={(e) => setDiscountType(e.target.value)}
+              className={adminSelectClass}
+            >
+              <option value="PERCENTAGE">Percentage</option>
+              <option value="FIXED_AMOUNT">Fixed Amount</option>
+              <option value="FREE_SHIPPING">Free Shipping</option>
+            </select>
+          </div>
+          <div>
+            <label className={adminFormLabelClass}>Discount Value *</label>
+            <input
+              type="number"
+              required
+              placeholder="e.g. 10"
+              value={discountValue}
+              onChange={(e) => setDiscountValue(e.target.value)}
+              className={adminInputClass}
+            />
+          </div>
           <button
             type="submit"
-            className="rounded bg-slate-900 px-4 py-2 font-medium text-white"
+            className={adminPrimaryButtonClass}
           >
             Create Coupon
           </button>
