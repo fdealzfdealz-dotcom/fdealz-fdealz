@@ -259,45 +259,34 @@ export default function AdminProductsPage() {
       onSearchChange={setSearch}
       searchPlaceholder="Search products by name, SKU, model..."
     >
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Catalog Products
-            </h2>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleBulkExport}
-              className="rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Bulk Export JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => (showCreate ? setShowCreate(false) : openCreateForm())}
-              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-            >
-              {showCreate ? "Close Form" : "+ Add Product"}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">
-            Filter products by publishing status
-          </p>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700"
           >
             <option value="">All Statuses</option>
             <option value="ACTIVE">Published (Active)</option>
             <option value="DRAFT">Draft</option>
             <option value="ARCHIVED">Archived</option>
           </select>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleBulkExport}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Export JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => (showCreate ? setShowCreate(false) : openCreateForm())}
+              className="rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800"
+            >
+              {showCreate ? "Close Form" : "+ Add Product"}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -590,50 +579,50 @@ export default function AdminProductsPage() {
               <tbody className="divide-y divide-slate-100">
                 {products.map((product) => (
                   <tr key={product.id} className="hover:bg-slate-50/70">
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-3">
+                    <td className="px-3.5 py-2.5">
+                      <div className="flex items-center gap-2.5">
                         {product.images[0]?.url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={product.images[0].url}
                             alt={product.name}
-                            className="h-9 w-9 flex-shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-contain p-0.5"
+                            className="h-8 w-8 flex-shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-contain p-0.5"
                           />
                         ) : (
-                          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
+                          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
                             {product.name.slice(0, 1).toUpperCase()}
                           </div>
                         )}
                         <span
                           title={product.name}
-                          className="max-w-[220px] truncate text-sm font-semibold text-slate-900"
+                          className="max-w-[180px] truncate text-xs font-semibold text-slate-900"
                         >
                           {product.name}
                         </span>
                       </div>
                     </td>
-                    <td className="p-3.5 font-mono text-xs text-slate-500">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-slate-500">
                       {product.sku}
                     </td>
-                    <td className="p-3.5 font-mono text-xs font-semibold text-slate-800">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs font-semibold text-slate-800">
                       ₹{product.basePrice}
                     </td>
-                    <td className="p-3.5 text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">
                       {product.variants.length}
                     </td>
-                    <td className="p-3.5">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                    <td className="whitespace-nowrap px-3 py-2.5">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
                         {product.status}
                       </span>
                     </td>
-                    <td className="p-3.5">
-                      <div className="flex flex-wrap justify-end gap-1.5">
+                    <td className="px-3.5 py-2.5">
+                      <div className="flex flex-nowrap justify-end gap-1">
                         <button
                           type="button"
                           onClick={() => setViewingProduct(product)}
                           aria-label="View Product"
                           title="View Product"
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
                         >
                           <EyeIcon />
                         </button>
@@ -642,7 +631,7 @@ export default function AdminProductsPage() {
                           onClick={() => openEditProduct(product)}
                           aria-label="Edit Product"
                           title="Edit Product"
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                         >
                           <PencilIcon />
                         </button>
@@ -652,7 +641,7 @@ export default function AdminProductsPage() {
                             onClick={() => handleStatusChange(product.id, "ACTIVE")}
                             aria-label="Publish Product"
                             title="Publish Product"
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100"
                           >
                             <CheckCircleIcon />
                           </button>
@@ -663,7 +652,7 @@ export default function AdminProductsPage() {
                             onClick={() => handleStatusChange(product.id, "DRAFT")}
                             aria-label="Unpublish Product"
                             title="Unpublish Product"
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                           >
                             <PowerIcon />
                           </button>
@@ -674,7 +663,7 @@ export default function AdminProductsPage() {
                             onClick={() => handleStatusChange(product.id, "ARCHIVED")}
                             aria-label="Archive Product"
                             title="Archive Product"
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100"
                           >
                             <ArchiveIcon />
                           </button>
@@ -684,7 +673,7 @@ export default function AdminProductsPage() {
                           onClick={() => handleDeleteProduct(product)}
                           aria-label="Delete Product"
                           title="Delete Product"
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
                         >
                           <TrashIcon />
                         </button>
