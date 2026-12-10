@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type DragEvent } from "react";
 import type { CategoryTreeNode } from "@/types";
 
@@ -187,6 +188,13 @@ export function CategoryTreeRow({
         </div>
 
         <div className="flex items-center gap-1.5">
+          <Link
+            href={`/categories/${node.fullPath}`}
+            target="_blank"
+            className="rounded border border-teal-200 bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+          >
+            View ↗
+          </Link>
           <button
             type="button"
             onClick={() => onAddChild(node)}

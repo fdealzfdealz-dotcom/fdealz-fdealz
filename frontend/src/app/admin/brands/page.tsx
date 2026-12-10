@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, brandService } from "@/services";
@@ -240,6 +241,13 @@ export default function AdminBrandsPage() {
                   </span>
                 </div>
                 <div className="flex gap-2">
+                  <Link
+                    href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                    target="_blank"
+                    className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                  >
+                    View ↗
+                  </Link>
                   <button
                     type="button"
                     onClick={() => openEdit(brand)}

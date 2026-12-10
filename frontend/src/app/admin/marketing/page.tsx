@@ -175,8 +175,24 @@ export default function AdminMarketingPage() {
           </form>
           <ul className="space-y-2 text-xs">
             {banners.map((b) => (
-              <li key={b.id} className="rounded border border-slate-100 p-2">
-                {b.title} ({b.placement})
+              <li
+                key={b.id}
+                className="flex items-center justify-between gap-2 rounded border border-slate-100 p-2"
+              >
+                <span>
+                  {b.title} ({b.placement})
+                </span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!window.confirm(`Delete banner "${b.title}"?`)) return;
+                    await apiRequest(`/admin/banners/${b.id}`, { method: "DELETE" });
+                    await load();
+                  }}
+                  className="rounded border border-red-200 px-2 py-0.5 text-red-600 hover:bg-red-50"
+                >
+                  Delete
+                </button>
               </li>
             ))}
           </ul>
@@ -218,8 +234,34 @@ export default function AdminMarketingPage() {
           </form>
           <ul className="space-y-2 text-xs">
             {pages.map((p) => (
-              <li key={p.id} className="rounded border border-slate-100 p-2">
-                {p.title} (/{p.slug})
+              <li
+                key={p.id}
+                className="flex items-center justify-between gap-2 rounded border border-slate-100 p-2"
+              >
+                <span>
+                  {p.title} (/{p.slug})
+                </span>
+                <div className="flex gap-1.5">
+                  <a
+                    href={`/pages/${p.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-teal-800 hover:bg-teal-100"
+                  >
+                    View ↗
+                  </a>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(`Delete page "${p.title}"?`)) return;
+                      await apiRequest(`/admin/cms/${p.id}`, { method: "DELETE" });
+                      await load();
+                    }}
+                    className="rounded border border-red-200 px-2 py-0.5 text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

@@ -340,13 +340,32 @@ export default function AdminAttributesPage() {
                       "None"}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openEdit(attr)}
-                  className="rounded border border-slate-200 px-2.5 py-1 text-xs"
-                >
-                  Edit
-                </button>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(attr)}
+                    className="rounded border border-slate-200 px-2.5 py-1 text-xs hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(`Delete attribute "${attr.name}"?`)) return;
+                      try {
+                        await attributeService.remove(attr.id);
+                        await loadData();
+                      } catch (err) {
+                        setError(
+                          err instanceof ApiClientError ? err.message : "Delete failed"
+                        );
+                      }
+                    }}
+                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             ))
           )}

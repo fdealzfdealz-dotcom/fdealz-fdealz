@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DynamicCategoryAttributesForm } from "@/components/attributes/DynamicCategoryAttributesForm";
@@ -40,6 +41,8 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [showCreate, setShowCreate] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<ProductDetail | null>(null);
+  const [viewingProduct, setViewingProduct] = useState<ProductDetail | null>(null);
 
   // Create form state
   const [name, setName] = useState("");
@@ -88,45 +91,124 @@ export default function AdminProductsPage() {
     void loadAll();
   }, [loadAll]);
 
+  function openCreateForm() {
+    setEditingProduct(null);
+    setViewingProduct(null);
+    setName("");
+    setSlug("");
+    setSku("");
+    setModelNumber("");
+    setPartNumber("");
+    setBrandId("");
+    setSelectedCategoryIds([]);
+    setAttributeValues({});
+    setBasePrice("499");
+    setCompareAtPrice("699");
+    setTaxRate("18");
+    setHsnCode("");
+    setDescription("");
+    setVariantName("Standard");
+    setVariantSku("");
+    setInitialStock("25");
+    setImageUrl("");
+    setShowCreate(true);
+  }
+
+  function openEditProduct(product: ProductDetail) {
+    setViewingProduct(null);
+    setEditingProduct(product);
+    setName(product.name);
+    setSlug(product.slug);
+    setSku(product.sku);
+    setModelNumber(product.modelNumber ?? "");
+    setPartNumber(product.partNumber ?? "");
+    setBrandId(product.brand?.id ?? "");
+    setSelectedCategoryIds(product.categories.map((c) => c.category.id));
+    setAttributeValues({});
+    setBasePrice(String(product.basePrice));
+    setCompareAtPrice(product.compareAtPrice ? String(product.compareAtPrice) : "");
+    setTaxRate(String(product.taxRate ?? "18"));
+    setHsnCode(product.hsnCode ?? "");
+    setDescription(product.description ?? "");
+    setImageUrl(product.images[0]?.url ?? "");
+    setShowCreate(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setError(null);
 
-    const payload: CreateProductPayload = {
-      name: name.trim(),
-      slug: slug.trim(),
-      sku: sku.trim(),
-      modelNumber: modelNumber.trim() || null,
-      partNumber: partNumber.trim() || null,
-      brandId: brandId || null,
-      categoryIds: selectedCategoryIds,
-      basePrice: Number(basePrice),
-      compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
-      taxRate: Number(taxRate) || 0,
-      hsnCode: hsnCode.trim() || null,
-      description: description.trim() || null,
-      status: "ACTIVE",
-      variants: [
-        {
-          sku: (variantSku || `${sku}-V1`).trim(),
-          name: variantName.trim() || "Standard",
-          price: Number(basePrice),
-          initialStock: Number(initialStock) || 0,
-        },
-      ],
-      ...(imageUrl.trim() ? { images: [{ url: imageUrl.trim(), isPrimary: true }] } : {}),
-      attributeValues: Object.entries(attributeValues)
-        .filter(([, val]) => val !== undefined)
-        .map(([attributeId, value]) => ({ attributeId, value })),
-    };
-
     try {
+      if (editingProduct) {
+        await productService.update(editingProduct.id, {
+          name: name.trim(),
+          slug: slug.trim(),
+          sku: sku.trim(),
+          modelNumber: modelNumber.trim() || null,
+          partNumber: partNumber.trim() || null,
+          brandId: brandId || null,
+          categoryIds: selectedCategoryIds,
+          basePrice: Number(basePrice),
+          compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+          taxRate: Number(taxRate) || 0,
+          hsnCode: hsnCode.trim() || null,
+          description: description.trim() || null,
+        });
+        setEditingProduct(null);
+        setShowCreate(false);
+        await loadAll();
+        return;
+      }
+
+      const payload: CreateProductPayload = {
+        name: name.trim(),
+        slug: slug.trim(),
+        sku: sku.trim(),
+        modelNumber: modelNumber.trim() || null,
+        partNumber: partNumber.trim() || null,
+        brandId: brandId || null,
+        categoryIds: selectedCategoryIds,
+        basePrice: Number(basePrice),
+        compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+        taxRate: Number(taxRate) || 0,
+        hsnCode: hsnCode.trim() || null,
+        description: description.trim() || null,
+        status: "ACTIVE",
+        variants: [
+          {
+            sku: (variantSku || `${sku}-V1`).trim(),
+            name: variantName.trim() || "Standard",
+            price: Number(basePrice),
+            initialStock: Number(initialStock) || 0,
+          },
+        ],
+        ...(imageUrl.trim() ? { images: [{ url: imageUrl.trim(), isPrimary: true }] } : {}),
+        attributeValues: Object.entries(attributeValues)
+          .filter(([, val]) => val !== undefined)
+          .map(([attributeId, value]) => ({ attributeId, value })),
+      };
+
       await productService.create(payload);
       setShowCreate(false);
       await loadAll();
     } catch (err) {
       setError(
-        err instanceof ApiClientError ? err.message : "Failed to create product"
+        err instanceof ApiClientError ? err.message : "Failed to save product"
+      );
+    }
+  }
+
+  async function handleDeleteProduct(product: ProductDetail) {
+    if (!window.confirm(`Delete product "${product.name}"?`)) return;
+    setError(null);
+    try {
+      await productService.remove(product.id);
+      if (viewingProduct?.id === product.id) setViewingProduct(null);
+      await loadAll();
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError ? err.message : "Delete failed"
       );
     }
   }
@@ -186,8 +268,8 @@ export default function AdminProductsPage() {
             </button>
             <button
               type="button"
-              onClick={() => setShowCreate((prev) => !prev)}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+              onClick={() => (showCreate ? setShowCreate(false) : openCreateForm())}
+              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
             >
               {showCreate ? "Close Form" : "+ Add Product"}
             </button>
@@ -394,11 +476,76 @@ export default function AdminProductsPage() {
 
             <button
               type="submit"
-              className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-800"
+              className="rounded-md bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800"
             >
-              Create Product
+              {editingProduct ? "Update Product" : "Create Product"}
             </button>
           </form>
+        )}
+
+        {viewingProduct && (
+          <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Product Preview
+                </p>
+                <h3 className="text-base font-bold text-slate-900">
+                  {viewingProduct.name}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  SKU: {viewingProduct.sku} · Slug: /{viewingProduct.slug}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Link
+                  href={`/products/${viewingProduct.slug}`}
+                  target="_blank"
+                  className="rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                >
+                  View on Storefront ↗
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setViewingProduct(null)}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-4">
+              <div>
+                <p className="font-semibold text-slate-500">Price</p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-slate-900">
+                  ₹{viewingProduct.basePrice}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Status</p>
+                <p className="mt-0.5 font-semibold text-slate-800">
+                  {viewingProduct.status}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Brand</p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewingProduct.brand?.name ?? "—"}
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-slate-500">Variants</p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewingProduct.variants.length} variant(s)
+                </p>
+              </div>
+            </div>
+            {viewingProduct.description && (
+              <p className="mt-3 text-xs text-slate-600">
+                {viewingProduct.description}
+              </p>
+            )}
+          </div>
         )}
 
         <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -429,7 +576,21 @@ export default function AdminProductsPage() {
                   </p>
                 </div>
 
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewingProduct(product)}
+                    className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                  >
+                    View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditProduct(product)}
+                    className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Edit
+                  </button>
                   {product.status !== "ACTIVE" && (
                     <button
                       type="button"
@@ -457,6 +618,13 @@ export default function AdminProductsPage() {
                       Archive
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteProduct(product)}
+                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             ))

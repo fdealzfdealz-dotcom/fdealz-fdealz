@@ -129,6 +129,19 @@ export const productService = {
     });
   },
 
+  update(id: string, payload: Partial<CreateProductPayload>) {
+    return apiRequest<ApiResponse<ProductDetail>>(`/admin/products/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  remove(id: string) {
+    return apiRequest<ApiResponse<unknown>>(`/admin/products/${id}`, {
+      method: "DELETE",
+    });
+  },
+
   updateStatus(id: string, status: ProductStatus) {
     return apiRequest<ApiResponse<ProductDetail>>(
       `/admin/products/${id}/status`,
