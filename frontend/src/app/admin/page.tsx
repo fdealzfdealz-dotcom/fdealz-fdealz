@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
-import { env } from "@/utils";
 
 interface DashboardMetrics {
   totalRevenue: string;
@@ -47,8 +45,6 @@ interface DashboardMetrics {
 
 export default function AdminDashboardPage() {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,11 +52,8 @@ export default function AdminDashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = new URLSearchParams();
-      if (startDate) qs.set("startDate", startDate);
-      if (endDate) qs.set("endDate", endDate);
       const res = await apiRequest<ApiResponse<DashboardMetrics>>(
-        `/admin/dashboard/metrics${qs.toString() ? `?${qs.toString()}` : ""}`
+        "/admin/dashboard/metrics"
       );
       setMetrics(res.data ?? null);
     } catch (err) {
@@ -70,7 +63,7 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [startDate, endDate]);
+  }, []);
 
   useEffect(() => {
     void loadMetrics();
@@ -79,98 +72,6 @@ export default function AdminDashboardPage() {
   return (
     <AdminShell title="Dashboard & Analytics">
       <div className="space-y-6">
-        {/* Quick Admin Shortcuts */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-900 to-teal-900 p-5 text-white shadow-sm">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
-              Store Operations
-            </p>
-            <h2 className="mt-0.5 text-base font-bold">
-              Manage catalog, orders, and storefront content
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <Link
-              href="/admin/products"
-              className="rounded-lg bg-teal-600 px-3.5 py-2 text-white transition hover:bg-teal-500"
-            >
-              + Products
-            </Link>
-            <Link
-              href="/admin/categories"
-              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
-            >
-              Categories
-            </Link>
-            <Link
-              href="/admin/orders"
-              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
-            >
-              Orders
-            </Link>
-            <Link
-              href="/admin/inventory"
-              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
-            >
-              Inventory
-            </Link>
-            <Link
-              href="/admin/marketing"
-              className="rounded-lg bg-white/10 px-3.5 py-2 text-white transition hover:bg-white/20"
-            >
-              Banners &amp; CMS
-            </Link>
-          </div>
-        </div>
-
-        {/* Date Filters & Export */}
-        <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-end gap-3 text-xs">
-            <div>
-              <label className="block font-medium text-slate-600">
-                Start Date
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="mt-1 rounded border border-slate-300 px-2.5 py-1.5"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-slate-600">
-                End Date
-              </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="mt-1 rounded border border-slate-300 px-2.5 py-1.5"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setStartDate("");
-                setEndDate("");
-              }}
-              className="rounded border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Reset
-            </button>
-          </div>
-
-          <div className="flex gap-2">
-            <a
-              href={`${env.apiBaseUrl}/admin/dashboard/export?format=csv`}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Export CSV
-            </a>
-          </div>
-        </div>
 
         {error && (
           <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
