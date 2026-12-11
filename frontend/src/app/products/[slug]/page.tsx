@@ -352,9 +352,15 @@ export default function ProductDetailPage() {
                 )}
 
                 {product.description && (
-                  <p className="whitespace-pre-line border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600">
-                    {product.description}
-                  </p>
+                  <ul className="list-disc space-y-1.5 border-t border-slate-100 pl-5 pt-4 text-sm leading-relaxed text-slate-600">
+                    {product.description
+                      .split(/\r?\n/)
+                      .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+                      .filter(Boolean)
+                      .map((point, idx) => (
+                        <li key={idx}>{point}</li>
+                      ))}
+                  </ul>
                 )}
 
                 {product.warranty && (

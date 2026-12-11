@@ -73,7 +73,7 @@ export default function AdminProductsPage() {
   const [compareAtPrice, setCompareAtPrice] = useState("699");
   const [taxRate, setTaxRate] = useState("18");
   const [hsnCode, setHsnCode] = useState("");
-  const [description, setDescription] = useState("");
+  const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [variantName, setVariantName] = useState("Standard");
   const [variantSku, setVariantSku] = useState("");
   const [initialStock, setInitialStock] = useState("25");
@@ -123,7 +123,7 @@ export default function AdminProductsPage() {
     setCompareAtPrice("699");
     setTaxRate("18");
     setHsnCode("");
-    setDescription("");
+    setDescriptionPoints([""]);
     setVariantName("Standard");
     setVariantSku("");
     setInitialStock("25");
@@ -146,7 +146,11 @@ export default function AdminProductsPage() {
     setCompareAtPrice(product.compareAtPrice ? String(product.compareAtPrice) : "");
     setTaxRate(String(product.taxRate ?? "18"));
     setHsnCode(product.hsnCode ?? "");
-    setDescription(product.description ?? "");
+    const parsedPoints = (product.description ?? "")
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+      .filter(Boolean);
+    setDescriptionPoints(parsedPoints.length > 0 ? parsedPoints : [""]);
     setImageUrls(
       product.images.length > 0 ? product.images.map((img) => img.url) : [""]
     );
@@ -167,6 +171,14 @@ export default function AdminProductsPage() {
         sortOrder: idx,
       }));
 
+    const cleanedPoints = descriptionPoints
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const serializedDescription =
+      cleanedPoints.length > 0
+        ? cleanedPoints.map((p) => `• ${p}`).join("\n")
+        : null;
+
     try {
       if (editingProduct) {
         await productService.update(editingProduct.id, {
@@ -181,7 +193,7 @@ export default function AdminProductsPage() {
           compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
           taxRate: Number(taxRate) || 0,
           hsnCode: hsnCode.trim() || null,
-          description: description.trim() || null,
+          description: serializedDescription,
           images: cleanedImages,
         });
         setEditingProduct(null);
@@ -202,7 +214,7 @@ export default function AdminProductsPage() {
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
         taxRate: Number(taxRate) || 0,
         hsnCode: hsnCode.trim() || null,
-        description: description.trim() || null,
+        description: serializedDescription,
         status: "ACTIVE",
         variants: [
           {
@@ -581,15 +593,55 @@ export default function AdminProductsPage() {
               </div>
             </div>
 
-            <div>
-              <label className={adminFormLabelClass}>Product Description</label>
-              <textarea
-                rows={2}
-                placeholder="Describe key specs, usage, and compatibility..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className={adminInputClass}
-              />
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className={`${adminFormLabelClass} mb-0`}>
+                  Product Description (Bullet Points)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setDescriptionPoints((prev) => [...prev, ""])}
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                >
+                  + Add Point
+                </button>
+              </div>
+              <div className="space-y-2">
+                {descriptionPoints.map((point, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-white text-sm font-bold text-teal-700 border border-slate-200">
+                      •
+                    </span>
+                    <input
+                      type="text"
+                      placeholder={`Bullet point ${idx + 1} (e.g. 24K Gold-Plated Brass Plug...)`}
+                      value={point}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setDescriptionPoints((prev) =>
+                          prev.map((item, i) => (i === idx ? next : item))
+                        );
+                      }}
+                      className={`${adminInputClass} flex-1`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDescriptionPoints((prev) =>
+                          prev.length > 1
+                            ? prev.filter((_, i) => i !== idx)
+                            : [""]
+                        )
+                      }
+                      aria-label="Remove point"
+                      title="Remove point"
+                      className="rounded-lg border border-red-200 bg-red-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-100"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div>
