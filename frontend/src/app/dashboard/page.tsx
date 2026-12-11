@@ -30,8 +30,6 @@ export default function DashboardPage() {
   const [phone, setPhone] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [taxId, setTaxId] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
 
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -73,20 +71,6 @@ export default function DashboardPage() {
       setStatusMessage("Profile updated.");
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Update failed");
-    }
-  }
-
-  async function handleChangePassword(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setStatusMessage(null);
-    try {
-      await authService.changePassword({ currentPassword, newPassword });
-      setCurrentPassword("");
-      setNewPassword("");
-      setStatusMessage("Password changed.");
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Change failed");
     }
   }
 
@@ -197,30 +181,28 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="grid gap-8 md:grid-cols-2">
-                <form onSubmit={handleProfileUpdate} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5">
-                  <h2 className="text-base font-bold text-slate-900">Profile Details</h2>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className={adminFormLabelClass}>First Name</label>
-                      <input
-                        type="text"
-                        placeholder="First Name"
-                        value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
-                        className={adminInputClass}
-                      />
-                    </div>
-                    <div>
-                      <label className={adminFormLabelClass}>Last Name</label>
-                      <input
-                        type="text"
-                        placeholder="Last Name"
-                        value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
-                        className={adminInputClass}
-                      />
-                    </div>
+              <form onSubmit={handleProfileUpdate} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5">
+                <h2 className="text-base font-bold text-slate-900">Profile Details</h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className={adminFormLabelClass}>First Name</label>
+                    <input
+                      type="text"
+                      placeholder="First Name"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className={adminInputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={adminFormLabelClass}>Last Name</label>
+                    <input
+                      type="text"
+                      placeholder="Last Name"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className={adminInputClass}
+                    />
                   </div>
                   <div>
                     <label className={adminFormLabelClass}>Email Address</label>
@@ -241,69 +223,34 @@ export default function DashboardPage() {
                       className={adminInputClass}
                     />
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className={adminFormLabelClass}>Company Name (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="Business / Company"
-                        value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
-                        className={adminInputClass}
-                      />
-                    </div>
-                    <div>
-                      <label className={adminFormLabelClass}>GSTIN / Tax ID (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 36AABCU9603R1ZM"
-                        value={taxId}
-                        onChange={(e) => setTaxId(e.target.value)}
-                        className={`${adminInputClass} font-mono uppercase`}
-                      />
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className={adminPrimaryButtonClass}
-                  >
-                    Save Profile
-                  </button>
-                </form>
-
-                <form onSubmit={handleChangePassword} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5">
-                  <h2 className="text-base font-bold text-slate-900">Change Password</h2>
                   <div>
-                    <label className={adminFormLabelClass}>Current Password</label>
+                    <label className={adminFormLabelClass}>Company Name (Optional)</label>
                     <input
-                      type="password"
-                      required
-                      placeholder="Enter current password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      type="text"
+                      placeholder="Business / Company"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
                       className={adminInputClass}
                     />
                   </div>
                   <div>
-                    <label className={adminFormLabelClass}>New Password</label>
+                    <label className={adminFormLabelClass}>GSTIN / Tax ID (Optional)</label>
                     <input
-                      type="password"
-                      required
-                      minLength={8}
-                      placeholder="Minimum 8 characters"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className={adminInputClass}
+                      type="text"
+                      placeholder="e.g. 36AABCU9603R1ZM"
+                      value={taxId}
+                      onChange={(e) => setTaxId(e.target.value)}
+                      className={`${adminInputClass} font-mono uppercase`}
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
-                  >
-                    Update Password
-                  </button>
-                </form>
-              </div>
+                </div>
+                <button
+                  type="submit"
+                  className={adminPrimaryButtonClass}
+                >
+                  Save Profile
+                </button>
+              </form>
             </div>
           )}
 
