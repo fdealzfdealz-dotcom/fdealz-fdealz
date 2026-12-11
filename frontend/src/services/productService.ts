@@ -4,7 +4,16 @@ import type {
   ProductDetail,
   ProductStatus,
 } from "@/types";
-import { apiRequest } from "./apiClient";
+import { env } from "@/utils";
+import { ApiClientError, apiRequest } from "./apiClient";
+
+function getCsrfCookie(): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const match = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith("csrf_token="));
+  return match ? decodeURIComponent(match.split("=")[1]) : undefined;
+}
 
 export const productService = {
   listPublic(params?: {
@@ -154,5 +163,36 @@ export const productService = {
 
   bulkExport() {
     return apiRequest<ApiResponse<unknown[]>>("/admin/products/bulk-export");
+  },
+
+  async uploadImage(file: File): Promise<{ url: string; publicId: string }> {
+    const formData = new FormData();
+    formData.append("image", file);
+    const csrf = getCsrfCookie();
+
+    const response = await fetch(
+      `${env.apiBaseUrl}/admin/products/upload-image`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: csrf ? { "X-CSRF-Token": csrf } : undefined,
+        body: formData,
+      }
+    );
+
+    const payload = (await response.json().catch(() => null)) as ApiResponse<{
+      url: string;
+      publicId: string;
+    }> | null;
+
+    if (!response.ok || !payload?.data) {
+      throw new ApiClientError(
+        payload?.message ?? "Image upload failed",
+        response.status,
+        payload?.errors ?? []
+      );
+    }
+
+    return payload.data;
   },
 };

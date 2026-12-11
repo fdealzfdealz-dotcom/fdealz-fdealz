@@ -545,6 +545,17 @@ export const productService = {
               })),
             },
           }),
+          ...(dto.images !== undefined && {
+            images: {
+              deleteMany: {},
+              create: dto.images.map((img, idx) => ({
+                url: img.url,
+                altText: img.altText ?? null,
+                isPrimary: img.isPrimary ?? idx === 0,
+                sortOrder: img.sortOrder ?? idx,
+              })),
+            },
+          }),
           ...(dto.attributeValues !== undefined && {
             attributeValues: {
               deleteMany: {},

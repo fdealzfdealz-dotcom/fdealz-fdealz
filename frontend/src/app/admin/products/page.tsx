@@ -77,7 +77,8 @@ export default function AdminProductsPage() {
   const [variantName, setVariantName] = useState("Standard");
   const [variantSku, setVariantSku] = useState("");
   const [initialStock, setInitialStock] = useState("25");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -126,7 +127,7 @@ export default function AdminProductsPage() {
     setVariantName("Standard");
     setVariantSku("");
     setInitialStock("25");
-    setImageUrl("");
+    setImageUrls([""]);
     setShowCreate(true);
   }
 
@@ -146,7 +147,9 @@ export default function AdminProductsPage() {
     setTaxRate(String(product.taxRate ?? "18"));
     setHsnCode(product.hsnCode ?? "");
     setDescription(product.description ?? "");
-    setImageUrl(product.images[0]?.url ?? "");
+    setImageUrls(
+      product.images.length > 0 ? product.images.map((img) => img.url) : [""]
+    );
     setShowCreate(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -154,6 +157,15 @@ export default function AdminProductsPage() {
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const cleanedImages = imageUrls
+      .map((u) => u.trim())
+      .filter(Boolean)
+      .map((url, idx) => ({
+        url,
+        isPrimary: idx === 0,
+        sortOrder: idx,
+      }));
 
     try {
       if (editingProduct) {
@@ -170,6 +182,7 @@ export default function AdminProductsPage() {
           taxRate: Number(taxRate) || 0,
           hsnCode: hsnCode.trim() || null,
           description: description.trim() || null,
+          images: cleanedImages,
         });
         setEditingProduct(null);
         setShowCreate(false);
@@ -199,7 +212,7 @@ export default function AdminProductsPage() {
             initialStock: Number(initialStock) || 0,
           },
         ],
-        ...(imageUrl.trim() ? { images: [{ url: imageUrl.trim(), isPrimary: true }] } : {}),
+        ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
         attributeValues: Object.entries(attributeValues)
           .filter(([, val]) => val !== undefined)
           .map(([attributeId, value]) => ({ attributeId, value })),
@@ -454,15 +467,117 @@ export default function AdminProductsPage() {
                   className={adminInputClass}
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className={adminFormLabelClass}>Primary Image URL</label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className={adminInputClass}
-                />
+            </div>
+
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className={`${adminFormLabelClass} mb-0`}>
+                  Product Images (First image is Primary)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setImageUrls((prev) => [...prev, ""])}
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                >
+                  + Add Image
+                </button>
+              </div>
+              <div className="space-y-2">
+                {imageUrls.map((url, idx) => (
+                  <div key={idx} className="flex flex-wrap items-center gap-2">
+                    {url.trim() ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={url.trim()}
+                        alt={`Product image ${idx + 1}`}
+                        className="h-8 w-8 flex-shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5"
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white text-[10px] font-semibold text-slate-400">
+                        {idx + 1}
+                      </div>
+                    )}
+                    <input
+                      type="url"
+                      placeholder={
+                        idx === 0
+                          ? "Primary Image URL (https://...)"
+                          : `Image ${idx + 1} URL (https://...)`
+                      }
+                      value={url}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setImageUrls((prev) =>
+                          prev.map((item, i) => (i === idx ? next : item))
+                        );
+                      }}
+                      className={`${adminInputClass} min-w-[200px] flex-1`}
+                    />
+                    <label className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100">
+                      {uploadingIdx === idx ? "Uploading..." : "Upload"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploadingIdx !== null}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (!file) return;
+                          setError(null);
+                          setUploadingIdx(idx);
+                          try {
+                            const uploaded = await productService.uploadImage(file);
+                            setImageUrls((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? uploaded.url : item
+                              )
+                            );
+                          } catch (err) {
+                            setError(
+                              err instanceof ApiClientError
+                                ? err.message
+                                : "Image upload failed"
+                            );
+                          } finally {
+                            setUploadingIdx(null);
+                          }
+                        }}
+                      />
+                    </label>
+                    {idx > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setImageUrls((prev) => {
+                            const picked = prev[idx];
+                            const rest = prev.filter((_, i) => i !== idx);
+                            return [picked, ...rest];
+                          })
+                        }
+                        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
+                        title="Set as Primary Image"
+                      >
+                        Primary
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setImageUrls((prev) =>
+                          prev.length > 1
+                            ? prev.filter((_, i) => i !== idx)
+                            : [""]
+                        )
+                      }
+                      aria-label="Remove image"
+                      title="Remove image"
+                      className="rounded-lg border border-red-200 bg-red-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-100"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
 
