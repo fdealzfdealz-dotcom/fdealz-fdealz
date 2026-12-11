@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 
@@ -141,28 +142,176 @@ export default async function CmsPolicyPage({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <JsonLd data={breadcrumbSchema} />
-        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500">
-          <Link href="/" className="hover:text-teal-700">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-slate-800">{page.title}</span>
-        </nav>
+      <JsonLd data={breadcrumbSchema} />
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {page.title}
-          </h1>
-          {page.excerpt && (
-            <p className="mt-2 text-sm text-slate-500">{page.excerpt}</p>
-          )}
-          <div className="mt-6 space-y-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-            {page.content}
-          </div>
-        </article>
-      </main>
+      {slug === "about" ? (
+        <main>
+          {/* Premium Dark-Teal Hero Banner */}
+          <section className="relative overflow-hidden bg-gradient-to-br from-[#031b23] via-[#06333f] to-[#0a4b56] text-white">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
+            />
+            <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+              <nav aria-label="Breadcrumb" className="mb-4 text-xs text-teal-200/80">
+                <Link href="/" className="hover:text-white">
+                  Home
+                </Link>
+                <span className="mx-2">/</span>
+                <span className="text-white">{page.title}</span>
+              </nav>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#45e8c7]">
+                About FDealz · Factory Deals
+              </p>
+              <h1 className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Powering Homes, Studios &amp; Industry Across India
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200">
+                {page.excerpt ||
+                  "India's trusted destination for certified electrical components, copper cabling, switchgear, and pro-grade audio accessories."}
+              </p>
+
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
+                  <p className="text-xl font-extrabold text-[#45e8c7]">100%</p>
+                  <p className="mt-0.5 text-xs text-slate-200">Genuine Quality-Checked Stock</p>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
+                  <p className="text-xl font-extrabold text-[#45e8c7]">GST</p>
+                  <p className="mt-0.5 text-xs text-slate-200">Compliant Tax Invoices</p>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
+                  <p className="text-xl font-extrabold text-[#45e8c7]">Pan-India</p>
+                  <p className="mt-0.5 text-xs text-slate-200">Fast Trackable Dispatch</p>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
+                  <p className="text-xl font-extrabold text-[#45e8c7]">B2B &amp; B2C</p>
+                  <p className="mt-0.5 text-xs text-slate-200">Retail &amp; Contractor Pricing</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Story + Product Pillars */}
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Who We Are
+                </p>
+                <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                  {page.title}
+                </h2>
+                <div className="mt-4 space-y-4 whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                  {page.content}
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                  Core Catalog
+                </p>
+                <h3 className="text-lg font-bold text-slate-900">
+                  What We Supply
+                </h3>
+                <div className="space-y-2.5 pt-1 text-xs">
+                  <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
+                    <p className="font-bold text-slate-900">Audio Connectors &amp; Speaker Parts</p>
+                    <p className="mt-0.5 text-slate-600">24K gold-plated banana plugs, terminals, and studio interconnects.</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                    <p className="font-bold text-slate-900">Copper Cables &amp; Industrial Wires</p>
+                    <p className="mt-0.5 text-slate-600">Flame-retardant house wiring, audio cables, and heavy-duty coils.</p>
+                  </div>
+                  <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
+                    <p className="font-bold text-slate-900">Switchgear, MCBs &amp; Power Strips</p>
+                    <p className="mt-0.5 text-slate-600">Circuit protection, modular switches, sockets, and surge boards.</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                    <p className="font-bold text-slate-900">LED Lighting &amp; Testing Tools</p>
+                    <p className="mt-0.5 text-slate-600">Digital clamp meters, multimeters, insulated pliers, and luminaires.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Why Choose Us */}
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-sm font-bold text-slate-900">Verified Manufacturers</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Every SKU is sourced directly from trusted brands and inspected before dispatch.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-sm font-bold text-slate-900">GST-Ready Invoices</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Instant GST-compliant invoices for businesses, electricians, and retail buyers.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-sm font-bold text-slate-900">Secure Razorpay Checkout</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Pay safely via UPI, Credit/Debit Cards, NetBanking, or supported wallets.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-sm font-bold text-slate-900">Dedicated Trade Support</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  Need bulk quantities or project quotes? Our team responds promptly.
+                </p>
+              </div>
+            </div>
+
+            {/* Bottom CTA */}
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#06333f] to-[#0a4b56] p-7 text-white shadow-md">
+              <div>
+                <h3 className="text-lg font-bold">Ready to explore our live catalog?</h3>
+                <p className="mt-1 text-xs text-teal-100">
+                  Browse categories or reach out for contractor &amp; bulk order pricing.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/categories"
+                  className="rounded-full bg-[#3ee8c4] px-5 py-2 text-xs font-bold text-slate-950 transition hover:bg-[#5ef0d1]"
+                >
+                  Browse Categories →
+                </Link>
+                <Link
+                  href="/pages/contact"
+                  className="rounded-full border border-white/30 bg-white/10 px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                >
+                  Contact Us
+                </Link>
+              </div>
+            </div>
+          </section>
+        </main>
+      ) : (
+        <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500">
+            <Link href="/" className="hover:text-teal-700">
+              Home
+            </Link>
+            <span className="mx-2">/</span>
+            <span className="text-slate-800">{page.title}</span>
+          </nav>
+
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {page.title}
+            </h1>
+            {page.excerpt && (
+              <p className="mt-2 text-sm text-slate-500">{page.excerpt}</p>
+            )}
+            <div className="mt-6 space-y-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+              {page.content}
+            </div>
+          </article>
+        </main>
+      )}
+      <SiteFooter />
     </div>
   );
 }
