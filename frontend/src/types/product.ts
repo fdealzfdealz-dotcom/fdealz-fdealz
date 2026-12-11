@@ -105,7 +105,7 @@ export interface CreateProductPayload {
   warranty?: {
     durationMonths: number;
     warrantyType: string;
-    coverageDetails?: string;
+    coverageDetails?: string | null;
   } | null;
   attributeValues?: Array<{ attributeId: string; value: unknown }>;
 }

@@ -95,6 +95,9 @@ export default function AdminProductsPage() {
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [warrantyMonths, setWarrantyMonths] = useState("");
+  const [warrantyType, setWarrantyType] = useState("Manufacturer Replacement Warranty");
+  const [warrantyCoverage, setWarrantyCoverage] = useState("");
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
   const loadAll = useCallback(async () => {
@@ -143,6 +146,9 @@ export default function AdminProductsPage() {
     setDescriptionPoints([""]);
     setVariants([createEmptyVariantDraft(1)]);
     setImageUrls([""]);
+    setWarrantyMonths("");
+    setWarrantyType("Manufacturer Replacement Warranty");
+    setWarrantyCoverage("");
     setShowCreate(true);
   }
 
@@ -181,6 +187,13 @@ export default function AdminProductsPage() {
     setImageUrls(
       product.images.length > 0 ? product.images.map((img) => img.url) : [""]
     );
+    setWarrantyMonths(
+      product.warranty ? String(product.warranty.durationMonths) : ""
+    );
+    setWarrantyType(
+      product.warranty?.warrantyType || "Manufacturer Replacement Warranty"
+    );
+    setWarrantyCoverage(product.warranty?.coverageDetails ?? "");
     setShowCreate(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -220,6 +233,17 @@ export default function AdminProductsPage() {
       }))
       .filter((v) => v.name && v.sku);
 
+    const parsedMonths = Number(warrantyMonths);
+    const warrantyPayload =
+      warrantyMonths.trim() !== "" && !Number.isNaN(parsedMonths) && parsedMonths > 0
+        ? {
+            durationMonths: parsedMonths,
+            warrantyType:
+              warrantyType.trim() || "Manufacturer Replacement Warranty",
+            coverageDetails: warrantyCoverage.trim() || null,
+          }
+        : null;
+
     try {
       if (editingProduct) {
         await productService.update(editingProduct.id, {
@@ -237,6 +261,7 @@ export default function AdminProductsPage() {
           description: serializedDescription,
           images: cleanedImages,
           variants: cleanedVariants,
+          warranty: warrantyPayload,
         });
         setEditingProduct(null);
         setShowCreate(false);
@@ -272,6 +297,7 @@ export default function AdminProductsPage() {
                 },
               ],
         ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
+        ...(warrantyPayload ? { warranty: warrantyPayload } : {}),
         attributeValues: Object.entries(attributeValues)
           .filter(([, val]) => val !== undefined)
           .map(([attributeId, value]) => ({ attributeId, value })),
@@ -798,6 +824,45 @@ export default function AdminProductsPage() {
                     </button>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <p className={`${adminFormLabelClass} mb-0`}>
+                Warranty (Optional)
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className={adminFormLabelClass}>Duration (Months)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="e.g. 12"
+                    value={warrantyMonths}
+                    onChange={(e) => setWarrantyMonths(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </div>
+                <div>
+                  <label className={adminFormLabelClass}>Warranty Type</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Manufacturer Replacement Warranty"
+                    value={warrantyType}
+                    onChange={(e) => setWarrantyType(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </div>
+                <div>
+                  <label className={adminFormLabelClass}>Coverage Details</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Manufacturing defects"
+                    value={warrantyCoverage}
+                    onChange={(e) => setWarrantyCoverage(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </div>
               </div>
             </div>
 

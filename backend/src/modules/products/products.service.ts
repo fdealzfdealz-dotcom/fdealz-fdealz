@@ -622,6 +622,28 @@ export const productService = {
               create: buildAttributeValueCreateInputs(dto.attributeValues),
             },
           }),
+          ...(dto.warranty !== undefined && {
+            warranty: dto.warranty
+              ? {
+                  upsert: {
+                    create: {
+                      durationMonths: dto.warranty.durationMonths,
+                      warrantyType: dto.warranty.warrantyType,
+                      coverageDetails: dto.warranty.coverageDetails ?? null,
+                      termsUrl: dto.warranty.termsUrl ?? null,
+                    },
+                    update: {
+                      durationMonths: dto.warranty.durationMonths,
+                      warrantyType: dto.warranty.warrantyType,
+                      coverageDetails: dto.warranty.coverageDetails ?? null,
+                      termsUrl: dto.warranty.termsUrl ?? null,
+                    },
+                  },
+                }
+              : existing.warranty
+              ? { delete: true }
+              : undefined,
+          }),
         },
         tx
       );
