@@ -145,7 +145,7 @@ function ProductsCatalogContent() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* URL-Synced Filters Sidebar */}
-        <aside className="h-fit space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
+        <aside className="h-fit space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Filters
