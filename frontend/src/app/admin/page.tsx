@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ApiClientError, apiRequest } from "@/services";
@@ -85,15 +86,21 @@ export default function AdminDashboardPage() {
           <>
             {/* KPI Cards */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-700 bg-white p-5 shadow-sm">
+              <Link
+                href="/admin/payments"
+                className="block rounded-2xl border border-slate-200 border-t-4 border-t-teal-700 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Total Revenue
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                   ₹{metrics.totalRevenue}
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/orders"
+                className="block rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Daily Sales
                 </p>
@@ -103,8 +110,11 @@ export default function AdminDashboardPage() {
                 <p className="mt-1 text-xs text-slate-500">
                   {metrics.dailySales.orders} order(s)
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/orders"
+                className="block rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Monthly Sales
                 </p>
@@ -114,47 +124,62 @@ export default function AdminDashboardPage() {
                 <p className="mt-1 text-xs text-slate-500">
                   {metrics.monthlySales.orders} order(s)
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-700 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/orders"
+                className="block rounded-2xl border border-slate-200 border-t-4 border-t-slate-700 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Average Order Value
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                   ₹{metrics.averageOrderValue}
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/orders"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Total Orders
                 </p>
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {metrics.totalOrders}
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/orders?status=PENDING"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Pending Orders
                 </p>
                 <p className="mt-2 text-2xl font-bold text-amber-700">
                   {metrics.pendingOrders}
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/orders?status=DELIVERED"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Delivered Orders
                 </p>
                 <p className="mt-2 text-2xl font-bold text-teal-700">
                   {metrics.deliveredOrders}
                 </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              </Link>
+              <Link
+                href="/admin/customers"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Customers
                 </p>
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {metrics.customers}
                 </p>
-              </div>
+              </Link>
             </div>
 
             {/* Analytics Graphs & Pie Charts */}
