@@ -192,46 +192,40 @@ export default function HomePage() {
 
       <main className="space-y-14 pb-16">
         {/* Hero Banner */}
-        <section className="relative overflow-hidden border-b border-teal-200/70 bg-gradient-to-br from-white via-teal-50/90 to-emerald-100/70">
-          {/* FDealz Logo-Colored Atmospheric Glows & Subtle Dot Matrix */}
+        <section className="relative overflow-hidden border-b border-teal-900/60 bg-gradient-to-br from-[#031b23] via-[#06333f] to-[#0a4b56] text-white">
+          {/* Glowing Cyan/Teal Atmospheric Waves & Studio Highlights */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.22]"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 1px 1px, rgba(15, 118, 110, 0.35) 1px, transparent 0)",
-              backgroundSize: "26px 26px",
-            }}
+            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-teal-400/15 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-teal-300/35 blur-3xl"
+            className="pointer-events-none absolute right-10 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-cyan-400/20 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-teal-400/25 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 left-1/4 h-48 w-[55%] rounded-full bg-gradient-to-r from-teal-400/25 via-cyan-300/20 to-emerald-400/15 blur-2xl"
           />
-          {/* Bottom-right FDealz teal & charcoal wave accent */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -right-16 h-60 w-80 -rotate-12 rounded-[52px] bg-gradient-to-tr from-slate-900/85 via-teal-700/90 to-teal-400/60 blur-[1px]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent"
           />
-          <Container className="relative max-w-7xl py-6 md:py-8">
+          <Container className="relative max-w-7xl py-7 md:py-9">
             {activeHero ? (
               <div className="grid items-center gap-8 md:grid-cols-2">
                 <div>
-                  <h1 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+                  <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
                     {activeHero.title}
                   </h1>
                   {activeHero.subtitle && (
-                    <p className="mt-3 text-base text-slate-600">
+                    <p className="mt-3 text-base text-slate-200">
                       {activeHero.subtitle}
                     </p>
                   )}
                   <div className="mt-6 flex gap-3">
                     <Link
                       href={activeHero.linkUrl ?? "/products"}
-                      className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+                      className="rounded-full bg-[#3ee8c4] px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-teal-400/20 transition hover:bg-[#5ef0d1]"
                     >
                       Explore Catalog
                     </Link>
@@ -240,51 +234,51 @@ export default function HomePage() {
                 <img
                   src={activeHero.imageUrl}
                   alt={activeHero.title}
-                  className="h-52 w-full rounded-xl object-cover shadow-sm md:h-64"
+                  className="h-52 w-full rounded-2xl border border-white/15 object-cover shadow-xl md:h-64"
                 />
               </div>
             ) : (
               <div className="grid items-center gap-6 lg:grid-cols-12">
                 <div className="max-w-2xl lg:col-span-6">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
                       Industrial &amp; Consumer Electronics
                     </span>
-                    <span className="h-0.5 w-8 rounded-full bg-teal-600" />
+                    <span className="h-0.5 w-8 rounded-full bg-[#45e8c7]" />
                   </div>
 
-                  <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-[38px] lg:leading-[1.1]">
+                  <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.08]">
                     Precision Electrical
                     <br />
                     Components &amp;
                     <br />
-                    <span className="text-teal-700">Audio Systems</span>
+                    <span className="text-[#45e8c7]">Audio Systems</span>
                   </h1>
-                  <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-slate-600">
+                  <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200/90">
                     Browse certified cables, switchgear, power solutions, and
                     pro-grade audio equipment sourced directly from our live
                     catalog.
                   </p>
 
-                  {/* 3 Inline Trust Badges */}
-                  <div className="mt-4 flex flex-wrap items-center gap-5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                  {/* 4 Inline Trust Badges */}
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
                           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                           <path d="m9 12 2 2 4-4" />
                         </svg>
                       </span>
-                      <div className="text-xs font-semibold leading-tight text-slate-800">
+                      <div className="text-[11px] font-medium leading-tight text-slate-100">
                         Certified
                         <br />
                         Products
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
                           <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
                           <path d="M15 18H9" />
                           <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
@@ -292,39 +286,52 @@ export default function HomePage() {
                           <circle cx="7" cy="18" r="2" />
                         </svg>
                       </span>
-                      <div className="text-xs font-semibold leading-tight text-slate-800">
+                      <div className="text-[11px] font-medium leading-tight text-slate-100">
                         Fast &amp; Reliable
                         <br />
                         Delivery
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
                           <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
                           <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
                         </svg>
                       </span>
-                      <div className="text-xs font-semibold leading-tight text-slate-800">
+                      <div className="text-[11px] font-medium leading-tight text-slate-100">
                         Expert
                         <br />
                         Support
                       </div>
                     </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                          <path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5-4.9-2.6L7.1 17l.9-5.5-4-3.9 5.6-.8L12 2z" />
+                        </svg>
+                      </span>
+                      <div className="text-[11px] font-medium leading-tight text-slate-100">
+                        Quality
+                        <br />
+                        Assured
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="mt-6 flex flex-wrap gap-3">
                     <Link
                       href="/categories"
-                      className="inline-flex items-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-900"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#3ee8c4] px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-teal-400/20 transition hover:bg-[#5ef0d1]"
                     >
                       <span>Browse Categories</span>
                       <span aria-hidden="true">→</span>
                     </Link>
                     <Link
                       href="/products"
-                      className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
+                      className="rounded-full border border-white/35 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/15"
                     >
                       View All Products
                     </Link>
@@ -333,10 +340,6 @@ export default function HomePage() {
 
                 {/* Right: Clean AnimatedHeroShowcase */}
                 <div className="relative lg:col-span-6">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-2 left-1/2 h-16 w-72 -translate-x-1/2 rounded-full bg-teal-400/25 blur-2xl"
-                  />
                   <div className="relative z-10">
                     <AnimatedHeroShowcase />
                   </div>

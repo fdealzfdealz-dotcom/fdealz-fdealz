@@ -136,26 +136,32 @@ export function AnimatedHeroShowcase() {
       <div className="relative h-[210px] w-full overflow-visible sm:h-[320px]">
         {/* Top label & 3D replay control */}
         <div className="mb-2 flex items-center justify-between gap-2 sm:absolute sm:left-2 sm:right-2 sm:top-0 sm:z-40 sm:mb-0">
-          <span className="rounded-full border border-slate-200 bg-white/95 px-3 py-1 text-[11px] font-medium text-slate-700 shadow-sm backdrop-blur">
+          <span className="rounded-full border border-white/60 bg-white/95 px-3.5 py-1 text-[11px] font-semibold text-slate-800 shadow-lg backdrop-blur">
             {activeLabel}
           </span>
           <button
             type="button"
             onClick={replayAssembly}
-            className="rounded-full border border-teal-200 bg-white/95 px-3 py-1 text-[11px] font-semibold text-teal-700 shadow-sm transition hover:bg-teal-50"
+            className="rounded-full border border-white/60 bg-white/95 px-3.5 py-1 text-[11px] font-semibold text-slate-800 shadow-lg transition hover:bg-teal-50 hover:text-teal-800"
           >
             ↻ Reassemble 3D
           </button>
         </div>
 
-        {/* Cinematic soft studio aura */}
+        {/* Luminous Cyan Halo Ring */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-teal-200/40 via-teal-100/25 to-slate-200/30 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-[48%] h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#45e8c7]/75 shadow-[0_0_50px_rgba(69,232,199,0.5),inset_0_0_32px_rgba(69,232,199,0.22)] sm:h-64 sm:w-64"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 left-1/2 h-8 w-3/4 -translate-x-1/2 rounded-full bg-slate-900/10 blur-xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/20 blur-3xl"
+        />
+
+        {/* Glowing Marble/Glass Podium Disc */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1 left-1/2 h-10 w-[86%] max-w-[500px] -translate-x-1/2 rounded-[100%] border border-teal-200/50 bg-gradient-to-b from-slate-100/90 via-slate-300/80 to-slate-700/90 shadow-[0_10px_35px_rgba(251,191,36,0.35),0_4px_20px_rgba(69,232,199,0.35)] sm:h-12"
         />
 
         {/* 3D Assembly Stage */}
