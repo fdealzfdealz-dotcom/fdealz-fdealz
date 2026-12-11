@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { adminSelectClass } from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
@@ -95,27 +94,22 @@ export default function AdminOrdersPage() {
       searchValue={search}
       onSearchChange={setSearch}
       searchPlaceholder="Search by order number or customer email..."
+      headerFilter={
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-teal-600 focus:border-teal-700 focus:outline-none"
+        >
+          <option value="">All Statuses</option>
+          {ORDER_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      }
     >
       <div className="space-y-5">
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">
-            Filter orders by fulfillment status
-          </p>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className={`${adminSelectClass} w-auto min-w-[180px]`}
-          >
-            <option value="">All Statuses</option>
-            {ORDER_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
-
         {error && (
           <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
             {error}

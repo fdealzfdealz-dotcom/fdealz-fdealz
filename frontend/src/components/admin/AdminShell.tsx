@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/hooks";
 import { apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
@@ -48,12 +48,14 @@ export function AdminShell({
   searchValue,
   onSearchChange,
   searchPlaceholder,
+  headerFilter,
   children,
 }: {
   title: string;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
+  headerFilter?: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -62,6 +64,8 @@ export function AdminShell({
 
   const [collapsed, setCollapsed] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<
     Array<{ id: string; title: string; message: string; isRead: boolean }>
@@ -216,41 +220,85 @@ export function AdminShell({
             </h1>
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-2 lg:gap-3">
-            <div className="flex items-center rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 focus-within:border-teal-700 focus-within:bg-white">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-slate-400"
-                aria-hidden="true"
+          <div className="flex flex-shrink-0 items-center gap-2 lg:gap-2.5">
+            {headerFilter && <div className="flex items-center">{headerFilter}</div>}
+
+            {searchOpen || Boolean(onSearchChange ? searchValue : searchTerm) ? (
+              <div className="flex items-center rounded-full border border-teal-600 bg-white px-3 py-1.5 shadow-xs">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-teal-700"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  placeholder={searchPlaceholder ?? "Search products, SKU..."}
+                  value={onSearchChange ? searchValue ?? "" : searchTerm}
+                  onChange={(e) => {
+                    if (onSearchChange) {
+                      onSearchChange(e.target.value);
+                    } else {
+                      setSearchTerm(e.target.value);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (!onSearchChange && e.key === "Enter" && searchTerm.trim()) {
+                      router.push(
+                        `/admin/products?search=${encodeURIComponent(searchTerm.trim())}`
+                      );
+                    }
+                  }}
+                  className="w-36 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none sm:w-48 xl:w-60"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onSearchChange) {
+                      onSearchChange("");
+                    } else {
+                      setSearchTerm("");
+                    }
+                    setSearchOpen(false);
+                  }}
+                  aria-label="Close search"
+                  className="ml-1.5 text-xs text-slate-400 hover:text-slate-700"
+                >
+                  ✕
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(true);
+                  setTimeout(() => searchInputRef.current?.focus(), 0);
+                }}
+                aria-label="Open search"
+                title="Search"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-teal-600 hover:text-teal-700"
               >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <input
-                type="search"
-                placeholder={searchPlaceholder ?? "Search products, SKU..."}
-                value={onSearchChange ? searchValue ?? "" : searchTerm}
-                onChange={(e) => {
-                  if (onSearchChange) {
-                    onSearchChange(e.target.value);
-                  } else {
-                    setSearchTerm(e.target.value);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (!onSearchChange && e.key === "Enter" && searchTerm.trim()) {
-                    router.push(
-                      `/admin/products?search=${encodeURIComponent(searchTerm.trim())}`
-                    );
-                  }
-                }}
-                className="w-36 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none sm:w-48 xl:w-64"
-              />
-            </div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </button>
+            )}
 
             <div className="relative">
               <button
