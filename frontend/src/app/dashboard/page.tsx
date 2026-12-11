@@ -108,54 +108,65 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <SiteHeader />
-      <Container className="max-w-5xl py-8">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">My Account</h1>
-              <p className="text-sm text-slate-600">{user.email}</p>
+      <Container className="max-w-7xl py-6">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          {/* Left Account Sidebar */}
+          <aside className="w-full flex-shrink-0 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm lg:sticky lg:top-24 lg:w-64">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-teal-700 text-xs font-bold uppercase text-white">
+                {(user.firstName?.[0] ?? user.email[0] ?? "U").toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-sm font-bold text-slate-900">My Account</h1>
+                <p className="truncate text-xs text-slate-500">{user.email}</p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Sign Out
-            </button>
-          </div>
 
-          <div className="mt-5 flex flex-wrap gap-2 border-b border-slate-200 pb-3 text-xs font-medium">
-            {(["profile", "addresses", "orders", "returns", "reviews"] as Tab[]).map(
-              (t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTab(t)}
-                  className={`rounded-md px-3 py-1.5 capitalize ${
-                    tab === t
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  {t}
-                </button>
-              )
+            <nav className="mt-4 flex flex-wrap gap-1.5 lg:flex-col">
+              {(["profile", "addresses", "orders", "returns", "reviews"] as Tab[]).map(
+                (t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTab(t)}
+                    className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-left text-xs font-semibold capitalize transition ${
+                      tab === t
+                        ? "bg-teal-700 text-white shadow-xs"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    }`}
+                  >
+                    <span>{t}</span>
+                  </button>
+                )
+              )}
+            </nav>
+
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50/60 px-3.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+              >
+                Sign Out
+              </button>
+            </div>
+          </aside>
+
+          {/* Right Content Panel */}
+          <div className="min-w-0 flex-1 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+            {error && (
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+                {error}
+              </div>
             )}
-          </div>
+            {statusMessage && (
+              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-700">
+                {statusMessage}
+              </div>
+            )}
 
-          {error && (
-            <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-          {statusMessage && (
-            <div className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-700">
-              {statusMessage}
-            </div>
-          )}
-
-          {tab === "profile" && (
-            <div className="mt-6 space-y-6">
+            {tab === "profile" && (
+              <div className="space-y-6">
               {/* Account Overview Strip */}
               <div className="grid gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:grid-cols-4">
                 <div>
@@ -487,7 +498,8 @@ export default function DashboardPage() {
                 ))
               )}
             </div>
-          )}
+            )}
+          </div>
         </div>
       </Container>
       <SiteFooter />
