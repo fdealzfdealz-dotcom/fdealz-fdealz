@@ -484,6 +484,66 @@ export const productService = {
 
       const primaryCatId = dto.primaryCategoryId ?? effectiveCategoryIds[0];
 
+      if (dto.variants && dto.variants.length > 0) {
+        const keepIds = new Set(
+          dto.variants.map((v) => v.id).filter((vid): vid is string => Boolean(vid))
+        );
+        const removed = existing.variants.filter((ev) => !keepIds.has(ev.id));
+        if (removed.length > 0) {
+          await tx.productVariant.deleteMany({
+            where: {
+              id: { in: removed.map((r) => r.id) },
+              orderItems: { none: {} },
+            },
+          });
+        }
+        for (let idx = 0; idx < dto.variants.length; idx++) {
+          const v = dto.variants[idx];
+          const compareVal =
+            v.compareAtPrice !== undefined && v.compareAtPrice !== null
+              ? String(v.compareAtPrice)
+              : null;
+          if (v.id) {
+            await tx.productVariant.update({
+              where: { id: v.id },
+              data: {
+                sku: v.sku,
+                name: v.name,
+                price: String(v.price),
+                compareAtPrice: compareVal,
+                isDefault: v.isDefault ?? idx === 0,
+                ...(v.initialStock !== undefined && {
+                  inventory: {
+                    upsert: {
+                      create: { quantityOnHand: v.initialStock },
+                      update: { quantityOnHand: v.initialStock },
+                    },
+                  },
+                }),
+              },
+            });
+          } else {
+            const initialStock = v.initialStock ?? 0;
+            await tx.productVariant.create({
+              data: {
+                productId: id,
+                sku: v.sku,
+                name: v.name,
+                price: String(v.price),
+                compareAtPrice: compareVal,
+                isDefault: v.isDefault ?? idx === 0,
+                isActive: v.isActive ?? true,
+                inventory: {
+                  create: {
+                    quantityOnHand: initialStock,
+                  },
+                },
+              },
+            });
+          }
+        }
+      }
+
       return productRepository.update(
         id,
         {

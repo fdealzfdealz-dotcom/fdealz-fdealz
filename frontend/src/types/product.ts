@@ -91,9 +91,12 @@ export interface CreateProductPayload {
   metaTitle?: string | null;
   metaDescription?: string | null;
   variants: Array<{
+    id?: string;
     sku: string;
     name: string;
     price: number;
+    compareAtPrice?: number | null;
+    isDefault?: boolean;
     initialStock: number;
     options?: Record<string, string>;
   }>;

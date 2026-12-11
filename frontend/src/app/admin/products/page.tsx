@@ -34,6 +34,25 @@ import type {
   ProductStatus,
 } from "@/types";
 
+interface VariantDraft {
+  id?: string;
+  name: string;
+  sku: string;
+  price: string;
+  compareAtPrice: string;
+  stock: string;
+}
+
+function createEmptyVariantDraft(index = 1): VariantDraft {
+  return {
+    name: index === 1 ? "Standard" : "",
+    sku: "",
+    price: "499",
+    compareAtPrice: "699",
+    stock: "25",
+  };
+}
+
 function flattenCategories(
   nodes: CategoryTreeNode[],
   depth = 0
@@ -74,9 +93,7 @@ export default function AdminProductsPage() {
   const [taxRate, setTaxRate] = useState("18");
   const [hsnCode, setHsnCode] = useState("");
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
-  const [variantName, setVariantName] = useState("Standard");
-  const [variantSku, setVariantSku] = useState("");
-  const [initialStock, setInitialStock] = useState("25");
+  const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
@@ -124,9 +141,7 @@ export default function AdminProductsPage() {
     setTaxRate("18");
     setHsnCode("");
     setDescriptionPoints([""]);
-    setVariantName("Standard");
-    setVariantSku("");
-    setInitialStock("25");
+    setVariants([createEmptyVariantDraft(1)]);
     setImageUrls([""]);
     setShowCreate(true);
   }
@@ -151,6 +166,18 @@ export default function AdminProductsPage() {
       .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
       .filter(Boolean);
     setDescriptionPoints(parsedPoints.length > 0 ? parsedPoints : [""]);
+    setVariants(
+      product.variants.length > 0
+        ? product.variants.map((v) => ({
+            id: v.id,
+            name: v.name,
+            sku: v.sku,
+            price: String(v.price),
+            compareAtPrice: v.compareAtPrice ? String(v.compareAtPrice) : "",
+            stock: String(v.inventory?.quantityOnHand ?? 0),
+          }))
+        : [createEmptyVariantDraft(1)]
+    );
     setImageUrls(
       product.images.length > 0 ? product.images.map((img) => img.url) : [""]
     );
@@ -179,6 +206,20 @@ export default function AdminProductsPage() {
         ? cleanedPoints.map((p) => `• ${p}`).join("\n")
         : null;
 
+    const cleanedVariants = variants
+      .map((v, idx) => ({
+        ...(v.id ? { id: v.id } : {}),
+        sku: (v.sku.trim() || `${sku.trim()}-V${idx + 1}`).trim(),
+        name: v.name.trim() || `Option ${idx + 1}`,
+        price: Number(v.price) || Number(basePrice) || 0,
+        compareAtPrice: v.compareAtPrice.trim()
+          ? Number(v.compareAtPrice)
+          : null,
+        isDefault: idx === 0,
+        initialStock: Number(v.stock) || 0,
+      }))
+      .filter((v) => v.name && v.sku);
+
     try {
       if (editingProduct) {
         await productService.update(editingProduct.id, {
@@ -195,6 +236,7 @@ export default function AdminProductsPage() {
           hsnCode: hsnCode.trim() || null,
           description: serializedDescription,
           images: cleanedImages,
+          variants: cleanedVariants,
         });
         setEditingProduct(null);
         setShowCreate(false);
@@ -216,14 +258,19 @@ export default function AdminProductsPage() {
         hsnCode: hsnCode.trim() || null,
         description: serializedDescription,
         status: "ACTIVE",
-        variants: [
-          {
-            sku: (variantSku || `${sku}-V1`).trim(),
-            name: variantName.trim() || "Standard",
-            price: Number(basePrice),
-            initialStock: Number(initialStock) || 0,
-          },
-        ],
+        variants:
+          cleanedVariants.length > 0
+            ? cleanedVariants
+            : [
+                {
+                  sku: `${sku.trim()}-V1`,
+                  name: "Standard",
+                  price: Number(basePrice) || 0,
+                  compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+                  isDefault: true,
+                  initialStock: 25,
+                },
+              ],
         ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
         attributeValues: Object.entries(attributeValues)
           .filter(([, val]) => val !== undefined)
@@ -448,36 +495,146 @@ export default function AdminProductsPage() {
                   className={adminInputClass}
                 />
               </div>
-              <div>
-                <label className={adminFormLabelClass}>Default Variant Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Standard"
-                  value={variantName}
-                  onChange={(e) => setVariantName(e.target.value)}
-                  className={adminInputClass}
-                />
+            </div>
+
+            {/* Variants / Style Options Section */}
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label className={`${adminFormLabelClass} mb-0`}>
+                    Product Variants / Style Options (e.g. 1 Pair, 2 Pair, 4 Pair)
+                  </label>
+                  <p className="text-[11px] text-slate-500">
+                    Each variant appears as a selectable Style Name card on the storefront with its own price, MRP &amp; stock.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVariants((prev) => [
+                      ...prev,
+                      createEmptyVariantDraft(prev.length + 1),
+                    ])
+                  }
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                >
+                  + Add Variant
+                </button>
               </div>
-              <div>
-                <label className={adminFormLabelClass}>Variant SKU</label>
-                <input
-                  type="text"
-                  placeholder="e.g. ELEC-001-STD"
-                  value={variantSku}
-                  onChange={(e) => setVariantSku(e.target.value)}
-                  className={`${adminInputClass} font-mono`}
-                />
-              </div>
-              <div>
-                <label className={adminFormLabelClass}>Initial Stock</label>
-                <input
-                  type="number"
-                  min={0}
-                  placeholder="e.g. 50"
-                  value={initialStock}
-                  onChange={(e) => setInitialStock(e.target.value)}
-                  className={adminInputClass}
-                />
+              <div className="space-y-2">
+                {variants.map((v, idx) => (
+                  <div
+                    key={idx}
+                    className="grid items-end gap-2 rounded-lg border border-slate-200 bg-white p-2.5 sm:grid-cols-12"
+                  >
+                    <div className="sm:col-span-4">
+                      <label className={adminFormLabelClass}>Style / Variant Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. 1 Pair / 2 Pieces"
+                        value={v.name}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, name: val } : item
+                            )
+                          );
+                        }}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className={adminFormLabelClass}>Variant SKU *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder={`e.g. ${sku || "SKU"}-V${idx + 1}`}
+                        value={v.sku}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, sku: val } : item
+                            )
+                          );
+                        }}
+                        className={`${adminInputClass} font-mono`}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className={adminFormLabelClass}>Price (₹) *</label>
+                      <input
+                        type="number"
+                        required
+                        step="0.01"
+                        value={v.price}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, price: val } : item
+                            )
+                          );
+                        }}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div className="sm:col-span-1">
+                      <label className={adminFormLabelClass}>MRP</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={v.compareAtPrice}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, compareAtPrice: val } : item
+                            )
+                          );
+                        }}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div className="sm:col-span-1">
+                      <label className={adminFormLabelClass}>Stock</label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={v.stock}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, stock: val } : item
+                            )
+                          );
+                        }}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div className="flex justify-end sm:col-span-1">
+                      <button
+                        type="button"
+                        disabled={variants.length <= 1}
+                        onClick={() =>
+                          setVariants((prev) =>
+                            prev.length > 1
+                              ? prev.filter((_, i) => i !== idx)
+                              : prev
+                          )
+                        }
+                        aria-label="Remove variant"
+                        title="Remove variant"
+                        className="rounded-lg border border-red-200 bg-red-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-100 disabled:opacity-40"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
