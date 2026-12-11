@@ -10,29 +10,70 @@ import type {
   BackendCartItem,
   BackendCartTotals,
 } from "@/services/cartService";
+import { useStorefront, type CartLineItem } from "@/store";
+
+function toCartLineItems(backendItems: BackendCartItem[]): CartLineItem[] {
+  return backendItems.map((item) => ({
+    productId: item.variant.product.id,
+    variantId: item.variantId,
+    sku: item.variant.sku,
+    name: item.variant.product.name,
+    slug: item.variant.product.slug,
+    variantName: item.variant.name,
+    price: Number(item.unitPriceSnapshot),
+    imageUrl: item.variant.product.images[0]?.url ?? null,
+    quantity: item.quantity,
+  }));
+}
 
 export default function CartPage() {
+  const { setCartItems } = useStorefront();
   const [items, setItems] = useState<BackendCartItem[]>([]);
   const [totals, setTotals] = useState<BackendCartTotals | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadCart = useCallback(async (couponCode?: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await cartService.getCart(couponCode);
-      setItems(res.data?.cart.items ?? []);
-      setTotals(res.data?.totals ?? null);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Failed to load cart"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadCart = useCallback(
+    async (couponCode?: string) => {
+      setLoading(true);
+      setError(null);
+      try {
+        let res = await cartService.getCart(couponCode);
+        let backendItems = res.data?.cart.items ?? [];
+
+        // If backend cart is empty but localStorage has items (e.g. added before sync), push them to backend
+        if (backendItems.length === 0 && typeof window !== "undefined") {
+          try {
+            const raw = localStorage.getItem("ee_cart");
+            const localItems = raw ? (JSON.parse(raw) as CartLineItem[]) : [];
+            if (localItems.length > 0) {
+              for (const local of localItems) {
+                if (local.variantId && local.quantity > 0) {
+                  await cartService.addItem(local.variantId, local.quantity);
+                }
+              }
+              res = await cartService.getCart(couponCode);
+              backendItems = res.data?.cart.items ?? [];
+            }
+          } catch {
+            // Ignore localStorage sync errors
+          }
+        }
+
+        setItems(backendItems);
+        setTotals(res.data?.totals ?? null);
+        setCartItems(toCartLineItems(backendItems));
+      } catch (err) {
+        setError(
+          err instanceof ApiClientError ? err.message : "Failed to load cart"
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setCartItems]
+  );
 
   useEffect(() => {
     void loadCart();
@@ -42,8 +83,10 @@ export default function CartPage() {
     setError(null);
     try {
       const res = await cartService.updateItem(itemId, quantity);
-      setItems(res.data?.cart.items ?? []);
+      const nextItems = res.data?.cart.items ?? [];
+      setItems(nextItems);
       setTotals(res.data?.totals ?? null);
+      setCartItems(toCartLineItems(nextItems));
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : "Update failed"
@@ -55,8 +98,10 @@ export default function CartPage() {
     setError(null);
     try {
       const res = await cartService.removeItem(itemId);
-      setItems(res.data?.cart.items ?? []);
+      const nextItems = res.data?.cart.items ?? [];
+      setItems(nextItems);
       setTotals(res.data?.totals ?? null);
+      setCartItems(toCartLineItems(nextItems));
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : "Remove failed"

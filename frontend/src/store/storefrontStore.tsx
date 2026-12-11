@@ -43,6 +43,7 @@ interface StorefrontContextValue {
   addToCart: (item: CartLineItem) => void;
   removeFromCart: (variantId: string) => void;
   updateCartQuantity: (variantId: string, quantity: number) => void;
+  setCartItems: (items: CartLineItem[]) => void;
   toggleWishlist: (product: StorefrontProductSummary) => void;
   isInWishlist: (productId: string) => boolean;
   toggleCompare: (productId: string) => void;
@@ -117,6 +118,15 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setCartItems = useCallback((items: CartLineItem[]) => {
+    setCart(items);
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const toggleWishlist = useCallback((product: StorefrontProductSummary) => {
     setWishlist((prev) => {
       const exists = prev.some((p) => p.id === product.id);
@@ -183,6 +193,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       addToCart,
       removeFromCart,
       updateCartQuantity,
+      setCartItems,
       toggleWishlist,
       isInWishlist,
       toggleCompare,
@@ -198,6 +209,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
       addToCart,
       removeFromCart,
       updateCartQuantity,
+      setCartItems,
       toggleWishlist,
       isInWishlist,
       toggleCompare,

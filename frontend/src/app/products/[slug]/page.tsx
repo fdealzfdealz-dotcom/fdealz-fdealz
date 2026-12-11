@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ApiClientError, productService } from "@/services";
+import { ApiClientError, cartService, productService } from "@/services";
 import { useStorefront } from "@/store";
 import type { ProductDetail } from "@/types";
 
@@ -70,7 +70,7 @@ export default function ProductDetailPage() {
       ? Math.round(((mrpPrice - activePrice) / mrpPrice) * 100)
       : 0;
 
-  function handleAddToCart(redirectToCart = false) {
+  async function handleAddToCart(redirectToCart = false) {
     if (!product || !activeVariant) return;
     addToCart({
       productId: product.id,
@@ -83,6 +83,11 @@ export default function ProductDetailPage() {
       imageUrl: product.images[0]?.url ?? null,
       quantity,
     });
+    try {
+      await cartService.addItem(activeVariant.id, quantity);
+    } catch {
+      // Fallback localStorage cart will sync on /cart visit
+    }
     trackAnalyticsEvent("add_to_cart", {
       currency: "INR",
       value: activePrice * quantity,
