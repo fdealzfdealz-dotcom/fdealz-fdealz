@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { ContactFormCard } from "@/components/pages/ContactFormCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
@@ -284,6 +285,75 @@ export default async function CmsPolicyPage({
                 >
                   Contact Us
                 </Link>
+              </div>
+            </div>
+          </section>
+        </main>
+      ) : slug === "contact" ? (
+        <main>
+          {/* Dark-Teal Contact Hero */}
+          <section className="relative overflow-hidden bg-gradient-to-br from-[#031b23] via-[#06333f] to-[#0a4b56] text-white">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
+            />
+            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+              <nav aria-label="Breadcrumb" className="mb-3 text-xs text-teal-200/80">
+                <Link href="/" className="hover:text-white">
+                  Home
+                </Link>
+                <span className="mx-2">/</span>
+                <span className="text-white">{page.title}</span>
+              </nav>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#45e8c7]">
+                Support &amp; Bulk Inquiries
+              </p>
+              <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                {page.title}
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-slate-200">
+                {page.excerpt ||
+                  "We're here to help with product selection, order tracking, GST invoicing, and bulk inquiries."}
+              </p>
+            </div>
+          </section>
+
+          <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-5">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Customer Support Email
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-slate-900">
+                    fdealzfdealz@gmail.com
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Monday – Saturday, 9:30 AM – 6:30 PM IST
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Order &amp; Shipping Assistance
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Include your Order Number (e.g., <span className="font-mono font-semibold text-slate-800">FDZ-...</span>) so our team can track your shipment or GST invoice faster.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Business &amp; Trade Enquiries
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    For bulk electrical hardware, audio connectors, or B2B GST orders, share your required SKUs, quantity, and delivery PIN code for a custom quote.
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <ContactFormCard />
               </div>
             </div>
           </section>
