@@ -32,7 +32,6 @@ interface InventoryReport {
 export default function AdminInventoryPage() {
   const [items, setItems] = useState<InventoryRow[]>([]);
   const [report, setReport] = useState<InventoryReport | null>(null);
-  const [lowStockOnly, setLowStockOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +42,6 @@ export default function AdminInventoryPage() {
     try {
       const qs = new URLSearchParams();
       if (search) qs.set("search", search);
-      if (lowStockOnly) qs.set("lowStockOnly", "true");
 
       const [invRes, repRes] = await Promise.all([
         apiRequest<ApiResponse<{ items: InventoryRow[] }>>(
@@ -60,7 +58,7 @@ export default function AdminInventoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, lowStockOnly]);
+  }, [search]);
 
   useEffect(() => {
     void loadData();
@@ -118,17 +116,6 @@ export default function AdminInventoryPage() {
             </div>
           </div>
         )}
-
-        <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={lowStockOnly}
-              onChange={(e) => setLowStockOnly(e.target.checked)}
-            />
-            Low-stock only
-          </label>
-        </div>
 
         {error && (
           <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
