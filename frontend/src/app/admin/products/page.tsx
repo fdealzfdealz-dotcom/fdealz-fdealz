@@ -241,25 +241,6 @@ export default function AdminProductsPage() {
     }
   }
 
-  async function handleBulkExport() {
-    try {
-      const res = await productService.bulkExport();
-      const blob = new Blob([JSON.stringify(res.data ?? [], null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "products-export.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Bulk export failed"
-      );
-    }
-  }
-
   return (
     <AdminShell
       title="Product Management"
@@ -280,24 +261,17 @@ export default function AdminProductsPage() {
       }
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div className="flex items-center gap-2">
+        {!showCreate && (
+          <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <button
               type="button"
-              onClick={handleBulkExport}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Export JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => (showCreate ? setShowCreate(false) : openCreateForm())}
+              onClick={openCreateForm}
               className="rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800"
             >
-              {showCreate ? "Close Form" : "+ Add Product"}
+              + Add Product
             </button>
           </div>
-        </div>
+        )}
 
         {error && (
           <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
