@@ -14,8 +14,8 @@ import { MobileCategoryNav } from "./MobileCategoryNav";
 
 const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Shop", href: "/products" },
   { label: "Categories", href: "/categories" },
+  { label: "Shop", href: "/products" },
   { label: "New Arrivals", href: "/products?sort=newest" },
   { label: "About Us", href: "/pages/about" },
   { label: "Contact", href: "/pages/contact" },
