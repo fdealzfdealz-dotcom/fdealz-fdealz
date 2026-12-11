@@ -110,6 +110,68 @@ export const adminManagementRepository = {
     ]);
   },
 
+  updateCustomer(
+    id: string,
+    data: {
+      firstName?: string;
+      lastName?: string;
+      phone?: string | null;
+      isActive?: boolean;
+      companyName?: string | null;
+      taxId?: string | null;
+    }
+  ) {
+    return prisma.user.update({
+      where: { id },
+      data: {
+        ...(data.firstName !== undefined && { firstName: data.firstName }),
+        ...(data.lastName !== undefined && { lastName: data.lastName }),
+        ...(data.phone !== undefined && { phone: data.phone }),
+        ...(data.isActive !== undefined && { isActive: data.isActive }),
+        ...(data.companyName !== undefined || data.taxId !== undefined
+          ? {
+              customerProfile: {
+                upsert: {
+                  create: {
+                    companyName: data.companyName ?? undefined,
+                    taxId: data.taxId ?? undefined,
+                  },
+                  update: {
+                    ...(data.companyName !== undefined && {
+                      companyName: data.companyName,
+                    }),
+                    ...(data.taxId !== undefined && { taxId: data.taxId }),
+                  },
+                },
+              },
+            }
+          : {}),
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        phone: true,
+        isActive: true,
+        createdAt: true,
+        customerProfile: {
+          select: {
+            companyName: true,
+            taxId: true,
+          },
+        },
+        _count: { select: { orders: true } },
+      },
+    });
+  },
+
+  deleteCustomer(id: string) {
+    return prisma.user.delete({
+      where: { id },
+    });
+  },
+
   // Staff, Roles & Permissions
   listStaff() {
     return prisma.user.findMany({

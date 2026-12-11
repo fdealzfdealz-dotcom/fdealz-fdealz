@@ -1,9 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { EyeIcon } from "@/components/admin/AdminActionIcons";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  EyeIcon,
+  PencilIcon,
+  PowerIcon,
+  TrashIcon,
+} from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { apiRequest } from "@/services";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
+} from "@/components/admin/formStyles";
+import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
 
 interface CustomerRow {
@@ -24,14 +37,80 @@ interface CustomerRow {
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [viewingCustomer, setViewingCustomer] = useState<CustomerRow | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState<CustomerRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [taxId, setTaxId] = useState("");
+  const [isActive, setIsActive] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    const qs = search ? `?search=${encodeURIComponent(search)}` : "";
-    apiRequest<ApiResponse<{ items: CustomerRow[] }>>(`/admin/customers${qs}`)
-      .then((res) => setCustomers(res.data?.items ?? []))
-      .catch(() => setCustomers([]));
+  const loadCustomers = useCallback(async () => {
+    try {
+      const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+      const res = await apiRequest<ApiResponse<{ items: CustomerRow[] }>>(
+        `/admin/customers${qs}`
+      );
+      setCustomers(res.data?.items ?? []);
+    } catch {
+      setCustomers([]);
+    }
   }, [search]);
+
+  useEffect(() => {
+    void loadCustomers();
+  }, [loadCustomers]);
+
+  function openEdit(c: CustomerRow) {
+    setViewingCustomer(null);
+    setEditingCustomer(c);
+    setFirstName(c.firstName ?? "");
+    setLastName(c.lastName ?? "");
+    setPhone(c.phone ?? "");
+    setCompanyName(c.customerProfile?.companyName ?? "");
+    setTaxId(c.customerProfile?.taxId ?? "");
+    setIsActive(c.isActive);
+    setError(null);
+  }
+
+  async function handleSaveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editingCustomer) return;
+    setError(null);
+    try {
+      await apiRequest(`/admin/customers/${editingCustomer.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          firstName: firstName.trim() || undefined,
+          lastName: lastName.trim() || undefined,
+          phone: phone.trim() || null,
+          companyName: companyName.trim() || null,
+          taxId: taxId.trim() || null,
+          isActive,
+        }),
+      });
+      setEditingCustomer(null);
+      await loadCustomers();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Update failed");
+    }
+  }
+
+  async function handleToggleActive(c: CustomerRow) {
+    setError(null);
+    try {
+      await apiRequest(`/admin/customers/${c.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: !c.isActive }),
+      });
+      await loadCustomers();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Status update failed");
+    }
+  }
 
   return (
     <AdminShell
@@ -41,7 +120,109 @@ export default function AdminCustomersPage() {
       searchPlaceholder="Search customers by email, name, or phone..."
     >
       <div className="space-y-4">
-        {viewingCustomer && (
+        {error && (
+          <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            {error}
+          </div>
+        )}
+
+        {editingCustomer && (
+          <form
+            onSubmit={handleSaveEdit}
+            className={`${adminFormCardClass} border-teal-200/80`}
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">
+                  Customer Editor
+                </p>
+                <h2 className="mt-0.5 text-base font-bold text-slate-900">
+                  {editingCustomer.email}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCustomer(null)}
+                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className={adminFormLabelClass}>First Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Last Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Mobile Number</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Company Name</label>
+                <input
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>GSTIN / Tax ID</label>
+                <input
+                  type="text"
+                  value={taxId}
+                  onChange={(e) => setTaxId(e.target.value)}
+                  className={`${adminInputClass} font-mono uppercase`}
+                />
+              </div>
+              <div className="flex items-end pb-1">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={isActive}
+                    onChange={(e) => setIsActive(e.target.checked)}
+                  />
+                  Active Account
+                </label>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="submit" className={adminPrimaryButtonClass}>
+                Save Customer
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingCustomer(null)}
+                className={adminSecondaryButtonClass}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {viewingCustomer && !editingCustomer && (
           <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
               <div>
@@ -92,78 +273,130 @@ export default function AdminCustomersPage() {
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="p-3">Customer</th>
-                <th className="p-3">Email</th>
-                <th className="p-3">Mobile</th>
-                <th className="p-3">Company / GSTIN</th>
-                <th className="p-3">Orders</th>
-                <th className="p-3">Status</th>
-                <th className="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {customers.length === 0 ? (
+        {!editingCustomer && (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <td colSpan={7} className="p-5 text-slate-500">
-                    No customers found.
-                  </td>
+                  <th className="p-3">Customer</th>
+                  <th className="p-3">Email</th>
+                  <th className="p-3">Mobile</th>
+                  <th className="p-3">Company / GSTIN</th>
+                  <th className="p-3">Orders</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3 text-right">Actions</th>
                 </tr>
-              ) : (
-                customers.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/70">
-                    <td className="p-3 font-medium text-slate-900">
-                      {[c.firstName, c.lastName].filter(Boolean).join(" ") || "—"}
-                    </td>
-                    <td className="p-3 text-xs text-slate-700">{c.email}</td>
-                    <td className="p-3 text-xs text-slate-700">
-                      {c.phone || "—"}
-                    </td>
-                    <td className="p-3 text-xs text-slate-600">
-                      {c.customerProfile?.companyName || c.customerProfile?.taxId
-                        ? [
-                            c.customerProfile?.companyName,
-                            c.customerProfile?.taxId,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")
-                        : "—"}
-                    </td>
-                    <td className="p-3 text-xs font-semibold text-slate-800">
-                      {c._count.orders}
-                    </td>
-                    <td className="p-3 text-xs">
-                      <span
-                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                          c.isActive
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {c.isActive ? "Active" : "Disabled"}
-                      </span>
-                    </td>
-                    <td className="p-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setViewingCustomer(c)}
-                        aria-label="View Customer Details"
-                        title="View Customer Details"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
-                      >
-                        <EyeIcon />
-                      </button>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {customers.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-5 text-slate-500">
+                      No customers found.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  customers.map((c) => (
+                    <tr key={c.id} className="hover:bg-slate-50/70">
+                      <td className="p-3 font-medium text-slate-900">
+                        {[c.firstName, c.lastName].filter(Boolean).join(" ") || "—"}
+                      </td>
+                      <td className="p-3 text-xs text-slate-700">{c.email}</td>
+                      <td className="p-3 text-xs text-slate-700">
+                        {c.phone || "—"}
+                      </td>
+                      <td className="p-3 text-xs text-slate-600">
+                        {c.customerProfile?.companyName || c.customerProfile?.taxId
+                          ? [
+                              c.customerProfile?.companyName,
+                              c.customerProfile?.taxId,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : "—"}
+                      </td>
+                      <td className="p-3 text-xs font-semibold text-slate-800">
+                        {c._count.orders}
+                      </td>
+                      <td className="p-3 text-xs">
+                        <span
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            c.isActive
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {c.isActive ? "Active" : "Disabled"}
+                        </span>
+                      </td>
+                      <td className="p-3">
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setViewingCustomer(c)}
+                            aria-label="View Customer Details"
+                            title="View Customer Details"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-teal-200 bg-teal-50 text-teal-800 transition hover:bg-teal-100"
+                          >
+                            <EyeIcon />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEdit(c)}
+                            aria-label="Edit Customer"
+                            title="Edit Customer"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
+                          >
+                            <PencilIcon />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(c)}
+                            aria-label={c.isActive ? "Disable Customer" : "Enable Customer"}
+                            title={c.isActive ? "Disable Customer" : "Enable Customer"}
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 transition hover:bg-amber-100"
+                          >
+                            <PowerIcon />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(c)}
+                            aria-label="Delete Customer"
+                            title="Delete Customer"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                          >
+                            <TrashIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Customer"
+        description={`Delete customer ${deleteTarget?.email ?? ""}? This cannot be undone.`}
+        confirmLabel="Delete"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await apiRequest(`/admin/customers/${deleteTarget.id}`, {
+              method: "DELETE",
+            });
+            setDeleteTarget(null);
+            await loadCustomers();
+          } catch (err) {
+            setError(err instanceof ApiClientError ? err.message : "Delete failed");
+            setDeleteTarget(null);
+          }
+        }}
+      />
     </AdminShell>
   );
 }

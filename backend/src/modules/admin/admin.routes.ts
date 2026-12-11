@@ -22,10 +22,32 @@ adminRouter.get("/notifications", adminManagementController.listNotifications);
 adminRouter.patch("/notifications/:id/read", adminManagementController.markRead);
 
 // Customers
+const updateCustomerSchema = z.object({
+  body: z.object({
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    phone: z.string().trim().max(20).nullable().optional(),
+    isActive: z.boolean().optional(),
+    companyName: z.string().trim().max(150).nullable().optional(),
+    taxId: z.string().trim().max(50).nullable().optional(),
+  }),
+});
+
 adminRouter.get(
   "/customers",
   requirePermission("customers:read"),
   adminManagementController.listCustomers
+);
+adminRouter.patch(
+  "/customers/:id",
+  requirePermission("users:write"),
+  validate(updateCustomerSchema),
+  adminManagementController.updateCustomer
+);
+adminRouter.delete(
+  "/customers/:id",
+  requirePermission("users:write"),
+  adminManagementController.deleteCustomer
 );
 
 // Coupons

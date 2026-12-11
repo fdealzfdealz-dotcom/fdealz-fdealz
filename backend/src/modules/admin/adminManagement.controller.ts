@@ -164,6 +164,25 @@ export const adminManagementController = {
       next(error);
     }
   },
+  async updateCustomer(req: Request, res: Response, next: NextFunction) {
+    try {
+      const updated = await adminManagementRepository.updateCustomer(
+        String(req.params.id),
+        req.body
+      );
+      sendSuccess(res, updated, "Customer updated");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async deleteCustomer(req: Request, res: Response, next: NextFunction) {
+    try {
+      await adminManagementRepository.deleteCustomer(String(req.params.id));
+      sendSuccess(res, null, "Customer deleted");
+    } catch (error) {
+      next(error);
+    }
+  },
 
   // Staff, Roles & Permissions
   async listStaff(_req: Request, res: Response, next: NextFunction) {

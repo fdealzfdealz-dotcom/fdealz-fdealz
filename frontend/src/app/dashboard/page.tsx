@@ -23,7 +23,7 @@ type Tab = "profile" | "addresses" | "orders" | "returns" | "reviews";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, isLoading, setUser, logout } = useAuth();
+  const { user, isLoading, setUser, refreshUser, logout } = useAuth();
   const [tab, setTab] = useState<Tab>("profile");
   const [editingProfile, setEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -71,6 +71,7 @@ export default function DashboardPage() {
         taxId: taxId.trim() || null,
       });
       if (res.data) setUser(res.data);
+      await refreshUser();
       setEditingProfile(false);
       setStatusMessage("Profile updated and saved.");
     } catch (err) {
