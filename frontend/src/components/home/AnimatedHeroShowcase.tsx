@@ -151,7 +151,7 @@ export function AnimatedHeroShowcase() {
         {/* Luminous Cyan Halo Ring */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[48%] h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#45e8c7]/75 shadow-[0_0_50px_rgba(69,232,199,0.5),inset_0_0_32px_rgba(69,232,199,0.22)] sm:h-64 sm:w-64"
+          className="pointer-events-none absolute left-1/2 top-[44%] z-0 h-[230px] w-[230px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#5efce0] shadow-[0_0_24px_rgba(94,252,224,0.9),0_0_65px_rgba(69,232,199,0.7),inset_0_0_36px_rgba(69,232,199,0.35)] sm:h-[300px] sm:w-[300px]"
         />
         <div
           aria-hidden="true"
