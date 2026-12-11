@@ -25,6 +25,8 @@ export default function DashboardPage() {
   const router = useRouter();
   const { user, isLoading, setUser, logout } = useAuth();
   const [tab, setTab] = useState<Tab>("profile");
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
@@ -59,19 +61,35 @@ export default function DashboardPage() {
     e.preventDefault();
     setError(null);
     setStatusMessage(null);
+    setSavingProfile(true);
     try {
       const res = await authService.updateProfile({
-        firstName,
-        lastName,
+        firstName: firstName.trim() || undefined,
+        lastName: lastName.trim() || undefined,
         phone: phone.trim() || null,
         companyName: companyName.trim() || null,
         taxId: taxId.trim() || null,
       });
       if (res.data) setUser(res.data);
-      setStatusMessage("Profile updated.");
+      setEditingProfile(false);
+      setStatusMessage("Profile updated and saved.");
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Update failed");
+    } finally {
+      setSavingProfile(false);
     }
+  }
+
+  function handleCancelEdit() {
+    if (user) {
+      setFirstName(user.firstName ?? "");
+      setLastName(user.lastName ?? "");
+      setPhone(user.phone ?? "");
+      setCompanyName(user.customerProfile?.companyName ?? "");
+      setTaxId(user.customerProfile?.taxId ?? "");
+    }
+    setError(null);
+    setEditingProfile(false);
   }
 
   async function handleLogout() {
@@ -181,76 +199,172 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <form onSubmit={handleProfileUpdate} className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-5">
-                <h2 className="text-base font-bold text-slate-900">Profile Details</h2>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className={adminFormLabelClass}>First Name</label>
-                    <input
-                      type="text"
-                      placeholder="First Name"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      className={adminInputClass}
-                    />
+              {!editingProfile ? (
+                <div className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">Profile Details</h2>
+                      <p className="text-xs text-slate-500">Your saved account information</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusMessage(null);
+                        setError(null);
+                        setEditingProfile(true);
+                      }}
+                      className="inline-flex items-center justify-center rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                    >
+                      Edit Profile
+                    </button>
                   </div>
-                  <div>
-                    <label className={adminFormLabelClass}>Last Name</label>
-                    <input
-                      type="text"
-                      placeholder="Last Name"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      className={adminInputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={adminFormLabelClass}>Email Address</label>
-                    <input
-                      type="email"
-                      value={user.email}
-                      disabled
-                      className={`${adminInputClass} cursor-not-allowed opacity-70`}
-                    />
-                  </div>
-                  <div>
-                    <label className={adminFormLabelClass}>Mobile Number</label>
-                    <input
-                      type="tel"
-                      placeholder="e.g. +91 98765 43210"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className={adminInputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={adminFormLabelClass}>Company Name (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="Business / Company"
-                      value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
-                      className={adminInputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={adminFormLabelClass}>GSTIN / Tax ID (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 36AABCU9603R1ZM"
-                      value={taxId}
-                      onChange={(e) => setTaxId(e.target.value)}
-                      className={`${adminInputClass} font-mono uppercase`}
-                    />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        First Name
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                        {user.firstName || "—"}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Last Name
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                        {user.lastName || "—"}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Email Address
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                        {user.email}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Mobile Number
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                        {user.phone || "—"}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Company Name
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-slate-900">
+                        {user.customerProfile?.companyName || "—"}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        GSTIN / Tax ID
+                      </p>
+                      <p className="mt-0.5 font-mono text-xs font-semibold text-slate-900">
+                        {user.customerProfile?.taxId || "—"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className={adminPrimaryButtonClass}
-                >
-                  Save Profile
-                </button>
-              </form>
+              ) : (
+                <form onSubmit={handleProfileUpdate} className="space-y-3 rounded-2xl border border-teal-200/80 bg-white p-5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">Edit Profile Details</h2>
+                      <p className="text-xs text-slate-500">Update your details and save</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className={adminFormLabelClass}>First Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="First Name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>Last Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Last Name"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>Email Address</label>
+                      <input
+                        type="email"
+                        value={user.email}
+                        disabled
+                        className={`${adminInputClass} cursor-not-allowed opacity-70`}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>Mobile Number</label>
+                      <input
+                        type="tel"
+                        placeholder="e.g. +91 98765 43210"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>Company Name (Optional)</label>
+                      <input
+                        type="text"
+                        placeholder="Business / Company"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        className={adminInputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>GSTIN / Tax ID (Optional)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 36AABCU9603R1ZM"
+                        value={taxId}
+                        onChange={(e) => setTaxId(e.target.value)}
+                        className={`${adminInputClass} font-mono uppercase`}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="submit"
+                      disabled={savingProfile}
+                      className={adminPrimaryButtonClass}
+                    >
+                      {savingProfile ? "Saving..." : "Save Profile"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           )}
 
