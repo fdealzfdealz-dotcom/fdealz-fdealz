@@ -8,6 +8,7 @@ import {
 import { withTransaction } from "../../utils/transaction";
 import { attributeService } from "../attributes/attributes.service";
 import { categoryRepository } from "../categories/categories.repository";
+import { buildNextSkus } from "./nextSku";
 import { productRepository } from "./products.repository";
 import type {
   CreateProductDTO,
@@ -262,6 +263,10 @@ export const productService = {
   async getFeatured(limit = 12) {
     const res = await this.list({ isFeatured: true, page: 1, limit }, true);
     return res.items;
+  },
+
+  async getNextSkus() {
+    return buildNextSkus(await productRepository.findAllSkus());
   },
 
   async getById(id: string) {

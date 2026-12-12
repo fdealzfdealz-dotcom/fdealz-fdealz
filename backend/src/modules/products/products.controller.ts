@@ -23,6 +23,19 @@ export const productController = {
     }
   },
 
+  async getNextSkus(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const skus = await productService.getNextSkus();
+      sendSuccess(res, skus, "Next SKUs fetched successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async listPublic(
     req: Request,
     res: Response,

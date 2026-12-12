@@ -145,6 +145,13 @@ export const productService = {
     });
   },
 
+  /** The next free SKU for each prefix, e.g. LED -> LED-008. */
+  getNextSkus() {
+    return apiRequest<ApiResponse<Array<{ prefix: string; sku: string }>>>(
+      "/admin/products/next-skus"
+    );
+  },
+
   remove(id: string) {
     return apiRequest<ApiResponse<unknown>>(`/admin/products/${id}`, {
       method: "DELETE",

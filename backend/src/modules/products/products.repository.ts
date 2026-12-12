@@ -77,6 +77,16 @@ export const productRepository = {
     });
   },
 
+  /** SKUs in use, plus those on past orders whose product was deleted. */
+  async findAllSkus(db: DbClient = prisma): Promise<string[]> {
+    const [products, variants, ordered] = await Promise.all([
+      db.product.findMany({ select: { sku: true } }),
+      db.productVariant.findMany({ select: { sku: true } }),
+      db.orderItem.findMany({ select: { sku: true }, distinct: ["sku"] }),
+    ]);
+    return [...products, ...variants, ...ordered].map((row) => row.sku);
+  },
+
   findBySku(sku: string, db: DbClient = prisma) {
     return db.product.findUnique({ where: { sku } });
   },

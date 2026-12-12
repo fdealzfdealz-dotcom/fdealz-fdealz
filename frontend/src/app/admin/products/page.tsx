@@ -91,6 +91,10 @@ export default function AdminProductsPage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [sku, setSku] = useState("");
+  const [skuPrefix, setSkuPrefix] = useState("ELEC");
+  const [nextSkus, setNextSkus] = useState<
+    Array<{ prefix: string; sku: string }>
+  >([]);
   const [modelNumber, setModelNumber] = useState("");
   const [partNumber, setPartNumber] = useState("");
   const [brandId, setBrandId] = useState("");
@@ -164,6 +168,26 @@ export default function AdminProductsPage() {
     setWarrantyType("Manufacturer Replacement Warranty");
     setWarrantyCoverage("");
     setShowCreate(true);
+    void fillNextSku();
+  }
+
+  /** Fills the next number for the chosen prefix, unless one was typed already. */
+  async function fillNextSku() {
+    try {
+      const { data } = await productService.getNextSkus();
+      const options = data ?? [];
+      setNextSkus(options);
+      const next = options.find((o) => o.prefix === skuPrefix)?.sku ?? "";
+      setSku((current) => current || next);
+    } catch {
+      // The SKU can still be typed by hand
+      setNextSkus([]);
+    }
+  }
+
+  function handlePrefixChange(prefix: string) {
+    setSkuPrefix(prefix);
+    setSku(nextSkus.find((o) => o.prefix === prefix)?.sku ?? "");
   }
 
   function openEditProduct(product: ProductDetail) {
@@ -254,10 +278,20 @@ export default function AdminProductsPage() {
         ? cleanedPoints.map((p) => `• ${p}`).join("\n")
         : null;
 
+    // Blank variant SKUs get the next free "-V" number of this product
+    const takenSkus = new Set(variants.map((v) => v.sku.trim().toUpperCase()));
+    const nextVariantSku = () => {
+      let number = 1;
+      while (takenSkus.has(`${sku.trim()}-V${number}`.toUpperCase())) number++;
+      const free = `${sku.trim()}-V${number}`;
+      takenSkus.add(free.toUpperCase());
+      return free;
+    };
+
     const cleanedVariants = variants
       .map((v, idx) => ({
         ...(v.id ? { id: v.id } : {}),
-        sku: (v.sku.trim() || `${sku.trim()}-V${idx + 1}`).trim(),
+        sku: v.sku.trim() || nextVariantSku(),
         name: v.name.trim() || `Option ${idx + 1}`,
         price: Number(v.price) || Number(basePrice) || 0,
         compareAtPrice: v.compareAtPrice.trim()
@@ -499,15 +533,37 @@ export default function AdminProductsPage() {
                 />
               </div>
               <div>
-                <label className={adminFormLabelClass}>SKU *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. ELEC-001"
-                  value={sku}
-                  onChange={(e) => setSku(e.target.value)}
-                  className={`${adminInputClass} font-mono`}
-                />
+                <label htmlFor="product-sku" className={adminFormLabelClass}>
+                  SKU *
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="product-sku"
+                    type="text"
+                    required
+                    placeholder="e.g. ELEC-001"
+                    value={sku}
+                    onChange={(e) => setSku(e.target.value)}
+                    className={`${adminInputClass} min-w-0 flex-1 font-mono`}
+                  />
+                  {!editingProduct && nextSkus.length > 0 && (
+                    <div className="w-28 flex-shrink-0">
+                      <select
+                        value={skuPrefix}
+                        onChange={(e) => handlePrefixChange(e.target.value)}
+                        aria-label="SKU prefix"
+                        title="Choose a prefix to get its next number"
+                        className={adminSelectClass}
+                      >
+                        {nextSkus.map((o) => (
+                          <option key={o.prefix} value={o.prefix}>
+                            {o.prefix}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
               </div>
               <div>
                 <label className={adminFormLabelClass}>Model Number</label>
@@ -639,11 +695,10 @@ export default function AdminProductsPage() {
                       />
                     </div>
                     <div className="sm:col-span-3">
-                      <label className={adminFormLabelClass}>Variant SKU *</label>
+                      <label className={adminFormLabelClass}>Variant SKU</label>
                       <input
                         type="text"
-                        required
-                        placeholder={`e.g. ${sku || "SKU"}-V${idx + 1}`}
+                        placeholder={`Auto: ${sku || "SKU"}-V${idx + 1}`}
                         value={v.sku}
                         onChange={(e) => {
                           const val = e.target.value;
