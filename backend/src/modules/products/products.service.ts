@@ -616,6 +616,18 @@ export const productService = {
               })),
             },
           }),
+          ...(dto.specifications !== undefined && {
+            specifications: {
+              deleteMany: {},
+              create: dto.specifications.map((spec, idx) => ({
+                groupName: spec.groupName ?? "General",
+                label: spec.label,
+                value: spec.value,
+                unit: spec.unit ?? null,
+                sortOrder: spec.sortOrder ?? idx,
+              })),
+            },
+          }),
           ...(dto.attributeValues !== undefined && {
             attributeValues: {
               deleteMany: {},

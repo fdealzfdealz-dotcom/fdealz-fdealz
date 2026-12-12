@@ -20,7 +20,13 @@ const variantSchema = z.object({
 });
 
 const imageSchema = z.object({
-  url: z.string().url(),
+  url: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((v) => v.startsWith("/") || /^https?:\/\//i.test(v), {
+      message: "Must be an http(s) URL or a relative /images/... path",
+    }),
   altText: z.string().trim().max(200).nullable().optional(),
   isPrimary: z.boolean().optional(),
   sortOrder: z.number().int().min(0).optional(),

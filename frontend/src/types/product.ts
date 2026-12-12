@@ -76,6 +76,7 @@ export interface CreateProductPayload {
   sku: string;
   modelNumber?: string | null;
   partNumber?: string | null;
+  shortDescription?: string | null;
   description?: string | null;
   highlights?: string[];
   brandId?: string | null;
@@ -101,7 +102,13 @@ export interface CreateProductPayload {
     options?: Record<string, string>;
   }>;
   images?: Array<{ url: string; altText?: string; isPrimary?: boolean }>;
-  specifications?: Array<{ label: string; value: string; unit?: string }>;
+  specifications?: Array<{
+    groupName?: string;
+    label: string;
+    value: string;
+    unit?: string | null;
+    sortOrder?: number;
+  }>;
   warranty?: {
     durationMonths: number;
     warrantyType: string;

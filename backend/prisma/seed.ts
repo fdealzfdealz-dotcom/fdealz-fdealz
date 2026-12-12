@@ -683,6 +683,156 @@ async function seedSampleCatalog(categories: {
       coverageDetails: "Covers manufacturing defects and plating/terminal faults.",
     },
   });
+
+  // ── fdealz [ 2 Pieces ] 6.35mm Stereo Jack Y Splitter Adapter ────────────────
+  const splitterProduct = await prisma.product.upsert({
+    where: { slug: "fdealz-6-35mm-stereo-jack-y-splitter-adapter-2-pieces" },
+    update: {
+      name: "fdealz® [ 2 Pieces ] 6.35mm Stereo Jack Plug to 2 x Twin 6.35mm Stereo Jack Socket Splitter Adapter Dual Stereo 1/4 Y Splitter Adaptor",
+      brandId: fdealzBrand.id,
+      basePrice: "293.00",
+      compareAtPrice: "850.00",
+      discountPercent: "66.00",
+      taxRate: "18.00",
+      status: ProductStatus.ACTIVE,
+      isFeatured: true,
+      shortDescription:
+        "Dual 6.35mm (1/4 inch) stereo TRS male plug to 2x 6.35mm stereo female jack Y-splitter adapters (Pack of 2) for clean audio splitting without extra cables.",
+      description:
+        "• Allows you Connect audio devices with 6.35mm socket. 6.35mm Stereo Jack Plug to 2 x Twin 6.35mm Stereo Jack Socket Splitter Adapter Dual Stereo 1/4 Y Adaptor\n• This Y splitter adapter is most commonly used to split one Stereo output into Two. It can also be used to connect two 6.35 Stereo devices to one Stereo input.\n• Audio / Video Products, Easy to convert without having to buy extra wires and instruments.\n• Connectors resist corrosion and ensure minimal signal loss. Small design provide convenience for carrying, easy to use and install.\n• Package Contents: 2x 6.35mm Y Splitter",
+    },
+    create: {
+      name: "fdealz® [ 2 Pieces ] 6.35mm Stereo Jack Plug to 2 x Twin 6.35mm Stereo Jack Socket Splitter Adapter Dual Stereo 1/4 Y Splitter Adaptor",
+      slug: "fdealz-6-35mm-stereo-jack-y-splitter-adapter-2-pieces",
+      sku: "FDZ-635-YSPL-2PC",
+      modelNumber: "FDZ-635-Y2",
+      partNumber: "FDZ-TRS-635-2PC",
+      shortDescription:
+        "Dual 6.35mm (1/4 inch) stereo TRS male plug to 2x 6.35mm stereo female jack Y-splitter adapters (Pack of 2) for clean audio splitting without extra cables.",
+      description:
+        "• Allows you Connect audio devices with 6.35mm socket. 6.35mm Stereo Jack Plug to 2 x Twin 6.35mm Stereo Jack Socket Splitter Adapter Dual Stereo 1/4 Y Adaptor\n• This Y splitter adapter is most commonly used to split one Stereo output into Two. It can also be used to connect two 6.35 Stereo devices to one Stereo input.\n• Audio / Video Products, Easy to convert without having to buy extra wires and instruments.\n• Connectors resist corrosion and ensure minimal signal loss. Small design provide convenience for carrying, easy to use and install.\n• Package Contents: 2x 6.35mm Y Splitter",
+      brandId: fdealzBrand.id,
+      basePrice: "293.00",
+      compareAtPrice: "850.00",
+      discountPercent: "66.00",
+      taxRate: "18.00",
+      status: ProductStatus.ACTIVE,
+      isFeatured: true,
+      weightKg: "0.060",
+      metaTitle: "fdealz® [ 2 Pieces ] 6.35mm Stereo Jack Y Splitter Adapter | Dual 1/4 Inch TRS",
+      metaDescription:
+        "Buy fdealz® 2 Pieces 6.35mm (1/4 inch) Stereo Jack Plug to Twin 6.35mm Stereo Socket Y Splitter Adapter for amplifiers, mixers, headphones, and studio gear.",
+    },
+  });
+
+  await prisma.productCategory.upsert({
+    where: {
+      productId_categoryId: {
+        productId: splitterProduct.id,
+        categoryId: audioCablesCat.id,
+      },
+    },
+    update: { isPrimary: true },
+    create: {
+      productId: splitterProduct.id,
+      categoryId: audioCablesCat.id,
+      isPrimary: true,
+      sortOrder: 1,
+    },
+  });
+
+  await prisma.productImage.deleteMany({
+    where: { productId: splitterProduct.id },
+  });
+  await prisma.productImage.createMany({
+    data: [
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/1.jpg", altText: "fdealz 2 Pieces 6.35mm Stereo Jack Plug to Twin 6.35mm Stereo Socket Y Splitter Adapter", isPrimary: true, sortOrder: 1 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/2.jpg", altText: "Diagonal pair view of 6.35mm dual stereo Y splitter adapters", isPrimary: false, sortOrder: 2 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/3.jpg", altText: "Front and socket view showing twin 6.35mm female stereo jacks", isPrimary: false, sortOrder: 3 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/4.jpg", altText: "Pair of 6.35mm stereo TRS male plugs with textured grip housing", isPrimary: false, sortOrder: 4 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/5.jpg", altText: "Angled close-up of corrosion-resistant 6.35mm stereo connectors", isPrimary: false, sortOrder: 5 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/6.jpg", altText: "Tight snapping fit into input jacks with minimal signal loss (2Pcs)", isPrimary: false, sortOrder: 6 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/7.jpg", altText: "Compact pocket-sized 6.35mm Y splitter adapters held in hand", isPrimary: false, sortOrder: 7 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/8.jpg", altText: "0.25 inch (6.35mm) dual stereo jack socket close-up", isPrimary: false, sortOrder: 8 },
+      { productId: splitterProduct.id, url: "/images/products/635mm-y-splitter/9.jpg", altText: "Front and back studio view of 2x 6.35mm stereo Y splitter adapters", isPrimary: false, sortOrder: 9 },
+    ],
+  });
+
+  await prisma.productSpecification.deleteMany({
+    where: { productId: splitterProduct.id },
+  });
+  await prisma.productSpecification.createMany({
+    data: [
+      { productId: splitterProduct.id, label: "Input Connector", value: "6.35mm (1/4 inch) Stereo TRS Male Plug", groupName: "Connectivity", sortOrder: 1 },
+      { productId: splitterProduct.id, label: "Output Connectors", value: "2 x 6.35mm (1/4 inch) Stereo TRS Female Sockets", groupName: "Connectivity", sortOrder: 2 },
+      { productId: splitterProduct.id, label: "Signal Type", value: "Dual Stereo / Audio Y-Splitter", groupName: "Audio", sortOrder: 3 },
+      { productId: splitterProduct.id, label: "Connector Finish", value: "Corrosion-Resistant Nickel-Plated Contacts", groupName: "Construction", sortOrder: 4 },
+      { productId: splitterProduct.id, label: "Housing Material", value: "Compact Molded ABS Grip Body", groupName: "Construction", sortOrder: 5 },
+      { productId: splitterProduct.id, label: "Compatibility", value: "Amplifiers, Mixers, Headphones, Keyboards, Audio Interfaces", groupName: "Compatibility", sortOrder: 6 },
+      { productId: splitterProduct.id, label: "Package Contents", value: "2 x 6.35mm Stereo Y Splitter Adapters", groupName: "General", sortOrder: 7 },
+    ],
+  });
+
+  const splitterVariant = await prisma.productVariant.upsert({
+    where: { sku: "FDZ-635-YSPL-2PC-STD" },
+    update: {
+      name: "2 Pieces (1 Pair)",
+      price: "293.00",
+      compareAtPrice: "850.00",
+      isDefault: true,
+      isActive: true,
+      options: { packSize: "2 Pieces", connectorSize: "6.35mm (1/4 inch)", type: "Stereo TRS Y-Splitter" },
+    },
+    create: {
+      productId: splitterProduct.id,
+      sku: "FDZ-635-YSPL-2PC-STD",
+      name: "2 Pieces (1 Pair)",
+      price: "293.00",
+      compareAtPrice: "850.00",
+      isDefault: true,
+      isActive: true,
+      options: { packSize: "2 Pieces", connectorSize: "6.35mm (1/4 inch)", type: "Stereo TRS Y-Splitter" },
+    },
+  });
+
+  const existingSplitterInv = await prisma.inventory.findUnique({
+    where: { variantId: splitterVariant.id },
+  });
+
+  if (!existingSplitterInv) {
+    await prisma.$transaction(async (tx) => {
+      const inv = await tx.inventory.create({
+        data: {
+          variantId: splitterVariant.id,
+          quantityOnHand: 100,
+          quantityReserved: 0,
+          reorderLevel: 15,
+          warehouseLocation: "WH-A2",
+        },
+      });
+
+      await tx.inventoryMovement.create({
+        data: {
+          inventoryId: inv.id,
+          type: InventoryMovementType.RESTOCK,
+          quantityDelta: 100,
+          referenceType: "SEED",
+          notes: "Initial stock for fdealz 6.35mm Stereo Jack Y Splitter Adapter (2 Pieces)",
+        },
+      });
+    });
+  }
+
+  await prisma.productWarranty.upsert({
+    where: { productId: splitterProduct.id },
+    update: {},
+    create: {
+      productId: splitterProduct.id,
+      durationMonths: 12,
+      warrantyType: "Manufacturer Replacement Warranty",
+      coverageDetails: "Covers manufacturing defects and connector contact faults.",
+    },
+  });
 }
 
 async function seedCmsPages() {

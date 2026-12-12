@@ -43,6 +43,13 @@ interface VariantDraft {
   stock: string;
 }
 
+interface SpecDraft {
+  groupName: string;
+  label: string;
+  value: string;
+  unit: string;
+}
+
 function createEmptyVariantDraft(index = 1): VariantDraft {
   return {
     name: index === 1 ? "Standard" : "",
@@ -92,7 +99,9 @@ export default function AdminProductsPage() {
   const [compareAtPrice, setCompareAtPrice] = useState("699");
   const [taxRate, setTaxRate] = useState("18");
   const [hsnCode, setHsnCode] = useState("");
+  const [shortDescription, setShortDescription] = useState("");
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
+  const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
   const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
   const [warrantyMonths, setWarrantyMonths] = useState("");
@@ -143,7 +152,9 @@ export default function AdminProductsPage() {
     setCompareAtPrice("699");
     setTaxRate("18");
     setHsnCode("");
+    setShortDescription("");
     setDescriptionPoints([""]);
+    setSpecifications([]);
     setVariants([createEmptyVariantDraft(1)]);
     setImageUrls([""]);
     setWarrantyMonths("");
@@ -167,11 +178,20 @@ export default function AdminProductsPage() {
     setCompareAtPrice(product.compareAtPrice ? String(product.compareAtPrice) : "");
     setTaxRate(String(product.taxRate ?? "18"));
     setHsnCode(product.hsnCode ?? "");
+    setShortDescription(product.shortDescription ?? "");
     const parsedPoints = (product.description ?? "")
       .split(/\r?\n/)
       .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
       .filter(Boolean);
     setDescriptionPoints(parsedPoints.length > 0 ? parsedPoints : [""]);
+    setSpecifications(
+      (product.specifications ?? []).map((s) => ({
+        groupName: s.groupName ?? "General",
+        label: s.label,
+        value: s.value,
+        unit: s.unit ?? "",
+      }))
+    );
     setVariants(
       product.variants.length > 0
         ? product.variants.map((v) => ({
@@ -233,6 +253,16 @@ export default function AdminProductsPage() {
       }))
       .filter((v) => v.name && v.sku);
 
+    const cleanedSpecs = specifications
+      .map((s, idx) => ({
+        groupName: s.groupName.trim() || "General",
+        label: s.label.trim(),
+        value: s.value.trim(),
+        unit: s.unit.trim() || null,
+        sortOrder: idx + 1,
+      }))
+      .filter((s) => s.label && s.value);
+
     const parsedMonths = Number(warrantyMonths);
     const warrantyPayload =
       warrantyMonths.trim() !== "" && !Number.isNaN(parsedMonths) && parsedMonths > 0
@@ -258,8 +288,10 @@ export default function AdminProductsPage() {
           compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
           taxRate: Number(taxRate) || 0,
           hsnCode: hsnCode.trim() || null,
+          shortDescription: shortDescription.trim() || null,
           description: serializedDescription,
           images: cleanedImages,
+          specifications: cleanedSpecs,
           variants: cleanedVariants,
           warranty: warrantyPayload,
         });
@@ -281,6 +313,7 @@ export default function AdminProductsPage() {
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
         taxRate: Number(taxRate) || 0,
         hsnCode: hsnCode.trim() || null,
+        shortDescription: shortDescription.trim() || null,
         description: serializedDescription,
         status: "ACTIVE",
         variants:
@@ -297,6 +330,7 @@ export default function AdminProductsPage() {
                 },
               ],
         ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
+        ...(cleanedSpecs.length > 0 ? { specifications: cleanedSpecs } : {}),
         ...(warrantyPayload ? { warranty: warrantyPayload } : {}),
         attributeValues: Object.entries(attributeValues)
           .filter(([, val]) => val !== undefined)
@@ -693,11 +727,11 @@ export default function AdminProductsPage() {
                       </div>
                     )}
                     <input
-                      type="url"
+                      type="text"
                       placeholder={
                         idx === 0
-                          ? "Primary Image URL (https://...)"
-                          : `Image ${idx + 1} URL (https://...)`
+                          ? "Primary Image URL (https://... or /images/...)"
+                          : `Image ${idx + 1} URL (https://... or /images/...)`
                       }
                       value={url}
                       onChange={(e) => {
@@ -825,6 +859,125 @@ export default function AdminProductsPage() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <label className={`${adminFormLabelClass} mb-0`}>
+                Short Summary (Optional — used for SEO &amp; quick previews)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Dual 6.35mm stereo TRS male plug to 2x female socket Y-splitter (Pack of 2)..."
+                value={shortDescription}
+                onChange={(e) => setShortDescription(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label className={`${adminFormLabelClass} mb-0`}>
+                    Technical Specifications (Optional)
+                  </label>
+                  <p className="text-[11px] text-slate-500">
+                    Rendered in the Technical Specifications table on the product detail page.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSpecifications((prev) => [
+                      ...prev,
+                      { groupName: "General", label: "", value: "", unit: "" },
+                    ])
+                  }
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                >
+                  + Add Spec
+                </button>
+              </div>
+              {specifications.length > 0 && (
+                <div className="space-y-2">
+                  {specifications.map((spec, idx) => (
+                    <div
+                      key={idx}
+                      className="grid items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 sm:grid-cols-12"
+                    >
+                      <input
+                        type="text"
+                        placeholder="Group (e.g. General)"
+                        value={spec.groupName}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSpecifications((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, groupName: val } : item
+                            )
+                          );
+                        }}
+                        className={`${adminInputClass} sm:col-span-3`}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Label (e.g. Connector Size)"
+                        value={spec.label}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSpecifications((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, label: val } : item
+                            )
+                          );
+                        }}
+                        className={`${adminInputClass} sm:col-span-3`}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Value (e.g. 6.35mm Stereo)"
+                        value={spec.value}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSpecifications((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, value: val } : item
+                            )
+                          );
+                        }}
+                        className={`${adminInputClass} sm:col-span-4`}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Unit"
+                        value={spec.unit}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSpecifications((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, unit: val } : item
+                            )
+                          );
+                        }}
+                        className={`${adminInputClass} sm:col-span-1`}
+                      />
+                      <div className="flex justify-end sm:col-span-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSpecifications((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          aria-label="Remove specification"
+                          className="rounded-lg border border-red-200 bg-red-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-100"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
