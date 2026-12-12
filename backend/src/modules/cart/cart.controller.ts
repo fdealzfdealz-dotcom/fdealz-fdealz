@@ -88,6 +88,18 @@ export const cartController = {
     }
   },
 
+  async listCoupons(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      sendSuccess(res, await cartService.listCoupons(), "Coupons fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async applyCoupon(
     req: Request,
     res: Response,

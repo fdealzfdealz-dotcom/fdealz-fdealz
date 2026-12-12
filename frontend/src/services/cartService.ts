@@ -30,6 +30,15 @@ export interface BackendCartTotals {
   couponCode: string | null;
 }
 
+export interface AvailableCoupon {
+  code: string;
+  description: string | null;
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT" | "FREE_SHIPPING";
+  discountValue: string;
+  minOrderAmount: string | null;
+  maxDiscountAmount: string | null;
+}
+
 export interface BackendCartResponse {
   cart: {
     id: string;
@@ -68,6 +77,10 @@ export const cartService = {
         method: "DELETE",
       }
     );
+  },
+
+  listCoupons() {
+    return apiRequest<ApiResponse<AvailableCoupon[]>>("/cart/coupons");
   },
 
   applyCoupon(couponCode: string) {

@@ -125,6 +125,14 @@ function assertCartOwnership(
 }
 
 export const cartService = {
+  /** Coupons shoppers may be shown: the same checks as applying one, except the minimum order. */
+  async listCoupons() {
+    const coupons = await cartRepository.findPublicCoupons(new Date());
+    return coupons
+      .filter((c) => c.usageLimit === null || c.usedCount < c.usageLimit)
+      .map(({ usageLimit: _limit, usedCount: _used, ...coupon }) => coupon);
+  },
+
   async getCart(actor: CartActor, couponCode?: string) {
     const cart = await getOrCreateCart(actor);
     const totals = await computeTotals(cart, couponCode);

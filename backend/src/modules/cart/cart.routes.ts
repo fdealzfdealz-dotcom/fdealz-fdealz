@@ -35,6 +35,8 @@ cartRouter.delete(
   cartController.removeItem
 );
 
+cartRouter.get("/coupons", cartController.listCoupons);
+
 cartRouter.post(
   "/apply-coupon",
   optionalAuthenticate,

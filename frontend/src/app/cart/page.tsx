@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Container } from "@/components";
+import { AvailableCoupons } from "@/components/cart/AvailableCoupons";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -128,17 +129,32 @@ export default function CartPage() {
     );
   }
 
-  async function handleApplyCoupon(e: FormEvent) {
-    e.preventDefault();
-    if (!couponInput.trim()) return;
+  /** Prices the cart with this coupon, or without any when null. */
+  async function changeCoupon(code: string | null) {
     setError(null);
+    setUpdating(true);
     try {
-      const res = await cartService.applyCoupon(couponInput.trim());
+      const res = code
+        ? await cartService.applyCoupon(code)
+        : await cartService.getCart();
       setItems(res.data?.cart.items ?? []);
       setTotals(res.data?.totals ?? null);
+      setCouponInput("");
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Invalid coupon");
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Couldn't update the coupon. Please try again."
+      );
+    } finally {
+      setUpdating(false);
     }
+  }
+
+  function handleApplyCoupon(e: FormEvent) {
+    e.preventDefault();
+    const code = couponInput.trim();
+    if (code) void changeCoupon(code);
   }
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -263,15 +279,36 @@ export default function CartPage() {
                       onChange={(e) => setCouponInput(e.target.value)}
                       className="field min-w-0 flex-1"
                     />
-                    <button type="submit" className="btn-secondary">
+                    <button
+                      type="submit"
+                      disabled={updating}
+                      className="btn-secondary"
+                    >
                       Apply
                     </button>
                   </form>
                   {totals.couponCode && (
-                    <p className="text-xs font-semibold text-emerald-700">
-                      Coupon {totals.couponCode} applied
+                    <p className="flex items-center justify-between gap-3 text-xs font-semibold text-emerald-700">
+                      <span className="break-all">
+                        Coupon {totals.couponCode} applied
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Remove coupon"
+                        disabled={updating}
+                        onClick={() => void changeCoupon(null)}
+                        className="text-red-600 hover:underline disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
                     </p>
                   )}
+                  <AvailableCoupons
+                    subtotal={Number(totals.subtotal)}
+                    appliedCode={totals.couponCode}
+                    disabled={updating}
+                    onApply={(code) => void changeCoupon(code)}
+                  />
 
                   <PriceBreakdown
                     subtotal={totals.subtotal}

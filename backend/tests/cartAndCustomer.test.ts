@@ -29,6 +29,7 @@ vi.mock("../src/modules/cart/cart.repository", () => ({
     deleteCartItem: vi.fn(),
     deleteCart: vi.fn(),
     findCouponByCode: vi.fn(),
+    findPublicCoupons: vi.fn(),
   },
 }));
 
@@ -75,6 +76,28 @@ function userToken(userId: string) {
     { expiresIn: "15m" }
   );
 }
+
+describe("Coupons shown in the cart", () => {
+  it("lists usable coupons to guests without usage figures", async () => {
+    const coupon = {
+      code: "SAVE10",
+      description: null,
+      discountType: DiscountType.PERCENTAGE,
+      discountValue: "10",
+      minOrderAmount: null,
+      maxDiscountAmount: null,
+    };
+    vi.mocked(cartRepository.findPublicCoupons).mockResolvedValueOnce([
+      { ...coupon, usageLimit: null, usedCount: 7 },
+      { ...coupon, code: "USEDUP", usageLimit: 5, usedCount: 5 },
+    ] as never);
+
+    const res = await request(app).get("/api/v1/cart/coupons");
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([coupon]);
+  });
+});
 
 describe("Cart, Wishlist & Customer Ownership", () => {
   const userA = "11111111-1111-4111-8111-111111111111";

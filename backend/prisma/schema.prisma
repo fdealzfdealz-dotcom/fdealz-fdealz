@@ -722,6 +722,8 @@ model Coupon {
   startsAt          DateTime     @map("starts_at")
   expiresAt         DateTime     @map("expires_at")
   isActive          Boolean      @default(true) @map("is_active")
+  /// Listed for every shopper in the cart; otherwise only usable by typing the code
+  isPublic          Boolean      @default(true) @map("is_public")
   createdAt         DateTime     @default(now()) @map("created_at")
   updatedAt         DateTime     @updatedAt @map("updated_at")
 

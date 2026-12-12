@@ -32,6 +32,7 @@ const couponBody = z.object({
   startsAt: dateSchema,
   expiresAt: dateSchema,
   isActive: z.boolean().optional(),
+  isPublic: z.boolean().optional(),
 });
 
 export const createCouponSchema = z.object({ body: couponBody });

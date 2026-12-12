@@ -23,6 +23,7 @@ interface CouponRow {
   expiresAt: string;
   usedCount: number;
   isActive: boolean;
+  isPublic: boolean;
 }
 
 /** "YYYY-MM-DD" for a date input, in the admin's own time zone. */
@@ -43,6 +44,7 @@ export default function AdminCouponsPage() {
   const [discountValue, setDiscountValue] = useState("10");
   const [minOrder, setMinOrder] = useState("");
   const [expiresOn, setExpiresOn] = useState(defaultExpiry);
+  const [isPublic, setIsPublic] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CouponRow | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +77,7 @@ export default function AdminCouponsPage() {
             discountType,
             discountValue: Number(discountValue),
             minOrderAmount: minOrder,
+            isPublic,
             // Valid until the end of the chosen day
             expiresAt: new Date(`${expiresOn}T23:59:59`).toISOString(),
             ...(editingId ? {} : { startsAt: new Date().toISOString() }),
@@ -95,6 +98,7 @@ export default function AdminCouponsPage() {
     setDiscountValue("10");
     setMinOrder("");
     setExpiresOn(defaultExpiry());
+    setIsPublic(true);
   }
 
   function openEdit(coupon: CouponRow) {
@@ -106,6 +110,7 @@ export default function AdminCouponsPage() {
       coupon.minOrderAmount ? String(Number(coupon.minOrderAmount)) : ""
     );
     setExpiresOn(toDateInput(new Date(coupon.expiresAt)));
+    setIsPublic(coupon.isPublic);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -193,6 +198,15 @@ export default function AdminCouponsPage() {
               className={adminInputClass}
             />
           </div>
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 sm:order-last sm:col-span-3">
+            <input
+              type="checkbox"
+              checked={isPublic}
+              onChange={(e) => setIsPublic(e.target.checked)}
+            />
+            Show this coupon to all customers in the cart (untick for a private
+            code you share yourself)
+          </label>
           <div className="flex gap-2">
             <button type="submit" className={adminPrimaryButtonClass}>
               {editingId ? "Save Coupon" : "Create Coupon"}
@@ -224,6 +238,7 @@ export default function AdminCouponsPage() {
                 <th className="p-3.5">Value</th>
                 <th className="p-3.5">Valid Until</th>
                 <th className="p-3.5">Used Count</th>
+                <th className="p-3.5">Shown in Cart</th>
                 <th className="p-3.5">Status</th>
                 <th className="p-3.5 text-right">Actions</th>
               </tr>
@@ -231,7 +246,7 @@ export default function AdminCouponsPage() {
             <tbody className="divide-y divide-slate-100">
               {coupons.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-5 text-slate-500">
+                  <td colSpan={8} className="p-5 text-slate-500">
                     No coupons created yet.
                   </td>
                 </tr>
@@ -252,6 +267,9 @@ export default function AdminCouponsPage() {
                     </td>
                     <td className="p-3.5 text-xs text-slate-600">
                       {c.usedCount}
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-600">
+                      {c.isPublic ? "Yes" : "No"}
                     </td>
                     <td className="p-3.5 text-xs font-semibold text-slate-700">
                       {c.isActive ? "Active" : "Disabled"}

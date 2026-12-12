@@ -115,4 +115,26 @@ export const cartRepository = {
   findCouponByCode(code: string, db: DbClient = prisma) {
     return db.coupon.findUnique({ where: { code: code.toUpperCase() } });
   },
+
+  findPublicCoupons(now: Date, db: DbClient = prisma) {
+    return db.coupon.findMany({
+      where: {
+        isActive: true,
+        isPublic: true,
+        startsAt: { lte: now },
+        expiresAt: { gte: now },
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        code: true,
+        description: true,
+        discountType: true,
+        discountValue: true,
+        minOrderAmount: true,
+        maxDiscountAmount: true,
+        usageLimit: true,
+        usedCount: true,
+      },
+    });
+  },
 };
