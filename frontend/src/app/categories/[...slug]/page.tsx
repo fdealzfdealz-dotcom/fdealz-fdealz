@@ -10,6 +10,9 @@ import { CategorySidebar } from "@/components/categories/CategorySidebar";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHero } from "@/components/ui/PageHero";
+import { CardGridSkeleton } from "@/components/ui/Skeletons";
 import { ApiClientError, categoryService, productService } from "@/services";
 import type {
   Category,
@@ -29,10 +32,15 @@ export default function CategoryCatchAllPage() {
   const [breadcrumbs, setBreadcrumbs] = useState<CategoryBreadcrumb[]>([]);
   const [children, setChildren] = useState<Category[]>([]);
   const [products, setProducts] = useState<ProductDetail[]>([]);
-  const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
-  const [sort, setSort] = useState<"featured" | "newest" | "price_asc" | "price_desc">("featured");
+  const [selectedFilters, setSelectedFilters] = useState<
+    Record<string, string[]>
+  >({});
+  const [sort, setSort] = useState<
+    "featured" | "newest" | "price_asc" | "price_desc"
+  >("featured");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,6 +72,7 @@ export default function CategoryCatchAllPage() {
         setChildren(catRes.data?.children ?? []);
         setProducts(prodRes.data?.items ?? []);
         setTotalPages(prodRes.data?.pagination?.totalPages ?? 1);
+        setTotal(prodRes.data?.pagination?.total ?? 0);
       })
       .catch((err) => {
         setError(
@@ -74,149 +83,145 @@ export default function CategoryCatchAllPage() {
   }, [activeSlug, page, sort, selectedFilters]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate-50">
       <SiteHeader />
-      <Container className="max-w-7xl py-8">
-        {loading ? (
-          <p className="text-sm text-slate-500">Loading category...</p>
-        ) : error || !category ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
-            <h1 className="text-lg font-semibold text-slate-900">
-              Category Not Found
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {error ?? "The requested category does not exist."}
-            </p>
-            <Link
-              href="/categories"
-              className="mt-4 inline-block rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white"
-            >
-              Browse All Categories
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            <CategoryBreadcrumbs breadcrumbs={breadcrumbs} />
-
-            <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-              <div className="space-y-4">
-                <CategorySidebar tree={tree} activeSlug={activeSlug} />
-                <CategoryFilterSidebar
-                  slug={activeSlug}
-                  selectedFilters={selectedFilters}
-                  onFilterChange={(code, value, checked) => {
-                    setPage(1);
-                    setSelectedFilters((prev) => {
-                      const curr = prev[code] ?? [];
-                      return {
-                        ...prev,
-                        [code]: checked
-                          ? [...curr, value]
-                          : curr.filter((v) => v !== value),
-                      };
-                    });
-                  }}
-                />
-              </div>
-
-              <div className="space-y-6">
-                <section className="rounded-xl border border-slate-200 bg-slate-50 p-6">
-                  <h1 className="text-2xl font-bold text-slate-900">
-                    {category.name}
-                  </h1>
-                  {category.description && (
-                    <p className="mt-2 text-sm text-slate-600">
-                      {category.description}
-                    </p>
-                  )}
-                </section>
-
-                {children.length > 0 && (
-                  <section className="space-y-3">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Subcategories
-                    </h2>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {children.map((child) => (
-                        <Link
-                          key={child.id}
-                          href={`/categories/${currentPath}/${child.slug}`}
-                          className="rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-slate-800 shadow-sm hover:border-teal-300"
-                        >
-                          {child.name} →
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-                )}
-
-                <section className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Products ({products.length})
-                    </h2>
-                    <select
-                      value={sort}
-                      onChange={(e) => {
-                        setPage(1);
-                        setSort(
-                          e.target.value as
-                            | "featured"
-                            | "newest"
-                            | "price_asc"
-                            | "price_desc"
-                        );
-                      }}
-                      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
-                    >
-                      <option value="featured">Sort: Featured</option>
-                      <option value="newest">Sort: Newest</option>
-                      <option value="price_asc">Price: Low to High</option>
-                      <option value="price_desc">Price: High to Low</option>
-                    </select>
+      <main>
+        {category && (
+          <PageHero
+            title={category.name}
+            description={category.description}
+            breadcrumb={<CategoryBreadcrumbs breadcrumbs={breadcrumbs} />}
+          />
+        )}
+        <Container className="max-w-7xl py-8">
+          {loading && !category ? (
+            <CardGridSkeleton />
+          ) : error || !category ? (
+            <EmptyState
+              title="Category not found"
+              description={error ?? "The requested category does not exist."}
+              actionLabel="Browse All Categories"
+              actionHref="/categories"
+            />
+          ) : (
+            <div className="space-y-6">
+              <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+                <div className="space-y-4">
+                  <div className="hidden lg:block">
+                    <CategorySidebar tree={tree} activeSlug={activeSlug} />
                   </div>
+                  <CategoryFilterSidebar
+                    slug={activeSlug}
+                    selectedFilters={selectedFilters}
+                    onFilterChange={(code, value, checked) => {
+                      setPage(1);
+                      setSelectedFilters((prev) => {
+                        const curr = prev[code] ?? [];
+                        return {
+                          ...prev,
+                          [code]: checked
+                            ? [...curr, value]
+                            : curr.filter((v) => v !== value),
+                        };
+                      });
+                    }}
+                  />
+                </div>
 
-                  {products.length === 0 ? (
-                    <p className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-500">
-                      No products match the selected criteria.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {products.map((product) => (
-                          <ProductCard key={product.id} product={product} />
+                <div className="space-y-6">
+                  {children.length > 0 && (
+                    <section className="space-y-3">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                        Subcategories
+                      </h2>
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {children.map((child) => (
+                          <Link
+                            key={child.id}
+                            href={`/categories/${currentPath}/${child.slug}`}
+                            className="card flex items-center justify-between p-4 text-sm font-semibold text-slate-800 transition hover:border-teal-500 hover:text-teal-800"
+                          >
+                            {child.name}
+                            <span aria-hidden="true" className="text-teal-700">
+                              →
+                            </span>
+                          </Link>
                         ))}
                       </div>
-
-                      <div className="flex items-center justify-center gap-3 pt-4 text-xs">
-                        <button
-                          type="button"
-                          disabled={page <= 1}
-                          onClick={() => setPage((p) => p - 1)}
-                          className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-40"
-                        >
-                          Previous
-                        </button>
-                        <span className="text-slate-600">
-                          Page {page} of {totalPages}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={page >= totalPages}
-                          onClick={() => setPage((p) => p + 1)}
-                          className="rounded border border-slate-300 px-3 py-1.5 disabled:opacity-40"
-                        >
-                          Next
-                        </button>
-                      </div>
-                    </>
+                    </section>
                   )}
-                </section>
+
+                  <section className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                        Products ({total})
+                      </h2>
+                      <select
+                        aria-label="Sort products"
+                        value={sort}
+                        onChange={(e) => {
+                          setPage(1);
+                          setSort(
+                            e.target.value as
+                              "featured" | "newest" | "price_asc" | "price_desc"
+                          );
+                        }}
+                        className="field w-auto"
+                      >
+                        <option value="featured">Sort: Featured</option>
+                        <option value="newest">Sort: Newest</option>
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                      </select>
+                    </div>
+
+                    {loading ? (
+                      <CardGridSkeleton />
+                    ) : products.length === 0 ? (
+                      <EmptyState
+                        title="No products here yet"
+                        description="Try removing a filter, or browse the full catalog."
+                        actionLabel="Browse Products"
+                        actionHref="/products"
+                      />
+                    ) : (
+                      <>
+                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                          {products.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                          ))}
+                        </div>
+
+                        <div className="flex items-center justify-center gap-3 pt-4 text-sm">
+                          <button
+                            type="button"
+                            disabled={page <= 1}
+                            onClick={() => setPage((p) => p - 1)}
+                            className="btn-secondary"
+                          >
+                            Previous
+                          </button>
+                          <span className="text-slate-600">
+                            Page {page} of {totalPages}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={page >= totalPages}
+                            onClick={() => setPage((p) => p + 1)}
+                            className="btn-secondary"
+                          >
+                            Next
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </section>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </Container>
+          )}
+        </Container>
+      </main>
       <SiteFooter />
     </div>
   );

@@ -5,9 +5,13 @@ import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ContactFormCard } from "@/components/pages/ContactFormCard";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { PageHero } from "@/components/ui/PageHero";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+).replace(/\/$/, "");
 
 interface CmsPageData {
   id: string;
@@ -24,14 +28,16 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
   about: {
     slug: "about",
     title: "About FDealz",
-    excerpt: "India's trusted destination for certified electrical components and pro-grade audio accessories.",
+    excerpt:
+      "India's trusted destination for certified electrical components and pro-grade audio accessories.",
     content:
       "FDealz (Factory Deals) supplies genuine electrical hardware, copper cables, modular switchgear, LED lighting, testing instruments, and gold-plated audio connectors across India.\n\nEvery product in our catalog is quality-checked, sourced from verified manufacturers, and shipped with a GST-compliant tax invoice.\n\nNeed bulk pricing for contractors, electricians, or system integrators? Reach out through our Contact page and our team will respond promptly.",
   },
   contact: {
     slug: "contact",
     title: "Contact Us",
-    excerpt: "We're here to help with product selection, order tracking, GST invoicing, and bulk inquiries.",
+    excerpt:
+      "We're here to help with product selection, order tracking, GST invoicing, and bulk inquiries.",
     content:
       "Customer Support & Bulk Inquiries:\n• Email: fdealzfdealz@gmail.com\n• Support Hours: Monday – Saturday, 9:30 AM – 6:30 PM IST\n\nOrder & Shipping Assistance:\nPlease include your Order Number (e.g., FDZ-...) when writing to us so we can assist you faster.\n\nBusiness & Trade Enquiries:\nFor bulk electrical hardware, audio connectors, or B2B GST orders, email us your requirements and delivery PIN code for a custom quote.",
   },
@@ -52,12 +58,13 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
   faq: {
     slug: "faq",
     title: "Frequently Asked Questions",
-    excerpt: "Answers to common questions about FDealz products, payments, GST invoices, and shipping.",
+    excerpt:
+      "Answers to common questions about FDealz products, payments, GST invoices, and shipping.",
     content:
       "1. Do you provide a GST Invoice?\nYes. Every FDealz order includes a GST-compliant invoice.\n\n2. Are all electrical & audio products genuine?\nYes, we source directly from certified manufacturers and authorized distributors.\n\n3. Which payment methods are accepted?\nUPI, Credit/Debit Cards, NetBanking, and Wallets powered securely by Razorpay.\n\n4. How do I track my order?\nLog in to your Account Dashboard to view real-time shipment status and AWB tracking.",
   },
-  "privacy-policy": {
-    slug: "privacy-policy",
+  privacy: {
+    slug: "privacy",
     title: "Privacy Policy",
     excerpt: "How FDealz protects your personal and payment information.",
     content:
@@ -87,7 +94,7 @@ async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
     // Fall back to built-in storefront pages below
   }
 
-  const fallback = DEFAULT_PAGES[slug];
+  const fallback = DEFAULT_PAGES[slug === "privacy-policy" ? "privacy" : slug];
   if (!fallback) return null;
   return { id: `default-${slug}`, ...fallback };
 }
@@ -99,11 +106,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const page = await fetchCmsPage(slug);
-  const title = page?.metaTitle || page?.title || "Information | Electrical Ecommerce";
+  const title = page?.metaTitle || page?.title || "Information";
   const description =
     page?.metaDescription ||
     page?.excerpt ||
-    "Storefront policy and information page for Electrical Ecommerce.";
+    "Storefront policy and information page for FDealz.";
   const canonical = `${SITE_URL}/pages/${slug}`;
 
   return {
@@ -136,7 +143,12 @@ export default async function CmsPolicyPage({
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: page.title, item: `${SITE_URL}/pages/${page.slug}` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: page.title,
+        item: `${SITE_URL}/pages/${page.slug}`,
+      },
     ],
   };
 
@@ -154,7 +166,10 @@ export default async function CmsPolicyPage({
               className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
             />
             <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-              <nav aria-label="Breadcrumb" className="mb-4 text-xs text-teal-200/80">
+              <nav
+                aria-label="Breadcrumb"
+                className="mb-4 text-xs text-teal-200/80"
+              >
                 <Link href="/" className="hover:text-white">
                   Home
                 </Link>
@@ -175,19 +190,31 @@ export default async function CmsPolicyPage({
               <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
                   <p className="text-xl font-extrabold text-[#45e8c7]">100%</p>
-                  <p className="mt-0.5 text-xs text-slate-200">Genuine Quality-Checked Stock</p>
+                  <p className="mt-0.5 text-xs text-slate-200">
+                    Genuine Quality-Checked Stock
+                  </p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
                   <p className="text-xl font-extrabold text-[#45e8c7]">GST</p>
-                  <p className="mt-0.5 text-xs text-slate-200">Compliant Tax Invoices</p>
+                  <p className="mt-0.5 text-xs text-slate-200">
+                    Compliant Tax Invoices
+                  </p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xl font-extrabold text-[#45e8c7]">Pan-India</p>
-                  <p className="mt-0.5 text-xs text-slate-200">Fast Trackable Dispatch</p>
+                  <p className="text-xl font-extrabold text-[#45e8c7]">
+                    Pan-India
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-200">
+                    Fast Trackable Dispatch
+                  </p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xl font-extrabold text-[#45e8c7]">B2B &amp; B2C</p>
-                  <p className="mt-0.5 text-xs text-slate-200">Retail &amp; Contractor Pricing</p>
+                  <p className="text-xl font-extrabold text-[#45e8c7]">
+                    B2B &amp; B2C
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-200">
+                    Retail &amp; Contractor Pricing
+                  </p>
                 </div>
               </div>
             </div>
@@ -217,20 +244,40 @@ export default async function CmsPolicyPage({
                 </h3>
                 <div className="space-y-2.5 pt-1 text-xs">
                   <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
-                    <p className="font-bold text-slate-900">Audio Connectors &amp; Speaker Parts</p>
-                    <p className="mt-0.5 text-slate-600">24K gold-plated banana plugs, terminals, and studio interconnects.</p>
+                    <p className="font-bold text-slate-900">
+                      Audio Connectors &amp; Speaker Parts
+                    </p>
+                    <p className="mt-0.5 text-slate-600">
+                      24K gold-plated banana plugs, terminals, and studio
+                      interconnects.
+                    </p>
                   </div>
                   <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-                    <p className="font-bold text-slate-900">Copper Cables &amp; Industrial Wires</p>
-                    <p className="mt-0.5 text-slate-600">Flame-retardant house wiring, audio cables, and heavy-duty coils.</p>
+                    <p className="font-bold text-slate-900">
+                      Copper Cables &amp; Industrial Wires
+                    </p>
+                    <p className="mt-0.5 text-slate-600">
+                      Flame-retardant house wiring, audio cables, and heavy-duty
+                      coils.
+                    </p>
                   </div>
                   <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
-                    <p className="font-bold text-slate-900">Switchgear, MCBs &amp; Power Strips</p>
-                    <p className="mt-0.5 text-slate-600">Circuit protection, modular switches, sockets, and surge boards.</p>
+                    <p className="font-bold text-slate-900">
+                      Switchgear, MCBs &amp; Power Strips
+                    </p>
+                    <p className="mt-0.5 text-slate-600">
+                      Circuit protection, modular switches, sockets, and surge
+                      boards.
+                    </p>
                   </div>
                   <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
-                    <p className="font-bold text-slate-900">LED Lighting &amp; Testing Tools</p>
-                    <p className="mt-0.5 text-slate-600">Digital clamp meters, multimeters, insulated pliers, and luminaires.</p>
+                    <p className="font-bold text-slate-900">
+                      LED Lighting &amp; Testing Tools
+                    </p>
+                    <p className="mt-0.5 text-slate-600">
+                      Digital clamp meters, multimeters, insulated pliers, and
+                      luminaires.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -239,27 +286,39 @@ export default async function CmsPolicyPage({
             {/* Why Choose Us */}
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-sm font-bold text-slate-900">Verified Manufacturers</p>
+                <p className="text-sm font-bold text-slate-900">
+                  Verified Manufacturers
+                </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Every SKU is sourced directly from trusted brands and inspected before dispatch.
+                  Every SKU is sourced directly from trusted brands and
+                  inspected before dispatch.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-sm font-bold text-slate-900">GST-Ready Invoices</p>
+                <p className="text-sm font-bold text-slate-900">
+                  GST-Ready Invoices
+                </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Instant GST-compliant invoices for businesses, electricians, and retail buyers.
+                  Instant GST-compliant invoices for businesses, electricians,
+                  and retail buyers.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-sm font-bold text-slate-900">Secure Razorpay Checkout</p>
+                <p className="text-sm font-bold text-slate-900">
+                  Secure Razorpay Checkout
+                </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Pay safely via UPI, Credit/Debit Cards, NetBanking, or supported wallets.
+                  Pay safely via UPI, Credit/Debit Cards, NetBanking, or
+                  supported wallets.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p className="text-sm font-bold text-slate-900">Dedicated Trade Support</p>
+                <p className="text-sm font-bold text-slate-900">
+                  Dedicated Trade Support
+                </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Need bulk quantities or project quotes? Our team responds promptly.
+                  Need bulk quantities or project quotes? Our team responds
+                  promptly.
                 </p>
               </div>
             </div>
@@ -267,9 +326,12 @@ export default async function CmsPolicyPage({
             {/* Bottom CTA */}
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#06333f] to-[#0a4b56] p-7 text-white shadow-md">
               <div>
-                <h3 className="text-lg font-bold">Ready to explore our live catalog?</h3>
+                <h3 className="text-lg font-bold">
+                  Ready to explore our live catalog?
+                </h3>
                 <p className="mt-1 text-xs text-teal-100">
-                  Browse categories or reach out for contractor &amp; bulk order pricing.
+                  Browse categories or reach out for contractor &amp; bulk order
+                  pricing.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -298,7 +360,10 @@ export default async function CmsPolicyPage({
               className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
             />
             <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-              <nav aria-label="Breadcrumb" className="mb-3 text-xs text-teal-200/80">
+              <nav
+                aria-label="Breadcrumb"
+                className="mb-3 text-xs text-teal-200/80"
+              >
                 <Link href="/" className="hover:text-white">
                   Home
                 </Link>
@@ -338,7 +403,11 @@ export default async function CmsPolicyPage({
                     Order &amp; Shipping Assistance
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    Include your Order Number (e.g., <span className="font-mono font-semibold text-slate-800">FDZ-...</span>) so our team can track your shipment or GST invoice faster.
+                    Include your Order Number (e.g.,{" "}
+                    <span className="font-mono font-semibold text-slate-800">
+                      FDZ-...
+                    </span>
+                    ) so our team can track your shipment or GST invoice faster.
                   </p>
                 </div>
 
@@ -347,7 +416,9 @@ export default async function CmsPolicyPage({
                     Business &amp; Trade Enquiries
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    For bulk electrical hardware, audio connectors, or B2B GST orders, share your required SKUs, quantity, and delivery PIN code for a custom quote.
+                    For bulk electrical hardware, audio connectors, or B2B GST
+                    orders, share your required SKUs, quantity, and delivery PIN
+                    code for a custom quote.
                   </p>
                 </div>
               </div>
@@ -359,26 +430,18 @@ export default async function CmsPolicyPage({
           </section>
         </main>
       ) : (
-        <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500">
-            <Link href="/" className="hover:text-teal-700">
-              Home
-            </Link>
-            <span className="mx-2">/</span>
-            <span className="text-slate-800">{page.title}</span>
-          </nav>
-
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              {page.title}
-            </h1>
-            {page.excerpt && (
-              <p className="mt-2 text-sm text-slate-500">{page.excerpt}</p>
-            )}
-            <div className="mt-6 space-y-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+        <main>
+          <PageHero
+            eyebrow="Help & Info"
+            title={page.title}
+            description={page.excerpt}
+            crumbs={[{ label: page.title }]}
+          />
+          <div className="mx-auto max-w-4xl px-4 py-10">
+            <article className="card whitespace-pre-line p-6 text-[15px] leading-7 text-slate-700 sm:p-10">
               {page.content}
-            </div>
-          </article>
+            </article>
+          </div>
         </main>
       )}
       <SiteFooter />

@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
 import { AnimatedHeroShowcase } from "@/components/home/AnimatedHeroShowcase";
+import {
+  CategoryCard,
+  getCategoryImage,
+} from "@/components/categories/CategoryCard";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
@@ -21,7 +25,8 @@ const DEFAULT_CATEGORY_CARDS = [
   {
     id: "cables",
     name: "Wires & Cables",
-    description: "PVC-insulated copper coils, house wiring, and heavy-duty power cables.",
+    description:
+      "PVC-insulated copper coils, house wiring, and heavy-duty power cables.",
     image: "/images/hero/cables-coils.png",
     href: "/products?search=cable",
     tag: "Cables",
@@ -29,7 +34,8 @@ const DEFAULT_CATEGORY_CARDS = [
   {
     id: "mcb",
     name: "MCBs & Circuit Breakers",
-    description: "DIN-rail MCBs, isolators, RCCBs, and distribution protection units.",
+    description:
+      "DIN-rail MCBs, isolators, RCCBs, and distribution protection units.",
     image: "/images/hero/mcb-breakers.png",
     href: "/products?search=mcb",
     tag: "Switchgear",
@@ -37,7 +43,8 @@ const DEFAULT_CATEGORY_CARDS = [
   {
     id: "lighting",
     name: "LED Bulbs & Tube Lights",
-    description: "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
+    description:
+      "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
     image: "/images/hero/led-lighting.png",
     href: "/products?search=led",
     tag: "Lighting",
@@ -53,7 +60,8 @@ const DEFAULT_CATEGORY_CARDS = [
   {
     id: "extension",
     name: "Extension Boards",
-    description: "Multi-way surge-protected power strips with individual switch indicators.",
+    description:
+      "Multi-way surge-protected power strips with individual switch indicators.",
     image: "/images/hero/extension-board.png",
     href: "/products?search=extension",
     tag: "Power Strips",
@@ -61,71 +69,17 @@ const DEFAULT_CATEGORY_CARDS = [
   {
     id: "tools",
     name: "Electrical Tools & Testers",
-    description: "VDE insulated pliers, voltage testers, and electrician screwdrivers.",
+    description:
+      "VDE insulated pliers, voltage testers, and electrician screwdrivers.",
     image: "/images/hero/electrical-tools.png",
     href: "/products?search=tools",
     tag: "Tools",
   },
 ];
 
-const CARD_THEMES = [
-  {
-    bg: "from-white via-white to-emerald-50/50",
-    pill: "bg-emerald-100/80 text-emerald-900",
-    blob: "bg-emerald-100/70",
-    corner: "bg-emerald-200/60",
-    arrow: "bg-emerald-100/80 text-emerald-900 group-hover:bg-teal-700 group-hover:text-white",
-    spark: "text-emerald-400",
-  },
-  {
-    bg: "from-white via-white to-amber-50/55",
-    pill: "bg-amber-100/80 text-amber-900",
-    blob: "bg-amber-100/70",
-    corner: "bg-amber-200/60",
-    arrow: "bg-amber-100/80 text-amber-900 group-hover:bg-teal-700 group-hover:text-white",
-    spark: "text-amber-400",
-  },
-  {
-    bg: "from-white via-white to-teal-50/55",
-    pill: "bg-teal-100/80 text-teal-900",
-    blob: "bg-teal-100/70",
-    corner: "bg-teal-200/60",
-    arrow: "bg-teal-100/80 text-teal-900 group-hover:bg-teal-700 group-hover:text-white",
-    spark: "text-teal-400",
-  },
-];
-
-function getCategoryImage(cat: {
-  slug: string;
-  name: string;
-  imageUrl?: string | null;
-}): string {
-  if (cat.imageUrl) {
-    return cat.imageUrl;
-  }
-  const key = `${cat.slug} ${cat.name}`.toLowerCase();
-  if (key.includes("connector") || key.includes("audio") || key.includes("speaker")) {
-    return "/images/products/banana-plug/1.jpg";
-  }
-  if (key.includes("cable") || key.includes("wire")) {
-    return "/images/hero/cables-coils.png";
-  }
-  if (key.includes("light") || key.includes("led") || key.includes("bulb")) {
-    return "/images/hero/led-lighting.png";
-  }
-  if (key.includes("socket") || key.includes("switch")) {
-    return "/images/hero/switches-sockets.png";
-  }
-  if (key.includes("extension") || key.includes("power")) {
-    return "/images/hero/extension-board.png";
-  }
-  if (key.includes("tool") || key.includes("tester")) {
-    return "/images/hero/electrical-tools.png";
-  }
-  return "/images/hero/mcb-breakers.png";
-}
-
-function flattenPopularCategories(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
+function flattenPopularCategories(
+  nodes: CategoryTreeNode[]
+): CategoryTreeNode[] {
   const result: CategoryTreeNode[] = [];
   for (const node of nodes) {
     if (node.children.length > 0) {
@@ -178,13 +132,17 @@ export default function HomePage() {
       .catch(() => setNewArrivals([]));
 
     productService
-      .listPublic({ sort: "featured", limit: 4 })
+      .listPublic({ sort: "popularity", limit: 8 })
       .then((res) => setTrending(res.data?.items ?? []))
       .catch(() => setTrending([]));
   }, []);
 
   const popularCategories = flattenPopularCategories(categories);
   const activeHero = heroBanners[0];
+  // Avoid repeating the products already shown under "Featured Products"
+  const trendingProducts = trending
+    .filter((p) => !bestSellers.some((b) => b.id === p.id))
+    .slice(0, 4);
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -192,7 +150,7 @@ export default function HomePage() {
 
       <main className="space-y-14 pb-16">
         {/* Hero Banner */}
-        <section className="relative overflow-hidden border-b border-teal-900/60 bg-gradient-to-br from-[#031b23] via-[#06333f] to-[#0a4b56] text-white">
+        <section className="relative overflow-hidden border-b border-teal-900/60 bg-gradient-to-br from-brand-ink via-brand-deep to-brand-ocean text-white">
           {/* Glowing Cyan/Teal Atmospheric Waves & Studio Highlights */}
           <div
             aria-hidden="true"
@@ -264,7 +222,14 @@ export default function HomePage() {
                   <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
                     <div className="flex items-center gap-2">
                       <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4"
+                        >
                           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                           <path d="m9 12 2 2 4-4" />
                         </svg>
@@ -278,7 +243,14 @@ export default function HomePage() {
 
                     <div className="flex items-center gap-2">
                       <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4"
+                        >
                           <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
                           <path d="M15 18H9" />
                           <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
@@ -295,7 +267,14 @@ export default function HomePage() {
 
                     <div className="flex items-center gap-2">
                       <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4"
+                        >
                           <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
                           <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
                         </svg>
@@ -309,7 +288,14 @@ export default function HomePage() {
 
                     <div className="flex items-center gap-2">
                       <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="h-4 w-4"
+                        >
                           <path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5-4.9-2.6L7.1 17l.9-5.5-4-3.9 5.6-.8L12 2z" />
                         </svg>
                       </span>
@@ -368,173 +354,34 @@ export default function HomePage() {
                 View All Categories →
               </Link>
             </div>
-            {categories.length === 0 ? (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {DEFAULT_CATEGORY_CARDS.map((card, idx) => {
-                  const theme = CARD_THEMES[idx % CARD_THEMES.length];
-                  return (
-                    <Link
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {categories.length === 0
+                ? DEFAULT_CATEGORY_CARDS.map((card, idx) => (
+                    <CategoryCard
                       key={card.id}
+                      index={idx}
                       href={card.href}
-                      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
-                    >
-                      {/* Top Pill & Heart Icon */}
-                      <div className="relative z-10 flex items-center justify-between">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${theme.pill}`}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          >
-                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
-                          </svg>
-                          {card.tag}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition group-hover:text-teal-700"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.9"
-                            className="h-4 w-4"
-                          >
-                            <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
-                          </svg>
-                        </span>
-                      </div>
-
-                      {/* Center Floating Product Visual over Soft Splash */}
-                      <div className="relative my-2.5 flex h-24 items-center justify-center">
-                        <div
-                          aria-hidden="true"
-                          className={`absolute h-20 w-32 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
-                        />
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={card.image}
-                          alt={card.name}
-                          className="relative z-10 h-20 w-full object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-
-                      {/* Bottom Title, Subtitle & Circular Arrow */}
-                      <div className="relative z-10">
-                        <h3 className="text-base font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
-                          {card.name}
-                        </h3>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
-                          {card.description}
-                        </p>
-                        <div className="mt-2.5">
-                          <span
-                            className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition ${theme.arrow}`}
-                          >
-                            →
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Decorative Bottom-Right Corner Accent */}
-                      <div
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute -bottom-7 -right-7 h-16 w-16 rounded-full ${theme.corner}`}
-                      />
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {categories.map((cat, idx) => {
-                  const theme = CARD_THEMES[idx % CARD_THEMES.length];
-                  return (
-                    <Link
+                      name={card.name}
+                      description={card.description}
+                      image={card.image}
+                      tag={card.tag}
+                    />
+                  ))
+                : categories.map((cat, idx) => (
+                    <CategoryCard
                       key={cat.id}
+                      index={idx}
                       href={`/categories/${cat.fullPath}`}
-                      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b ${theme.bg} p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl`}
-                    >
-                      {/* Top Pill & Heart Icon */}
-                      <div className="relative z-10 flex items-center justify-between">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${theme.pill}`}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          >
-                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
-                          </svg>
-                          {cat.children.length > 0 ? cat.children[0].name : "Category"}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition group-hover:text-teal-700"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.9"
-                            className="h-4 w-4"
-                          >
-                            <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
-                          </svg>
-                        </span>
-                      </div>
-
-                      {/* Center Floating Product Visual over Soft Splash */}
-                      <div className="relative my-2.5 flex h-24 items-center justify-center">
-                        <div
-                          aria-hidden="true"
-                          className={`absolute h-20 w-32 rounded-[44%_56%_62%_38%/48%_44%_56%_52%] ${theme.blob} blur-[1px] transition-transform duration-300 group-hover:scale-105`}
-                        />
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={getCategoryImage(cat)}
-                          alt={cat.name}
-                          className="relative z-10 h-20 w-full object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-
-                      {/* Bottom Title, Subtitle & Circular Arrow */}
-                      <div className="relative z-10">
-                        <h3 className="text-base font-extrabold tracking-tight text-slate-900 group-hover:text-teal-800">
-                          {cat.name}
-                        </h3>
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
-                          {cat.description ?? "Explore certified products in this category."}
-                        </p>
-                        <div className="mt-2.5">
-                          <span
-                            className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold transition ${theme.arrow}`}
-                          >
-                            →
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Decorative Bottom-Right Corner Accent */}
-                      <div
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute -bottom-7 -right-7 h-16 w-16 rounded-full ${theme.corner}`}
-                      />
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+                      name={cat.name}
+                      description={
+                        cat.description ??
+                        "Explore certified products in this category."
+                      }
+                      image={getCategoryImage(cat)}
+                      tag={cat.children[0]?.name ?? "Category"}
+                    />
+                  ))}
+            </div>
           </Container>
         </section>
 
@@ -552,7 +399,7 @@ export default function HomePage() {
                   </h2>
                 </div>
               </div>
-              <div className="mt-5 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {popularCategories.map((cat) => (
                   <Link
                     key={cat.id}
@@ -564,7 +411,7 @@ export default function HomePage() {
                       <img
                         src={getCategoryImage(cat)}
                         alt={cat.name}
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                        className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                       />
                     </div>
                     <span className="line-clamp-2 text-xs font-semibold text-slate-800 group-hover:text-teal-700">
@@ -597,14 +444,12 @@ export default function HomePage() {
               </Link>
             </div>
             {bestSellers.length === 0 ? (
-              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+              <div className="mt-6 card p-10 text-center">
                 <p className="text-sm font-medium text-slate-700">
-                  Products published from the Admin Panel appear here automatically.
+                  Our featured picks are being refreshed. Explore the full range
+                  in the meantime.
                 </p>
-                <Link
-                  href="/products"
-                  className="mt-3 inline-block rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
-                >
+                <Link href="/products" className="btn-primary mt-4">
                   Browse Full Catalog
                 </Link>
               </div>
@@ -717,7 +562,7 @@ export default function HomePage() {
         )}
 
         {/* Trending Products */}
-        {trending.length > 0 && (
+        {trendingProducts.length > 0 && (
           <section>
             <Container className="max-w-7xl">
               <div>
@@ -729,7 +574,7 @@ export default function HomePage() {
                 </h2>
               </div>
               <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {trending.map((p) => (
+                {trendingProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
@@ -776,7 +621,8 @@ export default function HomePage() {
                   100% Tax Invoice Ready
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Instant GST-compliant invoice generation for personal and B2B electrical orders.
+                  Instant GST-compliant invoice generation for personal and B2B
+                  electrical orders.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -787,7 +633,8 @@ export default function HomePage() {
                   Live PIN Serviceability
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Tracked courier dispatch via Shiprocket with real-time AWB status updates.
+                  Tracked courier dispatch via Shiprocket with real-time AWB
+                  status updates.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -798,7 +645,8 @@ export default function HomePage() {
                   UPI, Cards &amp; Netbanking
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Protected Razorpay payment verification with server-side stock reservation.
+                  Protected Razorpay payment verification with server-side stock
+                  reservation.
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -809,7 +657,8 @@ export default function HomePage() {
                   Hassle-Free Support
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Manufacturer warranty coverage and transparent return tracking from your account.
+                  Manufacturer warranty coverage and transparent return tracking
+                  from your account.
                 </p>
               </div>
             </div>

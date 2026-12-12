@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+).replace(/\/$/, "");
 
 export async function generateMetadata({
   params,
@@ -20,7 +23,7 @@ export async function generateMetadata({
       const json = await res.json();
       const cat = json?.data;
       if (cat) {
-        const title = cat.metaTitle || `${cat.name} | Electrical Ecommerce`;
+        const title = cat.metaTitle || cat.name;
         const description =
           cat.metaDescription ||
           cat.description ||
@@ -44,7 +47,7 @@ export async function generateMetadata({
 
   const fallbackName = slug[slug.length - 1]?.replace(/-/g, " ") || "Category";
   return {
-    title: `${fallbackName} | Electrical Ecommerce`,
+    title: fallbackName,
     description: `Browse ${fallbackName} electrical components and specifications.`,
     alternates: { canonical },
   };

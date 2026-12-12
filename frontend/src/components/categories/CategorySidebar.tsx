@@ -15,10 +15,10 @@ function SidebarBranch({
     <li>
       <Link
         href={`/categories/${node.fullPath}`}
-        className={`block rounded px-2 py-1 text-sm ${
+        className={`block rounded-lg px-3 py-1.5 text-sm transition ${
           isActive
-            ? "bg-slate-900 font-medium text-white"
-            : "text-slate-700 hover:bg-slate-100"
+            ? "bg-teal-700 font-semibold text-white"
+            : "text-slate-700 hover:bg-teal-50 hover:text-teal-800"
         }`}
       >
         {node.name}
@@ -46,8 +46,8 @@ export function CategorySidebar({
   activeSlug?: string;
 }) {
   return (
-    <aside className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+    <aside className="card p-4">
+      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
         Categories
       </h2>
       <ul className="mt-3 space-y-1">

@@ -1,17 +1,26 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { Container } from "@/components";
+import { useEffect, useState, type FormEvent } from "react";
+import { AuthCard } from "@/components/ui/AuthCard";
 import { ApiClientError, authService } from "@/services";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [token, setToken] = useState("");
+  const [tokenFromLink, setTokenFromLink] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Reset links carry the token as ?token=..., so shoppers needn't paste it
+  useEffect(() => {
+    const linkToken = new URLSearchParams(window.location.search).get("token");
+    if (linkToken) {
+      setToken(linkToken);
+      setTokenFromLink(true);
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -30,60 +39,56 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <Container className="max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900">Reset Password</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Provide your reset token and a new password.
-        </p>
+    <AuthCard
+      title="Reset Password"
+      description={
+        tokenFromLink
+          ? "Choose a new password for your account."
+          : "Enter your reset token and a new password."
+      }
+    >
+      {error && (
+        <div role="alert" className="alert-error mt-4">
+          {error}
+        </div>
+      )}
 
-        {error && (
-          <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Reset Token
-            </label>
-            <input
-              type="text"
-              required
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700">
-              New Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            {submitting ? "Resetting..." : "Reset Password"}
-          </button>
-        </form>
-
-        <p className="mt-4 text-center text-xs text-slate-600">
-          <Link href="/login" className="hover:underline">
-            Back to Sign In
-          </Link>
-        </p>
-      </Container>
-    </main>
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div className={tokenFromLink ? "hidden" : undefined}>
+          <label htmlFor="reset-token" className="field-label">
+            Reset Token
+          </label>
+          <input
+            id="reset-token"
+            type="text"
+            required
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="new-password" className="field-label">
+            New Password
+          </label>
+          <input
+            id="new-password"
+            type="password"
+            required
+            minLength={8}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="field"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="btn-primary w-full"
+        >
+          {submitting ? "Resetting..." : "Reset Password"}
+        </button>
+      </form>
+    </AuthCard>
   );
 }

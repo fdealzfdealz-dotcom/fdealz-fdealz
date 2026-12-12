@@ -5,10 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Container } from "@/components";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHero } from "@/components/ui/PageHero";
+import { CardGridSkeleton } from "@/components/ui/Skeletons";
 import { useAuth } from "@/hooks";
-import { ApiClientError, wishlistService } from "@/services";
+import { ApiClientError, cartService, wishlistService } from "@/services";
 import type { BackendWishlistItem } from "@/services/wishlistService";
 import { useStorefront, type StorefrontProductSummary } from "@/store";
+import { formatINR } from "@/utils";
+import { toCartLineItems } from "@/utils/cart";
 
 function toWishlistSummaries(
   backendItems: BackendWishlistItem[]
@@ -26,7 +31,8 @@ function toWishlistSummaries(
 
 export default function WishlistPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { wishlist, toggleWishlist, setWishlistItems } = useStorefront();
+  const { wishlist, toggleWishlist, setWishlistItems, setCartItems } =
+    useStorefront();
   const [items, setItems] = useState<BackendWishlistItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +93,9 @@ export default function WishlistPage() {
       const next = items.filter((i) => i.id !== itemId);
       setItems(next);
       setWishlistItems(toWishlistSummaries(next));
+      // Keep the header cart count in step with the server cart
+      const cart = await cartService.getCart().catch(() => null);
+      if (cart?.data) setCartItems(toCartLineItems(cart.data.cart.items));
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : "Move to cart failed"
@@ -102,82 +111,116 @@ export default function WishlistPage() {
       setItems(next);
       setWishlistItems(toWishlistSummaries(next));
     } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Remove failed"
-      );
+      setError(err instanceof ApiClientError ? err.message : "Remove failed");
     }
   }
 
+  const showLoading = authLoading || (isAuthenticated && loading);
+  const entries = isAuthenticated
+    ? items.map((item) => ({
+        key: item.id,
+        name: item.product.name,
+        slug: item.product.slug,
+        price: item.product.basePrice,
+        imageUrl: item.product.images[0]?.url ?? null,
+        onMoveToCart: () => handleMoveToCart(item.id),
+        onRemove: () => handleRemove(item.id),
+      }))
+    : wishlist.map((item) => ({
+        key: item.id,
+        name: item.name,
+        slug: item.slug,
+        price: item.basePrice,
+        imageUrl: item.imageUrl,
+        onMoveToCart: undefined,
+        onRemove: () => toggleWishlist(item),
+      }));
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate-50">
       <SiteHeader />
-      <Container className="max-w-7xl py-10">
-        <h1 className="text-2xl font-bold text-slate-900">Wishlist</h1>
-
-        {error && (
-          <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {!isAuthenticated ? (
-          wishlist.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
-              <p className="text-sm text-slate-600">Your wishlist is empty.</p>
-              <Link
-                href="/products"
-                className="mt-4 inline-block rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white"
-              >
-                Browse Products
-              </Link>
+      <main>
+        <PageHero
+          title="Wishlist"
+          description="Products you've saved for later."
+          crumbs={[{ label: "Wishlist" }]}
+        />
+        <Container className="max-w-7xl py-8">
+          {error && (
+            <div role="alert" className="alert-error mb-5">
+              {error}
             </div>
+          )}
+
+          {showLoading ? (
+            <CardGridSkeleton
+              count={4}
+              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+            />
+          ) : entries.length === 0 ? (
+            <EmptyState
+              title="Your wishlist is empty"
+              description="Tap the heart on any product to save it here."
+              actionLabel="Browse Products"
+              actionHref="/products"
+            />
           ) : (
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {wishlist.map((item) => (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {entries.map((entry) => (
                 <div
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                  key={entry.key}
+                  className="card group flex flex-col justify-between p-4 transition hover:border-teal-400/60 hover:shadow-lg"
                 >
                   <div>
                     <Link
-                      href={`/products/${item.slug}`}
-                      className="block overflow-hidden rounded-lg bg-slate-50 p-2"
+                      href={`/products/${entry.slug}`}
+                      className="block overflow-hidden rounded-xl bg-gradient-to-b from-slate-50 to-teal-50/60"
                     >
-                      {item.imageUrl ? (
+                      {entry.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          className="h-40 w-full object-contain"
+                          src={entry.imageUrl}
+                          alt={entry.name}
+                          className="h-44 w-full object-contain p-3 mix-blend-multiply transition duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-40 items-center justify-center text-xs text-slate-400">
+                        <div className="flex h-44 items-center justify-center text-xs text-slate-400">
                           No Image
                         </div>
                       )}
                     </Link>
                     <Link
-                      href={`/products/${item.slug}`}
-                      className="mt-3 block font-semibold text-slate-900 hover:text-teal-700"
+                      href={`/products/${entry.slug}`}
+                      className="mt-3.5 line-clamp-2 text-sm font-semibold text-slate-900 hover:text-teal-700"
                     >
-                      {item.name}
+                      {entry.name}
                     </Link>
-                    <p className="mt-1 font-mono text-sm font-bold text-slate-900">
-                      ₹{item.basePrice}
+                    <p className="mt-1 text-lg font-extrabold tracking-tight text-slate-900">
+                      {formatINR(entry.price)}
                     </p>
                   </div>
 
-                  <div className="mt-4 flex gap-2">
-                    <Link
-                      href={`/products/${item.slug}`}
-                      className="flex-1 rounded bg-teal-700 px-3 py-1.5 text-center text-xs font-medium text-white hover:bg-teal-800"
-                    >
-                      View Product
-                    </Link>
+                  <div className="mt-4 flex items-center gap-3">
+                    {entry.onMoveToCart ? (
+                      <button
+                        type="button"
+                        onClick={entry.onMoveToCart}
+                        className="btn-primary flex-1"
+                      >
+                        Move to Cart
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/products/${entry.slug}`}
+                        className="btn-primary flex-1"
+                      >
+                        View Product
+                      </Link>
+                    )}
                     <button
                       type="button"
-                      onClick={() => toggleWishlist(item)}
-                      className="rounded border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                      onClick={entry.onRemove}
+                      className="text-xs font-semibold text-red-600 hover:underline"
                     >
                       Remove
                     </button>
@@ -185,76 +228,9 @@ export default function WishlistPage() {
                 </div>
               ))}
             </div>
-          )
-        ) : loading ? (
-          <p className="mt-6 text-sm text-slate-500">Loading wishlist...</p>
-        ) : items.length === 0 ? (
-          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
-            <p className="text-sm text-slate-600">Your wishlist is empty.</p>
-            <Link
-              href="/products"
-              className="mt-4 inline-block rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white"
-            >
-              Browse Products
-            </Link>
-          </div>
-        ) : (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-              >
-                <div>
-                  <Link
-                    href={`/products/${item.product.slug}`}
-                    className="block overflow-hidden rounded-lg bg-slate-50 p-2"
-                  >
-                    {item.product.images[0]?.url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.product.images[0].url}
-                        alt={item.product.name}
-                        className="h-40 w-full object-contain"
-                      />
-                    ) : (
-                      <div className="flex h-40 items-center justify-center text-xs text-slate-400">
-                        No Image
-                      </div>
-                    )}
-                  </Link>
-                  <Link
-                    href={`/products/${item.product.slug}`}
-                    className="mt-3 block font-semibold text-slate-900 hover:text-teal-700"
-                  >
-                    {item.product.name}
-                  </Link>
-                  <p className="mt-1 font-mono text-sm font-bold text-slate-900">
-                    ₹{item.product.basePrice}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleMoveToCart(item.id)}
-                    className="flex-1 rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-                  >
-                    Move to Cart
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRemove(item.id)}
-                    className="rounded border border-red-200 px-3 py-1.5 text-xs text-red-600"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Container>
+          )}
+        </Container>
+      </main>
       <SiteFooter />
     </div>
   );

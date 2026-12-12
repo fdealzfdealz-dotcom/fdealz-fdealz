@@ -8,6 +8,18 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        brand: {
+          ink: "#031b23",
+          deep: "#06333f",
+          ocean: "#0a4b56",
+          mint: "#45e8c7",
+        },
+      },
+      backgroundImage: {
+        "brand-hero":
+          "linear-gradient(to bottom right, #031b23, #06333f, #0a4b56)",
+      },
       fontFamily: {
         sans: ["var(--font-inter)", "Inter", "sans-serif"],
         mono: ["var(--font-inter)", "Inter", "sans-serif"],

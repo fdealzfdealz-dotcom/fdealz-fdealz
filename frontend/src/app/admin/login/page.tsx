@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/hooks";
 import { ApiClientError, authService } from "@/services";
 
@@ -50,12 +51,7 @@ export default function AdminLoginPage() {
         {/* Left: Brand Logo, Admin Panel Heading & Bespoke Analytics Laptop Visual */}
         <div className="flex flex-col items-start lg:col-span-6">
           <Link href="/" className="inline-flex items-center transition hover:opacity-90">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/fdealz-logo.png"
-              alt="FDealz"
-              className="h-9 w-auto object-contain"
-            />
+            <Logo className="h-10" />
           </Link>
 
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">

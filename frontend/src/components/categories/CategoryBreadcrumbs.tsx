@@ -7,13 +7,20 @@ export function CategoryBreadcrumbs({
 }: {
   breadcrumbs: CategoryBreadcrumb[];
 }) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ).replace(/\/$/, "");
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Categories", item: `${siteUrl}/categories` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Categories",
+        item: `${siteUrl}/categories`,
+      },
       ...breadcrumbs.map((crumb, idx) => ({
         "@type": "ListItem",
         position: idx + 3,
@@ -24,13 +31,16 @@ export function CategoryBreadcrumbs({
   };
 
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+    <nav
+      aria-label="Breadcrumb"
+      className="flex flex-wrap items-center gap-1.5 text-xs text-teal-100/80"
+    >
       <JsonLd data={breadcrumbSchema} />
-      <Link href="/" className="hover:text-slate-800">
+      <Link href="/" className="hover:text-white">
         Home
       </Link>
       <span>/</span>
-      <Link href="/categories" className="hover:text-slate-800">
+      <Link href="/categories" className="hover:text-white">
         Categories
       </Link>
       {breadcrumbs.map((crumb, idx) => {
@@ -39,11 +49,11 @@ export function CategoryBreadcrumbs({
           <span key={crumb.id} className="flex items-center gap-1.5">
             <span>/</span>
             {isLast ? (
-              <span className="font-medium text-slate-900">{crumb.name}</span>
+              <span className="font-medium text-white">{crumb.name}</span>
             ) : (
               <Link
                 href={`/categories/${crumb.fullPath}`}
-                className="hover:text-slate-800"
+                className="hover:text-white"
               >
                 {crumb.name}
               </Link>

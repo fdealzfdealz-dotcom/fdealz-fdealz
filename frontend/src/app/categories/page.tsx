@@ -1,62 +1,89 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
+import {
+  CategoryCard,
+  getCategoryImage,
+} from "@/components/categories/CategoryCard";
 import { CategorySidebar } from "@/components/categories/CategorySidebar";
+import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHero } from "@/components/ui/PageHero";
+import { CardGridSkeleton } from "@/components/ui/Skeletons";
 import { categoryService } from "@/services";
 import type { CategoryTreeNode } from "@/types";
 
 export default function CategoriesDirectoryPage() {
   const [tree, setTree] = useState<CategoryTreeNode[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     categoryService
       .getCustomerTree()
       .then((res) => setTree(res.data ?? []))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
   return (
     <div className="min-h-screen bg-slate-50">
       <SiteHeader />
-      <Container className="max-w-6xl py-8">
-        <h1 className="text-2xl font-bold text-slate-900">All Categories</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Browse our dynamically managed electrical & audio catalog hierarchy.
-        </p>
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-          <CategorySidebar tree={tree} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {loading ? (
-              <p className="text-sm text-slate-500">Loading categories...</p>
-            ) : tree.length === 0 ? (
-              <p className="text-sm text-slate-500">No categories found.</p>
-            ) : (
-              tree.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/categories/${cat.fullPath}`}
-                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300"
-                >
-                  <h2 className="font-semibold text-slate-900">{cat.name}</h2>
-                  {cat.description && (
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                      {cat.description}
-                    </p>
-                  )}
-                  <p className="mt-3 text-xs font-medium text-teal-700">
-                    {cat.children.length} subcategories →
-                  </p>
-                </Link>
-              ))
-            )}
-          </div>
-        </div>
-      </Container>
+      <main>
+        <PageHero
+          eyebrow="Browse the catalog"
+          title="All Categories"
+          description="Find cables, switchgear, lighting, tools and audio components by category."
+          crumbs={[{ label: "Categories" }]}
+        />
+        <Container className="max-w-7xl py-8">
+          {loading ? (
+            <CardGridSkeleton />
+          ) : tree.length === 0 ? (
+            <EmptyState
+              title={
+                failed ? "Categories couldn't be loaded" : "No categories yet"
+              }
+              description={
+                failed
+                  ? "Please refresh the page in a moment, or browse all products instead."
+                  : "New categories are on the way. Browse all products in the meantime."
+              }
+              actionLabel="Browse Products"
+              actionHref="/products"
+            />
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
+              <div className="hidden lg:block">
+                <CategorySidebar tree={tree} />
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {tree.map((cat, idx) => (
+                  <CategoryCard
+                    key={cat.id}
+                    index={idx}
+                    href={`/categories/${cat.fullPath}`}
+                    name={cat.name}
+                    description={
+                      cat.description ??
+                      "Explore certified products in this category."
+                    }
+                    image={getCategoryImage(cat)}
+                    tag={
+                      cat.children.length > 0
+                        ? `${cat.children.length} ${cat.children.length === 1 ? "subcategory" : "subcategories"}`
+                        : "Category"
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </Container>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

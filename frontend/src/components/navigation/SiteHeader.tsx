@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
 import { useAuth } from "@/hooks";
 import { brandService, categoryService } from "@/services";
@@ -56,6 +57,7 @@ export function SiteHeader() {
     e.preventDefault();
     const q = searchQuery.trim();
     router.push(q ? `/products?search=${encodeURIComponent(q)}` : "/products");
+    setSearchOpen(false);
   }
 
   return (
@@ -75,7 +77,8 @@ export function SiteHeader() {
             className="inline-flex items-center gap-1.5 truncate font-medium tracking-wide text-white/95 transition hover:text-teal-200"
           >
             <span>
-              Pan-India Delivery · Genuine Electrical &amp; Audio Components · GST Invoice Included
+              Pan-India Delivery · Genuine Electrical &amp; Audio Components ·
+              GST Invoice Included
             </span>
             <span aria-hidden="true" className="text-teal-300">
               ›
@@ -85,196 +88,237 @@ export function SiteHeader() {
       </div>
 
       <header className="sticky top-0 z-30 border-b border-teal-900/10 bg-white/95 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md">
-      {/* Crisp brand-color top accent hairline */}
-      <div
-        aria-hidden="true"
-        className="h-[2px] w-full bg-gradient-to-r from-slate-900 via-teal-600 to-slate-900"
-      />
-      {/* Subtle low-opacity animated power-supply pulse */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
-      >
-        <svg
-          viewBox="0 0 1440 110"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-          fill="none"
+        {/* Crisp brand-color top accent hairline */}
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-gradient-to-r from-slate-900 via-teal-600 to-slate-900"
+        />
+        {/* Subtle low-opacity animated power-supply pulse */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.14]"
         >
-          <defs>
-            <filter id="wire-glow" x="-10%" y="-40%" width="120%" height="180%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Base copper/teal circuit wire traces */}
-          <path
-            d="M0 32 H260 L292 52 H640 L672 30 H1020 L1052 52 H1440"
-            stroke="#0f766e"
-            strokeOpacity="0.35"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M0 78 H380 L410 62 H860 L892 80 H1440"
-            stroke="#0f766e"
-            strokeOpacity="0.25"
-            strokeWidth="1.2"
-          />
-
-          {/* Subtle circuit junction nodes */}
-          <circle cx="292" cy="52" r="2.5" fill="#0f766e" fillOpacity="0.45" />
-          <circle cx="672" cy="30" r="2.5" fill="#0f766e" fillOpacity="0.45" />
-          <circle cx="1052" cy="52" r="2.5" fill="#0f766e" fillOpacity="0.45" />
-          <circle cx="410" cy="62" r="2" fill="#0f766e" fillOpacity="0.4" />
-          <circle cx="892" cy="80" r="2" fill="#0f766e" fillOpacity="0.4" />
-
-          {/* Animated power supply current pulses */}
-          <path
-            d="M0 32 H260 L292 52 H640 L672 30 H1020 L1052 52 H1440"
-            stroke="#14b8a6"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeDasharray="65 295"
-            filter="url(#wire-glow)"
-            className="animate-wire-pulse"
-          />
-          <path
-            d="M0 78 H380 L410 62 H860 L892 80 H1440"
-            stroke="#0d9488"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray="48 312"
-            filter="url(#wire-glow)"
-            className="animate-wire-pulse-slow"
-          />
-        </svg>
-      </div>
-
-      {/* Main single-line navbar */}
-      <Container className="relative z-10 max-w-7xl py-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
-          {/* Logo + Mobile Menu */}
-          <div className="flex items-center gap-3">
-            <MobileCategoryNav tree={tree} />
-            <Link
-              href="/"
-              className="flex flex-shrink-0 items-center transition hover:opacity-90"
-              aria-label={env.appName}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/fdealz-logo.png"
-                alt={env.appName}
-                className="h-8 w-auto object-contain"
-              />
-            </Link>
-          </div>
-
-          {/* Primary Navigation Links — Premium Pill Track */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/90 p-1 shadow-inner lg:flex"
+          <svg
+            viewBox="0 0 1440 110"
+            preserveAspectRatio="none"
+            className="h-full w-full"
+            fill="none"
           >
-            {STORE_NAV_LINKS.map((item) => {
-              const baseHref = item.href.split("?")[0];
-              const isActive =
-                baseHref === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(baseHref) && !item.href.includes("?");
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                    isActive
-                      ? "bg-teal-700 text-white shadow-sm"
-                      : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+            <defs>
+              <filter
+                id="wire-glow"
+                x="-10%"
+                y="-40%"
+                width="120%"
+                height="180%"
+              >
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
 
-          {/* Expandable Inline Search Bar (opens within navbar space when icon clicked) */}
-          {searchOpen && (
-            <form
-              onSubmit={handleSearch}
-              className="order-3 w-full lg:order-none lg:w-60 xl:w-72"
+            {/* Base copper/teal circuit wire traces */}
+            <path
+              d="M0 32 H260 L292 52 H640 L672 30 H1020 L1052 52 H1440"
+              stroke="#0f766e"
+              strokeOpacity="0.35"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M0 78 H380 L410 62 H860 L892 80 H1440"
+              stroke="#0f766e"
+              strokeOpacity="0.25"
+              strokeWidth="1.2"
+            />
+
+            {/* Subtle circuit junction nodes */}
+            <circle
+              cx="292"
+              cy="52"
+              r="2.5"
+              fill="#0f766e"
+              fillOpacity="0.45"
+            />
+            <circle
+              cx="672"
+              cy="30"
+              r="2.5"
+              fill="#0f766e"
+              fillOpacity="0.45"
+            />
+            <circle
+              cx="1052"
+              cy="52"
+              r="2.5"
+              fill="#0f766e"
+              fillOpacity="0.45"
+            />
+            <circle cx="410" cy="62" r="2" fill="#0f766e" fillOpacity="0.4" />
+            <circle cx="892" cy="80" r="2" fill="#0f766e" fillOpacity="0.4" />
+
+            {/* Animated power supply current pulses */}
+            <path
+              d="M0 32 H260 L292 52 H640 L672 30 H1020 L1052 52 H1440"
+              stroke="#14b8a6"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeDasharray="65 295"
+              filter="url(#wire-glow)"
+              className="animate-wire-pulse"
+            />
+            <path
+              d="M0 78 H380 L410 62 H860 L892 80 H1440"
+              stroke="#0d9488"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray="48 312"
+              filter="url(#wire-glow)"
+              className="animate-wire-pulse-slow"
+            />
+          </svg>
+        </div>
+
+        {/* Main single-line navbar */}
+        <Container className="relative z-10 max-w-7xl py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
+            {/* Logo + Mobile Menu */}
+            <div className="flex items-center gap-3">
+              <MobileCategoryNav tree={tree} links={STORE_NAV_LINKS} />
+              <Link
+                href="/"
+                className="flex flex-shrink-0 items-center transition hover:opacity-90"
+                aria-label={`${env.appName} home`}
+              >
+                <Logo className="h-7 sm:h-9" />
+              </Link>
+            </div>
+
+            {/* Primary Navigation Links — Premium Pill Track */}
+            <nav
+              aria-label="Primary Navigation"
+              className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/90 p-1 shadow-inner lg:flex"
             >
-              <div className="flex w-full items-center overflow-hidden rounded-full border border-teal-700 bg-white px-2.5 ring-2 ring-teal-100 transition">
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  placeholder="Search products, SKU..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") {
-                      setSearchOpen(false);
-                    }
-                  }}
-                  className="w-full bg-transparent py-1.5 pl-1 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  aria-label="Submit search"
-                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-teal-700 transition hover:bg-teal-50"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
+              {STORE_NAV_LINKS.map((item) => {
+                const baseHref = item.href.split("?")[0];
+                const isActive =
+                  baseHref === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(baseHref) && !item.href.includes("?");
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                      isActive
+                        ? "bg-teal-700 text-white shadow-sm"
+                        : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
+                    }`}
                   >
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
-                </button>
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Expandable Inline Search Bar (opens within navbar space when icon clicked) */}
+            {searchOpen && (
+              <form
+                onSubmit={handleSearch}
+                className="order-3 w-full lg:order-none lg:w-60 xl:w-72"
+              >
+                <div className="flex w-full items-center overflow-hidden rounded-full border border-teal-700 bg-white px-2.5 ring-2 ring-teal-100 transition">
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    placeholder="Search products, SKU..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        setSearchOpen(false);
+                      }
+                    }}
+                    className="w-full bg-transparent py-1.5 pl-1 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Submit search"
+                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-teal-700 transition hover:bg-teal-50"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSearchOpen(false)}
+                    aria-label="Close search"
+                    title="Close search"
+                    className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Icon-only Actions (Duotone FDealz Logo-Colored Circular Icons) */}
+            <div className="order-2 flex items-center gap-2 text-slate-900 lg:order-none">
+              {!searchOpen && (
                 <button
                   type="button"
-                  onClick={() => setSearchOpen(false)}
-                  aria-label="Close search"
-                  title="Close search"
-                  className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Open search"
+                  title="Search"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
+                    stroke="#0f172a"
+                    strokeWidth="1.9"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-3.5 w-3.5"
+                    className="h-[18px] w-[18px]"
                     aria-hidden="true"
                   >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
+                    <circle cx="11" cy="11" r="7.5" fill="#ccfbf1" />
+                    <path d="m20.5 20.5-4.2-4.2" />
                   </svg>
                 </button>
-              </div>
-            </form>
-          )}
-
-          {/* Icon-only Actions (Duotone FDealz Logo-Colored Circular Icons) */}
-          <div className="order-2 flex items-center gap-2 text-slate-900 lg:order-none">
-            {!searchOpen && (
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label="Open search"
-                title="Search"
+              )}
+              <Link
+                href={isAuthenticated ? "/dashboard" : "/login"}
+                aria-label={isAuthenticated ? "Account" : "Sign In"}
+                title={isAuthenticated ? "Account" : "Sign In"}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
               >
                 <svg
@@ -288,67 +332,70 @@ export function SiteHeader() {
                   className="h-[18px] w-[18px]"
                   aria-hidden="true"
                 >
-                  <circle cx="11" cy="11" r="7.5" fill="#ccfbf1" />
-                  <path d="m20.5 20.5-4.2-4.2" />
+                  <path d="M19 20a7 7 0 0 0-14 0Z" fill="#ccfbf1" />
+                  <circle cx="12" cy="8.5" r="3.5" fill="#ffffff" />
                 </svg>
-              </button>
-            )}
-            <Link
-              href={isAuthenticated ? "/dashboard" : "/login"}
-              aria-label={isAuthenticated ? "Account" : "Sign In"}
-              title={isAuthenticated ? "Account" : "Sign In"}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#0f172a"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-[18px] w-[18px]"
-                aria-hidden="true"
-              >
-                <path
-                  d="M19 20a7 7 0 0 0-14 0Z"
-                  fill="#ccfbf1"
-                />
-                <circle cx="12" cy="8.5" r="3.5" fill="#ffffff" />
-              </svg>
-            </Link>
+              </Link>
 
-            <Link
-              href="/wishlist"
-              aria-label={`Wishlist (${wishlistCount})`}
-              title="Wishlist"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="#99f6e4"
-                stroke="#0f172a"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-[18px] w-[18px]"
-                aria-hidden="true"
-              >
-                <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
-              </svg>
-              {wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
-            {compareIds.length > 0 && (
               <Link
-                href="/compare"
-                aria-label={`Compare (${compareIds.length})`}
-                title={`Compare (${compareIds.length})`}
+                href="/wishlist"
+                aria-label={`Wishlist (${wishlistCount})`}
+                title="Wishlist"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="#99f6e4"
+                  stroke="#0f172a"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-[18px] w-[18px]"
+                  aria-hidden="true"
+                >
+                  <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
+                </svg>
+                {wishlistCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              {compareIds.length > 0 && (
+                <Link
+                  href="/compare"
+                  aria-label={`Compare (${compareIds.length})`}
+                  title={`Compare (${compareIds.length})`}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0f172a"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-[18px] w-[18px]"
+                    aria-hidden="true"
+                  >
+                    <path d="M16 3h5v5" />
+                    <path d="M8 21H3v-5" />
+                    <path d="M21 3l-7 7" />
+                    <path d="M3 21l7-7" />
+                  </svg>
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    {compareIds.length}
+                  </span>
+                </Link>
+              )}
+
+              <Link
+                href="/cart"
+                aria-label={`Cart (${cartCount})`}
+                title="Cart"
                 className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
               >
                 <svg
@@ -362,96 +409,72 @@ export function SiteHeader() {
                   className="h-[18px] w-[18px]"
                   aria-hidden="true"
                 >
-                  <path d="M16 3h5v5" />
-                  <path d="M8 21H3v-5" />
-                  <path d="M21 3l-7 7" />
-                  <path d="M3 21l7-7" />
+                  <path
+                    d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 3H2"
+                    fill="#ccfbf1"
+                  />
+                  <circle cx="9" cy="20" r="1.4" fill="#0f766e" />
+                  <circle cx="18" cy="20" r="1.4" fill="#0f766e" />
                 </svg>
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                  {compareIds.length}
-                </span>
+                {cartCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    {cartCount}
+                  </span>
+                )}
               </Link>
-            )}
-
-            <Link
-              href="/cart"
-              aria-label={`Cart (${cartCount})`}
-              title="Cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#0f172a"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-[18px] w-[18px]"
-                aria-hidden="true"
-              >
-                <path
-                  d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 3H2"
-                  fill="#ccfbf1"
-                />
-                <circle cx="9" cy="20" r="1.4" fill="#0f766e" />
-                <circle cx="18" cy="20" r="1.4" fill="#0f766e" />
-              </svg>
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                {cartCount}
-              </span>
-            </Link>
+            </div>
           </div>
-        </div>
-      </Container>
+        </Container>
       </header>
 
       {/* Non-sticky Category Mega Menu & Brands Strip */}
-      {pathname !== "/login" && pathname !== "/register" && (tree.length > 0 || brands.length > 0) && (
-        <div className="relative z-20 hidden border-b border-slate-200 bg-white md:block">
-          <Container className="flex max-w-7xl items-center justify-between py-1">
-            <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
-            <div className="flex items-center gap-5">
-              {brands.length > 0 && (
-                <div
-                  className="relative"
-                  onMouseEnter={() => setBrandsOpen(true)}
-                  onMouseLeave={() => setBrandsOpen(false)}
-                >
-                  <button
-                    type="button"
-                    className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+      {pathname !== "/login" &&
+        pathname !== "/register" &&
+        (tree.length > 0 || brands.length > 0) && (
+          <div className="relative z-20 hidden border-b border-slate-200 bg-white md:block">
+            <Container className="flex max-w-7xl items-center justify-between py-1">
+              <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
+              <div className="flex items-center gap-5">
+                {brands.length > 0 && (
+                  <div
+                    className="relative"
+                    onMouseEnter={() => setBrandsOpen(true)}
+                    onMouseLeave={() => setBrandsOpen(false)}
                   >
-                    Brands ▾
-                  </button>
-                  {brandsOpen && (
-                    <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-                      <ul className="space-y-1 text-sm">
-                        {brands.map((brand) => (
-                          <li key={brand.id}>
-                            <Link
-                              href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                              className="block rounded px-2 py-1 text-slate-700 hover:bg-teal-50 hover:text-teal-700"
-                            >
-                              {brand.name}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-              <Link
-                href="/products?sort=featured"
-                className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
-              >
-                Featured Deals
-              </Link>
-            </div>
-          </Container>
-        </div>
-      )}
+                    <button
+                      type="button"
+                      className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+                    >
+                      Brands ▾
+                    </button>
+                    {brandsOpen && (
+                      <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                        <ul className="space-y-1 text-sm">
+                          {brands.map((brand) => (
+                            <li key={brand.id}>
+                              <Link
+                                href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                                className="block rounded px-2 py-1 text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                              >
+                                {brand.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+                <Link
+                  href="/products?sort=featured"
+                  className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                >
+                  Featured Deals
+                </Link>
+              </div>
+            </Container>
+          </div>
+        )}
     </>
   );
 }

@@ -79,7 +79,7 @@ export function GoogleAnalytics() {
         <div
           role="dialog"
           aria-label="Cookie and analytics consent"
-          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-slate-200 bg-white p-4 shadow-lg"
+          className="fixed bottom-4 left-4 right-4 z-50 rounded-2xl sm:right-auto sm:max-w-sm border border-slate-200 bg-white p-4 shadow-lg"
         >
           <p className="text-xs leading-relaxed text-slate-600">
             We use privacy-friendly analytics cookies to understand storefront
@@ -90,14 +90,14 @@ export function GoogleAnalytics() {
             <button
               type="button"
               onClick={() => handleConsent("denied")}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               Decline
             </button>
             <button
               type="button"
               onClick={() => handleConsent("granted")}
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+              className="rounded-full bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
             >
               Accept Analytics
             </button>

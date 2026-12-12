@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/hooks";
 import { apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
@@ -118,14 +119,7 @@ export function AdminShell({
         <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-3.5">
           {!collapsed && (
             <div className="flex items-center gap-2">
-              <div className="rounded-md bg-white px-2 py-1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/fdealz-logo.png"
-                  alt="FDealz"
-                  className="h-5 w-auto object-contain"
-                />
-              </div>
+              <Logo variant="light" className="h-6" />
               <span className="rounded bg-teal-700/30 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
                 Admin
               </span>

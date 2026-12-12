@@ -33,13 +33,16 @@ export function CategoryFilterSidebar({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+    <div className="card p-4">
+      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900">
         Filter Specifications
       </h2>
       <div className="mt-3 space-y-4">
         {filters.map((attr) => (
-          <div key={attr.id} className="border-t border-slate-100 pt-3 first:border-0 first:pt-0">
+          <div
+            key={attr.id}
+            className="border-t border-slate-100 pt-3 first:border-0 first:pt-0"
+          >
             <p className="text-xs font-semibold text-slate-800">
               {attr.name}
               {attr.unit ? ` (${attr.unit})` : ""}
@@ -57,6 +60,7 @@ export function CategoryFilterSidebar({
                     >
                       <input
                         type="checkbox"
+                        className="h-4 w-4 accent-teal-700"
                         checked={checked}
                         onChange={(e) =>
                           onFilterChange(attr.code, opt.value, e.target.checked)
@@ -71,6 +75,7 @@ export function CategoryFilterSidebar({
               <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 accent-teal-700"
                   checked={(selectedFilters[attr.code] ?? []).includes("true")}
                   onChange={(e) =>
                     onFilterChange(attr.code, "true", e.target.checked)
