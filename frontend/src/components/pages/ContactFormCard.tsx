@@ -101,7 +101,7 @@ export function ContactFormCard() {
           <label className={adminFormLabelClass}>Order Number (Optional)</label>
           <input
             type="text"
-            placeholder="e.g. FDZ-2026-0001"
+            placeholder="e.g. ORD-001"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
             className={`${adminInputClass} font-mono`}

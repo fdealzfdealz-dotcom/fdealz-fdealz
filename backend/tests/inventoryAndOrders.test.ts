@@ -16,6 +16,10 @@ import { inventoryService } from "../src/modules/inventory/inventory.service";
 import { orderRepository } from "../src/modules/orders/orders.repository";
 import { AppError } from "../src/utils/AppError";
 
+vi.mock("../src/utils/sequence", () => ({
+  nextSequenceNumber: vi.fn().mockResolvedValue("ORD-001"),
+}));
+
 vi.mock("../src/utils/transaction", () => ({
   withTransaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => fn({})),
 }));

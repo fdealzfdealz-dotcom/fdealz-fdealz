@@ -8,6 +8,10 @@ import { cartRepository } from "../src/modules/cart/cart.repository";
 import { customerRepository } from "../src/modules/customer/customer.repository";
 import { wishlistRepository } from "../src/modules/wishlist/wishlist.repository";
 
+vi.mock("../src/utils/sequence", () => ({
+  nextSequenceNumber: vi.fn().mockResolvedValue("RET-001"),
+}));
+
 vi.mock("../src/utils/transaction", () => ({
   withTransaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => fn({})),
 }));

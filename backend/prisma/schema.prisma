@@ -229,6 +229,8 @@ model RefreshToken {
 model CustomerProfile {
   id                String    @id @default(uuid())
   userId            String    @unique @map("user_id")
+  /// Readable number such as CUST-001, taken from NumberSequence at registration
+  customerNumber    String?   @map("customer_number")
   companyName       String?   @map("company_name")
   taxId             String?   @map("tax_id")
   dateOfBirth       DateTime? @map("date_of_birth")
@@ -239,6 +241,7 @@ model CustomerProfile {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([customerNumber])
   @@map("customer_profiles")
 }
 
@@ -1087,6 +1090,14 @@ model MediaAsset {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("media_assets")
+}
+
+/// Last number used for orders, customers and returns
+model NumberSequence {
+  name  String @id
+  value Int    @default(0)
+
+  @@map("number_sequences")
 }
 
 model StoreSetting {

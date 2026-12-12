@@ -40,7 +40,7 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
     excerpt:
       "We're here to help with product selection, order tracking, GST invoicing, and bulk inquiries.",
     content:
-      "Customer Support & Bulk Inquiries:\n• Email: fdealzfdealz@gmail.com\n• Support Hours: Monday – Saturday, 9:30 AM – 6:30 PM IST\n\nOrder & Shipping Assistance:\nPlease include your Order Number (e.g., FDZ-...) when writing to us so we can assist you faster.\n\nBusiness & Trade Enquiries:\nFor bulk electrical hardware, audio connectors, or B2B GST orders, email us your requirements and delivery PIN code for a custom quote.",
+      "Customer Support & Bulk Inquiries:\n• Email: fdealzfdealz@gmail.com\n• Support Hours: Monday – Saturday, 9:30 AM – 6:30 PM IST\n\nOrder & Shipping Assistance:\nPlease include your Order Number (e.g., ORD-001) when writing to us so we can assist you faster.\n\nBusiness & Trade Enquiries:\nFor bulk electrical hardware, audio connectors, or B2B GST orders, email us your requirements and delivery PIN code for a custom quote.",
   },
   "shipping-policy": {
     slug: "shipping-policy",
@@ -401,7 +401,7 @@ export default async function CmsPolicyPage({
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
                     Include your Order Number (e.g.,{" "}
                     <span className="font-mono font-semibold text-slate-800">
-                      FDZ-...
+                      ORD-001
                     </span>
                     ) so our team can track your shipment or GST invoice faster.
                   </p>

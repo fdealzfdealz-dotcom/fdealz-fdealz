@@ -14,6 +14,10 @@ import { paymentService } from "../src/modules/payments/payments.service";
 import { returnsRepository } from "../src/modules/returns/returns.repository";
 import { reviewsRepository } from "../src/modules/reviews/reviews.repository";
 
+vi.mock("../src/utils/sequence", () => ({
+  nextSequenceNumber: vi.fn().mockResolvedValue("RET-001"),
+}));
+
 vi.mock("../src/utils/transaction", () => ({
   withTransaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => fn({})),
 }));

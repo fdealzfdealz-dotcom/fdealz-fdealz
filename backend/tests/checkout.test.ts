@@ -6,6 +6,10 @@ import { cartRepository } from "../src/modules/cart/cart.repository";
 import { checkoutRepository } from "../src/modules/checkout/checkout.repository";
 import { assertValidOrderTransition } from "../src/modules/orders/orderStateMachine";
 
+vi.mock("../src/utils/sequence", () => ({
+  nextSequenceNumber: vi.fn().mockResolvedValue("ORD-001"),
+}));
+
 vi.mock("../src/utils/transaction", () => ({
   withTransaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => fn({})),
 }));

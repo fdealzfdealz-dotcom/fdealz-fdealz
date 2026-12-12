@@ -47,6 +47,7 @@ export const authRepository = {
       lastName: string;
       phone?: string;
       customerRoleId: string;
+      customerNumber: string;
     },
     db: DbClient = prisma
   ) {
@@ -63,7 +64,7 @@ export const authRepository = {
           },
         },
         customerProfile: {
-          create: {},
+          create: { customerNumber: data.customerNumber },
         },
       },
       include: userWithRbacInclude,

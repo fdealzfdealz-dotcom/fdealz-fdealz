@@ -1,6 +1,7 @@
 export interface CustomerProfile {
   id: string;
   userId: string;
+  customerNumber: string | null;
   companyName: string | null;
   taxId: string | null;
   preferredCurrency: string;

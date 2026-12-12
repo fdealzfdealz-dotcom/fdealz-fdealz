@@ -68,6 +68,7 @@ export const adminManagementRepository = {
               { firstName: { contains: search } },
               { lastName: { contains: search } },
               { phone: { contains: search } },
+              { customerProfile: { is: { customerNumber: { contains: search } } } },
             ],
           }
         : {}),
@@ -88,6 +89,7 @@ export const adminManagementRepository = {
           createdAt: true,
           customerProfile: {
             select: {
+              customerNumber: true,
               companyName: true,
               taxId: true,
             },
@@ -146,6 +148,7 @@ export const adminManagementRepository = {
         createdAt: true,
         customerProfile: {
           select: {
+            customerNumber: true,
             companyName: true,
             taxId: true,
           },

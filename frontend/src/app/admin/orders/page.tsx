@@ -12,7 +12,10 @@ interface AdminOrderRow {
   paymentStatus: string;
   grandTotal: string;
   guestEmail: string | null;
-  user: { email: string } | null;
+  user: {
+    email: string;
+    customerProfile: { customerNumber: string | null } | null;
+  } | null;
   placedAt: string;
 }
 
@@ -144,6 +147,11 @@ export default function AdminOrdersPage() {
                       {order.orderNumber}
                     </td>
                     <td className="p-3.5 text-xs text-slate-600">
+                      {order.user?.customerProfile?.customerNumber && (
+                        <span className="block font-mono font-semibold text-slate-800">
+                          {order.user.customerProfile.customerNumber}
+                        </span>
+                      )}
                       {order.user?.email ?? order.guestEmail ?? "Guest"}
                     </td>
                     <td className="p-3.5 text-xs font-medium text-slate-700">

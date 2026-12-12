@@ -5,7 +5,14 @@ type DbClient = Prisma.TransactionClient | typeof prisma;
 
 const orderDetailInclude = {
   user: {
-    select: { id: true, email: true, firstName: true, lastName: true, phone: true },
+    select: {
+      id: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      phone: true,
+      customerProfile: { select: { customerNumber: true } },
+    },
   },
   items: {
     include: {

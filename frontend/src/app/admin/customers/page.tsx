@@ -28,6 +28,7 @@ interface CustomerRow {
   isActive: boolean;
   createdAt?: string;
   customerProfile?: {
+    customerNumber: string | null;
     companyName: string | null;
     taxId: string | null;
   } | null;
@@ -117,7 +118,7 @@ export default function AdminCustomersPage() {
       title="Customers"
       searchValue={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search customers by email, name, or phone..."
+      searchPlaceholder="Search customers by ID, email, name, or phone..."
     >
       <div className="space-y-4">
         {error && (
@@ -234,7 +235,14 @@ export default function AdminCustomersPage() {
                     .filter(Boolean)
                     .join(" ") || viewingCustomer.email}
                 </h3>
-                <p className="text-xs text-slate-500">{viewingCustomer.email}</p>
+                <p className="text-xs text-slate-500">
+                  {viewingCustomer.customerProfile?.customerNumber && (
+                    <span className="mr-2 font-mono font-semibold text-slate-800">
+                      {viewingCustomer.customerProfile.customerNumber}
+                    </span>
+                  )}
+                  {viewingCustomer.email}
+                </p>
               </div>
               <button
                 type="button"
@@ -278,6 +286,7 @@ export default function AdminCustomersPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
+                  <th className="p-3">Customer ID</th>
                   <th className="p-3">Customer</th>
                   <th className="p-3">Email</th>
                   <th className="p-3">Mobile</th>
@@ -290,13 +299,16 @@ export default function AdminCustomersPage() {
               <tbody className="divide-y divide-slate-100">
                 {customers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-5 text-slate-500">
+                    <td colSpan={8} className="p-5 text-slate-500">
                       No customers found.
                     </td>
                   </tr>
                 ) : (
                   customers.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50/70">
+                      <td className="whitespace-nowrap p-3 font-mono text-xs font-semibold text-slate-900">
+                        {c.customerProfile?.customerNumber || "—"}
+                      </td>
                       <td className="p-3 font-medium text-slate-900">
                         {[c.firstName, c.lastName].filter(Boolean).join(" ") || "—"}
                       </td>

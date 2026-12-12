@@ -1,6 +1,6 @@
-import crypto from "crypto";
 import { AppError } from "../../utils/AppError";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
+import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { customerRepository } from "./customer.repository";
 
@@ -113,12 +113,10 @@ export const customerService = {
       throw new AppError("Forbidden: cannot request return for another user's order.", 403);
     }
 
-    const returnNumber = `RET-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
-
-    return withTransaction((tx) =>
+    return withTransaction(async (tx) =>
       customerRepository.createReturnRequest(
         {
-          returnNumber,
+          returnNumber: await nextSequenceNumber("return", tx),
           order: { connect: { id: dto.orderId } },
           user: { connect: { id: userId } },
           reason: dto.reason,

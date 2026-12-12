@@ -1,7 +1,7 @@
-import crypto from "crypto";
 import { OrderStatus, RefundStatus, ReturnStatus, type Prisma } from "@prisma/client";
 import { AppError } from "../../utils/AppError";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
+import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { notificationService, extractOrderContact } from "../notifications/notification.service";
 import { paymentService } from "../payments/payments.service";
@@ -102,12 +102,10 @@ export const returnsService = {
       }
     }
 
-    const returnNumber = `RET-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
-
-    return withTransaction((tx) =>
+    return withTransaction(async (tx) =>
       returnsRepository.createReturn(
         {
-          returnNumber,
+          returnNumber: await nextSequenceNumber("return", tx),
           order: { connect: { id: order.id } },
           user: { connect: { id: userId } },
           status: ReturnStatus.REQUESTED,

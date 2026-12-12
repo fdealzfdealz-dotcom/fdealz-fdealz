@@ -120,6 +120,14 @@ export default function DashboardPage() {
               <div className="min-w-0">
                 <h1 className="text-sm font-bold text-slate-900">My Account</h1>
                 <p className="truncate text-xs text-slate-500">{user.email}</p>
+                {user.customerProfile?.customerNumber && (
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Customer ID:{" "}
+                    <span className="font-mono font-semibold text-slate-900">
+                      {user.customerProfile.customerNumber}
+                    </span>
+                  </p>
+                )}
               </div>
             </div>
 

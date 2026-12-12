@@ -9,6 +9,7 @@ import {
   verifyRefreshToken,
 } from "../../utils/jwt";
 import { hashPassword, verifyPassword } from "../../utils/password";
+import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { notificationService } from "../notifications/notification.service";
 import { authRepository } from "./auth.repository";
@@ -81,6 +82,7 @@ export const authService = {
           lastName: dto.lastName,
           phone: dto.phone,
           customerRoleId: customerRole.id,
+          customerNumber: await nextSequenceNumber("customer", tx),
         },
         tx
       );

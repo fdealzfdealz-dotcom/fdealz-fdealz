@@ -40,6 +40,13 @@ function initBackend() {
           const { bootstrapAdminUser, bootstrapInitialCatalog } = require(
             path.join(backendDir, "dist", "config", "bootstrapAdmin")
           );
+          const { bootstrapSequences } = require(
+            path.join(backendDir, "dist", "config", "bootstrapSequences")
+          );
+          // Order and customer numbers do not depend on the admin/catalog steps
+          bootstrapSequences().catch((err) =>
+            console.warn("[server] number sequences failed:", err?.message || err)
+          );
           bootstrapAdminUser()
             .then(() => bootstrapInitialCatalog())
             .catch((err) => console.warn("[server] startup bootstrap failed:", err?.message || err));

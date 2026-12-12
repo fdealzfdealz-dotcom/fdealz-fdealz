@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import {
   DiscountType,
   OrderStatus,
@@ -7,6 +6,7 @@ import {
   type Prisma,
 } from "@prisma/client";
 import { AppError } from "../../utils/AppError";
+import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { notificationService } from "../notifications/notification.service";
 import { cartRepository } from "../cart/cart.repository";
@@ -223,7 +223,7 @@ export const checkoutService = {
 
     const grandTotal = discountedSubtotal + taxTotal + shipping.shippingFee;
     const createdOrder = await withTransaction(async (tx) => {
-      const orderNumber = `ORD-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+      const orderNumber = await nextSequenceNumber("order", tx);
       // Reserve stock for every line item
       for (const line of lineItems) {
         await checkoutRepository.reserveInventory(
