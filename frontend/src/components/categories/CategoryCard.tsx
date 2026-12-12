@@ -23,16 +23,16 @@ const CARD_THEMES = [
 
 /** First match wins, so specific terms come before general ones. */
 const FALLBACK_IMAGES: Array<[string[], string]> = [
-  [["switchgear", "mcb", "breaker"], "/images/hero/mcb-breakers.png"],
+  [["switchgear", "mcb", "breaker"], "/images/hero/mcb-breakers.webp"],
   [
     ["connector", "banana", "audio", "speaker"],
     "/images/products/banana-plug/1.jpg",
   ],
-  [["cable", "wire", "wiring"], "/images/hero/cables-coils.png"],
-  [["light", "led", "bulb"], "/images/hero/led-lighting.png"],
-  [["socket", "switch"], "/images/hero/switches-sockets.png"],
-  [["extension", "power"], "/images/hero/extension-board.png"],
-  [["tool", "tester", "meter"], "/images/hero/electrical-tools.png"],
+  [["cable", "wire", "wiring"], "/images/hero/cables-coils.webp"],
+  [["light", "led", "bulb"], "/images/hero/led-lighting.webp"],
+  [["socket", "switch"], "/images/hero/switches-sockets.webp"],
+  [["extension", "power"], "/images/hero/extension-board.webp"],
+  [["tool", "tester", "meter"], "/images/hero/electrical-tools.webp"],
 ];
 
 /** Uses the image uploaded in the admin panel, else a matching stock visual. */
@@ -40,15 +40,20 @@ export function getCategoryImage(cat: {
   slug: string;
   name: string;
   image?: string | null;
+  children?: Array<{ slug: string; name: string }>;
 }): string {
   if (cat.image) {
     return cat.image;
   }
-  const key = `${cat.slug} ${cat.name}`.toLowerCase();
-  const match = FALLBACK_IMAGES.find(([words]) =>
-    words.some((word) => key.includes(word))
-  );
-  return match ? match[1] : "/images/hero/mcb-breakers.png";
+  // The category's own name first, then its subcategories
+  for (const { slug, name } of [cat, ...(cat.children ?? [])]) {
+    const key = `${slug} ${name}`.toLowerCase();
+    const match = FALLBACK_IMAGES.find(([words]) =>
+      words.some((word) => key.includes(word))
+    );
+    if (match) return match[1];
+  }
+  return "/images/hero/mcb-breakers.webp";
 }
 
 interface CategoryCardProps {

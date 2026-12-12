@@ -1,18 +1,39 @@
+import type { Request, Response } from "express";
 import rateLimit from "express-rate-limit";
 import { env } from "../config/env";
 
-export const apiRateLimiter = rateLimit({
+const isReadRequest = (req: Request) =>
+  req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
+
+const handleLimitExceeded = (_req: Request, res: Response) => {
+  res.status(429).json({
+    success: false,
+    message: "Too many requests, please try again later.",
+    errors: [{ message: "Rate limit exceeded", code: "RATE_LIMIT_EXCEEDED" }],
+  });
+};
+
+/**
+ * Browsing limit. One storefront page makes around ten reads, and shoppers on
+ * the same network share an IP, so this must be far higher than the write limit.
+ */
+export const apiReadRateLimiter = rateLimit({
+  windowMs: env.rateLimitWindowMs,
+  max: env.rateLimitReadMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => !isReadRequest(req),
+  handler: handleLimitExceeded,
+});
+
+/** Limit for requests that change data (cart, checkout, admin edits). */
+export const apiWriteRateLimiter = rateLimit({
   windowMs: env.rateLimitWindowMs,
   max: env.rateLimitMax,
   standardHeaders: true,
   legacyHeaders: false,
-  handler: (_req, res) => {
-    res.status(429).json({
-      success: false,
-      message: "Too many requests, please try again later.",
-      errors: [{ message: "Rate limit exceeded", code: "RATE_LIMIT_EXCEEDED" }],
-    });
-  },
+  skip: isReadRequest,
+  handler: handleLimitExceeded,
 });
 
 export const authRateLimiter = rateLimit({

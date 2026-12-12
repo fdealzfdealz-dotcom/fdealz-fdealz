@@ -17,10 +17,28 @@ function getCsrfCookie(): string | undefined {
   return match ? decodeURIComponent(match.split("=")[1]) : undefined;
 }
 
+const TREE_CACHE_MS = 60_000;
+let cachedTree: {
+  at: number;
+  request: Promise<ApiResponse<CategoryTreeNode[]>>;
+} | null = null;
+
 export const categoryService = {
   // Customer endpoints
+  /** The header and the page body both need the tree, so they share one request. */
   getCustomerTree() {
-    return apiRequest<ApiResponse<CategoryTreeNode[]>>("/categories/tree");
+    if (!cachedTree || Date.now() - cachedTree.at > TREE_CACHE_MS) {
+      const request = apiRequest<ApiResponse<CategoryTreeNode[]>>(
+        "/categories/tree"
+      );
+      const entry = { at: Date.now(), request };
+      cachedTree = entry;
+      // Never keep a failure, so the next caller retries
+      request.catch(() => {
+        if (cachedTree === entry) cachedTree = null;
+      });
+    }
+    return cachedTree.request;
   },
 
   getBySlug(slug: string) {

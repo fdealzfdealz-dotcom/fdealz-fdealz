@@ -11,6 +11,7 @@ import {
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
+import { CardGridSkeleton } from "@/components/ui/Skeletons";
 import {
   bannerService,
   brandService,
@@ -21,13 +22,17 @@ import {
 import { useStorefront } from "@/store";
 import type { Brand, CategoryTreeNode, ProductDetail } from "@/types";
 
+/** Two full rows on desktop. */
+const CATEGORY_CARD_COUNT = 8;
+
+/** Product ranges shown after the live categories to fill the grid. */
 const DEFAULT_CATEGORY_CARDS = [
   {
     id: "cables",
     name: "Wires & Cables",
     description:
       "PVC-insulated copper coils, house wiring, and heavy-duty power cables.",
-    image: "/images/hero/cables-coils.png",
+    image: "/images/hero/cables-coils.webp",
     href: "/products?search=cable",
     tag: "Cables",
   },
@@ -36,7 +41,7 @@ const DEFAULT_CATEGORY_CARDS = [
     name: "MCBs & Circuit Breakers",
     description:
       "DIN-rail MCBs, isolators, RCCBs, and distribution protection units.",
-    image: "/images/hero/mcb-breakers.png",
+    image: "/images/hero/mcb-breakers.webp",
     href: "/products?search=mcb",
     tag: "Switchgear",
   },
@@ -45,7 +50,7 @@ const DEFAULT_CATEGORY_CARDS = [
     name: "LED Bulbs & Tube Lights",
     description:
       "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
-    image: "/images/hero/led-lighting.png",
+    image: "/images/hero/led-lighting.webp",
     href: "/products?search=led",
     tag: "Lighting",
   },
@@ -53,7 +58,7 @@ const DEFAULT_CATEGORY_CARDS = [
     id: "switches",
     name: "Switches, Sockets & Plugs",
     description: "Modular switches, universal power sockets, and 3-pin plugs.",
-    image: "/images/hero/switches-sockets.png",
+    image: "/images/hero/switches-sockets.webp",
     href: "/products?search=socket",
     tag: "Modular",
   },
@@ -62,7 +67,7 @@ const DEFAULT_CATEGORY_CARDS = [
     name: "Extension Boards",
     description:
       "Multi-way surge-protected power strips with individual switch indicators.",
-    image: "/images/hero/extension-board.png",
+    image: "/images/hero/extension-board.webp",
     href: "/products?search=extension",
     tag: "Power Strips",
   },
@@ -71,9 +76,17 @@ const DEFAULT_CATEGORY_CARDS = [
     name: "Electrical Tools & Testers",
     description:
       "VDE insulated pliers, voltage testers, and electrician screwdrivers.",
-    image: "/images/hero/electrical-tools.png",
+    image: "/images/hero/electrical-tools.webp",
     href: "/products?search=tools",
     tag: "Tools",
+  },
+  {
+    id: "all-products",
+    name: "All Products",
+    description: "See everything currently available in the store.",
+    image: "/images/hero/multimeter.webp",
+    href: "/products",
+    tag: "Full Catalog",
   },
 ];
 
@@ -95,6 +108,8 @@ export default function HomePage() {
   const [heroBanners, setHeroBanners] = useState<StoreBanner[]>([]);
   const [promoBanners, setPromoBanners] = useState<StoreBanner[]>([]);
   const [categories, setCategories] = useState<CategoryTreeNode[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [bestSellers, setBestSellers] = useState<ProductDetail[]>([]);
   const [newArrivals, setNewArrivals] = useState<ProductDetail[]>([]);
@@ -114,7 +129,8 @@ export default function HomePage() {
     categoryService
       .getCustomerTree()
       .then((res) => setCategories(res.data ?? []))
-      .catch(() => setCategories([]));
+      .catch(() => setCategories([]))
+      .finally(() => setCategoriesLoading(false));
 
     brandService
       .listPublic(8)
@@ -124,7 +140,8 @@ export default function HomePage() {
     productService
       .getFeatured(4)
       .then((res) => setBestSellers(res.data ?? []))
-      .catch(() => setBestSellers([]));
+      .catch(() => setBestSellers([]))
+      .finally(() => setFeaturedLoading(false));
 
     productService
       .listPublic({ sort: "newest", limit: 4 })
@@ -138,6 +155,23 @@ export default function HomePage() {
   }, []);
 
   const popularCategories = flattenPopularCategories(categories);
+  const categoryCards = [
+    ...categories.map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      description:
+        cat.description ?? "Explore certified products in this category.",
+      image: getCategoryImage(cat),
+      href: `/categories/${cat.fullPath}`,
+      tag: cat.children[0]?.name ?? "Category",
+    })),
+    ...DEFAULT_CATEGORY_CARDS.filter(
+      (card) =>
+        !categories.some(
+          (cat) => cat.name.toLowerCase() === card.name.toLowerCase()
+        )
+    ).slice(0, Math.max(0, CATEGORY_CARD_COUNT - categories.length)),
+  ];
   const activeHero = heroBanners[0];
   // Avoid repeating the products already shown under "Featured Products"
   const trendingProducts = trending
@@ -354,34 +388,18 @@ export default function HomePage() {
                 View All Categories →
               </Link>
             </div>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {categories.length === 0
-                ? DEFAULT_CATEGORY_CARDS.map((card, idx) => (
-                    <CategoryCard
-                      key={card.id}
-                      index={idx}
-                      href={card.href}
-                      name={card.name}
-                      description={card.description}
-                      image={card.image}
-                      tag={card.tag}
-                    />
-                  ))
-                : categories.map((cat, idx) => (
-                    <CategoryCard
-                      key={cat.id}
-                      index={idx}
-                      href={`/categories/${cat.fullPath}`}
-                      name={cat.name}
-                      description={
-                        cat.description ??
-                        "Explore certified products in this category."
-                      }
-                      image={getCategoryImage(cat)}
-                      tag={cat.children[0]?.name ?? "Category"}
-                    />
-                  ))}
-            </div>
+            {categoriesLoading ? (
+              <CardGridSkeleton
+                count={CATEGORY_CARD_COUNT}
+                className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              />
+            ) : (
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {categoryCards.map(({ id, ...card }, idx) => (
+                  <CategoryCard key={id} index={idx} {...card} />
+                ))}
+              </div>
+            )}
           </Container>
         </section>
 
@@ -443,7 +461,12 @@ export default function HomePage() {
                 Shop All →
               </Link>
             </div>
-            {bestSellers.length === 0 ? (
+            {featuredLoading ? (
+              <CardGridSkeleton
+                count={4}
+                className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              />
+            ) : bestSellers.length === 0 ? (
               <div className="mt-6 card p-10 text-center">
                 <p className="text-sm font-medium text-slate-700">
                   Our featured picks are being refreshed. Explore the full range

@@ -26,6 +26,7 @@ const envSchema = z.object({
   COOKIE_SAMESITE: z.enum(["strict", "lax", "none"]).default("lax"),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+  RATE_LIMIT_READ_MAX: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
@@ -84,6 +85,7 @@ export const env = {
   cookieSameSite: parsed.data.COOKIE_SAMESITE,
   rateLimitWindowMs: parsed.data.RATE_LIMIT_WINDOW_MS,
   rateLimitMax: parsed.data.RATE_LIMIT_MAX,
+  rateLimitReadMax: parsed.data.RATE_LIMIT_READ_MAX,
   logLevel: parsed.data.LOG_LEVEL,
   cloudinaryCloudName: parsed.data.CLOUDINARY_CLOUD_NAME,
   cloudinaryApiKey: parsed.data.CLOUDINARY_API_KEY,

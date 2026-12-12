@@ -29,6 +29,11 @@ export class ApiClientError extends Error {
 let inFlightRefresh: Promise<boolean> | null = null;
 
 async function tryRefreshSession(): Promise<boolean> {
+  // Refreshing needs the CSRF cookie issued at sign-in, so guests can skip it
+  if (!getCookieValue("csrf_token")) {
+    return false;
+  }
+
   if (inFlightRefresh) {
     return inFlightRefresh;
   }

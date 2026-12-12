@@ -8,7 +8,7 @@ import { env } from "./config/env";
 import { swaggerSpec } from "./config/swagger";
 import { errorHandler } from "./middlewares/errorHandler";
 import { notFoundHandler } from "./middlewares/notFound";
-import { apiRateLimiter } from "./middlewares/rateLimiter";
+import { apiReadRateLimiter, apiWriteRateLimiter } from "./middlewares/rateLimiter";
 import { requestIdMiddleware } from "./middlewares/requestId";
 import { requestLoggerMiddleware } from "./middlewares/requestLogger";
 import { apiRouter } from "./routes";
@@ -39,7 +39,7 @@ export function createApp() {
     app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   }
 
-  app.use(env.apiPrefix, apiRateLimiter, apiRouter);
+  app.use(env.apiPrefix, apiReadRateLimiter, apiWriteRateLimiter, apiRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

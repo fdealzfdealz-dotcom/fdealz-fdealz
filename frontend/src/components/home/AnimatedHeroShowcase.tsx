@@ -18,7 +18,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "cables",
     label: "Electric Cables & Copper Coils",
-    src: "/images/hero/cables-coils.png",
+    src: "/images/hero/cables-coils.webp",
     href: "/products?search=cable",
     positionClass: "left-[22%] top-[10%] z-10 w-[56%] sm:w-[54%]",
     assembledTransform: "translate3d(0px, 0px, 10px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)",
@@ -28,7 +28,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "mcb",
     label: "MCBs & Circuit Breakers",
-    src: "/images/hero/mcb-breakers.png",
+    src: "/images/hero/mcb-breakers.webp",
     href: "/products?search=mcb",
     positionClass: "left-[12%] top-[16%] z-20 w-[34%] sm:w-[32%]",
     assembledTransform: "translate3d(0px, 0px, 35px) rotateX(0deg) rotateY(0deg) rotateZ(-5deg) scale(1)",
@@ -38,7 +38,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "lighting",
     label: "LED Bulbs & Tube Lights",
-    src: "/images/hero/led-lighting.png",
+    src: "/images/hero/led-lighting.webp",
     href: "/products?search=led",
     positionClass: "right-[13%] top-[8%] z-20 w-[37%] sm:w-[35%]",
     assembledTransform: "translate3d(0px, 0px, 40px) rotateX(0deg) rotateY(0deg) rotateZ(4deg) scale(1)",
@@ -48,7 +48,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "tools",
     label: "Pliers, Testers & Screwdrivers",
-    src: "/images/hero/electrical-tools.png",
+    src: "/images/hero/electrical-tools.webp",
     href: "/products?search=tools",
     positionClass: "bottom-[8%] left-[14%] z-30 w-[36%] sm:w-[34%]",
     assembledTransform: "translate3d(0px, 0px, 60px) rotateX(0deg) rotateY(0deg) rotateZ(-3deg) scale(1)",
@@ -58,7 +58,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "extension",
     label: "Surge Extension Boards",
-    src: "/images/hero/extension-board.png",
+    src: "/images/hero/extension-board.webp",
     href: "/products?search=extension",
     positionClass: "bottom-[4%] left-[29%] z-30 w-[42%] sm:w-[40%]",
     assembledTransform: "translate3d(0px, 0px, 75px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)",
@@ -68,7 +68,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "sockets",
     label: "Switches, Sockets & Plugs",
-    src: "/images/hero/switches-sockets.png",
+    src: "/images/hero/switches-sockets.webp",
     href: "/products?search=socket",
     positionClass: "bottom-[8%] right-[13%] z-40 w-[35%] sm:w-[33%]",
     assembledTransform: "translate3d(0px, 0px, 85px) rotateX(0deg) rotateY(0deg) rotateZ(2deg) scale(1)",
@@ -78,7 +78,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "multimeter",
     label: "Digital Clamp Meters & Testers",
-    src: "/images/hero/multimeter.png",
+    src: "/images/hero/multimeter.webp",
     href: "/products?search=multimeter",
     positionClass: "left-[37%] top-[4%] z-30 w-[25%] sm:w-[23%]",
     assembledTransform: "translate3d(0px, 0px, 70px) rotateX(0deg) rotateY(0deg) rotateZ(-4deg) scale(1)",
@@ -88,7 +88,7 @@ const ITEMS_3D: ElectricalItem3D[] = [
   {
     id: "audio-connectors",
     label: "24K Gold Banana Audio Connectors",
-    src: "/images/hero/audio-connectors.png",
+    src: "/images/hero/audio-connectors.webp",
     href: "/products?search=banana",
     positionClass: "bottom-[4%] left-[4%] z-40 w-[25%] sm:w-[23%]",
     assembledTransform: "translate3d(0px, 0px, 95px) rotateX(0deg) rotateY(0deg) rotateZ(-6deg) scale(1)",
