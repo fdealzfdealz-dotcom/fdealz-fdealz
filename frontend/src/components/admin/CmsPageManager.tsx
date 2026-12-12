@@ -65,7 +65,7 @@ export function CmsPageManager() {
   });
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="font-semibold">Pages</h2>
       {error && <div className="alert-error">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-3 text-sm">

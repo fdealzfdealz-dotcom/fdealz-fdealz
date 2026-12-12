@@ -55,7 +55,11 @@ export const customerRepository = {
         skip,
         take,
         orderBy: { placedAt: "desc" },
-        include: { items: true, shipments: true },
+        include: {
+          items: true,
+          shipments: true,
+          payments: { select: { provider: true, status: true } },
+        },
       }),
       db.order.count({ where: { userId } }),
     ]);
@@ -68,6 +72,10 @@ export const customerRepository = {
         items: true,
         statusHistory: { orderBy: { createdAt: "asc" } },
         payments: true,
+        returnRequests: {
+          orderBy: { requestedAt: "desc" },
+          include: { items: true },
+        },
         shipments: { include: { trackingEvents: true } },
       },
     });

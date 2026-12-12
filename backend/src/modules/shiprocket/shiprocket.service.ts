@@ -79,6 +79,7 @@ export const shiprocketService = {
       houseNumber?: string;
       street?: string;
       area?: string;
+      landmark?: string;
       city?: string;
       state?: string;
       pinCode?: string;
@@ -92,7 +93,9 @@ export const shiprocketService = {
       pickup_location: env.shiprocketPickupLocation,
       billing_customer_name: addr.fullName ?? "Customer",
       billing_last_name: "",
-      billing_address: `${addr.houseNumber ?? ""} ${addr.street ?? ""} ${addr.area ?? ""}`.trim(),
+      billing_address: [addr.houseNumber, addr.street, addr.area, addr.landmark]
+        .filter(Boolean)
+        .join(" "),
       billing_city: addr.city ?? "",
       billing_pincode: addr.pinCode ?? "",
       billing_state: addr.state ?? "",

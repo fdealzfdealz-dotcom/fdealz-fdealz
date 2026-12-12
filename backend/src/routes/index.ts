@@ -9,6 +9,10 @@ import { cartRouter } from "../modules/cart/cart.routes";
 import { adminCategoriesRouter } from "../modules/categories/adminCategories.routes";
 import { categoriesRouter } from "../modules/categories/categories.routes";
 import { checkoutRouter } from "../modules/checkout/checkout.routes";
+import {
+  adminMessagesRouter,
+  contactRouter,
+} from "../modules/contact/contact.routes";
 import { customerRouter } from "../modules/customer/customer.routes";
 import { adminInventoryRouter } from "../modules/inventory/adminInventory.routes";
 import { adminOrdersRouter } from "../modules/orders/adminOrders.routes";
@@ -40,6 +44,8 @@ apiRouter.use("/admin/shipments", adminShipmentsRouter);
 apiRouter.use("/admin/payments", adminPaymentsRouter);
 apiRouter.use("/admin/returns", adminReturnsRouter);
 apiRouter.use("/admin/reviews", adminReviewsRouter);
+apiRouter.use("/admin/messages", adminMessagesRouter);
+apiRouter.use("/contact", contactRouter);
 apiRouter.use("/categories", categoriesRouter);
 apiRouter.use("/brands", brandsRouter);
 apiRouter.use("/products", productsRouter);

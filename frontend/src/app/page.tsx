@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
 import { useStoreSettings } from "@/components/StoreContact";
-import { AnimatedHeroShowcase } from "@/components/home/AnimatedHeroShowcase";
+import { HeroSection } from "@/components/home/HeroSection";
 import {
   CategoryCard,
   getCategoryImage,
@@ -43,7 +43,6 @@ export default function HomePage() {
   const { featuredHeading, showPromo } = useStoreSettings();
 
   const [heroBanners, setHeroBanners] = useState<StoreBanner[]>([]);
-  const [heroIndex, setHeroIndex] = useState(0);
   const [promoBanners, setPromoBanners] = useState<StoreBanner[]>([]);
   const [categories, setCategories] = useState<CategoryTreeNode[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -92,14 +91,7 @@ export default function HomePage() {
       .catch(() => setTrending([]));
   }, []);
 
-  useEffect(() => {
-    if (heroBanners.length < 2) return;
-    const timer = setInterval(() => setHeroIndex((i) => i + 1), 6000);
-    return () => clearInterval(timer);
-  }, [heroBanners.length]);
-
   const popularCategories = flattenPopularCategories(categories);
-  const activeHero = heroBanners[heroIndex % Math.max(1, heroBanners.length)];
   // Avoid repeating the products already shown under "Featured Products"
   const trendingProducts = trending
     .filter((p) => !bestSellers.some((b) => b.id === p.id))
@@ -110,210 +102,7 @@ export default function HomePage() {
       <SiteHeader />
 
       <main className="space-y-14 pb-16">
-        {/* Hero Banner */}
-        <section className="relative overflow-hidden border-b border-teal-900/60 bg-gradient-to-br from-brand-ink via-brand-deep to-brand-ocean text-white">
-          {/* Glowing Cyan/Teal Atmospheric Waves & Studio Highlights */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-teal-400/15 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-10 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-cyan-400/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/4 h-48 w-[55%] rounded-full bg-gradient-to-r from-teal-400/25 via-cyan-300/20 to-emerald-400/15 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent"
-          />
-          <Container className="relative max-w-7xl py-7 md:py-9">
-            {activeHero ? (
-              <div className="grid items-center gap-8 md:grid-cols-2">
-                <div>
-                  <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
-                    {activeHero.title}
-                  </h1>
-                  {activeHero.subtitle && (
-                    <p className="mt-3 text-base text-slate-200">
-                      {activeHero.subtitle}
-                    </p>
-                  )}
-                  <div className="mt-6 flex items-center gap-4">
-                    <Link
-                      href={activeHero.linkUrl ?? "/products"}
-                      className="rounded-full bg-[#3ee8c4] px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-teal-400/20 transition hover:bg-[#5ef0d1]"
-                    >
-                      Explore Catalog
-                    </Link>
-                    {heroBanners.length > 1 && (
-                      <div className="flex gap-2">
-                        {heroBanners.map((banner, idx) => {
-                          const current = banner.id === activeHero.id;
-                          return (
-                            <button
-                              key={banner.id}
-                              type="button"
-                              onClick={() => setHeroIndex(idx)}
-                              aria-label={`Show banner ${idx + 1}`}
-                              aria-current={current}
-                              className={`h-2 rounded-full transition-all ${
-                                current ? "w-6 bg-brand-mint" : "w-2 bg-white/40"
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <img
-                  src={activeHero.imageUrl}
-                  alt={activeHero.title}
-                  className="h-52 w-full rounded-2xl border border-white/15 object-cover shadow-xl md:h-64"
-                />
-              </div>
-            ) : (
-              <div className="grid items-center gap-6 lg:grid-cols-12">
-                <div className="max-w-2xl lg:col-span-6">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                      Industrial &amp; Consumer Electronics
-                    </span>
-                    <span className="h-0.5 w-8 rounded-full bg-[#45e8c7]" />
-                  </div>
-
-                  <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.08]">
-                    Precision Electrical
-                    <br />
-                    Components &amp;
-                    <br />
-                    <span className="text-[#45e8c7]">Audio Systems</span>
-                  </h1>
-                  <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-200/90">
-                    Browse certified cables, switchgear, power solutions, and
-                    pro-grade audio equipment sourced directly from our live
-                    catalog.
-                  </p>
-
-                  {/* 4 Inline Trust Badges */}
-                  <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                        >
-                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                          <path d="m9 12 2 2 4-4" />
-                        </svg>
-                      </span>
-                      <div className="text-[11px] font-medium leading-tight text-slate-100">
-                        Certified
-                        <br />
-                        Products
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                        >
-                          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-                          <path d="M15 18H9" />
-                          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-                          <circle cx="17" cy="18" r="2" />
-                          <circle cx="7" cy="18" r="2" />
-                        </svg>
-                      </span>
-                      <div className="text-[11px] font-medium leading-tight text-slate-100">
-                        Fast &amp; Reliable
-                        <br />
-                        Delivery
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                        >
-                          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                        </svg>
-                      </span>
-                      <div className="text-[11px] font-medium leading-tight text-slate-100">
-                        Expert
-                        <br />
-                        Support
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                        >
-                          <path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5-4.9-2.6L7.1 17l.9-5.5-4-3.9 5.6-.8L12 2z" />
-                        </svg>
-                      </span>
-                      <div className="text-[11px] font-medium leading-tight text-slate-100">
-                        Quality
-                        <br />
-                        Assured
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Link
-                      href="/categories"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#3ee8c4] px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-teal-400/20 transition hover:bg-[#5ef0d1]"
-                    >
-                      <span>Browse Categories</span>
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                    <Link
-                      href="/products"
-                      className="rounded-full border border-white/35 bg-white/5 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/15"
-                    >
-                      View All Products
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Right: Clean AnimatedHeroShowcase */}
-                <div className="relative lg:col-span-6">
-                  <div className="relative z-10">
-                    <AnimatedHeroShowcase />
-                  </div>
-                </div>
-              </div>
-            )}
-          </Container>
-        </section>
+        <HeroSection banners={heroBanners} categories={categories} />
 
         {/* Main Categories */}
         <section>

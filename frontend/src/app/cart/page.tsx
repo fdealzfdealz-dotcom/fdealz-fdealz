@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Container } from "@/components";
-import { AvailableCoupons } from "@/components/cart/AvailableCoupons";
+import { CouponBox } from "@/components/cart/CouponBox";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,7 +26,6 @@ export default function CartPage() {
   const { setCartItems } = useStorefront();
   const [items, setItems] = useState<BackendCartItem[]>([]);
   const [totals, setTotals] = useState<BackendCartTotals | null>(null);
-  const [couponInput, setCouponInput] = useState("");
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +129,7 @@ export default function CartPage() {
   }
 
   /** Prices the cart with this coupon, or without any when null. */
-  async function changeCoupon(code: string | null) {
+  async function changeCoupon(code: string | null): Promise<boolean> {
     setError(null);
     setUpdating(true);
     try {
@@ -139,22 +138,17 @@ export default function CartPage() {
         : await cartService.getCart();
       setItems(res.data?.cart.items ?? []);
       setTotals(res.data?.totals ?? null);
-      setCouponInput("");
+      return true;
     } catch (err) {
       setError(
         err instanceof ApiClientError
           ? err.message
           : "Couldn't update the coupon. Please try again."
       );
+      return false;
     } finally {
       setUpdating(false);
     }
-  }
-
-  function handleApplyCoupon(e: FormEvent) {
-    e.preventDefault();
-    const code = couponInput.trim();
-    if (code) void changeCoupon(code);
   }
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -270,44 +264,11 @@ export default function CartPage() {
                     Order Summary
                   </h2>
 
-                  <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                    <input
-                      type="text"
-                      aria-label="Coupon code"
-                      placeholder="Coupon code"
-                      value={couponInput}
-                      onChange={(e) => setCouponInput(e.target.value)}
-                      className="field min-w-0 flex-1"
-                    />
-                    <button
-                      type="submit"
-                      disabled={updating}
-                      className="btn-secondary"
-                    >
-                      Apply
-                    </button>
-                  </form>
-                  {totals.couponCode && (
-                    <p className="flex items-center justify-between gap-3 text-xs font-semibold text-emerald-700">
-                      <span className="break-all">
-                        Coupon {totals.couponCode} applied
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Remove coupon"
-                        disabled={updating}
-                        onClick={() => void changeCoupon(null)}
-                        className="text-red-600 hover:underline disabled:opacity-50"
-                      >
-                        Remove
-                      </button>
-                    </p>
-                  )}
-                  <AvailableCoupons
+                  <CouponBox
                     subtotal={Number(totals.subtotal)}
                     appliedCode={totals.couponCode}
                     disabled={updating}
-                    onApply={(code) => void changeCoupon(code)}
+                    onChange={changeCoupon}
                   />
 
                   <PriceBreakdown

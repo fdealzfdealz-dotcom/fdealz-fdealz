@@ -45,10 +45,13 @@ export function errorHandler(
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
-      const target = Array.isArray(err.meta?.target)
-        ? err.meta.target.join(", ")
-        : "field";
-      sendError(res, "Duplicate resource conflict", 409, [
+      // MySQL names the index ("coupons_code_key"), other databases the columns
+      const index = err.meta?.target;
+      const target = Array.isArray(index)
+        ? index.join(", ")
+        : (/_(email|code|slug|sku|name|phone)_key$/.exec(String(index))?.[1] ??
+          "value");
+      sendError(res, `This ${target} is already in use. Please choose another.`, 409, [
         { field: target, message: `A record with this ${target} already exists`, code: err.code },
       ]);
       return;

@@ -2,24 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { useAuth } from "@/hooks";
 import { ApiClientError, authService, cartService } from "@/services";
-
-/** Where to go after sign-in: the ?redirect= path, if it stays on this site. */
-function getPostLoginPath(): string {
-  const target = new URLSearchParams(window.location.search).get("redirect");
-  if (!target) return "/dashboard";
-  try {
-    const url = new URL(target, window.location.origin);
-    return url.origin === window.location.origin
-      ? `${url.pathname}${url.search}`
-      : "/dashboard";
-  } catch {
-    return "/dashboard";
-  }
-}
+import { getPostLoginPath } from "@/utils/redirect";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,6 +16,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [query, setQuery] = useState("");
+
+  // Registering instead must lead to the same page afterwards
+  useEffect(() => setQuery(window.location.search), []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -312,7 +303,7 @@ export default function LoginPage() {
               </div>
 
               <Link
-                href="/register"
+                href={`/register${query}`}
                 className="flex w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
               >
                 Create Customer Account →

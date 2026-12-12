@@ -1,4 +1,10 @@
-import { InventoryMovementType, OrderStatus, PaymentStatus, type Prisma } from "@prisma/client";
+import {
+  InventoryMovementType,
+  OrderStatus,
+  PaymentProvider,
+  PaymentStatus,
+  type Prisma,
+} from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/AppError";
 
@@ -249,6 +255,8 @@ export const inventoryRepository = {
         status: OrderStatus.PENDING,
         paymentStatus: { in: [PaymentStatus.PENDING, PaymentStatus.FAILED] },
         checkoutExpiresAt: { lt: now },
+        // Cash on Delivery is paid at the door, so it never expires
+        payments: { none: { provider: PaymentProvider.COD } },
       },
       include: {
         items: {

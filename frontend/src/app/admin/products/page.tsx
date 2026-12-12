@@ -10,7 +10,9 @@ import {
   PowerIcon,
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
+import { Pager } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
+import type { ListPage } from "@/components/admin/useAdminList";
 import { ProductVideosField } from "@/components/admin/ProductVideosField";
 import {
   adminFormCardClass,
@@ -118,6 +120,9 @@ export default function AdminProductsPage() {
   const [warrantyCoverage, setWarrantyCoverage] = useState("");
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
+  const [pagination, setPagination] = useState<ListPage | null>(null);
+  const [page, setPage] = useState(1);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -126,11 +131,13 @@ export default function AdminProductsPage() {
         productService.listAdmin({
           search: search || undefined,
           status: (statusFilter || undefined) as ProductStatus | undefined,
+          page,
         }),
         brandService.listAdmin({ limit: 100 }),
         categoryService.getAdminTree(),
       ]);
       setProducts(prodRes.data?.items ?? []);
+      setPagination(prodRes.data?.pagination ?? null);
       setBrands(brandRes.data?.items ?? []);
       setCategories(flattenCategories(catRes.data ?? []));
     } catch (err) {
@@ -140,7 +147,15 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter]);
+  }, [search, statusFilter, page]);
+
+  // The search in the admin header opens /admin/products?search=...
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("search");
+    if (wanted) setSearch(wanted);
+  }, []);
+
+  useEffect(() => setPage(1), [search, statusFilter]);
 
   useEffect(() => {
     void loadAll();
@@ -1402,6 +1417,9 @@ export default function AdminProductsPage() {
                 ))}
               </tbody>
             </table>
+          )}
+          {pagination && pagination.totalPages > 1 && (
+            <Pager pagination={pagination} onPage={setPage} />
           )}
         </div>
         )}

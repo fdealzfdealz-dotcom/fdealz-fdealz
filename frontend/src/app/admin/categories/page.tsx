@@ -118,6 +118,7 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleDelete(category: CategoryTreeNode) {
+    if (!window.confirm(`Delete category "${category.name}"?`)) return;
     setError(null);
     try {
       await categoryService.remove(category.id);

@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { prisma } from "../../config/prisma";
 import { authenticate } from "../../middlewares/authenticate";
@@ -5,6 +6,7 @@ import { authorize } from "../../middlewares/authorize";
 import { requirePermission } from "../../middlewares/requirePermission";
 import { validate } from "../../middlewares/validate";
 import { sendSuccess } from "../../utils/apiResponse";
+import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { paymentController } from "./payments.controller";
 import { initiateRefundSchema } from "./payments.validation";
 
@@ -18,17 +20,32 @@ adminPaymentsRouter.use(
 adminPaymentsRouter.get(
   "/",
   requirePermission("orders:read"),
-  async (_req, res, next) => {
+  async (req, res, next) => {
     try {
-      const payments = await prisma.payment.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        include: {
-          order: { select: { id: true, orderNumber: true } },
-          refunds: true,
-        },
-      });
-      sendSuccess(res, payments, "Payments fetched");
+      const { page, limit, skip } = parsePagination(req.query);
+      const search =
+        typeof req.query.search === "string" ? req.query.search.trim() : "";
+      const where: Prisma.PaymentWhereInput = search
+        ? { order: { orderNumber: { contains: search } } }
+        : {};
+      const [items, total] = await Promise.all([
+        prisma.payment.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: limit,
+          include: {
+            order: { select: { id: true, orderNumber: true, status: true } },
+            refunds: { orderBy: { createdAt: "desc" } },
+          },
+        }),
+        prisma.payment.count({ where }),
+      ]);
+      sendSuccess(
+        res,
+        { items, pagination: buildPaginationMeta(total, page, limit) },
+        "Payments fetched"
+      );
     } catch (error) {
       next(error);
     }

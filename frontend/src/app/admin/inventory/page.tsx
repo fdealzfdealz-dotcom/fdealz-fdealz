@@ -1,9 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { PencilIcon } from "@/components/admin/AdminActionIcons";
+import { AdminNotice, AdminTable, statusLabel } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
+import {
+  adminFormCardClass,
+  adminFormLabelClass,
+  adminIconButtonClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
+} from "@/components/admin/formStyles";
+import { useAdminList } from "@/components/admin/useAdminList";
 import { ApiClientError, apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
+import { formatDate } from "@/utils/format";
 
 interface InventoryRow {
   id: string;
@@ -22,65 +34,98 @@ interface InventoryRow {
 
 interface InventoryReport {
   totalSkus: number;
-  totalOnHand: number;
-  totalReserved: number;
   totalAvailable: number;
+  totalReserved: number;
   lowStockCount: number;
-  outOfStockCount: number;
+}
+
+interface Movement {
+  id: string;
+  type: string;
+  quantityDelta: number;
+  notes: string | null;
+  createdAt: string;
+  createdBy: { email: string } | null;
 }
 
 export default function AdminInventoryPage() {
-  const [items, setItems] = useState<InventoryRow[]>([]);
-  const [report, setReport] = useState<InventoryReport | null>(null);
   const [search, setSearch] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [report, setReport] = useState<InventoryReport | null>(null);
+  const [editing, setEditing] = useState<InventoryRow | null>(null);
+  const [quantity, setQuantity] = useState("");
+  const [reorderLevel, setReorderLevel] = useState("");
+  const [history, setHistory] = useState<Movement[] | null>(null);
+  const list = useAdminList<InventoryRow>("/admin/inventory", { search });
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const qs = new URLSearchParams({ limit: "100" });
-      if (search) qs.set("search", search);
-
-      const [invRes, repRes] = await Promise.all([
-        apiRequest<ApiResponse<{ items: InventoryRow[] }>>(
-          `/admin/inventory?${qs.toString()}`
-        ),
-        apiRequest<ApiResponse<InventoryReport>>("/admin/inventory/reports"),
-      ]);
-      setItems(invRes.data?.items ?? []);
-      setReport(repRes.data ?? null);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Failed to load inventory"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [search]);
-
+  // The totals change with every edit, which also reloads the rows
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    apiRequest<ApiResponse<InventoryReport>>("/admin/inventory/reports")
+      .then((res) => setReport(res.data ?? null))
+      .catch(() => undefined);
+  }, [list.items]);
 
-  async function handleQuickRestock(variantId: string) {
-    setError(null);
-    try {
-      await apiRequest("/admin/inventory/adjust", {
+  function openEdit(row: InventoryRow) {
+    setEditing(row);
+    setQuantity(String(row.quantityOnHand));
+    setReorderLevel(String(row.reorderLevel));
+    setHistory(null);
+    apiRequest<ApiResponse<{ items: Movement[] }>>(
+      `/admin/inventory/${row.variantId}/history?limit=10`
+    )
+      .then((res) => setHistory(res.data?.items ?? []))
+      .catch(() => setHistory([]));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function handleSave(e: FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const saved = await list.act(async () => {
+      const { data } = await apiRequest<
+        ApiResponse<{ errors: Array<{ message: string }> }>
+      >("/admin/inventory/bulk-import", {
         method: "POST",
         body: JSON.stringify({
-          variantId,
-          type: "RESTOCK",
-          quantityDelta: 10,
-          notes: "Quick restock (+10)",
+          items: [
+            {
+              sku: editing.variant.sku,
+              quantityOnHand: Number(quantity),
+              reorderLevel: Number(reorderLevel),
+            },
+          ],
         }),
       });
-      await loadData();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Restock failed");
-    }
+      // This endpoint answers 200 and lists the rows it could not save
+      const failure = data?.errors[0];
+      if (failure) throw new ApiClientError(failure.message, 400);
+    }, `Stock of ${editing.variant.sku} updated.`);
+    if (saved) setEditing(null);
   }
+
+  function handleQuickRestock(row: InventoryRow) {
+    void list.act(
+      () =>
+        apiRequest("/admin/inventory/adjust", {
+          method: "POST",
+          body: JSON.stringify({
+            variantId: row.variantId,
+            type: "RESTOCK",
+            quantityDelta: 10,
+            notes: "Quick restock (+10)",
+          }),
+        }),
+      `10 units added to ${row.variant.sku}.`
+    );
+  }
+
+  const totals: Array<[string, number, string]> = report
+    ? [
+        ["Total SKUs", report.totalSkus, "text-slate-900"],
+        ["Available Units", report.totalAvailable, "text-emerald-700"],
+        ["Reserved Units", report.totalReserved, "text-amber-700"],
+        ["Low-Stock Alerts", report.lowStockCount, "text-red-600"],
+      ]
+    : [];
 
   return (
     <AdminShell
@@ -92,96 +137,172 @@ export default function AdminInventoryPage() {
       <div className="space-y-5">
         {report && (
           <div className="grid gap-4 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
-              <p className="text-xs text-slate-500">Total SKUs</p>
-              <p className="mt-1 text-xl font-bold">{report.totalSkus}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
-              <p className="text-xs text-slate-500">Available Units</p>
-              <p className="mt-1 text-xl font-bold text-emerald-700">
-                {report.totalAvailable}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
-              <p className="text-xs text-slate-500">Reserved Units</p>
-              <p className="mt-1 text-xl font-bold text-amber-700">
-                {report.totalReserved}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
-              <p className="text-xs text-slate-500">Low-Stock Alerts</p>
-              <p className="mt-1 text-xl font-bold text-red-600">
-                {report.lowStockCount}
-              </p>
-            </div>
+            {totals.map(([label, value, color]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-slate-200 bg-white p-4 text-sm"
+              >
+                <p className="text-xs text-slate-500">{label}</p>
+                <p className={`mt-1 text-xl font-bold ${color}`}>{value}</p>
+              </div>
+            ))}
           </div>
         )}
 
-        {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        <AdminNotice error={list.error} notice={list.notice} />
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <tr>
-                <th className="p-3">SKU</th>
-                <th className="p-3">Product / Variant</th>
-                <th className="p-3">On Hand</th>
-                <th className="p-3">Reserved</th>
-                <th className="p-3">Available</th>
-                <th className="p-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="p-4 text-slate-500">
-                    Loading inventory...
-                  </td>
-                </tr>
-              ) : items.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-4 text-slate-500">
-                    No inventory records found.
-                  </td>
-                </tr>
+        {editing && (
+          <form
+            onSubmit={handleSave}
+            className={`${adminFormCardClass} border-teal-300`}
+          >
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Edit stock of {editing.variant.sku}
+              </h2>
+              <p className="text-xs text-slate-600">
+                {editing.variant.product.name} ({editing.variant.name})
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="stock-quantity" className={adminFormLabelClass}>
+                  Units in your store *
+                </label>
+                <input
+                  id="stock-quantity"
+                  type="number"
+                  required
+                  min={editing.quantityReserved}
+                  step={1}
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  className={adminInputClass}
+                />
+                {editing.quantityReserved > 0 && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    {editing.quantityReserved} of these are held for open orders.
+                  </p>
+                )}
+              </div>
+              <div>
+                <label htmlFor="stock-reorder" className={adminFormLabelClass}>
+                  Warn when stock falls to *
+                </label>
+                <input
+                  id="stock-reorder"
+                  type="number"
+                  required
+                  min={0}
+                  step={1}
+                  value={reorderLevel}
+                  onChange={(e) => setReorderLevel(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                disabled={list.busy}
+                className={adminPrimaryButtonClass}
+              >
+                Save Stock
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className={adminSecondaryButtonClass}
+              >
+                Cancel
+              </button>
+            </div>
+            <div className="border-t border-slate-100 pt-3 text-xs">
+              <h3 className="font-semibold text-slate-900">Recent changes</h3>
+              {!history ? (
+                <p className="mt-2 text-slate-500">Loading...</p>
+              ) : history.length === 0 ? (
+                <p className="mt-2 text-slate-500">No changes yet.</p>
               ) : (
-                items.map((row) => (
-                  <tr key={row.id}>
-                    <td className="p-3 font-mono text-xs">{row.variant.sku}</td>
-                    <td className="p-3">
-                      {row.variant.product.name} ({row.variant.name})
-                    </td>
-                    <td className="p-3 font-mono">{row.quantityOnHand}</td>
-                    <td className="p-3 font-mono text-amber-700">
-                      {row.quantityReserved}
-                    </td>
-                    <td className="p-3 font-mono font-bold">
-                      {row.availableStock}
-                      {row.isLowStock && (
-                        <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-[10px] text-red-600">
-                          LOW
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      <button
-                        type="button"
-                        onClick={() => handleQuickRestock(row.variantId)}
-                        className="rounded border border-slate-300 px-2.5 py-1 text-xs hover:bg-slate-50"
-                      >
-                        +10 Restock
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                <ul className="mt-2 space-y-1.5 text-slate-600">
+                  {history.map((move) => (
+                    <li key={move.id} className="flex justify-between gap-4">
+                      <span>
+                        <span className="font-semibold tabular-nums text-slate-900">
+                          {move.quantityDelta > 0 ? "+" : ""}
+                          {move.quantityDelta}
+                        </span>{" "}
+                        · {move.notes ?? statusLabel(move.type)}
+                        {move.createdBy && ` · ${move.createdBy.email}`}
+                      </span>
+                      <span className="flex-shrink-0 text-slate-500">
+                        {formatDate(move.createdAt)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </form>
+        )}
+
+        <AdminTable
+          columns={[
+            "SKU",
+            "Product / Variant",
+            "In Store",
+            "Reserved",
+            "Available",
+            "Actions",
+          ]}
+          loading={list.loading}
+          isEmpty={list.items.length === 0}
+          emptyText="No inventory records found."
+          pagination={list.pagination}
+          onPage={list.setPage}
+        >
+          {list.items.map((row) => (
+            <tr key={row.id} className="hover:bg-slate-50/70">
+              <td className="p-3.5 font-mono text-xs">{row.variant.sku}</td>
+              <td className="p-3.5">
+                {row.variant.product.name} ({row.variant.name})
+              </td>
+              <td className="p-3.5 tabular-nums">{row.quantityOnHand}</td>
+              <td className="p-3.5 tabular-nums text-amber-700">
+                {row.quantityReserved}
+              </td>
+              <td className="whitespace-nowrap p-3.5 font-bold tabular-nums">
+                {row.availableStock}
+                {row.isLowStock && (
+                  <span className="ml-2 rounded bg-red-50 px-1.5 py-0.5 text-[10px] text-red-600">
+                    LOW
+                  </span>
+                )}
+              </td>
+              <td className="p-3.5">
+                <div className="flex justify-end gap-1.5">
+                  <button
+                    type="button"
+                    disabled={list.busy}
+                    onClick={() => handleQuickRestock(row)}
+                    className="whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1 text-xs hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    +10
+                  </button>
+                  <button
+                    type="button"
+                    title="Edit stock"
+                    aria-label={`Edit stock of ${row.variant.sku}`}
+                    onClick={() => openEdit(row)}
+                    className={adminIconButtonClass}
+                  >
+                    <PencilIcon />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
       </div>
     </AdminShell>
   );

@@ -1,206 +1,286 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  AdminNotice,
+  AdminTable,
+  StatusPill,
+  statusLabel,
+} from "@/components/admin/AdminList";
+import type { AdminOrder } from "@/components/admin/AdminOrderDetail";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
   adminFormCardClass,
   adminFormLabelClass,
   adminInputClass,
   adminPrimaryButtonClass,
+  adminSelectClass,
 } from "@/components/admin/formStyles";
-import { ApiClientError, apiRequest } from "@/services";
+import { useAdminList } from "@/components/admin/useAdminList";
+import { apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
+import { needsPayment } from "@/utils/order";
 
 interface ShipmentRow {
   id: string;
   carrier: string;
   awbCode: string | null;
   trackingNumber: string | null;
+  shiprocketShipmentId: string | null;
   labelUrl: string | null;
   status: string;
   order: { id: string; orderNumber: string; status: string };
 }
 
+const OPEN_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "PACKED"];
+
+/** Parcel details Shiprocket needs to quote and book a courier. */
+const PARCEL_FIELDS = [
+  { key: "weightKg", label: "Weight (kg)", initial: "0.5" },
+  { key: "lengthCm", label: "Length (cm)", initial: "20" },
+  { key: "breadthCm", label: "Breadth (cm)", initial: "15" },
+  { key: "heightCm", label: "Height (cm)", initial: "10" },
+];
+
+const smallButton =
+  "whitespace-nowrap rounded-lg border border-slate-300 px-2.5 py-1 text-xs hover:bg-slate-50 disabled:opacity-50";
+
 export default function AdminShipmentsPage() {
-  const [shipments, setShipments] = useState<ShipmentRow[]>([]);
-  const [orderIdInput, setOrderIdInput] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const list = useAdminList<ShipmentRow>("/admin/shipments");
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [orderId, setOrderId] = useState("");
+  const [parcel, setParcel] = useState<Record<string, string>>(
+    Object.fromEntries(PARCEL_FIELDS.map((f) => [f.key, f.initial]))
+  );
+  const [cancelling, setCancelling] = useState<ShipmentRow | null>(null);
 
-  const loadShipments = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiRequest<ApiResponse<{ items: ShipmentRow[] }>>(
-        "/admin/shipments"
-      );
-      setShipments(res.data?.items ?? []);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Failed to load shipments"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
+  // Orders that still need a courier; shipping one takes it off this list
   useEffect(() => {
-    void loadShipments();
-  }, [loadShipments]);
+    Promise.all(
+      OPEN_STATUSES.map((status) =>
+        apiRequest<ApiResponse<{ items: AdminOrder[] }>>(
+          `/admin/orders?limit=100&status=${status}`
+        )
+      )
+    )
+      .then((pages) =>
+        setOrders(
+          pages
+            .flatMap((res) => res.data?.items ?? [])
+            .filter(
+              (order) =>
+                !needsPayment(order) &&
+                !order.shipments?.some((s) => s.status !== "RETURNED")
+            )
+        )
+      )
+      .catch(() => undefined);
+  }, [list.items]);
 
-  async function handleCreateShipment(e: FormEvent) {
+  async function handleCreate(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-    try {
-      await apiRequest("/admin/shipments", {
-        method: "POST",
-        body: JSON.stringify({ orderId: orderIdInput.trim() }),
-      });
-      setOrderIdInput("");
-      await loadShipments();
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Create shipment failed"
-      );
-    }
+    const created = await list.act(
+      () =>
+        apiRequest("/admin/shipments", {
+          method: "POST",
+          body: JSON.stringify({ orderId, ...parcel }),
+        }),
+      "Shipment created. Assign a courier next."
+    );
+    if (created) setOrderId("");
   }
 
-  async function handleAction(shipmentId: string, actionPath: string) {
-    setError(null);
-    try {
-      await apiRequest(`/admin/shipments/${shipmentId}/${actionPath}`, {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
-      await loadShipments();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Action failed");
-    }
-  }
+  const runAction = (shipment: ShipmentRow, path: string, success: string) =>
+    void list.act(
+      () =>
+        apiRequest(`/admin/shipments/${shipment.id}/${path}`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        }),
+      success
+    );
 
   return (
-    <AdminShell title="Shiprocket Shipments">
+    <AdminShell title="Shipments">
       <div className="space-y-5">
-
-        <form
-          onSubmit={handleCreateShipment}
-          className={`${adminFormCardClass} flex flex-wrap items-end gap-3`}
-        >
-          <div className="min-w-[260px] flex-1">
-            <label className={adminFormLabelClass}>Order ID (UUID) *</label>
-            <input
-              type="text"
-              required
-              placeholder="Paste order UUID to ship via Shiprocket"
-              value={orderIdInput}
-              onChange={(e) => setOrderIdInput(e.target.value)}
-              className={`${adminInputClass} font-mono`}
-            />
+        <form onSubmit={handleCreate} className={adminFormCardClass}>
+          <h2 className="text-sm font-bold text-slate-900">
+            Book a courier through Shiprocket
+          </h2>
+          <div className="grid items-end gap-3 sm:grid-cols-6">
+            <div className="sm:col-span-2">
+              <label htmlFor="ship-order" className={adminFormLabelClass}>
+                Order *
+              </label>
+              <select
+                id="ship-order"
+                required
+                value={orderId}
+                onChange={(e) => setOrderId(e.target.value)}
+                className={adminSelectClass}
+              >
+                <option value="">
+                  {orders.length > 0 ? "Select order" : "No orders waiting"}
+                </option>
+                {orders.map((order) => (
+                  <option key={order.id} value={order.id}>
+                    {order.orderNumber} · {order.shippingAddressSnapshot.fullName},{" "}
+                    {order.shippingAddressSnapshot.city} (
+                    {statusLabel(order.status)})
+                  </option>
+                ))}
+              </select>
+            </div>
+            {PARCEL_FIELDS.map(({ key, label }) => (
+              <div key={key}>
+                <label htmlFor={`ship-${key}`} className={adminFormLabelClass}>
+                  {label} *
+                </label>
+                <input
+                  id={`ship-${key}`}
+                  type="number"
+                  required
+                  min="0.01"
+                  step="any"
+                  value={parcel[key]}
+                  onChange={(e) => setParcel({ ...parcel, [key]: e.target.value })}
+                  className={adminInputClass}
+                />
+              </div>
+            ))}
           </div>
           <button
             type="submit"
+            disabled={list.busy}
             className={adminPrimaryButtonClass}
           >
-            Create Shiprocket Shipment
+            Create Shipment
           </button>
         </form>
 
-        {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
+        <AdminNotice error={list.error} notice={list.notice} />
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <p className="p-5 text-sm text-slate-500">Loading shipments...</p>
-          ) : shipments.length === 0 ? (
-            <p className="p-5 text-sm text-slate-500">No shipments created yet.</p>
-          ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="p-3.5">Order #</th>
-                  <th className="p-3.5">Carrier</th>
-                  <th className="p-3.5">AWB</th>
-                  <th className="p-3.5">Status</th>
-                  <th className="p-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {shipments.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/70">
-                    <td className="p-3.5 font-mono font-semibold text-slate-900">
-                      {s.order.orderNumber}
-                    </td>
-                    <td className="p-3.5 text-xs text-slate-700">{s.carrier}</td>
-                    <td className="p-3.5 font-mono text-xs text-slate-600">
-                      {s.awbCode ?? "Not assigned"}
-                    </td>
-                    <td className="p-3.5">
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                        {s.status}
-                      </span>
-                    </td>
-                    <td className="p-3.5">
-                      <div className="flex flex-wrap justify-end gap-1.5">
-                        {!s.awbCode && (
+        <AdminTable
+          columns={["Order", "Courier", "Tracking Number", "Status", "Actions"]}
+          loading={list.loading}
+          isEmpty={list.items.length === 0}
+          emptyText="No shipments created yet."
+          pagination={list.pagination}
+          onPage={list.setPage}
+        >
+          {list.items.map((s) => {
+            const closed = s.status === "RETURNED" || s.status === "DELIVERED";
+            return (
+              <tr key={s.id} className="hover:bg-slate-50/70">
+                <td className="p-3.5 font-mono font-semibold text-slate-900">
+                  {s.order.orderNumber}
+                </td>
+                <td className="p-3.5 text-xs text-slate-700">{s.carrier}</td>
+                <td className="p-3.5 font-mono text-xs text-slate-600">
+                  {s.trackingNumber ?? s.awbCode ?? "Not assigned"}
+                </td>
+                <td className="p-3.5">
+                  <StatusPill
+                    status={s.status}
+                    label={s.status === "RETURNED" ? "Cancelled / returned" : undefined}
+                  />
+                </td>
+                <td className="p-3.5">
+                  {s.shiprocketShipmentId ? (
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      {!closed && !s.awbCode && (
+                        <button
+                          type="button"
+                          disabled={list.busy}
+                          onClick={() =>
+                            runAction(s, "assign-awb", "Courier assigned.")
+                          }
+                          className={smallButton}
+                        >
+                          Assign Courier
+                        </button>
+                      )}
+                      {s.labelUrl ? (
+                        <a
+                          href={s.labelUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs text-teal-800"
+                        >
+                          Print Label
+                        </a>
+                      ) : (
+                        !closed &&
+                        s.awbCode && (
                           <button
                             type="button"
-                            onClick={() => handleAction(s.id, "assign-awb")}
-                            className="rounded border border-slate-300 px-2 py-1 text-xs"
+                            disabled={list.busy}
+                            onClick={() => runAction(s, "label", "Label is ready.")}
+                            className={smallButton}
                           >
-                            Assign AWB
+                            Create Label
                           </button>
-                        )}
-                        {!s.labelUrl ? (
+                        )
+                      )}
+                      {!closed && s.awbCode && (
+                        <>
                           <button
                             type="button"
-                            onClick={() => handleAction(s.id, "label")}
-                            className="rounded border border-slate-300 px-2 py-1 text-xs"
+                            disabled={list.busy}
+                            onClick={() =>
+                              runAction(s, "pickup", "Pickup requested.")
+                            }
+                            className={smallButton}
                           >
-                            Label
+                            Request Pickup
                           </button>
-                        ) : (
-                          <a
-                            href={s.labelUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded border border-teal-200 bg-teal-50 px-2 py-1 text-xs text-teal-800"
+                          <button
+                            type="button"
+                            disabled={list.busy}
+                            onClick={() =>
+                              runAction(s, "sync-tracking", "Tracking updated.")
+                            }
+                            className={smallButton}
                           >
-                            Print Label
-                          </a>
-                        )}
+                            Update Tracking
+                          </button>
+                        </>
+                      )}
+                      {!closed && (
                         <button
                           type="button"
-                          onClick={() => handleAction(s.id, "pickup")}
-                          className="rounded border border-slate-300 px-2 py-1 text-xs"
-                        >
-                          Pickup
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleAction(s.id, "sync-tracking")}
-                          className="rounded border border-slate-300 px-2 py-1 text-xs"
-                        >
-                          Track
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleAction(s.id, "cancel")}
-                          className="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                          disabled={list.busy}
+                          onClick={() => setCancelling(s)}
+                          className="rounded-lg border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
                         >
                           Cancel
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-right text-xs text-slate-500">
+                      Added by hand
+                    </p>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </AdminTable>
       </div>
+
+      <ConfirmDialog
+        open={cancelling !== null}
+        title={`Cancel the shipment of ${cancelling?.order.orderNumber}?`}
+        description="Only the courier booking is cancelled. The order itself stays open."
+        confirmLabel="Cancel Shipment"
+        onConfirm={() => {
+          if (cancelling) runAction(cancelling, "cancel", "Shipment cancelled.");
+          setCancelling(null);
+        }}
+        onCancel={() => setCancelling(null)}
+      />
     </AdminShell>
   );
 }

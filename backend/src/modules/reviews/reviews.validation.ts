@@ -19,6 +19,12 @@ export const listAdminReviewsSchema = z.object({
   }),
 });
 
+export const reviewIdParamSchema = z.object({
+  params: z.object({
+    id: z.string().uuid("Invalid review ID"),
+  }),
+});
+
 export const moderateReviewSchema = z.object({
   params: z.object({
     id: z.string().uuid("Invalid review ID"),

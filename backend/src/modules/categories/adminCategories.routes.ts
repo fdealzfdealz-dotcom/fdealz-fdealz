@@ -17,6 +17,15 @@ import {
 
 const adminCategoriesRouter = Router();
 
+// The product form lists categories too, so product managers may read them
+adminCategoriesRouter.get(
+  "/tree",
+  authenticate,
+  authorize("SUPER_ADMIN", "CATEGORY_MANAGER", "PRODUCT_MANAGER"),
+  requirePermission("catalog:read"),
+  categoryController.getAdminTree
+);
+
 adminCategoriesRouter.use(
   authenticate,
   authorize("SUPER_ADMIN", "CATEGORY_MANAGER")
@@ -27,12 +36,6 @@ adminCategoriesRouter.get(
   requirePermission("catalog:read"),
   validate(listCategoriesSchema),
   categoryController.list
-);
-
-adminCategoriesRouter.get(
-  "/tree",
-  requirePermission("catalog:read"),
-  categoryController.getAdminTree
 );
 
 adminCategoriesRouter.post(

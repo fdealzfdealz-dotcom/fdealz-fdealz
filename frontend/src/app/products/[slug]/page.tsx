@@ -12,6 +12,7 @@ import {
   ProductVideoPlayer,
   ProductVideoThumb,
 } from "@/components/products/ProductVideo";
+import { ProductReviews } from "@/components/reviews/ProductReviews";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -505,6 +506,8 @@ export default function ProductDetailPage() {
                 </dl>
               </section>
             )}
+
+            <ProductReviews slug={product.slug} />
 
             {related.length > 0 && (
               <section className="space-y-4">

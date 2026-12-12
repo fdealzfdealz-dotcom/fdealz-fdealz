@@ -1080,6 +1080,23 @@ model CMSPage {
   @@map("cms_pages")
 }
 
+/// Enquiries sent from the Contact Us page
+model ContactMessage {
+  id          String   @id @default(uuid())
+  name        String
+  email       String
+  phone       String
+  subject     String
+  orderNumber String?  @map("order_number")
+  message     String   @db.Text
+  isHandled   Boolean  @default(false) @map("is_handled")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([isHandled, createdAt])
+  @@map("contact_messages")
+}
+
 model Notification {
   id        String    @id @default(uuid())
   userId    String    @map("user_id")

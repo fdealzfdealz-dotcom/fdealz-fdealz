@@ -77,6 +77,8 @@ export async function bootstrapAdminUser(): Promise<void> {
     });
   }
 
+  await ensureStaffRoles();
+
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await prisma.user.upsert({
     where: { email },
@@ -110,6 +112,61 @@ export async function bootstrapAdminUser(): Promise<void> {
   });
 
   console.log(`[bootstrap] Admin account ensured for ${email}`);
+}
+
+/** The access each staff role starts with. */
+const STAFF_ROLES = [
+  {
+    name: "PRODUCT_MANAGER",
+    description: "Manage products and specifications",
+    permissions: ["catalog:read", "catalog:write"],
+  },
+  {
+    name: "CATEGORY_MANAGER",
+    description: "Manage categories and attributes",
+    permissions: ["catalog:read", "catalog:write"],
+  },
+  {
+    name: "INVENTORY_MANAGER",
+    description: "Manage stock and warehouse movements",
+    permissions: ["inventory:read", "inventory:write"],
+  },
+  {
+    name: "ORDER_MANAGER",
+    description: "Manage orders, shipments, and returns",
+    permissions: ["orders:read", "orders:write", "customers:read"],
+  },
+  {
+    name: "CUSTOMER_SUPPORT",
+    description: "Support customers, orders, and returns",
+    permissions: ["orders:read", "customers:read"],
+  },
+  {
+    name: "MARKETING_MANAGER",
+    description: "Manage banners, coupons, and CMS pages",
+    permissions: ["marketing:write"],
+  },
+];
+
+/** Creates missing staff roles, and fills in a role that has no permissions. */
+async function ensureStaffRoles(): Promise<void> {
+  for (const { permissions, ...role } of STAFF_ROLES) {
+    const { id, _count } = await prisma.role.upsert({
+      where: { name: role.name },
+      update: {},
+      create: { ...role, isSystem: true },
+      select: { id: true, _count: { select: { permissions: true } } },
+    });
+    if (_count.permissions > 0) continue;
+    const granted = await prisma.permission.findMany({
+      where: { code: { in: permissions } },
+      select: { id: true },
+    });
+    await prisma.rolePermission.createMany({
+      data: granted.map((p) => ({ roleId: id, permissionId: p.id })),
+      skipDuplicates: true,
+    });
+  }
 }
 
 /** Set once the starter catalog has been written; the admin panel owns it from then on. */

@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 import type { AuthenticatedUser } from "../types/express";
+import { isAccessRevoked } from "../utils/accessRevocation";
 import { AppError } from "../utils/AppError";
 
 interface JwtPayload extends jwt.JwtPayload {
@@ -42,6 +43,15 @@ export function authenticate(
       next(
         new AppError("Invalid token payload.", 401, [
           { message: "Token missing required subject claims", code: "INVALID_TOKEN" },
+        ])
+      );
+      return;
+    }
+
+    if (isAccessRevoked(decoded.sub, decoded.iat)) {
+      next(
+        new AppError("Please sign in again.", 401, [
+          { message: "Access was changed or removed", code: "INVALID_TOKEN" },
         ])
       );
       return;

@@ -160,69 +160,42 @@ export default async function CmsPolicyPage({
 
       {slug === "about" ? (
         <main>
-          {/* Premium Dark-Teal Hero Banner */}
-          <section className="relative overflow-hidden bg-gradient-to-br from-[#031b23] via-[#06333f] to-[#0a4b56] text-white">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
-            />
-            <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-              <nav
-                aria-label="Breadcrumb"
-                className="mb-4 text-xs text-teal-200/80"
-              >
-                <Link href="/" className="hover:text-white">
-                  Home
-                </Link>
-                <span className="mx-2">/</span>
-                <span className="text-white">{page.title}</span>
-              </nav>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#45e8c7]">
-                About FDealz · Factory Deals
-              </p>
-              <h1 className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Powering Homes, Studios &amp; Industry Across India
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200">
-                {page.excerpt ||
-                  "India's trusted destination for certified electrical components, copper cabling, switchgear, and pro-grade audio accessories."}
-              </p>
-
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xl font-extrabold text-[#45e8c7]">100%</p>
-                  <p className="mt-0.5 text-xs text-slate-200">
-                    Genuine Quality-Checked Stock
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xl font-extrabold text-[#45e8c7]">GST</p>
-                  <p className="mt-0.5 text-xs text-slate-200">
-                    Compliant Tax Invoices
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xl font-extrabold text-[#45e8c7]">
-                    Pan-India
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-200">
-                    Fast Trackable Dispatch
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-                  <p className="text-xl font-extrabold text-[#45e8c7]">
-                    B2B &amp; B2C
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-200">
-                    Retail &amp; Contractor Pricing
-                  </p>
-                </div>
+          <h1 className="sr-only">{page.title}</h1>
+          <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="card p-4">
+                <p className="text-xl font-extrabold text-teal-700">100%</p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Genuine Quality-Checked Stock
+                </p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xl font-extrabold text-teal-700">GST</p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Compliant Tax Invoices
+                </p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xl font-extrabold text-teal-700">
+                  Pan-India
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Fast Trackable Dispatch
+                </p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xl font-extrabold text-teal-700">
+                  B2B &amp; B2C
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Retail &amp; Contractor Pricing
+                </p>
               </div>
             </div>
           </section>
 
           {/* Story + Product Pillars */}
-          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+          <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-12">
               <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
@@ -354,36 +327,7 @@ export default async function CmsPolicyPage({
         </main>
       ) : slug === "contact" ? (
         <main>
-          {/* Dark-Teal Contact Hero */}
-          <section className="relative overflow-hidden bg-gradient-to-br from-[#031b23] via-[#06333f] to-[#0a4b56] text-white">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"
-            />
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-              <nav
-                aria-label="Breadcrumb"
-                className="mb-3 text-xs text-teal-200/80"
-              >
-                <Link href="/" className="hover:text-white">
-                  Home
-                </Link>
-                <span className="mx-2">/</span>
-                <span className="text-white">{page.title}</span>
-              </nav>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#45e8c7]">
-                Support &amp; Bulk Inquiries
-              </p>
-              <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                {page.title}
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm text-slate-200">
-                {page.excerpt ||
-                  "We're here to help with product selection, order tracking, GST invoicing, and bulk inquiries."}
-              </p>
-            </div>
-          </section>
-
+          <h1 className="sr-only">{page.title}</h1>
           <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-5">

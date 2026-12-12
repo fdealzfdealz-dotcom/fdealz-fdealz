@@ -15,6 +15,16 @@ function getCsrfCookie(): string | undefined {
   return match ? decodeURIComponent(match.split("=")[1]) : undefined;
 }
 
+export interface ProductReview {
+  id: string;
+  rating: number;
+  title: string | null;
+  comment: string | null;
+  isVerifiedPurchase: boolean;
+  createdAt: string;
+  user: { firstName: string | null };
+}
+
 export const productService = {
   listPublic(params?: {
     page?: number;
@@ -112,14 +122,23 @@ export const productService = {
     );
   },
 
+  getReviews(slug: string) {
+    return apiRequest<ApiResponse<ProductReview[]>>(
+      `/products/${encodeURIComponent(slug)}/reviews`
+    );
+  },
+
   getRelated(slug: string) {
     return apiRequest<ApiResponse<ProductDetail[]>>(
       `/products/${encodeURIComponent(slug)}/related`
     );
   },
 
-  listAdmin(params?: { search?: string; status?: ProductStatus }) {
-    const query = new URLSearchParams({ limit: "100" });
+  listAdmin(params?: { search?: string; status?: ProductStatus; page?: number }) {
+    const query = new URLSearchParams({
+      limit: "50",
+      page: String(params?.page ?? 1),
+    });
     if (params?.search) query.set("search", params.search);
     if (params?.status) query.set("status", params.status);
     const qs = query.toString();

@@ -207,6 +207,25 @@ export const adminManagementRepository = {
       },
     });
   },
+  updateStaffUser(
+    id: string,
+    data: Prisma.UserUpdateInput,
+    db: Prisma.TransactionClient = prisma
+  ) {
+    return db.user.update({
+      where: { id },
+      data,
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        isActive: true,
+        lastLoginAt: true,
+        roles: { include: { role: true } },
+      },
+    });
+  },
   listRoles() {
     return prisma.role.findMany({
       include: { permissions: { include: { permission: true } } },

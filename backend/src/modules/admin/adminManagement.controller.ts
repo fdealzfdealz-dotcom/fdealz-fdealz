@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import { sendSuccess } from "../../utils/apiResponse";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
-import { hashPassword } from "../../utils/password";
 import { adminManagementRepository } from "./adminManagement.repository";
+import { adminUsersService } from "./adminUsers.service";
 
 export const adminManagementController = {
   // Coupons
@@ -155,7 +155,7 @@ export const adminManagementController = {
   },
   async updateCustomer(req: Request, res: Response, next: NextFunction) {
     try {
-      const updated = await adminManagementRepository.updateCustomer(
+      const updated = await adminUsersService.updateCustomer(
         String(req.params.id),
         req.body
       );
@@ -166,7 +166,7 @@ export const adminManagementController = {
   },
   async deleteCustomer(req: Request, res: Response, next: NextFunction) {
     try {
-      await adminManagementRepository.deleteCustomer(String(req.params.id));
+      await adminUsersService.deleteCustomer(String(req.params.id));
       sendSuccess(res, null, "Customer deleted");
     } catch (error) {
       next(error);
@@ -184,15 +184,28 @@ export const adminManagementController = {
   },
   async createStaff(req: Request, res: Response, next: NextFunction) {
     try {
-      const passwordHash = await hashPassword(req.body.password);
-      const created = await adminManagementRepository.createStaffUser({
-        email: req.body.email,
-        passwordHash,
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        roleId: req.body.roleId,
-      });
+      const created = await adminUsersService.createStaff(req.body, req.user!);
       sendSuccess(res, created, "Staff account created", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+  async updateStaff(req: Request, res: Response, next: NextFunction) {
+    try {
+      const updated = await adminUsersService.updateStaff(
+        String(req.params.id),
+        req.body,
+        req.user!
+      );
+      sendSuccess(res, updated, "Staff account updated");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async deleteStaff(req: Request, res: Response, next: NextFunction) {
+    try {
+      await adminUsersService.deleteStaff(String(req.params.id), req.user!);
+      sendSuccess(res, null, "Staff account deleted");
     } catch (error) {
       next(error);
     }

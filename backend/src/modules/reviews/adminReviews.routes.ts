@@ -7,6 +7,7 @@ import { reviewsController } from "./reviews.controller";
 import {
   listAdminReviewsSchema,
   moderateReviewSchema,
+  reviewIdParamSchema,
 } from "./reviews.validation";
 
 const adminReviewsRouter = Router();
@@ -28,6 +29,13 @@ adminReviewsRouter.patch(
   requirePermission("catalog:write"),
   validate(moderateReviewSchema),
   reviewsController.moderate
+);
+
+adminReviewsRouter.delete(
+  "/:id",
+  requirePermission("catalog:write"),
+  validate(reviewIdParamSchema),
+  reviewsController.remove
 );
 
 export { adminReviewsRouter };

@@ -60,6 +60,11 @@ export const returnsRepository = {
           },
         },
         shipments: { orderBy: { deliveredAt: "desc" }, take: 1 },
+        statusHistory: { where: { toStatus: "DELIVERED" }, take: 1 },
+        returnRequests: {
+          where: { status: { notIn: ["REJECTED", "CANCELLED"] } },
+          select: { items: { select: { orderItemId: true, quantity: true } } },
+        },
       },
     });
   },

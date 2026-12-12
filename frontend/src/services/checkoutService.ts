@@ -1,4 +1,5 @@
 import type { ApiResponse } from "@/types";
+import type { OrderDetail } from "@/types/order";
 import { apiRequest } from "./apiClient";
 
 export interface IndianAddressForm {
@@ -14,6 +15,14 @@ export interface IndianAddressForm {
   pinCode: string;
 }
 
+export interface PinServiceability {
+  serviceable: boolean;
+  pinCode: string;
+  estimatedDays: number;
+  codAvailable: boolean;
+  shippingFee: number;
+}
+
 export interface CheckoutPreviewResponse {
   items: Array<{
     variantId: string;
@@ -25,13 +34,7 @@ export interface CheckoutPreviewResponse {
     taxAmount: string;
     lineTotal: string;
   }>;
-  shipping: {
-    serviceable: boolean;
-    pinCode: string;
-    estimatedDays: number;
-    codAvailable: boolean;
-    shippingFee: number;
-  };
+  shipping: PinServiceability;
   pricing: {
     subtotal: string;
     discountTotal: string;
@@ -44,6 +47,12 @@ export interface CheckoutPreviewResponse {
 }
 
 export const checkoutService = {
+  checkPin(pinCode: string, subtotal: number) {
+    return apiRequest<ApiResponse<PinServiceability>>(
+      `/checkout/serviceability/${pinCode}?subtotal=${subtotal}`
+    );
+  },
+
   preview(address: IndianAddressForm, couponCode?: string) {
     return apiRequest<ApiResponse<CheckoutPreviewResponse>>(
       "/checkout/preview",
@@ -61,15 +70,7 @@ export const checkoutService = {
     idempotencyKey: string;
     checkoutExpiresAt?: string;
   }) {
-    return apiRequest<
-      ApiResponse<{
-        id: string;
-        orderNumber: string;
-        status: string;
-        paymentStatus: string;
-        grandTotal: string;
-      }>
-    >("/checkout/confirm", {
+    return apiRequest<ApiResponse<OrderDetail>>("/checkout/confirm", {
       method: "POST",
       headers: {
         "Idempotency-Key": payload.idempotencyKey,

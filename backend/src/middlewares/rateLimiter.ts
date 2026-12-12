@@ -36,6 +36,15 @@ export const apiWriteRateLimiter = rateLimit({
   handler: handleLimitExceeded,
 });
 
+/** The contact form is open to everyone, so keep bots from flooding it. */
+export const contactRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: handleLimitExceeded,
+});
+
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,

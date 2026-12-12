@@ -75,6 +75,21 @@ export const orderRepository = {
     });
   },
 
+  async markCashCollected(
+    orderId: string,
+    paymentId: string,
+    db: DbClient = prisma
+  ) {
+    await db.payment.update({
+      where: { id: paymentId },
+      data: { status: "CAPTURED", paidAt: new Date() },
+    });
+    await db.order.update({
+      where: { id: orderId },
+      data: { paymentStatus: "CAPTURED" },
+    });
+  },
+
   createShipment(
     orderId: string,
     data: {

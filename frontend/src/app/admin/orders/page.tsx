@@ -1,23 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { EyeIcon } from "@/components/admin/AdminActionIcons";
+import {
+  AdminNotice,
+  AdminTable,
+  StatusPill,
+  statusLabel,
+} from "@/components/admin/AdminList";
+import {
+  AdminOrderDetail,
+  customerEmail,
+  type AdminOrder,
+} from "@/components/admin/AdminOrderDetail";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { ApiClientError, apiRequest } from "@/services";
-import type { ApiResponse } from "@/types";
-
-interface AdminOrderRow {
-  id: string;
-  orderNumber: string;
-  status: string;
-  paymentStatus: string;
-  grandTotal: string;
-  guestEmail: string | null;
-  user: {
-    email: string;
-    customerProfile: { customerNumber: string | null } | null;
-  } | null;
-  placedAt: string;
-}
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import {
+  adminFormLabelClass,
+  adminIconButtonClass,
+  adminInputClass,
+} from "@/components/admin/formStyles";
+import { useAdminList } from "@/components/admin/useAdminList";
+import { apiRequest } from "@/services";
+import { formatINR } from "@/utils";
+import { formatDate } from "@/utils/format";
+import { isCashOnDelivery, paymentSummary } from "@/utils/order";
 
 const ORDER_STATUSES = [
   "PENDING",
@@ -30,70 +37,98 @@ const ORDER_STATUSES = [
   "CANCELLED",
 ];
 
+/** The stages an order can move to; cancelling has its own button. */
+const NEXT_STATUSES: Record<string, string[]> = {
+  PENDING: ["CONFIRMED"],
+  CONFIRMED: ["PROCESSING"],
+  PROCESSING: ["PACKED"],
+  PACKED: ["SHIPPED"],
+  SHIPPED: ["OUT_FOR_DELIVERY", "DELIVERED"],
+  OUT_FOR_DELIVERY: ["DELIVERED"],
+};
+
+const CANCELLABLE = ["PENDING", "CONFIRMED", "PROCESSING", "PACKED"];
+
 export default function AdminOrdersPage() {
-  const [orders, setOrders] = useState<AdminOrderRow[]>([]);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState(() => {
-    if (typeof window === "undefined") return "";
-    const params = new URLSearchParams(window.location.search);
-    return params.get("status") ?? "";
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState<AdminOrder | null>(null);
+  const [reason, setReason] = useState("");
 
-  const loadOrders = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const qs = new URLSearchParams();
-      if (search) qs.set("search", search);
-      if (statusFilter) qs.set("status", statusFilter);
-      const res = await apiRequest<ApiResponse<{ items: AdminOrderRow[] }>>(
-        `/admin/orders?${qs.toString()}`
-      );
-      setOrders(res.data?.items ?? []);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Failed to load orders"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter]);
+  const list = useAdminList<AdminOrder>("/admin/orders", { search, status });
 
+  // /admin/orders?status=PENDING opens the list filtered
   useEffect(() => {
-    void loadOrders();
-  }, [loadOrders]);
+    const wanted = new URLSearchParams(window.location.search).get("status");
+    if (wanted && ORDER_STATUSES.includes(wanted)) setStatus(wanted);
+  }, []);
 
-  async function handleStatusUpdate(orderId: string, status: string) {
-    setError(null);
-    try {
-      await apiRequest(`/admin/orders/${orderId}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      });
-      await loadOrders();
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Status update failed"
-      );
-    }
+  const open = list.items.find((order) => order.id === openId);
+
+  function updateStatus(order: AdminOrder, next: string) {
+    void list.act(
+      () =>
+        apiRequest(`/admin/orders/${order.id}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: next }),
+        }),
+      `${order.orderNumber} is now ${statusLabel(next).toLowerCase()}.`
+    );
   }
 
-  async function handleCancel(orderId: string) {
-    setError(null);
-    try {
-      await apiRequest(`/admin/orders/${orderId}/cancel`, {
-        method: "POST",
-        body: JSON.stringify({ reason: "Cancelled by admin" }),
-      });
-      await loadOrders();
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : "Cancellation failed"
-      );
-    }
+  function handleCancel() {
+    if (!cancelling) return;
+    const order = cancelling;
+    setCancelling(null);
+    const paidOnline =
+      ["CAPTURED", "PARTIALLY_REFUNDED"].includes(order.paymentStatus) &&
+      !isCashOnDelivery(order);
+    void list.act(
+      () =>
+        apiRequest(`/admin/orders/${order.id}/cancel`, {
+          method: "POST",
+          body: JSON.stringify({ reason: reason.trim() }),
+        }),
+      `${order.orderNumber} is cancelled and its stock is available again.${
+        paidOnline
+          ? " The customer already paid: send the money back from Payments & Refunds."
+          : ""
+      }`
+    );
   }
+
+  const renderActions = (order: AdminOrder) => {
+    const next = NEXT_STATUSES[order.status] ?? [];
+    return (
+      <>
+        {next.map((to) => (
+          <button
+            key={to}
+            type="button"
+            disabled={list.busy}
+            onClick={() => updateStatus(order, to)}
+            className="whitespace-nowrap rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-50"
+          >
+            Mark {statusLabel(to).toLowerCase()}
+          </button>
+        ))}
+        {CANCELLABLE.includes(order.status) && (
+          <button
+            type="button"
+            disabled={list.busy}
+            onClick={() => {
+              setReason("");
+              setCancelling(order);
+            }}
+            className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+        )}
+      </>
+    );
+  };
 
   return (
     <AdminShell
@@ -103,97 +138,122 @@ export default function AdminOrdersPage() {
       searchPlaceholder="Search by order number or customer email..."
       headerFilter={
         <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter by status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
           className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-teal-600 focus:border-teal-700 focus:outline-none"
         >
           <option value="">All Statuses</option>
           {ORDER_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {statusLabel(s)}
             </option>
           ))}
         </select>
       }
     >
       <div className="space-y-5">
-        {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </div>
+        <AdminNotice error={list.error} notice={list.notice} />
+
+        {open && (
+          <AdminOrderDetail
+            key={open.id}
+            order={open}
+            busy={list.busy}
+            actions={renderActions(open)}
+            onShip={(courier) =>
+              list.act(
+                () =>
+                  apiRequest(`/admin/orders/${open.id}/fulfillment`, {
+                    method: "POST",
+                    body: JSON.stringify({ ...courier, status: "IN_TRANSIT" }),
+                  }),
+                `${open.orderNumber} is shipped. The customer can see the tracking number.`
+              )
+            }
+            onClose={() => setOpenId(null)}
+          />
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <p className="p-5 text-sm text-slate-500">Loading orders...</p>
-          ) : orders.length === 0 ? (
-            <p className="p-5 text-sm text-slate-500">No orders found.</p>
-          ) : (
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="p-3.5">Order #</th>
-                  <th className="p-3.5">Customer</th>
-                  <th className="p-3.5">Payment</th>
-                  <th className="p-3.5">Total</th>
-                  <th className="p-3.5">Status</th>
-                  <th className="p-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50/70">
-                    <td className="p-3.5 font-mono font-semibold text-slate-900">
-                      {order.orderNumber}
-                    </td>
-                    <td className="p-3.5 text-xs text-slate-600">
-                      {order.user?.customerProfile?.customerNumber && (
-                        <span className="block font-mono font-semibold text-slate-800">
-                          {order.user.customerProfile.customerNumber}
-                        </span>
-                      )}
-                      {order.user?.email ?? order.guestEmail ?? "Guest"}
-                    </td>
-                    <td className="p-3.5 text-xs font-medium text-slate-700">
-                      {order.paymentStatus}
-                    </td>
-                    <td className="p-3.5 font-mono text-xs font-semibold text-slate-900">
-                      ₹{order.grandTotal}
-                    </td>
-                    <td className="p-3.5">
-                      <select
-                        value={order.status}
-                        onChange={(e) =>
-                          handleStatusUpdate(order.id, e.target.value)
-                        }
-                        className="rounded border border-slate-300 px-2 py-1 text-xs"
-                      >
-                        {ORDER_STATUSES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="p-3.5 text-right">
-                      {order.status !== "CANCELLED" &&
-                        order.status !== "DELIVERED" && (
-                          <button
-                            type="button"
-                            onClick={() => handleCancel(order.id)}
-                            className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <AdminTable
+          columns={["Order", "Customer", "Payment", "Total", "Status", "Actions"]}
+          loading={list.loading}
+          isEmpty={list.items.length === 0}
+          emptyText="No orders found."
+          pagination={list.pagination}
+          onPage={list.setPage}
+        >
+          {list.items.map((order) => (
+            <tr key={order.id} className="hover:bg-slate-50/70">
+              <td className="p-3.5">
+                <span className="whitespace-nowrap font-mono font-semibold text-slate-900">
+                  {order.orderNumber}
+                </span>
+                <span className="block text-xs text-slate-500">
+                  {formatDate(order.placedAt)}
+                </span>
+              </td>
+              <td className="p-3.5 text-xs text-slate-600">
+                <span className="block font-semibold text-slate-800">
+                  {order.shippingAddressSnapshot.fullName}
+                  {order.user?.customerProfile?.customerNumber &&
+                    ` · ${order.user.customerProfile.customerNumber}`}
+                </span>
+                {customerEmail(order)}
+              </td>
+              <td className="p-3.5 text-xs text-slate-700">
+                {paymentSummary(order)}
+              </td>
+              <td className="whitespace-nowrap p-3.5 text-xs font-semibold tabular-nums text-slate-900">
+                {formatINR(order.grandTotal)}
+              </td>
+              <td className="p-3.5">
+                <StatusPill status={order.status} />
+              </td>
+              <td className="p-3.5">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  {renderActions(order)}
+                  <button
+                    type="button"
+                    title="View details"
+                    aria-label={`View ${order.orderNumber}`}
+                    onClick={() => {
+                      setOpenId(order.id);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className={adminIconButtonClass}
+                  >
+                    <EyeIcon />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
       </div>
+
+      <ConfirmDialog
+        open={cancelling !== null}
+        title={`Cancel ${cancelling?.orderNumber}?`}
+        description="The stock becomes available again and the customer is told. This can't be undone."
+        confirmLabel="Cancel Order"
+        onConfirm={handleCancel}
+        onCancel={() => setCancelling(null)}
+      >
+        <label className="block">
+          <span className={adminFormLabelClass}>Reason *</span>
+          <input
+            type="text"
+            required
+            minLength={3}
+            maxLength={500}
+            placeholder="e.g. Customer asked to cancel"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className={adminInputClass}
+          />
+        </label>
+      </ConfirmDialog>
     </AdminShell>
   );
 }

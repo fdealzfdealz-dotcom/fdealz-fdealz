@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { useAuth } from "@/hooks";
-import { ApiClientError, authService } from "@/services";
+import { ApiClientError, authService, cartService } from "@/services";
+import { getPostLoginPath } from "@/utils/redirect";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -20,6 +21,10 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [query, setQuery] = useState("");
+
+  // Signing in instead must lead to the same page afterwards
+  useEffect(() => setQuery(window.location.search), []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -40,7 +45,9 @@ export default function RegisterPage() {
       if (res.data?.user) {
         setUser(res.data.user);
       }
-      router.push("/dashboard");
+      // Items added before registering stay in the cart
+      await cartService.mergeAfterLogin().catch(() => null);
+      router.push(getPostLoginPath());
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : "Registration failed"
@@ -294,7 +301,7 @@ export default function RegisterPage() {
             </div>
 
             <Link
-              href="/login"
+              href={`/login${query}`}
               className="flex w-full items-center justify-center rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
             >
               Sign In Instead →

@@ -10,7 +10,6 @@ import { CategorySidebar } from "@/components/categories/CategorySidebar";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHero } from "@/components/ui/PageHero";
 import { CardGridSkeleton } from "@/components/ui/Skeletons";
 import { categoryService } from "@/services";
 import type { CategoryTreeNode } from "@/types";
@@ -32,12 +31,7 @@ export default function CategoriesDirectoryPage() {
     <div className="min-h-screen bg-slate-50">
       <SiteHeader />
       <main>
-        <PageHero
-          eyebrow="Browse the catalog"
-          title="All Categories"
-          description="Find cables, switchgear, lighting, tools and audio components by category."
-          crumbs={[{ label: "Categories" }]}
-        />
+        <h1 className="sr-only">All Categories</h1>
         <Container className="max-w-7xl py-8">
           {loading ? (
             <CardGridSkeleton />

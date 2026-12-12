@@ -1,4 +1,10 @@
-import { OrderStatus, PaymentStatus, ShipmentStatus, type Prisma } from "@prisma/client";
+import {
+  OrderStatus,
+  PaymentProvider,
+  PaymentStatus,
+  ShipmentStatus,
+  type Prisma,
+} from "@prisma/client";
 import { AppError } from "../../utils/AppError";
 import { buildWhereFilters } from "../../utils/filter";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
@@ -7,6 +13,37 @@ import { notificationService, extractOrderContact } from "../notifications/notif
 import { inventoryRepository } from "../inventory/inventory.repository";
 import { orderRepository } from "./orders.repository";
 import { assertValidOrderTransition } from "./orderStateMachine";
+
+type AdminOrder = NonNullable<
+  Awaited<ReturnType<typeof orderRepository.findById>>
+>;
+
+/** Payment states in which the reserved stock was already counted as sold. */
+const PAID_STATUSES: PaymentStatus[] = [
+  PaymentStatus.CAPTURED,
+  PaymentStatus.PARTIALLY_REFUNDED,
+  PaymentStatus.REFUNDED,
+];
+
+/** The courier collects the cash at the door, so a delivered COD order is paid. */
+async function settleCashOnDelivery(
+  order: AdminOrder,
+  tx: Prisma.TransactionClient
+): Promise<void> {
+  const payment = order.payments?.find((p) => p.provider === PaymentProvider.COD);
+  if (!payment || PAID_STATUSES.includes(order.paymentStatus)) return;
+
+  for (const item of order.items) {
+    if (!item.variant?.inventory) continue;
+    await inventoryRepository.finalizeReservedStock(
+      item.variant.inventory.id,
+      item.quantity,
+      order.orderNumber,
+      tx
+    );
+  }
+  await orderRepository.markCashCollected(order.id, payment.id, tx);
+}
 
 export const orderService = {
   async listAdmin(query: {
@@ -58,7 +95,12 @@ export const orderService = {
     nextStatus: OrderStatus,
     comment?: string,
     adminUserId?: string
-  ) {
+  ): Promise<AdminOrder> {
+    // Cancelling also has to give the stock back
+    if (nextStatus === OrderStatus.CANCELLED) {
+      return this.cancelOrder(id, comment || "Cancelled by the store", adminUserId);
+    }
+
     const result = await withTransaction(async (tx) => {
       const order = await orderRepository.findById(id, tx);
       if (!order) {
@@ -66,6 +108,9 @@ export const orderService = {
       }
 
       assertValidOrderTransition(order.status, nextStatus);
+      if (nextStatus === OrderStatus.DELIVERED) {
+        await settleCashOnDelivery(order, tx);
+      }
 
       const updated = await orderRepository.updateStatus(
         id,
@@ -115,7 +160,7 @@ export const orderService = {
 
       assertValidOrderTransition(order.status, OrderStatus.CANCELLED);
 
-      const wasCaptured = order.paymentStatus === PaymentStatus.CAPTURED;
+      const wasCaptured = PAID_STATUSES.includes(order.paymentStatus);
 
       for (const item of order.items) {
         if (!item.variant?.inventory) continue;
@@ -196,6 +241,9 @@ export const orderService = {
 
       if (targetOrderStatus && order.status !== targetOrderStatus) {
         assertValidOrderTransition(order.status, targetOrderStatus);
+        if (targetOrderStatus === OrderStatus.DELIVERED) {
+          await settleCashOnDelivery(order, tx);
+        }
         await orderRepository.updateStatus(
           orderId,
           order.status,

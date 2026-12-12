@@ -32,8 +32,15 @@ export const reviewsRepository = {
         product: { slug },
       },
       orderBy: { createdAt: "desc" },
-      include: {
-        user: { select: { id: true, firstName: true, lastName: true } },
+      select: {
+        id: true,
+        rating: true,
+        title: true,
+        comment: true,
+        images: true,
+        isVerifiedPurchase: true,
+        createdAt: true,
+        user: { select: { firstName: true } },
       },
     });
   },
@@ -77,6 +84,7 @@ export const reviewsRepository = {
         title: data.title,
         comment: data.comment,
         ...(data.images !== undefined && { images: data.images }),
+        isVerifiedPurchase: data.isVerifiedPurchase,
         status: "PENDING",
       },
       create: {
@@ -91,6 +99,10 @@ export const reviewsRepository = {
         status: "PENDING",
       },
     });
+  },
+
+  delete(id: string, db: DbClient = prisma) {
+    return db.review.delete({ where: { id } });
   },
 
   moderate(

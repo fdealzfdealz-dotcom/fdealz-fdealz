@@ -46,6 +46,19 @@ button {
     @apply mb-1 block text-xs font-semibold text-slate-700;
   }
 
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-3 text-sm font-bold transition sm:px-6 sm:text-base;
+  }
+
+  .hero-cta-primary {
+    @apply bg-brand-mint text-brand-ink hover:bg-white;
+  }
+
+  .hero-cta-secondary {
+    @apply border border-white/40 text-white hover:border-white hover:bg-white/10;
+  }
+
   .alert-error {
     @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700;
   }
@@ -58,22 +71,6 @@ button {
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid #0f766e;
   outline-offset: 2px;
-}
-
-@keyframes float3d {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0) rotate(1.2deg);
-  }
-}
-
-.animate-float-3d {
-  animation-name: float3d;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
 }
 
 @keyframes wirePulse {
@@ -103,9 +100,215 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-3d,
   .animate-wire-pulse,
   .animate-wire-pulse-slow {
     animation: none;
+  }
+}
+
+/* Homepage hero */
+/* Faded out behind the headline, so the lines never cross the text */
+.hero-tracks {
+  mask-image: linear-gradient(to bottom, transparent 42%, #000 58%);
+}
+
+@media (min-width: 1024px) {
+  .hero-tracks {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) 38%, #000 56%);
+  }
+}
+
+.hero-track {
+  stroke: rgb(69 232 199 / 0.1);
+  stroke-width: 1.5;
+}
+
+/* pathLength is 100, so a 6-unit dash is a short pulse of current */
+.hero-pulse {
+  stroke: #45e8c7;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 106;
+  stroke-dashoffset: 6;
+  opacity: 0.65;
+  animation: hero-current 7s linear infinite backwards;
+}
+
+.hero-ring,
+.hero-ring-glow,
+.hero-ring-inner {
+  fill: none;
+  stroke: #45e8c7;
+}
+
+.hero-ring {
+  stroke-width: 3;
+  stroke-dasharray: 100;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: hero-draw 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.2s backwards;
+}
+
+.hero-ring-glow {
+  fill: rgb(69 232 199 / 0.07);
+  stroke-width: 16;
+  stroke-opacity: 0.16;
+  animation: hero-fade 0.9s ease-out 1.2s backwards;
+}
+
+.hero-ring-inner {
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+  stroke-dasharray: 2 9;
+  transform-origin: center;
+  animation: hero-turn 60s linear infinite;
+}
+
+.hero-podium {
+  background: radial-gradient(
+    closest-side,
+    rgb(69 232 199 / 0.5),
+    rgb(69 232 199 / 0.14) 60%,
+    transparent
+  );
+}
+
+.hero-slide {
+  --size: min(70%, 320px);
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--size);
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease;
+}
+
+.hero-slide-active {
+  z-index: 20;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.hero-slide-left,
+.hero-slide-right {
+  z-index: 10;
+  opacity: 0.45;
+  pointer-events: auto;
+}
+
+.hero-slide-left:hover,
+.hero-slide-right:hover {
+  opacity: 0.85;
+}
+
+.hero-slide-left {
+  transform: translate(-128%, -34%) scale(0.42) rotate(-10deg);
+}
+
+.hero-slide-right {
+  transform: translate(28%, -34%) scale(0.42) rotate(10deg);
+}
+
+.hero-slide-hidden-left,
+.hero-slide-hidden-right {
+  transition-duration: 0.9s, 0.25s;
+}
+
+.hero-slide-hidden-left {
+  transform: translate(-150%, -30%) scale(0.2);
+}
+
+.hero-slide-hidden-right {
+  transform: translate(50%, -30%) scale(0.2);
+}
+
+.hero-float {
+  animation: hero-float 5s ease-in-out infinite;
+}
+
+.hero-banner-zoom {
+  animation: hero-zoom 7s ease-out both;
+}
+
+.hero-copy > *,
+.hero-caption,
+.hero-enter-stage,
+.hero-enter-facts {
+  animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.hero-copy > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.hero-copy > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.hero-caption {
+  animation-duration: 0.45s;
+}
+
+.hero-enter-facts {
+  animation-delay: 0.35s;
+}
+
+@keyframes hero-current {
+  to {
+    stroke-dashoffset: -106;
+  }
+}
+
+@keyframes hero-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-float {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="hero-"],
+  .hero-copy > * {
+    animation: none;
+    transition: none;
+  }
+
+  .hero-pulse {
+    display: none;
   }
 }

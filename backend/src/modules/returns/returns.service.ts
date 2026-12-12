@@ -65,9 +65,21 @@ export const returnsService = {
     }
 
     const globalWindowDays = await this.getReturnWindowDays();
-    const referenceDate = order.shipments[0]?.deliveredAt ?? order.placedAt;
+    const referenceDate =
+      order.shipments[0]?.deliveredAt ??
+      order.statusHistory?.[0]?.createdAt ??
+      order.placedAt;
     const daysSinceDelivery =
       (Date.now() - referenceDate.getTime()) / (24 * 60 * 60 * 1000);
+
+    // Units already in an open or finished return can't be returned again
+    const returned = new Map<string, number>();
+    for (const item of (order.returnRequests ?? []).flatMap((r) => r.items)) {
+      returned.set(
+        item.orderItemId,
+        (returned.get(item.orderItemId) ?? 0) + item.quantity
+      );
+    }
 
     for (const reqItem of dto.items) {
       const orderItem = order.items.find((i) => i.id === reqItem.orderItemId);
@@ -81,6 +93,16 @@ export const returnsService = {
         throw new AppError(
           `Requested return quantity exceeds purchased quantity for "${orderItem.productName}".`,
           400
+        );
+      }
+      const totalReturned =
+        (returned.get(orderItem.id) ?? 0) + reqItem.quantity;
+      returned.set(orderItem.id, totalReturned);
+      if (totalReturned > orderItem.quantity) {
+        throw new AppError(
+          `A return was already requested for "${orderItem.productName}".`,
+          409,
+          [{ message: "Already requested", code: "RETURN_ALREADY_REQUESTED" }]
         );
       }
       if (orderItem.product && !orderItem.product.isReturnable) {
@@ -123,6 +145,23 @@ export const returnsService = {
         tx
       )
     );
+  },
+
+  async cancelByCustomer(id: string, userId: string) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret || ret.userId !== userId) {
+      throw new AppError("Return request not found.", 404);
+    }
+    if (ret.status !== ReturnStatus.REQUESTED) {
+      throw new AppError(
+        "This return is already being processed and can't be cancelled.",
+        400
+      );
+    }
+    return returnsRepository.updateReturn(id, {
+      status: ReturnStatus.CANCELLED,
+      resolvedAt: new Date(),
+    });
   },
 
   async approve(id: string, adminNotes?: string) {
@@ -230,6 +269,10 @@ export const returnsService = {
         400,
         [{ message: "Refund ineligible", code: "REFUND_INELIGIBLE" }]
       );
+    }
+
+    if (ret.refunds?.some((r) => r.status !== RefundStatus.FAILED)) {
+      throw new AppError("A refund was already sent for this return.", 409);
     }
 
     const capturedPayment = ret.order.payments[0];

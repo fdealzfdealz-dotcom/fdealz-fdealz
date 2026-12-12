@@ -1,4 +1,5 @@
 import type { ApiResponse } from "@/types";
+import type { OrderDetail } from "@/types/order";
 import { apiRequest } from "./apiClient";
 
 export interface CustomerAddress {
@@ -15,23 +16,18 @@ export interface CustomerAddress {
   isDefault: boolean;
 }
 
-export interface CustomerOrder {
-  id: string;
-  orderNumber: string;
-  status: string;
-  paymentStatus: string;
-  grandTotal: string;
-  placedAt: string;
-  items: Array<{ id: string; productName: string; quantity: number; totalPrice: string }>;
-  shipments?: Array<{
-    id: string;
-    carrier: string;
-    trackingNumber: string | null;
-    awbCode: string | null;
-    status: string;
-    trackingUrl: string | null;
-  }>;
-}
+export type CustomerOrder = Pick<
+  OrderDetail,
+  | "id"
+  | "orderNumber"
+  | "status"
+  | "paymentStatus"
+  | "grandTotal"
+  | "placedAt"
+  | "items"
+  | "payments"
+  | "shipments"
+>;
 
 export interface CustomerReturn {
   id: string;
@@ -39,6 +35,10 @@ export interface CustomerReturn {
   status: string;
   reason: string;
   requestedAt: string;
+  orderId: string;
+  adminNotes: string | null;
+  inspectionPassed: boolean | null;
+  order: { orderNumber: string };
 }
 
 export interface CustomerReview {
@@ -46,19 +46,32 @@ export interface CustomerReview {
   rating: number;
   title: string | null;
   comment: string | null;
+  status: string;
   product: { id: string; name: string; slug: string };
 }
+
+type AddressPayload = Omit<CustomerAddress, "id" | "label" | "addressLine2"> & {
+  label?: string;
+  addressLine2?: string;
+};
 
 export const customerService = {
   listAddresses() {
     return apiRequest<ApiResponse<CustomerAddress[]>>("/customer/addresses");
   },
 
-  createAddress(payload: Omit<CustomerAddress, "id" | "label" | "addressLine2"> & { label?: string; addressLine2?: string }) {
+  createAddress(payload: AddressPayload) {
     return apiRequest<ApiResponse<CustomerAddress>>("/customer/addresses", {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  },
+
+  updateAddress(id: string, payload: Partial<AddressPayload>) {
+    return apiRequest<ApiResponse<CustomerAddress>>(
+      `/customer/addresses/${id}`,
+      { method: "PATCH", body: JSON.stringify(payload) }
+    );
   },
 
   deleteAddress(id: string) {
@@ -71,15 +84,52 @@ export const customerService = {
   listOrders() {
     return apiRequest<
       ApiResponse<{ items: CustomerOrder[]; pagination: { page: number; total: number } }>
-    >("/customer/orders");
+    >("/customer/orders?limit=50");
+  },
+
+  getOrder(id: string) {
+    return apiRequest<ApiResponse<OrderDetail>>(`/customer/orders/${id}`);
   },
 
   listReturns() {
     return apiRequest<ApiResponse<CustomerReturn[]>>("/customer/returns");
   },
 
+  createReturn(payload: {
+    orderId: string;
+    reason: string;
+    customerNotes?: string;
+    items: Array<{ orderItemId: string; quantity: number }>;
+  }) {
+    return apiRequest("/customer/returns", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  cancelReturn(id: string) {
+    return apiRequest(`/customer/returns/${id}`, { method: "DELETE" });
+  },
+
   listReviews() {
     return apiRequest<ApiResponse<CustomerReview[]>>("/customer/reviews");
+  },
+
+  /** Writes the review of a product, replacing an earlier one. */
+  saveReview(payload: {
+    productId: string;
+    rating: number;
+    title: string;
+    comment: string;
+  }) {
+    return apiRequest("/customer/reviews", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteReview(id: string) {
+    return apiRequest(`/customer/reviews/${id}`, { method: "DELETE" });
   },
 
   trackOrder(orderId: string) {

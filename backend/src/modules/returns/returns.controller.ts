@@ -34,6 +34,22 @@ export const returnsController = {
     }
   },
 
+  async cancelOwn(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const ret = await returnsService.cancelByCustomer(
+        String(req.params.id),
+        req.user!.id
+      );
+      sendSuccess(res, ret, "Return request cancelled");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async uploadImage(
     req: Request,
     res: Response,

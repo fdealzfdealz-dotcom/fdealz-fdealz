@@ -13,6 +13,7 @@ interface NavItem {
   label: string;
   href: string;
   icon: AdminNavIconName;
+  /** Staff roles the API lets in, besides a super admin. */
   roles?: string[];
   permission?: string;
 }
@@ -29,19 +30,20 @@ const ADMIN_ROLE_SET = new Set([
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard & Reports", href: "/admin", icon: "dashboard" },
-  { label: "Categories", href: "/admin/categories", icon: "categories", permission: "catalog:read" },
-  { label: "Brands", href: "/admin/brands", icon: "brands", permission: "catalog:read" },
-  { label: "Attributes & Specs", href: "/admin/attributes", icon: "attributes", permission: "catalog:read" },
-  { label: "Products", href: "/admin/products", icon: "products", permission: "catalog:read" },
-  { label: "Inventory", href: "/admin/inventory", icon: "inventory", permission: "inventory:read" },
-  { label: "Orders", href: "/admin/orders", icon: "orders", permission: "orders:read" },
-  { label: "Shipments", href: "/admin/shipments", icon: "shipments", permission: "orders:read" },
-  { label: "Payments & Refunds", href: "/admin/payments", icon: "payments", permission: "orders:read" },
-  { label: "Returns", href: "/admin/returns", icon: "returns", permission: "orders:read" },
-  { label: "Reviews", href: "/admin/reviews", icon: "reviews", permission: "catalog:read" },
+  { label: "Categories", href: "/admin/categories", icon: "categories", permission: "catalog:read", roles: ["CATEGORY_MANAGER"] },
+  { label: "Brands", href: "/admin/brands", icon: "brands", permission: "catalog:read", roles: ["PRODUCT_MANAGER", "CATEGORY_MANAGER"] },
+  { label: "Attributes & Specs", href: "/admin/attributes", icon: "attributes", permission: "catalog:read", roles: ["CATEGORY_MANAGER", "PRODUCT_MANAGER"] },
+  { label: "Products", href: "/admin/products", icon: "products", permission: "catalog:read", roles: ["PRODUCT_MANAGER"] },
+  { label: "Inventory", href: "/admin/inventory", icon: "inventory", permission: "inventory:read", roles: ["INVENTORY_MANAGER"] },
+  { label: "Orders", href: "/admin/orders", icon: "orders", permission: "orders:read", roles: ["ORDER_MANAGER", "CUSTOMER_SUPPORT"] },
+  { label: "Shipments", href: "/admin/shipments", icon: "shipments", permission: "orders:read", roles: ["ORDER_MANAGER"] },
+  { label: "Payments & Refunds", href: "/admin/payments", icon: "payments", permission: "orders:read", roles: ["ORDER_MANAGER"] },
+  { label: "Returns", href: "/admin/returns", icon: "returns", permission: "orders:read", roles: ["ORDER_MANAGER", "CUSTOMER_SUPPORT"] },
+  { label: "Reviews", href: "/admin/reviews", icon: "reviews", permission: "catalog:read", roles: ["CUSTOMER_SUPPORT", "PRODUCT_MANAGER"] },
   { label: "Coupons", href: "/admin/coupons", icon: "coupons", permission: "marketing:write" },
   { label: "Banners & CMS", href: "/admin/marketing", icon: "marketing", permission: "marketing:write" },
   { label: "Customers", href: "/admin/customers", icon: "customers", permission: "customers:read" },
+  { label: "Messages", href: "/admin/messages", icon: "messages", permission: "customers:read" },
   { label: "Staff & Roles", href: "/admin/staff", icon: "staff", permission: "users:read" },
   { label: "Settings", href: "/admin/settings", icon: "settings", permission: "settings:write" },
 ];
@@ -65,7 +67,10 @@ export function AdminShell({
   const router = useRouter();
   const { user, isLoading, logout } = useAuth();
 
-  const [collapsed, setCollapsed] = useState(false);
+  // Phones start with the icon strip so the page itself has room
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -102,6 +107,9 @@ export function AdminShell({
   const isSuperAdmin = user.roles.includes("SUPER_ADMIN");
   const visibleNav = NAV_ITEMS.filter((item) => {
     if (isSuperAdmin) return true;
+    if (item.roles && !item.roles.some((role) => user.roles.includes(role))) {
+      return false;
+    }
     if (item.permission && !user.permissions.includes(item.permission)) {
       return false;
     }
@@ -114,8 +122,8 @@ export function AdminShell({
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
       {/* Sticky Collapsible Sidebar */}
       <aside
-        className={`sticky top-0 flex h-screen flex-shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-all duration-200 ${
-          collapsed ? "w-16" : "w-64"
+        className={`sticky top-0 z-30 flex h-screen flex-shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-all duration-200 ${
+          collapsed ? "w-14 md:w-16" : "w-64 max-md:fixed"
         }`}
       >
         <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-3.5">
@@ -189,7 +197,7 @@ export function AdminShell({
               router.push("/admin/login");
             }}
             title="Sign Out"
-            className="flex w-full items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 hover:text-red-200"
+            className="flex w-full items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-2 md:px-3 text-xs font-semibold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 hover:text-red-200"
           >
             {!collapsed && <span>Sign Out</span>}
             <svg
@@ -212,8 +220,12 @@ export function AdminShell({
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex flex-nowrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur lg:px-6">
+      <div
+        className={`flex min-w-0 flex-1 flex-col ${
+          collapsed ? "" : "max-md:pl-14"
+        }`}
+      >
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b md:flex-nowrap border-slate-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur lg:px-6">
           <div className="min-w-0">
             <p className="truncate text-[10px] font-bold uppercase tracking-wider text-teal-700">
               FDealz Management
@@ -223,7 +235,7 @@ export function AdminShell({
             </h1>
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-2 lg:gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 md:flex-shrink-0 md:flex-nowrap lg:gap-2.5">
             {headerFilter && <div className="flex items-center">{headerFilter}</div>}
 
             {searchOpen || Boolean(onSearchChange ? searchValue : searchTerm) ? (
@@ -352,8 +364,8 @@ export function AdminShell({
               )}
             </div>
 
-            <div className="flex items-center gap-2 border-l border-slate-200 pl-3 text-xs">
-              <div className="hidden items-center gap-2 md:flex">
+            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 text-xs md:flex">
+              <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
                   {user.email.slice(0, 2).toUpperCase()}
                 </span>
@@ -368,7 +380,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-3 md:p-6">{children}</main>
       </div>
     </div>
   );

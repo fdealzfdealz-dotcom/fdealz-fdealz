@@ -152,6 +152,24 @@ adminRouter.post(
   validate(createStaffSchema),
   adminManagementController.createStaff
 );
+const updateStaffSchema = z.object({
+  params: z.object({ id: z.string().uuid("Invalid staff ID") }),
+  body: createStaffSchema.shape.body
+    .partial()
+    .extend({ isActive: z.boolean().optional() }),
+});
+
+adminRouter.patch(
+  "/staff/:id",
+  requirePermission("users:write"),
+  validate(updateStaffSchema),
+  adminManagementController.updateStaff
+);
+adminRouter.delete(
+  "/staff/:id",
+  requirePermission("users:write"),
+  adminManagementController.deleteStaff
+);
 adminRouter.get(
   "/roles",
   requirePermission("users:read"),

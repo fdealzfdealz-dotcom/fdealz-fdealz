@@ -7,7 +7,7 @@ import { apiRequest } from "./apiClient";
 
 export const attributeService = {
   listAdmin(params?: { search?: string; categoryId?: string }) {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams({ limit: "100" });
     if (params?.search) query.set("search", params.search);
     if (params?.categoryId) query.set("categoryId", params.categoryId);
     const qs = query.toString();

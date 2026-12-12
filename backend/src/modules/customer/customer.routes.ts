@@ -4,9 +4,15 @@ import { authenticate } from "../../middlewares/authenticate";
 import { uploadCategoryImage } from "../../middlewares/upload";
 import { validate } from "../../middlewares/validate";
 import { returnsController } from "../returns/returns.controller";
-import { customerCreateReturnSchema } from "../returns/returns.validation";
+import {
+  customerCreateReturnSchema,
+  returnIdParamSchema,
+} from "../returns/returns.validation";
 import { reviewsController } from "../reviews/reviews.controller";
-import { createCustomerReviewSchema } from "../reviews/reviews.validation";
+import {
+  createCustomerReviewSchema,
+  reviewIdParamSchema,
+} from "../reviews/reviews.validation";
 import { shiprocketController } from "../shiprocket/shiprocket.controller";
 import { customerController } from "./customer.controller";
 import {
@@ -64,12 +70,24 @@ customerRouter.post(
   returnsController.requestReturn
 );
 
+customerRouter.delete(
+  "/returns/:id",
+  validate(returnIdParamSchema),
+  returnsController.cancelOwn
+);
+
 // Reviews
 customerRouter.get("/reviews", customerController.listReviews);
 customerRouter.post(
   "/reviews",
   validate(createCustomerReviewSchema),
   reviewsController.submit
+);
+
+customerRouter.delete(
+  "/reviews/:id",
+  validate(reviewIdParamSchema),
+  reviewsController.removeOwn
 );
 
 export { customerRouter };

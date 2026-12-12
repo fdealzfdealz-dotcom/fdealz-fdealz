@@ -7,3 +7,12 @@ export function formatINR(amount: string | number): string {
     maximumFractionDigits: 2,
   })}`;
 }
+
+/** Formats a timestamp as an Indian calendar date, e.g. "12 Dec 2026". */
+export function formatDate(value: string): string {
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}

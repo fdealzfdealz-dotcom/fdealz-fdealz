@@ -10,6 +10,11 @@ import {
   adminInputClass,
   adminPrimaryButtonClass,
 } from "@/components/admin/formStyles";
+import { MyReturns } from "@/components/account/MyReturns";
+import { MyReviews } from "@/components/account/MyReviews";
+import { SavedAddresses } from "@/components/account/SavedAddresses";
+import { MyOrders } from "@/components/orders/MyOrders";
+import { PanelSkeleton } from "@/components/ui/Skeletons";
 import { useAuth } from "@/hooks";
 import { ApiClientError, authService, customerService } from "@/services";
 import type {
@@ -18,8 +23,10 @@ import type {
   CustomerReturn,
   CustomerReview,
 } from "@/services/customerService";
+import { toIndianMobile } from "@/utils/address";
 
-type Tab = "profile" | "addresses" | "orders" | "returns" | "reviews";
+const TABS = ["profile", "orders", "addresses", "returns", "reviews"] as const;
+type Tab = (typeof TABS)[number];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -35,15 +42,27 @@ export default function DashboardPage() {
 
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [ordersLoaded, setOrdersLoaded] = useState(false);
   const [returns, setReturns] = useState<CustomerReturn[]>([]);
   const [reviews, setReviews] = useState<CustomerReview[]>([]);
 
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // /dashboard?tab=orders opens that tab
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tab");
+    const match = TABS.find((t) => t === wanted);
+    if (match) setTab(match);
+  }, []);
+
   useEffect(() => {
     if (!isLoading && !user) {
-      router.replace("/login");
+      router.replace(
+        `/login?redirect=${encodeURIComponent(
+          `/dashboard${window.location.search}`
+        )}`
+      );
     } else if (user) {
       setFirstName(user.firstName ?? "");
       setLastName(user.lastName ?? "");
@@ -51,7 +70,13 @@ export default function DashboardPage() {
       setCompanyName(user.customerProfile?.companyName ?? "");
       setTaxId(user.customerProfile?.taxId ?? "");
       customerService.listAddresses().then((r) => setAddresses(r.data ?? [])).catch(() => {});
-      customerService.listOrders().then((r) => setOrders(r.data?.items ?? [])).catch(() => {});
+      customerService
+        .listOrders()
+        .then((r) => {
+          setOrders(r.data?.items ?? []);
+          setOrdersLoaded(true);
+        })
+        .catch(() => setError("Your orders could not be loaded. Please refresh the page."));
       customerService.listReturns().then((r) => setReturns(r.data ?? [])).catch(() => {});
       customerService.listReviews().then((r) => setReviews(r.data ?? [])).catch(() => {});
     }
@@ -132,7 +157,7 @@ export default function DashboardPage() {
             </div>
 
             <nav className="mt-4 flex flex-wrap gap-1.5 lg:flex-col">
-              {(["profile", "addresses", "orders", "returns", "reviews"] as Tab[]).map(
+              {TABS.map(
                 (t) => (
                   <button
                     key={t}
@@ -389,125 +414,32 @@ export default function DashboardPage() {
           )}
 
           {tab === "addresses" && (
-            <div className="mt-6 space-y-3 text-sm">
-              {addresses.length === 0 ? (
-                <p className="text-slate-500">No saved addresses yet.</p>
-              ) : (
-                addresses.map((addr) => (
-                  <div
-                    key={addr.id}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 p-4"
-                  >
-                    <div>
-                      <p className="font-semibold">{addr.fullName}</p>
-                      <p className="text-xs text-slate-600">
-                        {addr.addressLine1}, {addr.city}, {addr.state}{" "}
-                        {addr.postalCode}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        customerService
-                          .deleteAddress(addr.id)
-                          .then(() =>
-                            setAddresses((prev) =>
-                              prev.filter((a) => a.id !== addr.id)
-                            )
-                          )
-                      }
-                      className="text-xs text-red-600"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
+            <SavedAddresses
+              addresses={addresses}
+              contact={{
+                fullName: [user.firstName, user.lastName]
+                  .filter(Boolean)
+                  .join(" "),
+                mobile: toIndianMobile(user.phone),
+              }}
+              onChange={setAddresses}
+            />
           )}
 
-          {tab === "orders" && (
-            <div className="mt-6 space-y-3 text-sm">
-              {orders.length === 0 ? (
-                <p className="text-slate-500">No orders placed yet.</p>
-              ) : (
-                orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className="rounded-lg border border-slate-200 p-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-mono font-semibold">
-                          {order.orderNumber}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          Status: {order.status} · Payment: {order.paymentStatus}
-                        </p>
-                      </div>
-                      <span className="font-mono font-bold">
-                        ₹{order.grandTotal}
-                      </span>
-                    </div>
-                    {order.shipments && order.shipments.length > 0 && (
-                      <div className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
-                        Courier: <strong>{order.shipments[0].carrier}</strong> ·
-                        Tracking:{" "}
-                        <span className="font-mono">
-                          {order.shipments[0].trackingNumber ??
-                            order.shipments[0].awbCode ??
-                            "Pending"}
-                        </span>{" "}
-                        · Shipment Status: {order.shipments[0].status}
-                      </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          )}
+          {tab === "orders" &&
+            (ordersLoaded ? (
+              <MyOrders orders={orders} />
+            ) : (
+              <PanelSkeleton />
+            ))}
 
           {tab === "returns" && (
-            <div className="mt-6 space-y-3 text-sm">
-              {returns.length === 0 ? (
-                <p className="text-slate-500">No return requests found.</p>
-              ) : (
-                returns.map((ret) => (
-                  <div
-                    key={ret.id}
-                    className="rounded-lg border border-slate-200 p-4"
-                  >
-                    <p className="font-mono font-semibold">
-                      {ret.returnNumber} ({ret.status})
-                    </p>
-                    <p className="text-xs text-slate-600">{ret.reason}</p>
-                  </div>
-                ))
-              )}
-            </div>
+            <MyReturns returns={returns} onChange={setReturns} />
           )}
 
           {tab === "reviews" && (
-            <div className="mt-6 space-y-3 text-sm">
-              {reviews.length === 0 ? (
-                <p className="text-slate-500">No reviews submitted yet.</p>
-              ) : (
-                reviews.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="rounded-lg border border-slate-200 p-4"
-                  >
-                    <p className="font-semibold">
-                      {rev.product.name} — {rev.rating}/5
-                    </p>
-                    {rev.comment && (
-                      <p className="text-xs text-slate-600">{rev.comment}</p>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-            )}
+            <MyReviews reviews={reviews} onChange={setReviews} />
+          )}
           </div>
         </div>
       </Container>

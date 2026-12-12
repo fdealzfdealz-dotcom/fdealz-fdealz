@@ -49,6 +49,15 @@ export const reviewsService = {
     });
   },
 
+  /** Pass `userId` when a customer deletes their own review. */
+  async remove(id: string, userId?: string) {
+    const existing = await reviewsRepository.findById(id);
+    if (!existing || (userId && existing.userId !== userId)) {
+      throw new AppError("Review not found.", 404);
+    }
+    await reviewsRepository.delete(id);
+  },
+
   async moderate(
     id: string,
     status: ReviewStatus,

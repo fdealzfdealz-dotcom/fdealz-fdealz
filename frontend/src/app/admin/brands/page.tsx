@@ -116,6 +116,7 @@ export default function AdminBrandsPage() {
   }
 
   async function handleDelete(brand: Brand) {
+    if (!window.confirm(`Delete brand "${brand.name}"?`)) return;
     setError(null);
     try {
       await brandService.remove(brand.id);

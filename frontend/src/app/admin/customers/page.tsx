@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   EyeIcon,
   PencilIcon,
   PowerIcon,
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
+import { AdminNotice, Pager } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
@@ -16,8 +17,8 @@ import {
   adminPrimaryButtonClass,
   adminSecondaryButtonClass,
 } from "@/components/admin/formStyles";
-import { ApiClientError, apiRequest } from "@/services";
-import type { ApiResponse } from "@/types";
+import { useAdminList } from "@/components/admin/useAdminList";
+import { apiRequest } from "@/services";
 
 interface CustomerRow {
   id: string;
@@ -36,7 +37,6 @@ interface CustomerRow {
 }
 
 export default function AdminCustomersPage() {
-  const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [viewingCustomer, setViewingCustomer] = useState<CustomerRow | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<CustomerRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
@@ -46,24 +46,10 @@ export default function AdminCustomersPage() {
   const [companyName, setCompanyName] = useState("");
   const [taxId, setTaxId] = useState("");
   const [isActive, setIsActive] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
-  const loadCustomers = useCallback(async () => {
-    try {
-      const qs = `?limit=100${search ? `&search=${encodeURIComponent(search)}` : ""}`;
-      const res = await apiRequest<ApiResponse<{ items: CustomerRow[] }>>(
-        `/admin/customers${qs}`
-      );
-      setCustomers(res.data?.items ?? []);
-    } catch {
-      setCustomers([]);
-    }
-  }, [search]);
-
-  useEffect(() => {
-    void loadCustomers();
-  }, [loadCustomers]);
+  const list = useAdminList<CustomerRow>("/admin/customers", { search });
+  const customers = list.items;
 
   function openEdit(c: CustomerRow) {
     setViewingCustomer(null);
@@ -74,43 +60,51 @@ export default function AdminCustomersPage() {
     setCompanyName(c.customerProfile?.companyName ?? "");
     setTaxId(c.customerProfile?.taxId ?? "");
     setIsActive(c.isActive);
-    setError(null);
   }
 
   async function handleSaveEdit(e: FormEvent) {
     e.preventDefault();
     if (!editingCustomer) return;
-    setError(null);
-    try {
-      await apiRequest(`/admin/customers/${editingCustomer.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          firstName: firstName.trim() || undefined,
-          lastName: lastName.trim() || undefined,
-          phone: phone.trim() || null,
-          companyName: companyName.trim() || null,
-          taxId: taxId.trim() || null,
-          isActive,
+    const saved = await list.act(
+      () =>
+        apiRequest(`/admin/customers/${editingCustomer.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            firstName: firstName.trim() || undefined,
+            lastName: lastName.trim() || undefined,
+            phone: phone.trim() || null,
+            companyName: companyName.trim() || null,
+            taxId: taxId.trim() || null,
+            isActive,
+          }),
         }),
-      });
-      setEditingCustomer(null);
-      await loadCustomers();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Update failed");
-    }
+      "Customer updated."
+    );
+    if (saved) setEditingCustomer(null);
   }
 
-  async function handleToggleActive(c: CustomerRow) {
-    setError(null);
-    try {
-      await apiRequest(`/admin/customers/${c.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ isActive: !c.isActive }),
-      });
-      await loadCustomers();
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Status update failed");
-    }
+  function handleToggleActive(c: CustomerRow) {
+    void list.act(
+      () =>
+        apiRequest(`/admin/customers/${c.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ isActive: !c.isActive }),
+        }),
+      c.isActive
+        ? `${c.email} can no longer sign in.`
+        : `${c.email} can sign in again.`
+    );
+  }
+
+  function handleDelete() {
+    if (!deleteTarget) return;
+    const { id } = deleteTarget;
+    setDeleteTarget(null);
+    setViewingCustomer(null);
+    void list.act(
+      () => apiRequest(`/admin/customers/${id}`, { method: "DELETE" }),
+      "Customer deleted."
+    );
   }
 
   return (
@@ -121,11 +115,7 @@ export default function AdminCustomersPage() {
       searchPlaceholder="Search customers by ID, email, name, or phone..."
     >
       <div className="space-y-4">
-        {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-            {error}
-          </div>
-        )}
+        <AdminNotice error={list.error} notice={list.notice} />
 
         {editingCustomer && (
           <form
@@ -300,7 +290,7 @@ export default function AdminCustomersPage() {
                 {customers.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-5 text-slate-500">
-                      No customers found.
+                      {list.loading ? "Loading..." : "No customers found."}
                     </td>
                   </tr>
                 ) : (
@@ -385,6 +375,9 @@ export default function AdminCustomersPage() {
                 )}
               </tbody>
             </table>
+            {list.pagination && list.pagination.totalPages > 1 && (
+              <Pager pagination={list.pagination} onPage={list.setPage} />
+            )}
           </div>
         )}
       </div>
@@ -395,19 +388,7 @@ export default function AdminCustomersPage() {
         description={`Delete customer ${deleteTarget?.email ?? ""}? This cannot be undone.`}
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await apiRequest(`/admin/customers/${deleteTarget.id}`, {
-              method: "DELETE",
-            });
-            setDeleteTarget(null);
-            await loadCustomers();
-          } catch (err) {
-            setError(err instanceof ApiClientError ? err.message : "Delete failed");
-            setDeleteTarget(null);
-          }
-        }}
+        onConfirm={handleDelete}
       />
     </AdminShell>
   );

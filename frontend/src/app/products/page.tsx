@@ -7,7 +7,6 @@ import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHero } from "@/components/ui/PageHero";
 import { CardGridSkeleton } from "@/components/ui/Skeletons";
 import { brandService, categoryService, productService } from "@/services";
 import type { Brand, CategoryTreeNode, ProductDetail } from "@/types";
@@ -144,24 +143,21 @@ function ProductsCatalogContent() {
 
   return (
     <main>
-      <PageHero
-        eyebrow={sort === "newest" ? "Just added" : "Shop FDealz"}
-        title={
-          search
-            ? `Results for “${search}”`
-            : sort === "newest"
-              ? "New Arrivals"
-              : "All Products"
-        }
-        description="Genuine electrical and audio components with GST invoice and pan-India delivery."
-        crumbs={[{ label: "Products" }]}
-      />
+      <h1 className="sr-only">
+        {search
+          ? `Results for “${search}”`
+          : sort === "newest"
+            ? "New Arrivals"
+            : "All Products"}
+      </h1>
       <Container className="max-w-7xl py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-600" aria-live="polite">
             {loading
               ? "Loading products..."
-              : `${total} ${total === 1 ? "product" : "products"}`}
+              : `${total} ${total === 1 ? "product" : "products"}${
+                  search ? ` for “${search}”` : ""
+                }`}
           </p>
 
           <div className="flex items-center gap-2">

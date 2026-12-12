@@ -46,6 +46,28 @@ export const reviewsController = {
     }
   },
 
+  async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await reviewsService.remove(String(req.params.id));
+      sendSuccess(res, null, "Review deleted");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async removeOwn(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      await reviewsService.remove(String(req.params.id), req.user!.id);
+      sendSuccess(res, null, "Review deleted");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async moderate(
     req: Request,
     res: Response,

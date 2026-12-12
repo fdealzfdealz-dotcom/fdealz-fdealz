@@ -399,7 +399,10 @@ export const paymentService = {
       throw new AppError("Only captured payments can be refunded.", 400);
     }
 
-    if (!payment.providerPaymentId) {
+    // A cash order has no gateway to pay back through: the store returns the
+    // money itself and this records it
+    const isCash = payment.provider === PaymentProvider.COD;
+    if (!isCash && !payment.providerPaymentId) {
       throw new AppError("Missing provider payment reference for refund.", 400);
     }
 
@@ -415,11 +418,13 @@ export const paymentService = {
       );
     }
 
-    const rzpRefund = await razorpayGateway.createRefund({
-      providerPaymentId: payment.providerPaymentId,
-      amountPaise: Math.round(params.amount * 100),
-      notes: { reason: params.reason },
-    });
+    const rzpRefund = isCash
+      ? { id: null, status: "processed" }
+      : await razorpayGateway.createRefund({
+          providerPaymentId: payment.providerPaymentId!,
+          amountPaise: Math.round(params.amount * 100),
+          notes: { reason: params.reason },
+        });
 
     const isFullRefund = params.amount >= remaining;
 

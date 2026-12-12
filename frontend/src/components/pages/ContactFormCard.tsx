@@ -7,6 +7,7 @@ import {
   adminPrimaryButtonClass,
   adminSelectClass,
 } from "@/components/admin/formStyles";
+import { ApiClientError, apiRequest } from "@/services";
 
 export function ContactFormCard() {
   const [name, setName] = useState("");
@@ -16,9 +17,36 @@ export function ContactFormCard() {
   const [orderNumber, setOrderNumber] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setError(null);
+    setSubmitted(false);
+    setSending(true);
+    try {
+      await apiRequest("/contact", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          subject,
+          message,
+          ...(orderNumber.trim() && { orderNumber }),
+        }),
+      });
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Your message could not be sent. Please try again."
+      );
+      return;
+    } finally {
+      setSending(false);
+    }
     setSubmitted(true);
     setName("");
     setEmail("");
@@ -40,8 +68,15 @@ export function ContactFormCard() {
         Fill out the form below and our support team will get back to you within 24 business hours.
       </p>
 
+      {error && (
+        <p role="alert" className="alert-error mt-4">
+          {error}
+        </p>
+      )}
       {submitted && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800">
+        <div
+          role="status"
+          className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800">
           Thank you for reaching out! Your inquiry has been received and our team will respond shortly.
         </div>
       )}
@@ -120,8 +155,12 @@ export function ContactFormCard() {
           />
         </div>
 
-        <button type="submit" className={adminPrimaryButtonClass}>
-          Send Message →
+        <button
+          type="submit"
+          disabled={sending}
+          className={adminPrimaryButtonClass}
+        >
+          {sending ? "Sending..." : "Send Message →"}
         </button>
       </form>
     </div>
