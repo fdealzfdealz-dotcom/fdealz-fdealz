@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
+import multer from "multer";
 import { ZodError } from "zod";
 import { env } from "../config/env";
 import { logger } from "../config/logger";
@@ -28,6 +29,17 @@ export function errorHandler(
       code: issue.code,
     }));
     sendError(res, "Validation failed", 400, errors);
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    const tooLarge = err.code === "LIMIT_FILE_SIZE";
+    sendError(
+      res,
+      tooLarge ? "The file is too large to upload." : err.message,
+      tooLarge ? 413 : 400,
+      [{ field: err.field ?? "file", message: err.message, code: err.code }]
+    );
     return;
   }
 

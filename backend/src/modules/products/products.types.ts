@@ -85,6 +85,8 @@ export interface CreateProductDTO {
   metaKeywords?: string | null;
   variants: ProductVariantInput[];
   images?: ProductImageInput[];
+  /** In display order */
+  videos?: Array<{ url: string }>;
   specifications?: ProductSpecificationInput[];
   warranty?: ProductWarrantyInput | null;
   documents?: ProductDocumentInput[];

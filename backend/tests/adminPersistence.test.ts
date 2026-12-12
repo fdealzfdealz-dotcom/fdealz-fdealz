@@ -141,7 +141,7 @@ describe("storefront reads", () => {
 
   it("serves an uploaded image from the database", async () => {
     db.mediaAsset.findUnique.mockResolvedValue({
-      mimeType: "image/png",
+      mimeType: "image/png", size: null,
       data: new Uint8Array([1, 2, 3]),
     });
     const res = await request(app).get(`/api/v1/media/${ID}`);

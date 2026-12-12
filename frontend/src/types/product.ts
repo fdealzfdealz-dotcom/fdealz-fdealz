@@ -49,6 +49,7 @@ export interface ProductDetail {
     category: { id: string; name: string; slug: string };
   }>;
   images: ProductImage[];
+  videos?: Array<{ id: string; url: string }>;
   variants: ProductVariant[];
   specifications: Array<{
     id: string;
@@ -111,6 +112,7 @@ export interface CreateProductPayload {
     options?: Record<string, string>;
   }>;
   images?: Array<{ url: string; altText?: string; isPrimary?: boolean }>;
+  videos?: Array<{ url: string }>;
   specifications?: Array<{
     groupName?: string;
     label: string;

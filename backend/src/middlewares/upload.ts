@@ -8,6 +8,8 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/avif",
 ]);
 
+const ALLOWED_VIDEO_MIME_TYPES = new Set(["video/mp4", "video/webm"]);
+
 const ALLOWED_DOC_MIME_TYPES = new Set([
   "application/pdf",
   "text/plain",
@@ -26,6 +28,22 @@ export const uploadCategoryImage = multer({
           400,
           [{ field: "image", message: "Invalid image MIME type", code: "INVALID_FILE_TYPE" }]
         )
+      );
+      return;
+    }
+    callback(null, true);
+  },
+});
+
+export const uploadProductVideo = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (!ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
+      callback(
+        new AppError("Unsupported video format. Allowed: MP4, WebM.", 400, [
+          { field: "video", message: "Invalid video MIME type", code: "INVALID_FILE_TYPE" },
+        ])
       );
       return;
     }

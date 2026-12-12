@@ -416,6 +416,15 @@ export const productService = {
                 })),
               },
             }),
+          ...(dto.videos &&
+            dto.videos.length > 0 && {
+              videos: {
+                create: dto.videos.map(({ url }, sortOrder) => ({
+                  url,
+                  sortOrder,
+                })),
+              },
+            }),
           ...(dto.specifications &&
             dto.specifications.length > 0 && {
               specifications: {
@@ -617,6 +626,15 @@ export const productService = {
                 altText: img.altText ?? null,
                 isPrimary: img.isPrimary ?? idx === 0,
                 sortOrder: img.sortOrder ?? idx,
+              })),
+            },
+          }),
+          ...(dto.videos !== undefined && {
+            videos: {
+              deleteMany: {},
+              create: dto.videos.map(({ url }, sortOrder) => ({
+                url,
+                sortOrder,
               })),
             },
           }),

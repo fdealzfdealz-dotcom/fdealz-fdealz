@@ -410,6 +410,7 @@ model Product {
   brand           Brand?                  @relation(fields: [brandId], references: [id], onDelete: SetNull)
   categories      ProductCategory[]
   images          ProductImage[]
+  videos          ProductVideo[]
   variants        ProductVariant[]
   attributeValues ProductAttributeValue[]
   specifications  ProductSpecification[]
@@ -491,6 +492,19 @@ model ProductImage {
   @@index([productId])
   @@index([variantId])
   @@map("product_images")
+}
+
+model ProductVideo {
+  id        String   @id @default(uuid())
+  productId String   @map("product_id")
+  url       String   @db.Text
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_videos")
 }
 
 model ProductAttributeValue {
@@ -1087,9 +1101,24 @@ model MediaAsset {
   id        String   @id @default(uuid())
   mimeType  String   @map("mime_type")
   data      Bytes    @db.MediumBlob
+  /// Total bytes of a video, whose content is in chunks; null for images
+  size      Int?
   createdAt DateTime @default(now()) @map("created_at")
 
+  chunks MediaChunk[]
+
   @@map("media_assets")
+}
+
+model MediaChunk {
+  assetId  String @map("asset_id")
+  position Int
+  data     Bytes  @db.MediumBlob
+
+  asset MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, position])
+  @@map("media_chunks")
 }
 
 /// Last number used for orders, customers and returns

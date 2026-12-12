@@ -8,6 +8,10 @@ import { trackAnalyticsEvent } from "@/components/analytics/GoogleAnalytics";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
+import {
+  ProductVideoPlayer,
+  ProductVideoThumb,
+} from "@/components/products/ProductVideo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -26,7 +30,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [related, setRelated] = useState<ProductDetail[]>([]);
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addedBanner, setAddedBanner] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -38,7 +42,7 @@ export default function ProductDetailPage() {
     if (!slug) return;
     setLoading(true);
     setError(null);
-    setActiveImageIdx(0);
+    setActiveMediaIdx(0);
     setQuantity(1);
 
     Promise.all([
@@ -65,6 +69,13 @@ export default function ProductDetailPage() {
       })
       .finally(() => setLoading(false));
   }, [slug, recordRecentlyViewed]);
+
+  // One gallery: images first, then videos
+  const images = product?.images ?? [];
+  const videos = product?.videos ?? [];
+  const mediaCount = images.length + videos.length;
+  const activeImage = images[activeMediaIdx];
+  const activeVideo = videos[activeMediaIdx - images.length];
 
   const activeVariant =
     product?.variants.find((v) => v.id === selectedVariantId) ??
@@ -192,26 +203,29 @@ export default function ProductDetailPage() {
                 {/* Sticky Image Gallery */}
                 <div className="space-y-3 lg:sticky lg:top-20 lg:self-start">
                   <div className="relative overflow-hidden rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-teal-50/60">
-                    {product.images[activeImageIdx] ? (
+                    {activeImage || activeVideo ? (
                       <>
-                        <img
-                          src={product.images[activeImageIdx].url}
-                          alt={
-                            product.images[activeImageIdx].altText ??
-                            product.name
-                          }
-                          className="h-80 w-full object-contain p-5 mix-blend-multiply sm:h-[440px]"
-                        />
-                        {product.images.length > 1 && (
+                        {activeVideo ? (
+                          <ProductVideoPlayer
+                            url={activeVideo.url}
+                            title={`${product.name} video`}
+                            className="h-80 w-full bg-black object-contain sm:h-[440px]"
+                          />
+                        ) : (
+                          <img
+                            src={activeImage.url}
+                            alt={activeImage.altText ?? product.name}
+                            className="h-80 w-full object-contain p-5 mix-blend-multiply sm:h-[440px]"
+                          />
+                        )}
+                        {mediaCount > 1 && (
                           <>
                             <button
                               type="button"
-                              aria-label="Previous image"
+                              aria-label="Previous"
                               onClick={() =>
-                                setActiveImageIdx((prev) =>
-                                  prev === 0
-                                    ? product.images.length - 1
-                                    : prev - 1
+                                setActiveMediaIdx((prev) =>
+                                  prev === 0 ? mediaCount - 1 : prev - 1
                                 )
                               }
                               className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-sm font-bold text-slate-800 shadow-sm hover:bg-white"
@@ -220,20 +234,18 @@ export default function ProductDetailPage() {
                             </button>
                             <button
                               type="button"
-                              aria-label="Next image"
+                              aria-label="Next"
                               onClick={() =>
-                                setActiveImageIdx((prev) =>
-                                  prev === product.images.length - 1
-                                    ? 0
-                                    : prev + 1
+                                setActiveMediaIdx((prev) =>
+                                  prev === mediaCount - 1 ? 0 : prev + 1
                                 )
                               }
                               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-sm font-bold text-slate-800 shadow-sm hover:bg-white"
                             >
                               ›
                             </button>
-                            <span className="absolute bottom-3 right-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
-                              {activeImageIdx + 1} / {product.images.length}
+                            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                              {activeMediaIdx + 1} / {mediaCount}
                             </span>
                           </>
                         )}
@@ -245,15 +257,15 @@ export default function ProductDetailPage() {
                     )}
                   </div>
 
-                  {product.images.length > 1 && (
+                  {mediaCount > 1 && (
                     <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
                       {product.images.map((img, idx) => (
                         <button
                           key={img.id}
                           type="button"
-                          onClick={() => setActiveImageIdx(idx)}
+                          onClick={() => setActiveMediaIdx(idx)}
                           className={`h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition sm:h-14 sm:w-14 ${
-                            idx === activeImageIdx
+                            idx === activeMediaIdx
                               ? "border-teal-700 ring-2 ring-teal-200"
                               : "border-slate-200 hover:border-teal-500"
                           }`}
@@ -265,6 +277,24 @@ export default function ProductDetailPage() {
                           />
                         </button>
                       ))}
+                      {videos.map((video, videoIdx) => {
+                        const idx = images.length + videoIdx;
+                        return (
+                          <button
+                            key={video.id}
+                            type="button"
+                            aria-label={`Play video ${videoIdx + 1}`}
+                            onClick={() => setActiveMediaIdx(idx)}
+                            className={`h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition sm:h-14 sm:w-14 ${
+                              idx === activeMediaIdx
+                                ? "border-teal-700 ring-2 ring-teal-200"
+                                : "border-slate-200 hover:border-teal-500"
+                            }`}
+                          >
+                            <ProductVideoThumb url={video.url} />
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

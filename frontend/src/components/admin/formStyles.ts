@@ -11,7 +11,7 @@ export const adminSelectClass =
   "w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs text-slate-900 shadow-xs transition-all focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15 focus:outline-none";
 
 export const adminPrimaryButtonClass =
-  "inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800 focus:ring-2 focus:ring-teal-500/25 focus:outline-none";
+  "inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-teal-800 focus:ring-2 focus:ring-teal-500/25 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 export const adminSecondaryButtonClass =
   "inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50";

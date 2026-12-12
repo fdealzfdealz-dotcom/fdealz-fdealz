@@ -3,6 +3,7 @@ import { uploadImageBufferToCloudinary } from "../../config/cloudinary";
 import { sendSuccess } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
 import { storeImage } from "../../utils/storeImage";
+import { isPlayableVideo, storeVideo } from "../../utils/storeVideo";
 import { productService } from "./products.service";
 import type { ListProductsQuery } from "./products.types";
 
@@ -241,6 +242,32 @@ export const productController = {
         "electrical-ecommerce/products/images"
       );
       sendSuccess(res, uploaded, "Product image uploaded successfully", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async uploadVideo(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      if (!req.file) {
+        throw new AppError("Video file is required.", 400, [
+          { field: "video", message: "No video uploaded", code: "FILE_REQUIRED" },
+        ]);
+      }
+      if (!isPlayableVideo(req.file.buffer, req.file.mimetype)) {
+        throw new AppError("This file is not a valid MP4 or WebM video.", 400, [
+          { field: "video", message: "Invalid video content", code: "INVALID_FILE_TYPE" },
+        ]);
+      }
+      const uploaded = await storeVideo(
+        req.file,
+        "electrical-ecommerce/products/videos"
+      );
+      sendSuccess(res, uploaded, "Product video uploaded successfully", 201);
     } catch (error) {
       next(error);
     }

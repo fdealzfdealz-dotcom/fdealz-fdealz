@@ -19,7 +19,7 @@ if (isCloudinaryConfigured()) {
 export async function uploadImageBufferToCloudinary(
   buffer: Buffer,
   folder = "electrical-ecommerce/categories",
-  resourceType: "image" | "raw" | "auto" = "image"
+  resourceType: "image" | "video" | "raw" | "auto" = "image"
 ): Promise<{ url: string; publicId: string }> {
   if (!isCloudinaryConfigured()) {
     throw new AppError(
@@ -35,7 +35,7 @@ export async function uploadImageBufferToCloudinary(
       (error, result) => {
         if (error || !result) {
           reject(
-            new AppError("Failed to upload image to Cloudinary.", 502, [
+            new AppError("Failed to upload file to Cloudinary.", 502, [
               { message: error?.message ?? "Upload failed", code: "CLOUDINARY_ERROR" },
             ])
           );

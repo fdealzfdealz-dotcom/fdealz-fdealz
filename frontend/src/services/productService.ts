@@ -172,6 +172,52 @@ export const productService = {
     return apiRequest<ApiResponse<unknown[]>>("/admin/products/bulk-export");
   },
 
+  /** Uses XMLHttpRequest because fetch cannot report upload progress. */
+  uploadVideo(
+    file: File,
+    onProgress: (percent: number) => void
+  ): Promise<{ url: string; publicId: string }> {
+    return new Promise((resolve, reject) => {
+      const formData = new FormData();
+      formData.append("video", file);
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${env.apiBaseUrl}/admin/products/upload-video`);
+      xhr.withCredentials = true;
+      xhr.responseType = "json";
+      const csrf = getCsrfCookie();
+      if (csrf) xhr.setRequestHeader("X-CSRF-Token", csrf);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          onProgress(Math.round((e.loaded / e.total) * 100));
+        }
+      };
+      xhr.onload = () => {
+        const payload = xhr.response as ApiResponse<{
+          url: string;
+          publicId: string;
+        }> | null;
+        if (xhr.status >= 200 && xhr.status < 300 && payload?.data) {
+          resolve(payload.data);
+          return;
+        }
+        reject(
+          new ApiClientError(
+            payload?.message ??
+              (xhr.status === 413
+                ? "The video is too large for the server."
+                : "Video upload failed"),
+            xhr.status
+          )
+        );
+      };
+      xhr.onerror = () =>
+        reject(
+          new ApiClientError("Video upload failed. Check your connection.", 0)
+        );
+      xhr.send(formData);
+    });
+  },
+
   async uploadImage(file: File): Promise<{ url: string; publicId: string }> {
     const formData = new FormData();
     formData.append("image", file);

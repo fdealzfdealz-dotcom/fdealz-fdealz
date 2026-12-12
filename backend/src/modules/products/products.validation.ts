@@ -1,5 +1,6 @@
 import { DocumentType, ProductStatus } from "@prisma/client";
 import { z } from "zod";
+import { videoUrlSchema } from "../../utils/videoUrl";
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -179,6 +180,7 @@ export const createProductSchema = z.object({
     metaKeywords: z.string().trim().max(320).nullable().optional(),
     variants: z.array(variantSchema).min(1, "At least one sellable variant is required"),
     images: z.array(imageSchema).optional(),
+    videos: z.array(z.object({ url: videoUrlSchema })).max(5).optional(),
     specifications: z.array(specificationSchema).optional(),
     warranty: warrantySchema.nullable().optional(),
     documents: z.array(documentSchema).optional(),

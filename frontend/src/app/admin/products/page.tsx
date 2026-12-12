@@ -11,6 +11,7 @@ import {
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ProductVideosField } from "@/components/admin/ProductVideosField";
 import {
   adminFormCardClass,
   adminFormLabelClass,
@@ -110,6 +111,8 @@ export default function AdminProductsPage() {
   const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
   const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
+  const [videoUrls, setVideoUrls] = useState<string[]>([""]);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [warrantyMonths, setWarrantyMonths] = useState("");
   const [warrantyType, setWarrantyType] = useState("Manufacturer Replacement Warranty");
   const [warrantyCoverage, setWarrantyCoverage] = useState("");
@@ -164,6 +167,7 @@ export default function AdminProductsPage() {
     setSpecifications([]);
     setVariants([createEmptyVariantDraft(1)]);
     setImageUrls([""]);
+    setVideoUrls([""]);
     setWarrantyMonths("");
     setWarrantyType("Manufacturer Replacement Warranty");
     setWarrantyCoverage("");
@@ -246,6 +250,9 @@ export default function AdminProductsPage() {
     setImageUrls(
       product.images.length > 0 ? product.images.map((img) => img.url) : [""]
     );
+    setVideoUrls(
+      product.videos?.length ? product.videos.map((v) => v.url) : [""]
+    );
     setWarrantyMonths(
       product.warranty ? String(product.warranty.durationMonths) : ""
     );
@@ -269,6 +276,11 @@ export default function AdminProductsPage() {
         isPrimary: idx === 0,
         sortOrder: idx,
       }));
+
+    const cleanedVideos = videoUrls
+      .map((u) => u.trim())
+      .filter(Boolean)
+      .map((url) => ({ url }));
 
     const cleanedPoints = descriptionPoints
       .map((p) => p.trim())
@@ -357,6 +369,7 @@ export default function AdminProductsPage() {
           shortDescription: shortDescription.trim() || null,
           description: serializedDescription,
           images: cleanedImages,
+          videos: cleanedVideos,
           specifications: cleanedSpecs,
           variants: cleanedVariants,
           warranty: warrantyPayload,
@@ -398,6 +411,7 @@ export default function AdminProductsPage() {
                 },
               ],
         ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
+        ...(cleanedVideos.length > 0 ? { videos: cleanedVideos } : {}),
         ...(cleanedSpecs.length > 0 ? { specifications: cleanedSpecs } : {}),
         ...(warrantyPayload ? { warranty: warrantyPayload } : {}),
         isFeatured,
@@ -898,6 +912,14 @@ export default function AdminProductsPage() {
               </div>
             </div>
 
+            <ProductVideosField
+              key={editingProduct?.id ?? "new"}
+              urls={videoUrls}
+              onChange={setVideoUrls}
+              uploading={uploadingVideo}
+              onUploadingChange={setUploadingVideo}
+            />
+
             <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className={`${adminFormLabelClass} mb-0`}>
@@ -1156,9 +1178,14 @@ export default function AdminProductsPage() {
             <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
               <button
                 type="submit"
+                disabled={uploadingVideo}
                 className={adminPrimaryButtonClass}
               >
-                {editingProduct ? "Update Product" : "Create Product"}
+                {uploadingVideo
+                  ? "Video uploading..."
+                  : editingProduct
+                    ? "Update Product"
+                    : "Create Product"}
               </button>
               <button
                 type="button"

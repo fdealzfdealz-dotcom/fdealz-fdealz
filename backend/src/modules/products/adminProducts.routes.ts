@@ -5,6 +5,7 @@ import { requirePermission } from "../../middlewares/requirePermission";
 import {
   uploadCategoryImage,
   uploadProductDocument,
+  uploadProductVideo,
 } from "../../middlewares/upload";
 import { validate } from "../../middlewares/validate";
 import { productController } from "./products.controller";
@@ -57,6 +58,13 @@ adminProductsRouter.post(
   requirePermission("catalog:write"),
   uploadCategoryImage.single("image"),
   productController.uploadImage
+);
+
+adminProductsRouter.post(
+  "/upload-video",
+  requirePermission("catalog:write"),
+  uploadProductVideo.single("video"),
+  productController.uploadVideo
 );
 
 adminProductsRouter.post(

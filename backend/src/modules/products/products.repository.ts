@@ -14,6 +14,7 @@ export const productDetailInclude = {
     },
   },
   images: { orderBy: { sortOrder: "asc" as const } },
+  videos: { orderBy: { sortOrder: "asc" as const } },
   variants: {
     orderBy: [{ isDefault: "desc" as const }, { createdAt: "asc" as const }],
     include: { inventory: true },
