@@ -7,10 +7,12 @@ import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/hooks";
 import { apiRequest } from "@/services";
 import type { ApiResponse } from "@/types";
+import { AdminNavIcon, type AdminNavIconName } from "./AdminNavIcon";
 
 interface NavItem {
   label: string;
   href: string;
+  icon: AdminNavIconName;
   roles?: string[];
   permission?: string;
 }
@@ -26,22 +28,22 @@ const ADMIN_ROLE_SET = new Set([
 ]);
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard & Reports", href: "/admin" },
-  { label: "Categories", href: "/admin/categories", permission: "catalog:read" },
-  { label: "Brands", href: "/admin/brands", permission: "catalog:read" },
-  { label: "Attributes & Specs", href: "/admin/attributes", permission: "catalog:read" },
-  { label: "Products", href: "/admin/products", permission: "catalog:read" },
-  { label: "Inventory", href: "/admin/inventory", permission: "inventory:read" },
-  { label: "Orders", href: "/admin/orders", permission: "orders:read" },
-  { label: "Shipments", href: "/admin/shipments", permission: "orders:read" },
-  { label: "Payments & Refunds", href: "/admin/payments", permission: "orders:read" },
-  { label: "Returns", href: "/admin/returns", permission: "orders:read" },
-  { label: "Reviews", href: "/admin/reviews", permission: "catalog:read" },
-  { label: "Coupons", href: "/admin/coupons", permission: "marketing:write" },
-  { label: "Banners & CMS", href: "/admin/marketing", permission: "marketing:write" },
-  { label: "Customers", href: "/admin/customers", permission: "customers:read" },
-  { label: "Staff & Roles", href: "/admin/staff", permission: "users:read" },
-  { label: "Settings", href: "/admin/settings", permission: "settings:write" },
+  { label: "Dashboard & Reports", href: "/admin", icon: "dashboard" },
+  { label: "Categories", href: "/admin/categories", icon: "categories", permission: "catalog:read" },
+  { label: "Brands", href: "/admin/brands", icon: "brands", permission: "catalog:read" },
+  { label: "Attributes & Specs", href: "/admin/attributes", icon: "attributes", permission: "catalog:read" },
+  { label: "Products", href: "/admin/products", icon: "products", permission: "catalog:read" },
+  { label: "Inventory", href: "/admin/inventory", icon: "inventory", permission: "inventory:read" },
+  { label: "Orders", href: "/admin/orders", icon: "orders", permission: "orders:read" },
+  { label: "Shipments", href: "/admin/shipments", icon: "shipments", permission: "orders:read" },
+  { label: "Payments & Refunds", href: "/admin/payments", icon: "payments", permission: "orders:read" },
+  { label: "Returns", href: "/admin/returns", icon: "returns", permission: "orders:read" },
+  { label: "Reviews", href: "/admin/reviews", icon: "reviews", permission: "catalog:read" },
+  { label: "Coupons", href: "/admin/coupons", icon: "coupons", permission: "marketing:write" },
+  { label: "Banners & CMS", href: "/admin/marketing", icon: "marketing", permission: "marketing:write" },
+  { label: "Customers", href: "/admin/customers", icon: "customers", permission: "customers:read" },
+  { label: "Staff & Roles", href: "/admin/staff", icon: "staff", permission: "users:read" },
+  { label: "Settings", href: "/admin/settings", icon: "settings", permission: "settings:write" },
 ];
 
 export function AdminShell({
@@ -143,20 +145,27 @@ export function AdminShell({
                 key={item.href}
                 href={item.href}
                 title={item.label}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 font-medium transition ${
+                aria-label={item.label}
+                aria-current={active ? "page" : undefined}
+                className={`group flex items-center gap-2.5 rounded-lg py-2 font-medium transition ${
+                  collapsed ? "justify-center px-2" : "px-3"
+                } ${
                   active
                     ? "bg-teal-700 text-white shadow-sm"
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
                 }`}
               >
-                <span
-                  className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${
-                    active ? "bg-teal-200" : "bg-slate-600"
+                <AdminNavIcon
+                  name={item.icon}
+                  className={`flex-shrink-0 transition ${
+                    collapsed ? "h-[18px] w-[18px]" : "h-4 w-4"
+                  } ${
+                    active
+                      ? "text-white"
+                      : "text-slate-400 group-hover:text-teal-300"
                   }`}
                 />
-                <span className="truncate">
-                  {collapsed ? item.label.slice(0, 2).toUpperCase() : item.label}
-                </span>
+                {!collapsed && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}

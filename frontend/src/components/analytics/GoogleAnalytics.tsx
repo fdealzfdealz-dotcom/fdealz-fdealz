@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 
 const CONSENT_STORAGE_KEY = "ee_analytics_consent";
@@ -38,6 +39,8 @@ export function trackAnalyticsEvent(
 
 export function GoogleAnalytics() {
   const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
+  // The consent prompt is for shoppers; in the admin it would cover the sidebar
+  const isAdminPage = usePathname().startsWith("/admin");
   const [consent, setConsent] = useState<ConsentState>("unset");
   const [mounted, setMounted] = useState(false);
 
@@ -75,7 +78,7 @@ export function GoogleAnalytics() {
         </>
       )}
 
-      {mounted && consent === "unset" && (
+      {mounted && !isAdminPage && consent === "unset" && (
         <div
           role="dialog"
           aria-label="Cookie and analytics consent"
