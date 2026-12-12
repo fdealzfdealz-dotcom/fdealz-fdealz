@@ -124,6 +124,10 @@ export const productRepository = {
     });
   },
 
+  delete(id: string, db: DbClient = prisma) {
+    return db.product.delete({ where: { id } });
+  },
+
   findImageById(imageId: string, productId: string, db: DbClient = prisma) {
     return db.productImage.findFirst({
       where: { id: imageId, productId },

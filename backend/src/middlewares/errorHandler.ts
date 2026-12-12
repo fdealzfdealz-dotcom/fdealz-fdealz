@@ -49,6 +49,14 @@ export function errorHandler(
       return;
     }
 
+    if (err.code === "P2000") {
+      const column = String(err.meta?.column_name ?? "field");
+      sendError(res, `The value for ${column} is too long to be saved`, 400, [
+        { field: column, message: "Value is too long", code: err.code },
+      ]);
+      return;
+    }
+
     if (err.code === "P2003") {
       sendError(res, "Invalid relation reference", 400, [
         { message: "Referenced record does not exist", code: err.code },

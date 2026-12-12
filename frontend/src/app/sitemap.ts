@@ -13,6 +13,16 @@ async function fetchJson<T>(path: string): Promise<T | null> {
   }
 }
 
+interface CategoryNode {
+  fullPath: string;
+  updatedAt?: string;
+  children: CategoryNode[];
+}
+
+function flatten(nodes: CategoryNode[]): CategoryNode[] {
+  return nodes.flatMap((node) => [node, ...flatten(node.children)]);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
   const now = new Date();
@@ -25,14 +35,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const [categories, productsData, cmsPages] = await Promise.all([
-    fetchJson<Array<{ slug: string; updatedAt?: string }>>("/categories"),
-    fetchJson<{ items?: Array<{ slug: string; updatedAt?: string }> }>("/products?limit=500"),
+    fetchJson<CategoryNode[]>("/categories/tree"),
+    fetchJson<{ items?: Array<{ slug: string; updatedAt?: string }> }>("/products?limit=100"),
     fetchJson<Array<{ slug: string; updatedAt?: string }>>("/cms"),
   ]);
 
   const categoryEntries: MetadataRoute.Sitemap = Array.isArray(categories)
-    ? categories.map((cat) => ({
-        url: `${siteUrl}/categories/${cat.slug}`,
+    ? flatten(categories).map((cat) => ({
+        url: `${siteUrl}/categories/${cat.fullPath}`,
         lastModified: cat.updatedAt ? new Date(cat.updatedAt) : now,
         changeFrequency: "weekly",
         priority: 0.8,

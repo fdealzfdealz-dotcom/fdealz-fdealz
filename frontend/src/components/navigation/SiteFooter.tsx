@@ -1,9 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
+import { useStoreSettings } from "@/components/StoreContact";
 import { env } from "@/utils";
-
-const SUPPORT_EMAIL = "fdealzfdealz@gmail.com";
 
 const FOOTER_COLUMNS = [
   {
@@ -43,6 +44,7 @@ const LEGAL_LINKS = [
 ];
 
 export function SiteFooter() {
+  const { supportEmail, supportPhone, supportHours } = useStoreSettings();
   return (
     <footer className="relative overflow-hidden bg-brand-ink text-slate-300">
       <div
@@ -68,7 +70,7 @@ export function SiteFooter() {
               electronics, delivered across India with a GST invoice.
             </p>
             <a
-              href={`mailto:${SUPPORT_EMAIL}`}
+              href={`mailto:${supportEmail}`}
               className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:border-brand-mint/60 hover:bg-white/10"
             >
               <svg
@@ -83,10 +85,18 @@ export function SiteFooter() {
                 <rect width="20" height="16" x="2" y="4" rx="2" />
                 <path d="m22 7-10 6L2 7" />
               </svg>
-              {SUPPORT_EMAIL}
+              {supportEmail}
             </a>
+            {supportPhone && (
+              <a
+                href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}
+                className="mt-3 block text-sm font-medium text-white transition hover:text-brand-mint"
+              >
+                {supportPhone}
+              </a>
+            )}
             <p className="mt-2 text-xs text-slate-400">
-              Monday – Saturday, 9:30 AM – 6:30 PM IST
+              {supportHours}
             </p>
           </div>
 

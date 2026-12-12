@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageUrlSchema } from "../../utils/imageUrl";
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -61,7 +62,7 @@ export const createCategorySchema = z.object({
       .max(140)
       .regex(slugRegex, "Slug must be lowercase alphanumeric with hyphens"),
     description: z.string().trim().max(2000).nullable().optional(),
-    image: z.string().url().nullable().optional(),
+    image: imageUrlSchema.nullable().optional(),
     parentId: z.string().uuid().nullable().optional(),
     isActive: z.boolean().optional(),
     sortOrder: z.number().int().min(0).optional(),
@@ -86,7 +87,7 @@ export const updateCategorySchema = z.object({
         .regex(slugRegex, "Slug must be lowercase alphanumeric with hyphens")
         .optional(),
       description: z.string().trim().max(2000).nullable().optional(),
-      image: z.string().url().nullable().optional(),
+      image: imageUrlSchema.nullable().optional(),
       parentId: z.string().uuid().nullable().optional(),
       isActive: z.boolean().optional(),
       sortOrder: z.number().int().min(0).optional(),

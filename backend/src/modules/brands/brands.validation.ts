@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageUrlSchema } from "../../utils/imageUrl";
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -37,7 +38,7 @@ export const createBrandSchema = z.object({
       .min(2)
       .max(140)
       .regex(slugRegex, "Slug must be lowercase alphanumeric with hyphens"),
-    logoUrl: z.string().url().nullable().optional(),
+    logoUrl: imageUrlSchema.nullable().optional(),
     description: z.string().trim().max(2000).nullable().optional(),
     websiteUrl: z.string().url().nullable().optional(),
     isActive: z.boolean().optional(),
@@ -61,7 +62,7 @@ export const updateBrandSchema = z.object({
         .max(140)
         .regex(slugRegex, "Slug must be lowercase alphanumeric with hyphens")
         .optional(),
-      logoUrl: z.string().url().nullable().optional(),
+      logoUrl: imageUrlSchema.nullable().optional(),
       description: z.string().trim().max(2000).nullable().optional(),
       websiteUrl: z.string().url().nullable().optional(),
       isActive: z.boolean().optional(),

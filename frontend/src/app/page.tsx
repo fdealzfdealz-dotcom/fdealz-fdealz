@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
+import { useStoreSettings } from "@/components/StoreContact";
 import { AnimatedHeroShowcase } from "@/components/home/AnimatedHeroShowcase";
 import {
   CategoryCard,
@@ -22,73 +23,8 @@ import {
 import { useStorefront } from "@/store";
 import type { Brand, CategoryTreeNode, ProductDetail } from "@/types";
 
-/** Two full rows on desktop. */
-const CATEGORY_CARD_COUNT = 8;
-
-/** Product ranges shown after the live categories to fill the grid. */
-const DEFAULT_CATEGORY_CARDS = [
-  {
-    id: "cables",
-    name: "Wires & Cables",
-    description:
-      "PVC-insulated copper coils, house wiring, and heavy-duty power cables.",
-    image: "/images/hero/cables-coils.webp",
-    href: "/products?search=cable",
-    tag: "Cables",
-  },
-  {
-    id: "mcb",
-    name: "MCBs & Circuit Breakers",
-    description:
-      "DIN-rail MCBs, isolators, RCCBs, and distribution protection units.",
-    image: "/images/hero/mcb-breakers.webp",
-    href: "/products?search=mcb",
-    tag: "Switchgear",
-  },
-  {
-    id: "lighting",
-    name: "LED Bulbs & Tube Lights",
-    description:
-      "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
-    image: "/images/hero/led-lighting.webp",
-    href: "/products?search=led",
-    tag: "Lighting",
-  },
-  {
-    id: "switches",
-    name: "Switches, Sockets & Plugs",
-    description: "Modular switches, universal power sockets, and 3-pin plugs.",
-    image: "/images/hero/switches-sockets.webp",
-    href: "/products?search=socket",
-    tag: "Modular",
-  },
-  {
-    id: "extension",
-    name: "Extension Boards",
-    description:
-      "Multi-way surge-protected power strips with individual switch indicators.",
-    image: "/images/hero/extension-board.webp",
-    href: "/products?search=extension",
-    tag: "Power Strips",
-  },
-  {
-    id: "tools",
-    name: "Electrical Tools & Testers",
-    description:
-      "VDE insulated pliers, voltage testers, and electrician screwdrivers.",
-    image: "/images/hero/electrical-tools.webp",
-    href: "/products?search=tools",
-    tag: "Tools",
-  },
-  {
-    id: "all-products",
-    name: "All Products",
-    description: "See everything currently available in the store.",
-    image: "/images/hero/multimeter.webp",
-    href: "/products",
-    tag: "Full Catalog",
-  },
-];
+/** Placeholder cards shown while the categories load. */
+const CATEGORY_SKELETON_COUNT = 8;
 
 function flattenPopularCategories(
   nodes: CategoryTreeNode[]
@@ -104,8 +40,10 @@ function flattenPopularCategories(
 
 export default function HomePage() {
   const { recentlyViewed } = useStorefront();
+  const { featuredHeading, showPromo } = useStoreSettings();
 
   const [heroBanners, setHeroBanners] = useState<StoreBanner[]>([]);
+  const [heroIndex, setHeroIndex] = useState(0);
   const [promoBanners, setPromoBanners] = useState<StoreBanner[]>([]);
   const [categories, setCategories] = useState<CategoryTreeNode[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -154,25 +92,14 @@ export default function HomePage() {
       .catch(() => setTrending([]));
   }, []);
 
+  useEffect(() => {
+    if (heroBanners.length < 2) return;
+    const timer = setInterval(() => setHeroIndex((i) => i + 1), 6000);
+    return () => clearInterval(timer);
+  }, [heroBanners.length]);
+
   const popularCategories = flattenPopularCategories(categories);
-  const categoryCards = [
-    ...categories.map((cat) => ({
-      id: cat.id,
-      name: cat.name,
-      description:
-        cat.description ?? "Explore certified products in this category.",
-      image: getCategoryImage(cat),
-      href: `/categories/${cat.fullPath}`,
-      tag: cat.children[0]?.name ?? "Category",
-    })),
-    ...DEFAULT_CATEGORY_CARDS.filter(
-      (card) =>
-        !categories.some(
-          (cat) => cat.name.toLowerCase() === card.name.toLowerCase()
-        )
-    ).slice(0, Math.max(0, CATEGORY_CARD_COUNT - categories.length)),
-  ];
-  const activeHero = heroBanners[0];
+  const activeHero = heroBanners[heroIndex % Math.max(1, heroBanners.length)];
   // Avoid repeating the products already shown under "Featured Products"
   const trendingProducts = trending
     .filter((p) => !bestSellers.some((b) => b.id === p.id))
@@ -214,13 +141,32 @@ export default function HomePage() {
                       {activeHero.subtitle}
                     </p>
                   )}
-                  <div className="mt-6 flex gap-3">
+                  <div className="mt-6 flex items-center gap-4">
                     <Link
                       href={activeHero.linkUrl ?? "/products"}
                       className="rounded-full bg-[#3ee8c4] px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-teal-400/20 transition hover:bg-[#5ef0d1]"
                     >
                       Explore Catalog
                     </Link>
+                    {heroBanners.length > 1 && (
+                      <div className="flex gap-2">
+                        {heroBanners.map((banner, idx) => {
+                          const current = banner.id === activeHero.id;
+                          return (
+                            <button
+                              key={banner.id}
+                              type="button"
+                              onClick={() => setHeroIndex(idx)}
+                              aria-label={`Show banner ${idx + 1}`}
+                              aria-current={current}
+                              className={`h-2 rounded-full transition-all ${
+                                current ? "w-6 bg-brand-mint" : "w-2 bg-white/40"
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <img
@@ -390,13 +336,33 @@ export default function HomePage() {
             </div>
             {categoriesLoading ? (
               <CardGridSkeleton
-                count={CATEGORY_CARD_COUNT}
+                count={CATEGORY_SKELETON_COUNT}
                 className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
               />
+            ) : categories.length === 0 ? (
+              <div className="card mt-6 p-10 text-center">
+                <p className="text-sm font-medium text-slate-700">
+                  Browse everything currently available in the store.
+                </p>
+                <Link href="/products" className="btn-primary mt-4">
+                  View All Products
+                </Link>
+              </div>
             ) : (
               <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {categoryCards.map(({ id, ...card }, idx) => (
-                  <CategoryCard key={id} index={idx} {...card} />
+                {categories.map((cat, idx) => (
+                  <CategoryCard
+                    key={cat.id}
+                    index={idx}
+                    href={`/categories/${cat.fullPath}`}
+                    name={cat.name}
+                    description={
+                      cat.description ??
+                      "Explore certified products in this category."
+                    }
+                    image={getCategoryImage(cat)}
+                    tag={cat.children[0]?.name ?? "Category"}
+                  />
                 ))}
               </div>
             )}
@@ -451,7 +417,7 @@ export default function HomePage() {
                   Top Picks
                 </p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Featured Products
+                  {featuredHeading}
                 </h2>
               </div>
               <Link
@@ -487,7 +453,7 @@ export default function HomePage() {
         </section>
 
         {/* Promotional Banners (Admin Marketing) */}
-        {promoBanners.length > 0 && (
+        {showPromo && promoBanners.length > 0 && (
           <section>
             <Container className="max-w-7xl">
               <div className="grid gap-4 md:grid-cols-2">
@@ -495,9 +461,19 @@ export default function HomePage() {
                   <Link
                     key={banner.id}
                     href={banner.linkUrl ?? "/products"}
-                    className="group flex items-center justify-between rounded-2xl bg-gradient-to-r from-slate-900 to-teal-900 p-6 text-white shadow-md transition hover:shadow-lg"
+                    className="group relative flex min-h-[140px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md transition hover:shadow-lg"
                   >
-                    <div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={banner.imageUrl}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-brand-ink/95 via-brand-ink/70 to-brand-ink/30"
+                    />
+                    <div className="relative">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
                         Special Offer
                       </span>
@@ -508,7 +484,7 @@ export default function HomePage() {
                         </p>
                       )}
                     </div>
-                    <span className="rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:bg-teal-600">
+                    <span className="relative flex-shrink-0 rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:bg-teal-600">
                       Explore →
                     </span>
                   </Link>
@@ -568,9 +544,18 @@ export default function HomePage() {
                     href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
                     className="group flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-200">
-                      {brand.name.slice(0, 2).toUpperCase()}
-                    </span>
+                    {brand.logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={brand.logoUrl}
+                        alt=""
+                        className="h-11 max-w-full object-contain"
+                      />
+                    ) : (
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-200">
+                        {brand.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
                     <span className="mt-2.5 text-sm font-semibold text-slate-900 group-hover:text-teal-700">
                       {brand.name}
                     </span>

@@ -490,11 +490,9 @@ export const productService = {
         );
         const removed = existing.variants.filter((ev) => !keepIds.has(ev.id));
         if (removed.length > 0) {
+          // Past orders keep their own copy of the variant name, SKU and price
           await tx.productVariant.deleteMany({
-            where: {
-              id: { in: removed.map((r) => r.id) },
-              orderItems: { none: {} },
-            },
+            where: { id: { in: removed.map((r) => r.id) } },
           });
         }
         for (let idx = 0; idx < dto.variants.length; idx++) {
@@ -505,13 +503,14 @@ export const productService = {
               : null;
           if (v.id) {
             await tx.productVariant.update({
-              where: { id: v.id },
+              where: { id: v.id, productId: id },
               data: {
                 sku: v.sku,
                 name: v.name,
                 price: String(v.price),
                 compareAtPrice: compareVal,
                 isDefault: v.isDefault ?? idx === 0,
+                ...(v.isActive !== undefined && { isActive: v.isActive }),
                 ...(v.initialStock !== undefined && {
                   inventory: {
                     upsert: {
@@ -660,6 +659,12 @@ export const productService = {
         tx
       );
     });
+  },
+
+  /** Past orders keep their own copy of the name, SKU and price. */
+  async remove(id: string) {
+    await this.getById(id);
+    return productRepository.delete(id);
   },
 
   updateStatus(id: string, status: ProductStatus) {

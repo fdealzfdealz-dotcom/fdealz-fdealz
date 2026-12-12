@@ -25,15 +25,35 @@ export async function bootstrapAdminUser(): Promise<void> {
   const permissions = [
     { code: "catalog:read", module: "catalog", description: "View catalog" },
     { code: "catalog:write", module: "catalog", description: "Manage catalog" },
-    { code: "inventory:read", module: "inventory", description: "View inventory" },
-    { code: "inventory:write", module: "inventory", description: "Manage inventory" },
+    {
+      code: "inventory:read",
+      module: "inventory",
+      description: "View inventory",
+    },
+    {
+      code: "inventory:write",
+      module: "inventory",
+      description: "Manage inventory",
+    },
     { code: "orders:read", module: "orders", description: "View orders" },
     { code: "orders:write", module: "orders", description: "Manage orders" },
-    { code: "customers:read", module: "customers", description: "View customers" },
-    { code: "marketing:write", module: "marketing", description: "Manage promotions & CMS" },
+    {
+      code: "customers:read",
+      module: "customers",
+      description: "View customers",
+    },
+    {
+      code: "marketing:write",
+      module: "marketing",
+      description: "Manage promotions & CMS",
+    },
     { code: "users:read", module: "users", description: "View users" },
     { code: "users:write", module: "users", description: "Manage users" },
-    { code: "settings:write", module: "settings", description: "Manage store settings" },
+    {
+      code: "settings:write",
+      module: "settings",
+      description: "Manage store settings",
+    },
   ];
 
   for (const perm of permissions) {
@@ -92,26 +112,158 @@ export async function bootstrapAdminUser(): Promise<void> {
   console.log(`[bootstrap] Admin account ensured for ${email}`);
 }
 
+/** Set once the starter catalog has been written; the admin panel owns it from then on. */
+const CATALOG_MARKER_KEY = "catalog_bootstrapped";
+
+/** Starter categories. After the first run these are ordinary, admin-managed rows. */
+const STARTER_CATEGORIES = [
+  {
+    name: "Wires & Cables",
+    slug: "wires-cables",
+    description:
+      "PVC-insulated copper coils, house wiring, and heavy-duty power cables.",
+    image: "/images/hero/cables-coils.webp",
+  },
+  {
+    name: "MCBs & Circuit Breakers",
+    slug: "mcbs-circuit-breakers",
+    description:
+      "DIN-rail MCBs, isolators, RCCBs, and distribution protection units.",
+    image: "/images/hero/mcb-breakers.webp",
+  },
+  {
+    name: "LED Bulbs & Tube Lights",
+    slug: "led-bulbs-tube-lights",
+    description:
+      "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
+    image: "/images/hero/led-lighting.webp",
+  },
+  {
+    name: "Switches, Sockets & Plugs",
+    slug: "switches-sockets-plugs",
+    description: "Modular switches, universal power sockets, and 3-pin plugs.",
+    image: "/images/hero/switches-sockets.webp",
+  },
+  {
+    name: "Extension Boards",
+    slug: "extension-boards",
+    description:
+      "Multi-way surge-protected power strips with individual switch indicators.",
+    image: "/images/hero/extension-board.webp",
+  },
+  {
+    name: "Electrical Tools & Testers",
+    slug: "electrical-tools-testers",
+    description:
+      "VDE insulated pliers, voltage testers, and electrician screwdrivers.",
+    image: "/images/hero/electrical-tools.webp",
+  },
+];
+
 /**
- * Ensures core categories, fdealz brand, and initial products exist if the catalog is empty.
+ * Writes the starter catalog exactly once. Later restarts never touch it, so
+ * every admin edit and delete is kept.
  */
 export async function bootstrapInitialCatalog(): Promise<void> {
+  const marker = await prisma.storeSetting.findUnique({
+    where: { key: CATALOG_MARKER_KEY },
+  });
+  if (marker) return;
+
+  // A store that already has products or categories keeps them exactly as they are
+  const [categoryCount, productCount] = await Promise.all([
+    prisma.category.count(),
+    prisma.product.count(),
+  ]);
+  if (categoryCount === 0 && productCount === 0) {
+    await createStarterProduct();
+  }
+
+  const existing = await prisma.category.findMany({ select: { name: true } });
+  const existingNames = new Set(existing.map((c) => c.name.toLowerCase()));
+  const { count } = await prisma.category.createMany({
+    data: STARTER_CATEGORIES.map((category, index) => ({
+      ...category,
+      isActive: true,
+      sortOrder: index + 2,
+    })).filter((category) => !existingNames.has(category.name.toLowerCase())),
+    skipDuplicates: true,
+  });
+
+  await prisma.storeSetting.create({
+    data: {
+      key: CATALOG_MARKER_KEY,
+      value: true,
+      group: "system",
+      description: "Starter catalog already created; do not create it again",
+    },
+  });
+  console.log(`[bootstrap] Starter catalog ready (${count} categories added)`);
+}
+
+async function createStarterProduct(): Promise<void> {
   const galleryImages = [
-    { url: "/images/products/banana-plug/1.jpg", altText: "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Banana Audio Connector Plugs", isPrimary: true, sortOrder: 1 },
-    { url: "/images/products/banana-plug/2.jpg", altText: "Color coded black and red rings for polarity identification on AVR terminals", isPrimary: false, sortOrder: 2 },
-    { url: "/images/products/banana-plug/3.jpg", altText: "Brass body construction and 24K gold-plated corrosion resistant connectors", isPrimary: false, sortOrder: 3 },
-    { url: "/images/products/banana-plug/4.png", altText: "Open screw disassembled plug with red polarity ring", isPrimary: false, sortOrder: 4 },
-    { url: "/images/products/banana-plug/5.png", altText: "Product dimensions 38mm length by 9mm width", isPrimary: false, sortOrder: 5 },
-    { url: "/images/products/banana-plug/6.jpg", altText: "Open screw disassembled plug with black polarity ring", isPrimary: false, sortOrder: 6 },
-    { url: "/images/products/banana-plug/7.jpg", altText: "Dual angled pair close-up of knurled gold-plated banana plugs", isPrimary: false, sortOrder: 7 },
-    { url: "/images/products/banana-plug/8.png", altText: "Single gold-plated banana plug studio view", isPrimary: false, sortOrder: 8 },
-    { url: "/images/products/banana-plug/9.png", altText: "Internal threaded open-screw chamber view", isPrimary: false, sortOrder: 9 },
+    {
+      url: "/images/products/banana-plug/1.jpg",
+      altText:
+        "fdealz 1 Pair (1 Black + 1 Red) 24K Gold-Plated Banana Audio Connector Plugs",
+      isPrimary: true,
+      sortOrder: 1,
+    },
+    {
+      url: "/images/products/banana-plug/2.jpg",
+      altText:
+        "Color coded black and red rings for polarity identification on AVR terminals",
+      isPrimary: false,
+      sortOrder: 2,
+    },
+    {
+      url: "/images/products/banana-plug/3.jpg",
+      altText:
+        "Brass body construction and 24K gold-plated corrosion resistant connectors",
+      isPrimary: false,
+      sortOrder: 3,
+    },
+    {
+      url: "/images/products/banana-plug/4.png",
+      altText: "Open screw disassembled plug with red polarity ring",
+      isPrimary: false,
+      sortOrder: 4,
+    },
+    {
+      url: "/images/products/banana-plug/5.png",
+      altText: "Product dimensions 38mm length by 9mm width",
+      isPrimary: false,
+      sortOrder: 5,
+    },
+    {
+      url: "/images/products/banana-plug/6.jpg",
+      altText: "Open screw disassembled plug with black polarity ring",
+      isPrimary: false,
+      sortOrder: 6,
+    },
+    {
+      url: "/images/products/banana-plug/7.jpg",
+      altText: "Dual angled pair close-up of knurled gold-plated banana plugs",
+      isPrimary: false,
+      sortOrder: 7,
+    },
+    {
+      url: "/images/products/banana-plug/8.png",
+      altText: "Single gold-plated banana plug studio view",
+      isPrimary: false,
+      sortOrder: 8,
+    },
+    {
+      url: "/images/products/banana-plug/9.png",
+      altText: "Internal threaded open-screw chamber view",
+      isPrimary: false,
+      sortOrder: 9,
+    },
   ];
 
-  const electronicsCat = await prisma.category.upsert({
-    where: { slug: "electronics" },
-    update: { name: "Electronics", parentId: null, isActive: true },
-    create: {
+  const electronicsCat = await prisma.category.create({
+    data: {
       name: "Electronics",
       slug: "electronics",
       description: "Electrical and consumer electronics",
@@ -120,31 +272,14 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     },
   });
 
-  const connectorsCat = await prisma.category.upsert({
-    where: { slug: "connectors" },
-    update: { name: "Connectors", parentId: electronicsCat.id, isActive: true },
-    create: {
+  const connectorsCat = await prisma.category.create({
+    data: {
       name: "Connectors",
       slug: "connectors",
       parentId: electronicsCat.id,
       description: "Banana plugs, audio terminals, and electrical connectors",
       isActive: true,
       sortOrder: 1,
-    },
-  });
-
-  // Remove any previously seeded intermediate/extra categories so only 1 main + 1 subcategory remain
-  await prisma.category.deleteMany({
-    where: {
-      slug: {
-        in: [
-          "home-audio",
-          "home-audio-accessories",
-          "speaker-parts-components",
-          "cables-wires",
-          "audio-cables",
-        ],
-      },
     },
   });
 
@@ -155,7 +290,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "285.00",
       compareAtPrice: "599.00",
       isDefault: true,
-      options: { packSize: "1 Pair (2 Pieces)", colors: "1 Black + 1 Red", plating: "24K Gold" },
+      options: {
+        packSize: "1 Pair (2 Pieces)",
+        colors: "1 Black + 1 Red",
+        plating: "24K Gold",
+      },
     },
     {
       sku: "FDZ-BNP-2PR-BR",
@@ -163,7 +302,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "465.00",
       compareAtPrice: "999.00",
       isDefault: false,
-      options: { packSize: "2 Pair (4 Pieces)", colors: "2 Black + 2 Red", plating: "24K Gold" },
+      options: {
+        packSize: "2 Pair (4 Pieces)",
+        colors: "2 Black + 2 Red",
+        plating: "24K Gold",
+      },
     },
     {
       sku: "FDZ-BNP-4PR-BR",
@@ -171,7 +314,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "849.00",
       compareAtPrice: "1699.00",
       isDefault: false,
-      options: { packSize: "4 Pair (8 Pieces)", colors: "4 Black + 4 Red", plating: "24K Gold" },
+      options: {
+        packSize: "4 Pair (8 Pieces)",
+        colors: "4 Black + 4 Red",
+        plating: "24K Gold",
+      },
     },
     {
       sku: "FDZ-BNP-6PR-BR",
@@ -179,7 +326,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "1199.00",
       compareAtPrice: "2299.00",
       isDefault: false,
-      options: { packSize: "6 Pair (12 Pieces)", colors: "6 Black + 6 Red", plating: "24K Gold" },
+      options: {
+        packSize: "6 Pair (12 Pieces)",
+        colors: "6 Black + 6 Red",
+        plating: "24K Gold",
+      },
     },
     {
       sku: "FDZ-BNP-12PR-BR",
@@ -187,7 +338,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "2222.00",
       compareAtPrice: "3900.00",
       isDefault: false,
-      options: { packSize: "12 Pair (24 Pieces)", colors: "12 Black + 12 Red", plating: "24K Gold" },
+      options: {
+        packSize: "12 Pair (24 Pieces)",
+        colors: "12 Black + 12 Red",
+        plating: "24K Gold",
+      },
     },
     {
       sku: "FDZ-BNP-16PR-BR",
@@ -195,7 +350,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "2799.00",
       compareAtPrice: "4599.00",
       isDefault: false,
-      options: { packSize: "16 Pair (32 Pieces)", colors: "16 Black + 16 Red", plating: "24K Gold" },
+      options: {
+        packSize: "16 Pair (32 Pieces)",
+        colors: "16 Black + 16 Red",
+        plating: "24K Gold",
+      },
     },
     {
       sku: "FDZ-BNP-24PR-BR",
@@ -203,7 +362,11 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       price: "3999.00",
       compareAtPrice: "6899.00",
       isDefault: false,
-      options: { packSize: "24 Pair (48 Pieces)", colors: "24 Black + 24 Red", plating: "24K Gold" },
+      options: {
+        packSize: "24 Pair (48 Pieces)",
+        colors: "24 Black + 24 Red",
+        plating: "24K Gold",
+      },
     },
   ];
 
@@ -216,101 +379,68 @@ export async function bootstrapInitialCatalog(): Promise<void> {
   ].join("\n");
 
   const exactSpecs = [
-    { label: "Connector Type", value: "4mm Open Screw Banana Plug", groupName: "General", sortOrder: 1 },
-    { label: "Body Material", value: "Brass Body Construction (Corrosion Resistant)", groupName: "Construction", sortOrder: 2 },
-    { label: "Plating", value: "24K Gold-Plated Connectors (Minimal Signal Loss)", groupName: "Construction", sortOrder: 3 },
-    { label: "Color", value: "Gold Plated with Red / Black Ring", groupName: "General", sortOrder: 4 },
+    {
+      label: "Connector Type",
+      value: "4mm Open Screw Banana Plug",
+      groupName: "General",
+      sortOrder: 1,
+    },
+    {
+      label: "Body Material",
+      value: "Brass Body Construction (Corrosion Resistant)",
+      groupName: "Construction",
+      sortOrder: 2,
+    },
+    {
+      label: "Plating",
+      value: "24K Gold-Plated Connectors (Minimal Signal Loss)",
+      groupName: "Construction",
+      sortOrder: 3,
+    },
+    {
+      label: "Color",
+      value: "Gold Plated with Red / Black Ring",
+      groupName: "General",
+      sortOrder: 4,
+    },
     { label: "Height", value: "38mm", groupName: "Dimensions", sortOrder: 5 },
-    { label: "Plug Diameter", value: "5mm", groupName: "Dimensions", sortOrder: 6 },
-    { label: "Plug Length", value: "15mm", groupName: "Dimensions", sortOrder: 7 },
-    { label: "Audio Cable Diameter", value: "4mm", groupName: "Dimensions", sortOrder: 8 },
-    { label: "Wire Gauge Compatibility", value: "8 to 20 AWG Speaker Wire (Bare Wire or Spades)", groupName: "Compatibility", sortOrder: 9 },
-    { label: "Termination Method", value: "Solder-Free Dual Open-Screw Locking", groupName: "Installation", sortOrder: 10 },
-    { label: "Package Contents", value: "2 x Banana Plugs [ 1 Pair ] (1 Black + 1 Red)", groupName: "General", sortOrder: 11 },
+    {
+      label: "Plug Diameter",
+      value: "5mm",
+      groupName: "Dimensions",
+      sortOrder: 6,
+    },
+    {
+      label: "Plug Length",
+      value: "15mm",
+      groupName: "Dimensions",
+      sortOrder: 7,
+    },
+    {
+      label: "Audio Cable Diameter",
+      value: "4mm",
+      groupName: "Dimensions",
+      sortOrder: 8,
+    },
+    {
+      label: "Wire Gauge Compatibility",
+      value: "8 to 20 AWG Speaker Wire (Bare Wire or Spades)",
+      groupName: "Compatibility",
+      sortOrder: 9,
+    },
+    {
+      label: "Termination Method",
+      value: "Solder-Free Dual Open-Screw Locking",
+      groupName: "Installation",
+      sortOrder: 10,
+    },
+    {
+      label: "Package Contents",
+      value: "2 x Banana Plugs [ 1 Pair ] (1 Black + 1 Red)",
+      groupName: "General",
+      sortOrder: 11,
+    },
   ];
-
-  const existingProduct = await prisma.product.findUnique({
-    where: { slug: "fdealz-banana-audio-connector-plug-1-pair-black-red" },
-  });
-  if (existingProduct) {
-    await prisma.product.update({
-      where: { id: existingProduct.id },
-      data: {
-        description: exactDescription,
-        basePrice: "285.00",
-        compareAtPrice: "599.00",
-        discountPercent: "52.00",
-      },
-    });
-    await prisma.productSpecification.deleteMany({
-      where: { productId: existingProduct.id },
-    });
-    await prisma.productSpecification.createMany({
-      data: exactSpecs.map((s) => ({ ...s, productId: existingProduct.id })),
-    });
-    for (const v of bananaPackVariants) {
-      const upsertedVariant = await prisma.productVariant.upsert({
-        where: { sku: v.sku },
-        update: {
-          name: v.name,
-          price: v.price,
-          compareAtPrice: v.compareAtPrice,
-          isDefault: v.isDefault,
-          isActive: true,
-          options: v.options,
-        },
-        create: {
-          productId: existingProduct.id,
-          sku: v.sku,
-          name: v.name,
-          price: v.price,
-          compareAtPrice: v.compareAtPrice,
-          isDefault: v.isDefault,
-          isActive: true,
-          options: v.options,
-        },
-      });
-      const inv = await prisma.inventory.findUnique({ where: { variantId: upsertedVariant.id } });
-      if (!inv) {
-        await prisma.inventory.create({
-          data: {
-            variantId: upsertedVariant.id,
-            quantityOnHand: 100,
-            quantityReserved: 0,
-            reorderLevel: 15,
-            warehouseLocation: "WH-A2",
-          },
-        });
-      }
-    }
-    await prisma.productCategory.upsert({
-      where: {
-        productId_categoryId: {
-          productId: existingProduct.id,
-          categoryId: connectorsCat.id,
-        },
-      },
-      update: { isPrimary: true, sortOrder: 1 },
-      create: {
-        productId: existingProduct.id,
-        categoryId: connectorsCat.id,
-        isPrimary: true,
-        sortOrder: 1,
-      },
-    });
-    const imgCount = await prisma.productImage.count({
-      where: { productId: existingProduct.id },
-    });
-    if (imgCount < 9) {
-      await prisma.productImage.deleteMany({
-        where: { productId: existingProduct.id },
-      });
-      await prisma.productImage.createMany({
-        data: galleryImages.map((img) => ({ ...img, productId: existingProduct.id })),
-      });
-    }
-    return;
-  }
 
   const brand = await prisma.brand.upsert({
     where: { slug: "fdealz" },
@@ -318,7 +448,8 @@ export async function bootstrapInitialCatalog(): Promise<void> {
     create: {
       name: "fdealz",
       slug: "fdealz",
-      description: "Precision electrical & home theater audio connectors and accessories",
+      description:
+        "Precision electrical & home theater audio connectors and accessories",
       isActive: true,
     },
   });
@@ -341,7 +472,8 @@ export async function bootstrapInitialCatalog(): Promise<void> {
       status: "ACTIVE",
       isFeatured: true,
       weightKg: "0.050",
-      metaTitle: "fdealz® Banana Audio Connector Plug (1 Pair - Black & Red) | 24K Gold-Plated",
+      metaTitle:
+        "fdealz® Banana Audio Connector Plug (1 Pair - Black & Red) | 24K Gold-Plated",
       metaDescription:
         "Buy fdealz® 1 Pair (1 Black + 1 Red) Open Screw Type 24K Gold-Plated Banana Audio Connector Plugs for speaker wire and home theater setups.",
       categories: {
@@ -378,11 +510,14 @@ export async function bootstrapInitialCatalog(): Promise<void> {
         create: {
           durationMonths: 12,
           warrantyType: "Manufacturer Replacement Warranty",
-          coverageDetails: "Covers manufacturing defects and plating/terminal faults.",
+          coverageDetails:
+            "Covers manufacturing defects and plating/terminal faults.",
         },
       },
     },
   });
 
-  console.log(`[bootstrap] Initialized fdealz Banana Audio Connector Plug (${prod.sku})`);
+  console.log(
+    `[bootstrap] Initialized fdealz Banana Audio Connector Plug (${prod.sku})`
+  );
 }

@@ -10,4 +10,5 @@ export { customerService } from "./customerService";
 export { fetchHealthStatus } from "./healthService";
 export { paymentService } from "./paymentService";
 export { productService } from "./productService";
+export { settingText, storeSettingsService } from "./storeSettingsService";
 export { wishlistService } from "./wishlistService";

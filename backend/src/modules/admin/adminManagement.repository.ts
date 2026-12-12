@@ -1,4 +1,4 @@
-import type { DiscountType, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 
 export const adminManagementRepository = {
@@ -17,19 +17,8 @@ export const adminManagementRepository = {
       prisma.coupon.count({ where }),
     ]);
   },
-  createCoupon(data: {
-    code: string;
-    description?: string;
-    discountType: DiscountType;
-    discountValue: string;
-    minOrderAmount?: string;
-    maxDiscountAmount?: string;
-    usageLimit?: number;
-    startsAt: Date;
-    expiresAt: Date;
-    isActive?: boolean;
-  }) {
-    return prisma.coupon.create({ data: { ...data, code: data.code.toUpperCase() } });
+  createCoupon(data: Prisma.CouponCreateInput) {
+    return prisma.coupon.create({ data });
   },
   updateCoupon(id: string, data: Prisma.CouponUpdateInput) {
     return prisma.coupon.update({ where: { id }, data });

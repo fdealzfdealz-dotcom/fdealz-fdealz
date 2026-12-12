@@ -15,3 +15,9 @@ export const adminPrimaryButtonClass =
 
 export const adminSecondaryButtonClass =
   "inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50";
+
+export const adminIconButtonClass =
+  "inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 disabled:opacity-50";
+
+export const adminIconDangerButtonClass =
+  "inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition hover:bg-red-100 disabled:opacity-50";

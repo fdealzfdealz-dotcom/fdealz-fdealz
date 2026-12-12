@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { StoreContactDetails } from "@/components/StoreContact";
 import { ContactFormCard } from "@/components/pages/ContactFormCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
@@ -82,7 +83,7 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
 async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
   try {
     const res = await fetch(`${API_BASE}/cms/${encodeURIComponent(slug)}`, {
-      next: { revalidate: 120 },
+      cache: "no-store",
     });
     if (res.ok) {
       const json = await res.json();
@@ -390,12 +391,7 @@ export default async function CmsPolicyPage({
                   <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
                     Customer Support Email
                   </p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">
-                    fdealzfdealz@gmail.com
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Monday – Saturday, 9:30 AM – 6:30 PM IST
-                  </p>
+                  <StoreContactDetails />
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

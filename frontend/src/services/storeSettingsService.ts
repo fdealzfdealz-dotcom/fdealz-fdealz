@@ -1,0 +1,59 @@
+import type { ApiResponse } from "@/types";
+import { apiRequest } from "./apiClient";
+
+export const DEFAULT_STORE_SETTINGS = {
+  supportEmail: "fdealzfdealz@gmail.com",
+  supportPhone: "",
+  supportHours: "Monday – Saturday, 9:30 AM – 6:30 PM IST",
+  featuredHeading: "Featured Products",
+  showPromo: true,
+};
+
+export type StoreSettings = typeof DEFAULT_STORE_SETTINGS;
+
+/** Settings are stored as plain values or, by older screens, as { value } / { name }. */
+export function settingText(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (value && typeof value === "object") {
+    const { value: inner, name } = value as { value?: unknown; name?: unknown };
+    return settingText(inner ?? name ?? "");
+  }
+  return "";
+}
+
+let cached: Promise<StoreSettings> | null = null;
+
+export const storeSettingsService = {
+  /** Settings saved in the admin panel; built-in text fills anything not set. */
+  getPublic(): Promise<StoreSettings> {
+    cached ??= apiRequest<ApiResponse<Record<string, unknown>>>(
+      "/cms/settings/public"
+    )
+      .then(({ data }) => ({
+        supportEmail:
+          settingText(data?.support_email) ||
+          DEFAULT_STORE_SETTINGS.supportEmail,
+        supportPhone: settingText(data?.support_phone),
+        supportHours:
+          settingText(data?.support_hours) ||
+          DEFAULT_STORE_SETTINGS.supportHours,
+        featuredHeading:
+          settingText(data?.homepage_featured_heading) ||
+          DEFAULT_STORE_SETTINGS.featuredHeading,
+        showPromo: data?.homepage_show_promo !== false,
+      }))
+      .catch(() => {
+        cached = null;
+        return DEFAULT_STORE_SETTINGS;
+      });
+    return cached;
+  },
+
+  async save(key: string, value: string | boolean, group: string) {
+    await apiRequest("/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify({ key, value, group }),
+    });
+    cached = null;
+  },
+};

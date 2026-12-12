@@ -50,7 +50,7 @@ export default function AdminCustomersPage() {
 
   const loadCustomers = useCallback(async () => {
     try {
-      const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+      const qs = `?limit=100${search ? `&search=${encodeURIComponent(search)}` : ""}`;
       const res = await apiRequest<ApiResponse<{ items: CustomerRow[] }>>(
         `/admin/customers${qs}`
       );

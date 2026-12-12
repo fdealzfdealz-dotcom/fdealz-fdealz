@@ -1,4 +1,3 @@
-import { DiscountType } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
 import { authenticate } from "../../middlewares/authenticate";
@@ -7,6 +6,15 @@ import { requirePermission } from "../../middlewares/requirePermission";
 import { validate } from "../../middlewares/validate";
 import { ADMIN_ROLES } from "../auth/auth.types";
 import { adminManagementController } from "./adminManagement.controller";
+import {
+  createBannerSchema,
+  createCmsPageSchema,
+  createCouponSchema,
+  updateBannerSchema,
+  updateCmsPageSchema,
+  updateCouponSchema,
+  upsertSettingSchema,
+} from "./adminMarketing.validation";
 import { dashboardController } from "./dashboard.controller";
 
 const adminRouter = Router();
@@ -51,21 +59,6 @@ adminRouter.delete(
 );
 
 // Coupons
-const couponSchema = z.object({
-  body: z.object({
-    code: z.string().trim().min(2).max(50),
-    description: z.string().trim().max(300).optional(),
-    discountType: z.nativeEnum(DiscountType),
-    discountValue: z.coerce.number().nonnegative(),
-    minOrderAmount: z.coerce.number().nonnegative().optional(),
-    maxDiscountAmount: z.coerce.number().nonnegative().optional(),
-    usageLimit: z.coerce.number().int().positive().optional(),
-    startsAt: z.string(),
-    expiresAt: z.string(),
-    isActive: z.boolean().optional(),
-  }),
-});
-
 adminRouter.get(
   "/coupons",
   requirePermission("marketing:write"),
@@ -74,12 +67,13 @@ adminRouter.get(
 adminRouter.post(
   "/coupons",
   requirePermission("marketing:write"),
-  validate(couponSchema),
+  validate(createCouponSchema),
   adminManagementController.createCoupon
 );
 adminRouter.patch(
   "/coupons/:id",
   requirePermission("marketing:write"),
+  validate(updateCouponSchema),
   adminManagementController.updateCoupon
 );
 adminRouter.delete(
@@ -97,11 +91,13 @@ adminRouter.get(
 adminRouter.post(
   "/banners",
   requirePermission("marketing:write"),
+  validate(createBannerSchema),
   adminManagementController.createBanner
 );
 adminRouter.patch(
   "/banners/:id",
   requirePermission("marketing:write"),
+  validate(updateBannerSchema),
   adminManagementController.updateBanner
 );
 adminRouter.delete(
@@ -119,11 +115,13 @@ adminRouter.get(
 adminRouter.post(
   "/cms",
   requirePermission("marketing:write"),
+  validate(createCmsPageSchema),
   adminManagementController.createCmsPage
 );
 adminRouter.patch(
   "/cms/:id",
   requirePermission("marketing:write"),
+  validate(updateCmsPageSchema),
   adminManagementController.updateCmsPage
 );
 adminRouter.delete(
@@ -174,6 +172,7 @@ adminRouter.get(
 adminRouter.put(
   "/settings",
   requirePermission("settings:write"),
+  validate(upsertSettingSchema),
   adminManagementController.upsertSetting
 );
 

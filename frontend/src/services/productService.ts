@@ -119,7 +119,7 @@ export const productService = {
   },
 
   listAdmin(params?: { search?: string; status?: ProductStatus }) {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams({ limit: "100" });
     if (params?.search) query.set("search", params.search);
     if (params?.status) query.set("status", params.status);
     const qs = query.toString();

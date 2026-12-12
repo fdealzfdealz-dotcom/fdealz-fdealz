@@ -16,12 +16,12 @@ export async function generateMetadata({
   const canonical = `${SITE_URL}/categories/${path}`;
 
   try {
-    const res = await fetch(`${API_BASE}/categories/by-path/${path}`, {
-      next: { revalidate: 300 },
+    const res = await fetch(`${API_BASE}/categories/${encodeURIComponent(slug[slug.length - 1] ?? "")}`, {
+      next: { revalidate: 60 },
     });
     if (res.ok) {
       const json = await res.json();
-      const cat = json?.data;
+      const cat = json?.data?.category;
       if (cat) {
         const title = cat.metaTitle || cat.name;
         const description =

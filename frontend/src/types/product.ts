@@ -68,6 +68,14 @@ export interface ProductDetail {
     documentType: string;
     fileUrl: string;
   }>;
+  attributeValues: Array<{
+    attributeId: string;
+    textValue: string | null;
+    numberValue: string | null;
+    booleanValue: boolean | null;
+    jsonValue: unknown;
+    option: { value: string } | null;
+  }>;
 }
 
 export interface CreateProductPayload {
@@ -87,6 +95,7 @@ export interface CreateProductPayload {
   taxRate?: number;
   hsnCode?: string | null;
   status?: ProductStatus;
+  isFeatured?: boolean;
   weightKg?: number | null;
   shippingInfo?: string | null;
   metaTitle?: string | null;

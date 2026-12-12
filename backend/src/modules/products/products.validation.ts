@@ -140,12 +140,12 @@ export const productSlugParamSchema = z.object({
 
 export const createProductSchema = z.object({
   body: z.object({
-    name: z.string().trim().min(2).max(200),
+    name: z.string().trim().min(2).max(191),
     slug: z
       .string()
       .trim()
       .min(2)
-      .max(220)
+      .max(191)
       .regex(slugRegex, "Slug must be lowercase alphanumeric with hyphens"),
     sku: z.string().trim().min(2).max(100),
     modelNumber: z.string().trim().max(100).nullable().optional(),

@@ -275,7 +275,7 @@ export function CategoryFormModal({
           </label>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <input
-              type="url"
+              type="text"
               placeholder="https://..."
               value={image}
               onChange={(e) => setImage(e.target.value)}

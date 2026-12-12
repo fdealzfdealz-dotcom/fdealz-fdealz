@@ -47,7 +47,10 @@ export default function AdminBrandsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await brandService.listAdmin({ search: search || undefined });
+      const res = await brandService.listAdmin({
+        search: search || undefined,
+        limit: 100,
+      });
       setBrands(res.data?.items ?? []);
     } catch (err) {
       setError(
@@ -188,7 +191,7 @@ export default function AdminBrandsPage() {
               <div>
                 <label className={adminFormLabelClass}>Logo URL</label>
                 <input
-                  type="url"
+                  type="text"
                   placeholder="https://..."
                   value={logoUrl}
                   onChange={(e) => setLogoUrl(e.target.value)}

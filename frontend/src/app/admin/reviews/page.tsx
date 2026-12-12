@@ -26,7 +26,7 @@ export default function AdminReviewsPage() {
     setError(null);
     try {
       const res = await apiRequest<ApiResponse<{ items: AdminReviewRow[] }>>(
-        "/admin/reviews"
+        "/admin/reviews?limit=100"
       );
       setReviews(res.data?.items ?? []);
     } catch (err) {

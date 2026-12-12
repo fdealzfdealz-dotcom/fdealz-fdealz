@@ -103,8 +103,19 @@ export async function apiRequest<T>(
   const payload = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
 
   if (!response.ok) {
+    // Name the rejected fields, so a failed save says what to fix
+    const details =
+      response.status === 400
+        ? (payload?.errors ?? [])
+            .map((e) => `${e.field?.split(".").pop() ?? ""} ${e.message}`.trim())
+            .join("; ")
+        : "";
+    const message =
+      payload?.message ?? `API request failed with status ${response.status}`;
     throw new ApiClientError(
-      payload?.message ?? `API request failed with status ${response.status}`,
+      details && message === "Validation failed"
+        ? `${message}: ${details}`
+        : message,
       response.status,
       payload?.errors ?? []
     );

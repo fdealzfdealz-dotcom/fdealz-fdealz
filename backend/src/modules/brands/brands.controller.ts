@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { uploadImageBufferToCloudinary } from "../../config/cloudinary";
 import { sendSuccess } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
+import { storeImage } from "../../utils/storeImage";
 import { brandService } from "./brands.service";
 import type { ListBrandsQuery } from "./brands.types";
 
@@ -109,8 +109,8 @@ export const brandController = {
           { field: "image", message: "No image uploaded", code: "FILE_REQUIRED" },
         ]);
       }
-      const uploaded = await uploadImageBufferToCloudinary(
-        req.file.buffer,
+      const uploaded = await storeImage(
+        req.file,
         "electrical-ecommerce/brands"
       );
       sendSuccess(res, uploaded, "Brand logo uploaded successfully", 201);

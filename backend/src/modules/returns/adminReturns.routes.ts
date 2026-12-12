@@ -27,6 +27,12 @@ adminReturnsRouter.get(
   returnsController.listAdmin
 );
 
+adminReturnsRouter.get(
+  "/settings",
+  requirePermission("orders:read"),
+  returnsController.getSettings
+);
+
 adminReturnsRouter.put(
   "/settings",
   requirePermission("settings:write"),

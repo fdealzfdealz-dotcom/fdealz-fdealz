@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { uploadImageBufferToCloudinary } from "../../config/cloudinary";
 import { sendSuccess } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
+import { storeImage } from "../../utils/storeImage";
 import { categoryService } from "./categories.service";
 import type { ListCategoriesQuery } from "./categories.types";
 
@@ -180,7 +180,7 @@ export const categoryController = {
         ]);
       }
 
-      const uploaded = await uploadImageBufferToCloudinary(req.file.buffer);
+      const uploaded = await storeImage(req.file);
       sendSuccess(res, uploaded, "Category image uploaded successfully", 201);
     } catch (error) {
       next(error);

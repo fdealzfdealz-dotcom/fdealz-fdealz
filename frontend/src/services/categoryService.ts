@@ -23,6 +23,13 @@ let cachedTree: {
   request: Promise<ApiResponse<CategoryTreeNode[]>>;
 } | null = null;
 
+/** Admin write: the next storefront read must fetch the tree again. */
+function writeCategory<T>(path: string, options: RequestInit): Promise<T> {
+  return apiRequest<T>(path, options).finally(() => {
+    cachedTree = null;
+  });
+}
+
 export const categoryService = {
   // Customer endpoints
   /** The header and the page body both need the tree, so they share one request. */
@@ -107,42 +114,42 @@ export const categoryService = {
   },
 
   create(payload: CategoryPayload) {
-    return apiRequest<ApiResponse<Category>>("/admin/categories", {
+    return writeCategory<ApiResponse<Category>>("/admin/categories", {
       method: "POST",
       body: JSON.stringify(payload),
     });
   },
 
   update(id: string, payload: Partial<CategoryPayload>) {
-    return apiRequest<ApiResponse<Category>>(`/admin/categories/${id}`, {
+    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
 
   toggleStatus(id: string, isActive: boolean) {
-    return apiRequest<ApiResponse<Category>>(`/admin/categories/${id}/status`, {
+    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}/status`, {
       method: "PATCH",
       body: JSON.stringify({ isActive }),
     });
   },
 
   reorder(id: string, sortOrder: number, orderedSiblingIds?: string[]) {
-    return apiRequest<ApiResponse<Category>>(`/admin/categories/${id}/reorder`, {
+    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}/reorder`, {
       method: "PATCH",
       body: JSON.stringify({ sortOrder, orderedSiblingIds }),
     });
   },
 
   move(id: string, parentId: string | null, sortOrder?: number) {
-    return apiRequest<ApiResponse<Category>>(`/admin/categories/${id}/move`, {
+    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}/move`, {
       method: "PATCH",
       body: JSON.stringify({ parentId, sortOrder }),
     });
   },
 
   remove(id: string) {
-    return apiRequest<ApiResponse<Category>>(`/admin/categories/${id}`, {
+    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}`, {
       method: "DELETE",
     });
   },

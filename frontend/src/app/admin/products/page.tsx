@@ -22,6 +22,7 @@ import {
 import { DynamicCategoryAttributesForm } from "@/components/attributes/DynamicCategoryAttributesForm";
 import {
   ApiClientError,
+  attributeService,
   brandService,
   categoryService,
   productService,
@@ -99,6 +100,7 @@ export default function AdminProductsPage() {
   const [compareAtPrice, setCompareAtPrice] = useState("699");
   const [taxRate, setTaxRate] = useState("18");
   const [hsnCode, setHsnCode] = useState("");
+  const [isFeatured, setIsFeatured] = useState(false);
   const [shortDescription, setShortDescription] = useState("");
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
@@ -118,7 +120,7 @@ export default function AdminProductsPage() {
           search: search || undefined,
           status: (statusFilter || undefined) as ProductStatus | undefined,
         }),
-        brandService.listAdmin(),
+        brandService.listAdmin({ limit: 100 }),
         categoryService.getAdminTree(),
       ]);
       setProducts(prodRes.data?.items ?? []);
@@ -152,6 +154,7 @@ export default function AdminProductsPage() {
     setCompareAtPrice("699");
     setTaxRate("18");
     setHsnCode("");
+    setIsFeatured(false);
     setShortDescription("");
     setDescriptionPoints([""]);
     setSpecifications([]);
@@ -173,11 +176,23 @@ export default function AdminProductsPage() {
     setPartNumber(product.partNumber ?? "");
     setBrandId(product.brand?.id ?? "");
     setSelectedCategoryIds(product.categories.map((c) => c.category.id));
-    setAttributeValues({});
+    setAttributeValues(
+      Object.fromEntries(
+        product.attributeValues.map((v) => [
+          v.attributeId,
+          v.option?.value ??
+            v.textValue ??
+            (v.numberValue !== null ? Number(v.numberValue) : null) ??
+            v.booleanValue ??
+            v.jsonValue,
+        ])
+      )
+    );
     setBasePrice(String(product.basePrice));
     setCompareAtPrice(product.compareAtPrice ? String(product.compareAtPrice) : "");
     setTaxRate(String(product.taxRate ?? "18"));
     setHsnCode(product.hsnCode ?? "");
+    setIsFeatured(product.isFeatured);
     setShortDescription(product.shortDescription ?? "");
     const parsedPoints = (product.description ?? "")
       .split(/\r?\n/)
@@ -275,6 +290,23 @@ export default function AdminProductsPage() {
         : null;
 
     try {
+      // Keep only filled-in values that belong to the selected categories
+      const { data: allowedAttributes } =
+        selectedCategoryIds.length > 0
+          ? await attributeService.getByCategories(selectedCategoryIds)
+          : { data: [] };
+      const allowedIds = new Set((allowedAttributes ?? []).map((a) => a.id));
+      const cleanedAttributes = Object.entries(attributeValues)
+        .filter(
+          ([attributeId, value]) =>
+            allowedIds.has(attributeId) &&
+            value !== undefined &&
+            value !== null &&
+            value !== "" &&
+            !(Array.isArray(value) && value.length === 0)
+        )
+        .map(([attributeId, value]) => ({ attributeId, value }));
+
       if (editingProduct) {
         await productService.update(editingProduct.id, {
           name: name.trim(),
@@ -294,6 +326,8 @@ export default function AdminProductsPage() {
           specifications: cleanedSpecs,
           variants: cleanedVariants,
           warranty: warrantyPayload,
+          isFeatured,
+          attributeValues: cleanedAttributes,
         });
         setEditingProduct(null);
         setShowCreate(false);
@@ -332,9 +366,8 @@ export default function AdminProductsPage() {
         ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
         ...(cleanedSpecs.length > 0 ? { specifications: cleanedSpecs } : {}),
         ...(warrantyPayload ? { warranty: warrantyPayload } : {}),
-        attributeValues: Object.entries(attributeValues)
-          .filter(([, val]) => val !== undefined)
-          .map(([attributeId, value]) => ({ attributeId, value })),
+        isFeatured,
+        attributeValues: cleanedAttributes,
       };
 
       await productService.create(payload);
@@ -1042,6 +1075,15 @@ export default function AdminProductsPage() {
                 ))}
               </div>
             </div>
+
+            <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+              />
+              Show in Featured Products on the homepage
+            </label>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <p className={adminFormLabelClass}>

@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { uploadImageBufferToCloudinary } from "../../config/cloudinary";
 import { sendSuccess } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
+import { storeImage } from "../../utils/storeImage";
 import { productService } from "./products.service";
 import type { ListProductsQuery } from "./products.types";
 
@@ -128,6 +129,15 @@ export const productController = {
     }
   },
 
+  async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const product = await productService.remove(String(req.params.id));
+      sendSuccess(res, product, "Product deleted successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async updateStatus(
     req: Request,
     res: Response,
@@ -213,10 +223,9 @@ export const productController = {
           { field: "image", message: "No image uploaded", code: "FILE_REQUIRED" },
         ]);
       }
-      const uploaded = await uploadImageBufferToCloudinary(
-        req.file.buffer,
-        "electrical-ecommerce/products/images",
-        "image"
+      const uploaded = await storeImage(
+        req.file,
+        "electrical-ecommerce/products/images"
       );
       sendSuccess(res, uploaded, "Product image uploaded successfully", 201);
     } catch (error) {

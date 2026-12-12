@@ -32,7 +32,7 @@ export default function AdminReturnsPage() {
     setError(null);
     try {
       const res = await apiRequest<ApiResponse<{ items: AdminReturnRow[] }>>(
-        "/admin/returns"
+        "/admin/returns?limit=100"
       );
       setReturns(res.data?.items ?? []);
     } catch (err) {
@@ -47,6 +47,16 @@ export default function AdminReturnsPage() {
   useEffect(() => {
     void loadReturns();
   }, [loadReturns]);
+
+  useEffect(() => {
+    apiRequest<ApiResponse<{ returnWindowDays: number }>>(
+      "/admin/returns/settings"
+    )
+      .then((res) => {
+        if (res.data) setWindowDays(String(res.data.returnWindowDays));
+      })
+      .catch(() => undefined);
+  }, []);
 
   async function handleSaveWindow(e: FormEvent) {
     e.preventDefault();

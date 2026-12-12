@@ -117,6 +117,19 @@ export const returnsController = {
     }
   },
 
+  async getSettings(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const returnWindowDays = await returnsService.getReturnWindowDays();
+      sendSuccess(res, { returnWindowDays }, "Return window settings fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async updateSettings(
     req: Request,
     res: Response,

@@ -81,6 +81,13 @@ adminProductsRouter.patch(
   productController.update
 );
 
+adminProductsRouter.delete(
+  "/:id",
+  requirePermission("catalog:write"),
+  validate(productIdParamSchema),
+  productController.remove
+);
+
 adminProductsRouter.patch(
   "/:id/status",
   requirePermission("catalog:write"),

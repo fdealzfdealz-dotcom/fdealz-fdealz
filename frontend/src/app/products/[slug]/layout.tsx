@@ -18,7 +18,7 @@ export async function generateMetadata({
     const res = await fetch(
       `${API_BASE}/products/${encodeURIComponent(slug)}`,
       {
-        next: { revalidate: 120 },
+        next: { revalidate: 60 },
       }
     );
     if (res.ok) {

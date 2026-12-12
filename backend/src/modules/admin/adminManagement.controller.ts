@@ -27,18 +27,7 @@ export const adminManagementController = {
   },
   async createCoupon(req: Request, res: Response, next: NextFunction) {
     try {
-      const coupon = await adminManagementRepository.createCoupon({
-        ...req.body,
-        discountValue: String(req.body.discountValue),
-        minOrderAmount: req.body.minOrderAmount
-          ? String(req.body.minOrderAmount)
-          : undefined,
-        maxDiscountAmount: req.body.maxDiscountAmount
-          ? String(req.body.maxDiscountAmount)
-          : undefined,
-        startsAt: new Date(req.body.startsAt),
-        expiresAt: new Date(req.body.expiresAt),
-      });
+      const coupon = await adminManagementRepository.createCoupon(req.body);
       sendSuccess(res, coupon, "Coupon created", 201);
     } catch (error) {
       next(error);

@@ -36,6 +36,13 @@ function RecursiveSubmenu({
   );
 }
 
+/** How many main categories fit on one line at each screen width. */
+function visibilityClass(index: number): string {
+  if (index < 2) return "";
+  return index < 4 ? "hidden lg:block" : "hidden xl:block";
+}
+const MAX_INLINE = 5;
+
 export function DesktopMegaMenu({
   tree,
 }: {
@@ -51,18 +58,18 @@ export function DesktopMegaMenu({
 
   return (
     <nav className="relative hidden items-center gap-5 md:flex">
-      {tree.map((root) => {
+      {tree.slice(0, MAX_INLINE).map((root, index) => {
         const isOpen = openRootId === root.id;
         return (
           <div
             key={root.id}
-            className="relative"
+            className={`relative ${visibilityClass(index)}`}
             onMouseEnter={() => setOpenRootId(root.id)}
             onMouseLeave={() => setOpenRootId(null)}
           >
             <Link
               href={`/categories/${root.fullPath}`}
-              className="inline-flex items-center gap-1 py-2 text-sm font-medium text-slate-700 hover:text-slate-950"
+              className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-sm font-medium text-slate-700 hover:text-slate-950"
             >
               {root.name}
               {root.children.length > 0 && (
@@ -78,6 +85,36 @@ export function DesktopMegaMenu({
           </div>
         );
       })}
+
+      {tree.length > 2 && (
+        <div
+          className={`relative ${tree.length > MAX_INLINE ? "" : "xl:hidden"}`}
+          onMouseEnter={() => setOpenRootId("all")}
+          onMouseLeave={() => setOpenRootId(null)}
+        >
+          <Link
+            href="/categories"
+            className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-sm font-medium text-teal-700 hover:text-teal-900"
+          >
+            All Categories
+            <span className="text-[10px]">▾</span>
+          </Link>
+          {openRootId === "all" && (
+            <ul className="absolute left-0 top-full z-40 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+              {tree.map((root) => (
+                <li key={root.id}>
+                  <Link
+                    href={`/categories/${root.fullPath}`}
+                    className="block rounded px-2 py-1.5 text-sm text-slate-700 hover:bg-teal-50 hover:text-teal-700"
+                  >
+                    {root.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

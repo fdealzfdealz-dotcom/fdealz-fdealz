@@ -40,7 +40,7 @@ export default function AdminInventoryPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = new URLSearchParams();
+      const qs = new URLSearchParams({ limit: "100" });
       if (search) qs.set("search", search);
 
       const [invRes, repRes] = await Promise.all([

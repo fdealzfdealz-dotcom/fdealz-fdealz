@@ -12,6 +12,7 @@ import { apiReadRateLimiter, apiWriteRateLimiter } from "./middlewares/rateLimit
 import { requestIdMiddleware } from "./middlewares/requestId";
 import { requestLoggerMiddleware } from "./middlewares/requestLogger";
 import { apiRouter } from "./routes";
+import { mediaRouter } from "./routes/media.routes";
 
 export function createApp() {
   const app = express();
@@ -39,6 +40,13 @@ export function createApp() {
     app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   }
 
+  app.use(`${env.apiPrefix}/media`, mediaRouter);
+
+  // Admin edits must show on the storefront at once, so no browser or CDN copies
+  app.use(env.apiPrefix, (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   app.use(env.apiPrefix, apiReadRateLimiter, apiWriteRateLimiter, apiRouter);
 
   app.use(notFoundHandler);

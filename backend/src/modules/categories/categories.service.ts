@@ -20,6 +20,8 @@ import type {
 } from "./categories.types";
 
 const CACHE_PREFIX = "categories:";
+/** Short, so edits made by another server process also appear quickly. */
+const CACHE_TTL_MS = 15_000;
 
 function invalidateCategoryCache(): void {
   appCache.invalidateByPrefix(CACHE_PREFIX);
@@ -79,6 +81,7 @@ async function assertUniqueSlug(
   }
 }
 
+/** A category whose parent is not in the list (parent disabled) is left out. */
 function buildCategoryTree(categories: Category[]): CategoryTreeNode[] {
   const nodeMap = new Map<string, CategoryTreeNode>();
   const roots: CategoryTreeNode[] = [];
@@ -88,10 +91,10 @@ function buildCategoryTree(categories: Category[]): CategoryTreeNode[] {
   }
 
   for (const node of nodeMap.values()) {
-    if (node.parentId && nodeMap.has(node.parentId)) {
-      nodeMap.get(node.parentId)!.children.push(node);
-    } else {
+    if (!node.parentId) {
       roots.push(node);
+    } else {
+      nodeMap.get(node.parentId)?.children.push(node);
     }
   }
 
@@ -202,7 +205,7 @@ export const categoryService = {
       onlyActive ? { isActive: true } : {}
     );
     const tree = buildCategoryTree(categories);
-    appCache.set(cacheKey, tree);
+    appCache.set(cacheKey, tree, CACHE_TTL_MS);
     return tree;
   },
 
@@ -241,7 +244,7 @@ export const categoryService = {
 
     const breadcrumbs = buildAncestorBreadcrumbs(category, allActive);
     const result = { category, breadcrumbs, children };
-    appCache.set(cacheKey, result);
+    appCache.set(cacheKey, result, CACHE_TTL_MS);
     return result;
   },
 

@@ -443,7 +443,7 @@ export function SiteHeader() {
                   >
                     <button
                       type="button"
-                      className="py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
+                      className="whitespace-nowrap py-1 text-xs font-semibold text-slate-700 transition hover:text-teal-700"
                     >
                       Brands ▾
                     </button>
@@ -467,7 +467,7 @@ export function SiteHeader() {
                 )}
                 <Link
                   href="/products?sort=featured"
-                  className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                  className="whitespace-nowrap rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
                 >
                   Featured Deals
                 </Link>
