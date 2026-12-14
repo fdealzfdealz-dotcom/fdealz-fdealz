@@ -1,12 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import {
-  adminFormLabelClass,
-  adminInputClass,
-  adminPrimaryButtonClass,
-  adminSelectClass,
-} from "@/components/admin/formStyles";
 import { ApiClientError, apiRequest } from "@/services";
 
 export function ContactFormCard() {
@@ -57,15 +51,20 @@ export function ContactFormCard() {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-        Send Us a Message
+    <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#06333f] via-teal-500 to-[#3ee8c4]"
+      />
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
+        Send us a message
       </p>
-      <h2 className="mt-1 text-xl font-bold text-slate-900">
-        Get in Touch
+      <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">
+        How can we help?
       </h2>
-      <p className="mt-1 text-xs text-slate-500">
-        Fill out the form below and our support team will get back to you within 24 business hours.
+      <p className="mt-1.5 text-sm text-slate-500">
+        Fill in the form and our support team will get back to you within 24
+        business hours.
       </p>
 
       {error && (
@@ -76,52 +75,62 @@ export function ContactFormCard() {
       {submitted && (
         <div
           role="status"
-          className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800">
-          Thank you for reaching out! Your inquiry has been received and our team will respond shortly.
+          className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"
+          >
+            ✓
+          </span>
+          <span>
+            <span className="block font-semibold">Message sent</span>
+            Thank you for reaching out. Our team will respond shortly.
+          </span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={adminFormLabelClass}>Full Name *</label>
+            <label className="field-label">Full Name *</label>
             <input
               type="text"
               required
               placeholder="e.g. Rahul Sharma"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={adminInputClass}
+              className="field"
             />
           </div>
           <div>
-            <label className={adminFormLabelClass}>Email Address *</label>
+            <label className="field-label">Email Address *</label>
             <input
               type="email"
               required
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={adminInputClass}
+              className="field"
             />
           </div>
           <div>
-            <label className={adminFormLabelClass}>Mobile Number *</label>
+            <label className="field-label">Mobile Number *</label>
             <input
               type="tel"
               required
               placeholder="+91 98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className={adminInputClass}
+              className="field"
             />
           </div>
           <div>
-            <label className={adminFormLabelClass}>Inquiry Type</label>
+            <label className="field-label">Inquiry Type</label>
             <select
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className={adminSelectClass}
+              className="field"
             >
               <option value="General Inquiry">General Inquiry</option>
               <option value="Order & Shipping Support">Order &amp; Shipping Support</option>
@@ -133,32 +142,32 @@ export function ContactFormCard() {
         </div>
 
         <div>
-          <label className={adminFormLabelClass}>Order Number (Optional)</label>
+          <label className="field-label">Order Number (Optional)</label>
           <input
             type="text"
             placeholder="e.g. ORD-001"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
-            className={`${adminInputClass} font-mono`}
+            className="field font-mono"
           />
         </div>
 
         <div>
-          <label className={adminFormLabelClass}>Message *</label>
+          <label className="field-label">Message *</label>
           <textarea
-            rows={4}
+            rows={5}
             required
             placeholder="Tell us how we can help (product details, quantity, or order query)..."
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className={adminInputClass}
+            className="field"
           />
         </div>
 
         <button
           type="submit"
           disabled={sending}
-          className={adminPrimaryButtonClass}
+          className="btn-primary w-full py-3 text-base"
         >
           {sending ? "Sending..." : "Send Message →"}
         </button>

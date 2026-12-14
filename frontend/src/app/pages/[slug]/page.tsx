@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
-import { StoreContactDetails } from "@/components/StoreContact";
+import { ContactShowcase } from "@/components/pages/ContactShowcase";
 import { ContactFormCard } from "@/components/pages/ContactFormCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
@@ -327,45 +327,93 @@ export default async function CmsPolicyPage({
         </main>
       ) : slug === "contact" ? (
         <main>
-          <h1 className="sr-only">{page.title}</h1>
-          <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-            <div className="grid gap-8 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-5">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                    Customer Support Email
-                  </p>
-                  <StoreContactDetails />
-                </div>
+          {/* Banner */}
+          <section className="relative overflow-hidden bg-gradient-to-br from-[#06333f] via-[#0a4b56] to-[#0b5f63] text-white">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#3ee8c4]/15 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:36px_36px]"
+            />
+            <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+              <nav aria-label="Breadcrumb" className="text-xs text-teal-100/80">
+                <Link href="/" className="hover:text-white">
+                  Home
+                </Link>
+                <span className="mx-2" aria-hidden="true">
+                  /
+                </span>
+                <span className="text-white">{page.title}</span>
+              </nav>
+              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-[#3ee8c4]">
+                We&apos;re here to help
+              </p>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">
+                {page.title}
+              </h1>
+              {page.excerpt && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-teal-50/85 sm:text-base">
+                  {page.excerpt}
+                </p>
+              )}
+            </div>
+          </section>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                    Order &amp; Shipping Assistance
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    Include your Order Number (e.g.,{" "}
-                    <span className="font-mono font-semibold text-slate-800">
-                      ORD-001
-                    </span>
-                    ) so our team can track your shipment or GST invoice faster.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                    Business &amp; Trade Enquiries
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    For bulk electrical hardware, audio connectors, or B2B GST
-                    orders, share your required SKUs, quantity, and delivery PIN
-                    code for a custom quote.
-                  </p>
-                </div>
+          {/* Image panel and contact options on the left, form on the right;
+              pulled up over the banner */}
+          <section className="relative mx-auto -mt-16 max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
+            <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
+              <div className="lg:col-span-5">
+                <ContactShowcase />
               </div>
-
               <div className="lg:col-span-7">
-                <ContactFormCard />
+                <div className="lg:sticky lg:top-32">
+                  <ContactFormCard />
+                </div>
               </div>
+            </div>
+
+            {/* Quick help */}
+            <div className="mt-10 grid gap-4 sm:grid-cols-3">
+              {[
+                {
+                  href: "/dashboard",
+                  title: "Track an order",
+                  text: "See live shipment status and AWB tracking in your account.",
+                },
+                {
+                  href: "/pages/return-policy",
+                  title: "Returns & refunds",
+                  text: "Start a return for damaged, defective or wrong items.",
+                },
+                {
+                  href: "/pages/faq",
+                  title: "FAQs",
+                  text: "Quick answers on GST invoices, payments and delivery.",
+                },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  data-reveal
+                  className="card-glow group rounded-2xl border border-slate-200 bg-white p-5 hover:-translate-y-1 hover:border-teal-400/60"
+                >
+                  <p className="flex items-center justify-between text-sm font-bold text-slate-900 group-hover:text-teal-800">
+                    {item.title}
+                    <span
+                      aria-hidden="true"
+                      className="text-teal-700 transition group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    {item.text}
+                  </p>
+                </Link>
+              ))}
             </div>
           </section>
         </main>

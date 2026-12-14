@@ -8,7 +8,7 @@ import { useStoreSettings } from "@/components/StoreContact";
 const HIDDEN_ON = ["/admin", "/checkout"];
 
 /** wa.me wants digits only, with the country code; Indian 10-digit numbers get 91. */
-function toWhatsAppDigits(phone: string): string {
+export function toWhatsAppDigits(phone: string): string {
   let digits = phone.replace(/\D/g, "");
   if (digits.startsWith("0")) digits = digits.replace(/^0+/, "");
   if (digits.length === 10) digits = `91${digits}`;
