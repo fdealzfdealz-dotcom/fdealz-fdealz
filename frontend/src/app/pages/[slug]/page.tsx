@@ -327,43 +327,10 @@ export default async function CmsPolicyPage({
         </main>
       ) : slug === "contact" ? (
         <main>
-          {/* Banner */}
-          <section className="relative overflow-hidden bg-gradient-to-br from-[#06333f] via-[#0a4b56] to-[#0b5f63] text-white">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#3ee8c4]/15 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:36px_36px]"
-            />
-            <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-              <nav aria-label="Breadcrumb" className="text-xs text-teal-100/80">
-                <Link href="/" className="hover:text-white">
-                  Home
-                </Link>
-                <span className="mx-2" aria-hidden="true">
-                  /
-                </span>
-                <span className="text-white">{page.title}</span>
-              </nav>
-              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-[#3ee8c4]">
-                We&apos;re here to help
-              </p>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">
-                {page.title}
-              </h1>
-              {page.excerpt && (
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-teal-50/85 sm:text-base">
-                  {page.excerpt}
-                </p>
-              )}
-            </div>
-          </section>
+          <h1 className="sr-only">{page.title}</h1>
 
-          {/* Image panel and contact options on the left, form on the right;
-              pulled up over the banner */}
-          <section className="relative mx-auto -mt-16 max-w-6xl px-4 pb-12 sm:px-6 lg:px-8">
+          {/* Image panel and contact options on the left, form on the right */}
+          <section className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:pt-10 sm:px-6 lg:px-8">
             <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-5">
                 <ContactShowcase />
