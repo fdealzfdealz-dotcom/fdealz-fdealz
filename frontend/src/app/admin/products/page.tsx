@@ -94,7 +94,6 @@ export default function AdminProductsPage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [sku, setSku] = useState("");
-  const [skuPrefix, setSkuPrefix] = useState("ELEC");
   const [nextSkus, setNextSkus] = useState<
     Array<{ prefix: string; sku: string }>
   >([]);
@@ -194,23 +193,17 @@ export default function AdminProductsPage() {
     void fillNextSku();
   }
 
-  /** Fills the next number for the chosen prefix, unless one was typed already. */
+  /**
+   * Shows the SKU a new product will get (e.g. FDZ-013). The server gives
+   * the actual number on save, so two admins can never get the same one.
+   */
   async function fillNextSku() {
     try {
       const { data } = await productService.getNextSkus();
-      const options = data ?? [];
-      setNextSkus(options);
-      const next = options.find((o) => o.prefix === skuPrefix)?.sku ?? "";
-      setSku((current) => current || next);
+      setNextSkus(data ?? []);
     } catch {
-      // The SKU can still be typed by hand
       setNextSkus([]);
     }
-  }
-
-  function handlePrefixChange(prefix: string) {
-    setSkuPrefix(prefix);
-    setSku(nextSkus.find((o) => o.prefix === prefix)?.sku ?? "");
   }
 
   function openEditProduct(product: ProductDetail) {
@@ -311,20 +304,12 @@ export default function AdminProductsPage() {
         ? cleanedPoints.map((p) => `• ${p}`).join("\n")
         : null;
 
-    // Blank variant SKUs get the next free "-V" number of this product
-    const takenSkus = new Set(variants.map((v) => v.sku.trim().toUpperCase()));
-    const nextVariantSku = () => {
-      let number = 1;
-      while (takenSkus.has(`${sku.trim()}-V${number}`.toUpperCase())) number++;
-      const free = `${sku.trim()}-V${number}`;
-      takenSkus.add(free.toUpperCase());
-      return free;
-    };
-
+    // Blank variant SKUs are left out: the server gives the next free
+    // "-V" number of the product SKU (FDZ-013-V1, -V2...)
     const cleanedVariants = variants
       .map((v, idx) => ({
         ...(v.id ? { id: v.id } : {}),
-        sku: v.sku.trim() || nextVariantSku(),
+        ...(v.sku.trim() ? { sku: v.sku.trim() } : {}),
         name: v.name.trim() || `Option ${idx + 1}`,
         price: Number(v.price) || Number(basePrice) || 0,
         compareAtPrice: v.compareAtPrice.trim()
@@ -333,7 +318,7 @@ export default function AdminProductsPage() {
         isDefault: idx === 0,
         initialStock: Number(v.stock) || 0,
       }))
-      .filter((v) => v.name && v.sku);
+      .filter((v) => v.name);
 
     const cleanedSpecs = specifications
       .map((s, idx) => ({
@@ -408,7 +393,7 @@ export default function AdminProductsPage() {
       const payload: CreateProductPayload = {
         name: name.trim(),
         slug: slug.trim(),
-        sku: sku.trim(),
+        // No SKU: the server gives the next number in the FDZ-001 series
         modelNumber: modelNumber.trim() || null,
         partNumber: partNumber.trim() || null,
         brandId: brandId || null,
@@ -425,7 +410,6 @@ export default function AdminProductsPage() {
             ? cleanedVariants
             : [
                 {
-                  sku: `${sku.trim()}-V1`,
                   name: "Standard",
                   price: Number(basePrice) || 0,
                   compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
@@ -573,36 +557,21 @@ export default function AdminProductsPage() {
               </div>
               <div>
                 <label htmlFor="product-sku" className={adminFormLabelClass}>
-                  SKU *
+                  SKU
                 </label>
-                <div className="flex gap-2">
-                  <input
-                    id="product-sku"
-                    type="text"
-                    required
-                    placeholder="e.g. ELEC-001"
-                    value={sku}
-                    onChange={(e) => setSku(e.target.value)}
-                    className={`${adminInputClass} min-w-0 flex-1 font-mono`}
-                  />
-                  {!editingProduct && nextSkus.length > 0 && (
-                    <div className="w-28 flex-shrink-0">
-                      <select
-                        value={skuPrefix}
-                        onChange={(e) => handlePrefixChange(e.target.value)}
-                        aria-label="SKU prefix"
-                        title="Choose a prefix to get its next number"
-                        className={adminSelectClass}
-                      >
-                        {nextSkus.map((o) => (
-                          <option key={o.prefix} value={o.prefix}>
-                            {o.prefix}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
+                <input
+                  id="product-sku"
+                  type="text"
+                  readOnly
+                  value={editingProduct ? sku : nextSkus[0]?.sku ?? "FDZ-…"}
+                  aria-describedby="product-sku-help"
+                  className={`${adminInputClass} cursor-not-allowed bg-slate-100 font-mono text-slate-700`}
+                />
+                <p id="product-sku-help" className="mt-1 text-[11px] text-slate-500">
+                  {editingProduct
+                    ? "Fixed serial number; cannot be changed."
+                    : "Given automatically on save, next in the FDZ-001 series."}
+                </p>
               </div>
               <div>
                 <label className={adminFormLabelClass}>Model Number</label>
@@ -737,7 +706,7 @@ export default function AdminProductsPage() {
                       <label className={adminFormLabelClass}>Variant SKU</label>
                       <input
                         type="text"
-                        placeholder={`Auto: ${sku || "SKU"}-V${idx + 1}`}
+                        placeholder={`Auto: ${(editingProduct ? sku : nextSkus[0]?.sku) || "FDZ-…"}-V${idx + 1}`}
                         value={v.sku}
                         onChange={(e) => {
                           const val = e.target.value;

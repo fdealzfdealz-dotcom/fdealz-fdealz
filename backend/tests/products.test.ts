@@ -10,6 +10,11 @@ vi.mock("../src/utils/transaction", () => ({
   withTransaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => fn({})),
 }));
 
+vi.mock("../src/utils/sequence", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/utils/sequence")>()),
+  nextSequenceNumber: vi.fn().mockResolvedValue("FDZ-013"),
+}));
+
 vi.mock("../src/modules/attributes/attributes.service", () => ({
   attributeService: {
     validateValuesForCategories: vi.fn().mockResolvedValue({ valid: true }),
@@ -290,6 +295,37 @@ describe("Product Management & Customer APIs", () => {
       "/api/v1/products/havells-2-5mm-copper-cable/related"
     );
     expect(relatedRes.status).toBe(200);
+  });
+
+  it("gives a new product without a SKU the next FDZ number, variants -V1, -V2", async () => {
+    vi.mocked(productRepository.findBySlug).mockResolvedValueOnce(null);
+    vi.mocked(productRepository.findBySku).mockResolvedValueOnce(null);
+    vi.mocked(productRepository.create).mockResolvedValueOnce(
+      makeMockProduct(ProductStatus.DRAFT) as never
+    );
+
+    const res = await request(app)
+      .post("/api/v1/admin/products")
+      .set("Authorization", `Bearer ${productManagerToken()}`)
+      .send({
+        name: "Serial Numbered Cable",
+        slug: "serial-numbered-cable",
+        brandId,
+        categoryIds: [cat1],
+        basePrice: 499,
+        variants: [
+          { name: "1m", price: 499 },
+          { name: "2m", price: 599 },
+        ],
+      });
+
+    expect(res.status).toBe(201);
+    const data = vi.mocked(productRepository.create).mock.calls[0][0] as {
+      sku: string;
+      variants: { create: Array<{ sku: string }> };
+    };
+    expect(data.sku).toBe("FDZ-013");
+    expect(data.variants.create.map((v) => v.sku)).toEqual(["FDZ-013-V1", "FDZ-013-V2"]);
   });
 
   it("filters the listing by the home page Trending and New Arrival picks", async () => {

@@ -17,6 +17,7 @@ const db = vi.hoisted(() => {
   return {
     category: model(),
     product: model(),
+    productCategory: model(),
     productVariant: model(),
     productSpecification: model(),
     storeSetting: model(),
@@ -134,6 +135,8 @@ describe("storefront reads", () => {
       { id: "a", name: "A", slug: "a", parentId: null },
       { id: "b", name: "B", slug: "b", parentId: "disabled-parent" },
     ]);
+    // No products, so every category in the tree counts 0
+    db.productCategory.findMany.mockResolvedValue([]);
     const res = await request(app).get("/api/v1/categories/tree");
     expect(res.body.data.map((c: { id: string }) => c.id)).toEqual(["a"]);
     expect(res.headers["cache-control"]).toBe("no-store");

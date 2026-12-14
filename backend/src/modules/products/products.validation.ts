@@ -6,7 +6,8 @@ const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const variantSchema = z.object({
   id: z.string().uuid().optional(),
-  sku: z.string().trim().min(2).max(100),
+  // Blank: the server gives the next "-V" number of the product SKU
+  sku: z.string().trim().min(2).max(100).optional(),
   name: z.string().trim().min(1).max(160),
   price: z.coerce.number().nonnegative(),
   compareAtPrice: z.coerce.number().nonnegative().nullable().optional(),
@@ -156,7 +157,8 @@ export const createProductSchema = z.object({
       .min(2)
       .max(191)
       .regex(slugRegex, "Slug must be lowercase alphanumeric with hyphens"),
-    sku: z.string().trim().min(2).max(100),
+    // Blank: the server gives the next number in the FDZ-001 series
+    sku: z.string().trim().min(2).max(100).optional(),
     modelNumber: z.string().trim().max(100).nullable().optional(),
     partNumber: z.string().trim().max(100).nullable().optional(),
     shortDescription: z.string().trim().max(500).nullable().optional(),

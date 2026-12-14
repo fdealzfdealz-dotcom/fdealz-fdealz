@@ -50,10 +50,15 @@ function initBackend() {
           const { bootstrapSampleProducts } = require(
             path.join(backendDir, "dist", "config", "bootstrapSampleProducts")
           );
+          const { bootstrapProductSkus } = require(
+            path.join(backendDir, "dist", "config", "bootstrapProductSkus")
+          );
           bootstrapAdminUser()
             .then(() => bootstrapInitialCatalog())
             // Runs once (a marker setting remembers it), after the categories exist
             .then(() => bootstrapSampleProducts())
+            // After every startup product exists: SKUs in one FDZ-001 series
+            .then(() => bootstrapProductSkus())
             .catch((err) => console.warn("[server] startup bootstrap failed:", err?.message || err));
         } catch {
           // ignore if not built

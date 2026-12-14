@@ -8,7 +8,8 @@ import {
 import { withTransaction } from "../../utils/transaction";
 import { attributeService } from "../attributes/attributes.service";
 import { categoryRepository } from "../categories/categories.repository";
-import { buildNextSkus } from "./nextSku";
+import { formatSequenceNumber, nextSequenceNumber } from "../../utils/sequence";
+import { prisma } from "../../config/prisma";
 import { productRepository } from "./products.repository";
 import type {
   CreateProductDTO,
@@ -38,6 +39,23 @@ async function assertUniqueProductIdentifiers(
       ]);
     }
   }
+}
+
+/**
+ * Gives out "-V1", "-V2"... SKUs for variants left blank, skipping any SKU
+ * already taken by this product's other variants.
+ */
+export function variantSkuPicker(productSku: string, taken: Iterable<string>) {
+  const used = new Set([...taken].map((t) => t.trim().toUpperCase()));
+  let number = 1;
+  return (given?: string): string => {
+    const own = given?.trim();
+    if (own) return own;
+    while (used.has(`${productSku}-V${number}`.toUpperCase())) number++;
+    const sku = `${productSku}-V${number}`;
+    used.add(sku.toUpperCase());
+    return sku;
+  };
 }
 
 function buildAttributeValueCreateInputs(
@@ -267,8 +285,17 @@ export const productService = {
     return res.items;
   },
 
+  /** Preview of the SKU the next new product will get, e.g. FDZ-013. */
   async getNextSkus() {
-    return buildNextSkus(await productRepository.findAllSkus());
+    const counter = await prisma.numberSequence.findUnique({
+      where: { name: "product" },
+    });
+    return [
+      {
+        prefix: "FDZ",
+        sku: formatSequenceNumber("product", (counter?.value ?? 0) + 1),
+      },
+    ];
   },
 
   async getById(id: string) {
@@ -310,10 +337,17 @@ export const productService = {
     }
 
     return withTransaction(async (tx) => {
+      // The next FDZ-001 number, taken inside this transaction so a failed
+      // save gives it back and two saves can never get the same one
+      const sku = dto.sku?.trim() || (await nextSequenceNumber("product", tx));
       await assertUniqueProductIdentifiers(tx, {
         slug: dto.slug,
-        sku: dto.sku,
+        sku,
       });
+      const variantSku = variantSkuPicker(
+        sku,
+        dto.variants.map((v) => v.sku ?? "").filter(Boolean)
+      );
 
       const primaryCatId = dto.primaryCategoryId ?? dto.categoryIds[0];
 
@@ -321,7 +355,7 @@ export const productService = {
         {
           name: dto.name,
           slug: dto.slug,
-          sku: dto.sku,
+          sku,
           modelNumber: dto.modelNumber ?? null,
           partNumber: dto.partNumber ?? null,
           shortDescription: dto.shortDescription ?? null,
@@ -369,7 +403,7 @@ export const productService = {
             create: dto.variants.map((v, idx) => {
               const initialStock = v.initialStock ?? 0;
               return {
-                sku: v.sku,
+                sku: variantSku(v.sku),
                 name: v.name,
                 price: String(v.price),
                 compareAtPrice:
@@ -503,6 +537,10 @@ export const productService = {
       const primaryCatId = dto.primaryCategoryId ?? effectiveCategoryIds[0];
 
       if (dto.variants && dto.variants.length > 0) {
+        const variantSku = variantSkuPicker(dto.sku?.trim() || existing.sku, [
+          ...existing.variants.map((ev) => ev.sku),
+          ...dto.variants.map((v) => v.sku ?? "").filter(Boolean),
+        ]);
         const keepIds = new Set(
           dto.variants.map((v) => v.id).filter((vid): vid is string => Boolean(vid))
         );
@@ -544,7 +582,7 @@ export const productService = {
             await tx.productVariant.create({
               data: {
                 productId: id,
-                sku: v.sku,
+                sku: variantSku(v.sku),
                 name: v.name,
                 price: String(v.price),
                 compareAtPrice: compareVal,
@@ -739,7 +777,7 @@ export const productService = {
       } catch (err) {
         errors.push({
           index: i,
-          sku: item.sku,
+          sku: item.sku ?? "",
           message: err instanceof Error ? err.message : "Import failed",
         });
       }

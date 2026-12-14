@@ -8,7 +8,8 @@ export interface ProductDimensions {
 
 export interface ProductVariantInput {
   id?: string;
-  sku: string;
+  /** Blank: next "-V" number of the product SKU. */
+  sku?: string;
   name: string;
   price: number;
   compareAtPrice?: number | null;
@@ -60,7 +61,8 @@ export interface ProductAttributeInput {
 export interface CreateProductDTO {
   name: string;
   slug: string;
-  sku: string;
+  /** Blank: next number in the FDZ-001 series. */
+  sku?: string;
   modelNumber?: string | null;
   partNumber?: string | null;
   shortDescription?: string | null;

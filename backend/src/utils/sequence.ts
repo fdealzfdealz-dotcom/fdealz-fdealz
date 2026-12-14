@@ -5,6 +5,8 @@ export const SEQUENCES = {
   order: "ORD",
   customer: "CUST",
   return: "RET",
+  /** Product SKUs: FDZ-001, FDZ-002...; variants add -V1, -V2 */
+  product: "FDZ",
 } as const;
 
 export type SequenceName = keyof typeof SEQUENCES;

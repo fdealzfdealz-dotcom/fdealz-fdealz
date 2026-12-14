@@ -86,7 +86,8 @@ export interface ProductDetail {
 export interface CreateProductPayload {
   name: string;
   slug: string;
-  sku: string;
+  /** Leave out: the server gives the next FDZ-001 number. */
+  sku?: string;
   modelNumber?: string | null;
   partNumber?: string | null;
   shortDescription?: string | null;
@@ -109,7 +110,8 @@ export interface CreateProductPayload {
   metaDescription?: string | null;
   variants: Array<{
     id?: string;
-    sku: string;
+    /** Leave out: the server gives the next "-V" number. */
+    sku?: string;
     name: string;
     price: number;
     compareAtPrice?: number | null;

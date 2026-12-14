@@ -16,6 +16,7 @@ vi.mock("../src/modules/categories/categories.repository", () => ({
     findMany: vi.fn(),
     count: vi.fn(),
     findAllOrdered: vi.fn(),
+    findActiveProductLinks: vi.fn().mockResolvedValue([]),
     findById: vi.fn(),
     findBySlug: vi.fn(),
     findParentLink: vi.fn(),
