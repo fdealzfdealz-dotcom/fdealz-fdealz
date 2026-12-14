@@ -445,3 +445,21 @@ button {
     transform: none;
   }
 }
+
+/* Contact form: slow drift of the background waves */
+@keyframes contact-wave-drift {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-14px) scaleY(1.04); }
+}
+.contact-wave {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: contact-wave-drift 9s ease-in-out infinite;
+}
+.contact-wave-slow {
+  animation-duration: 13s;
+  animation-delay: -4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-wave { animation: none; }
+}
