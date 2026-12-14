@@ -36,58 +36,108 @@ export interface ProductCardData {
 }
 
 export function ProductCard({ product }: { product: ProductCardData }) {
-  const { toggleWishlist, isInWishlist, addToCart } = useStorefront();
+  const {
+    toggleWishlist,
+    isInWishlist,
+    cart,
+    addToCart,
+    updateCartQuantity,
+    removeFromCart,
+  } = useStorefront();
   const inWishlist = isInWishlist(product.id);
-  const [cartState, setCartState] = useState<"idle" | "adding" | "added">("idle");
+  const [cartBusy, setCartBusy] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
   // Bumped on each add, so the burst animation plays again every time
   const [heartBurst, setHeartBurst] = useState(0);
 
   const variant = pickCardVariant(product.variants);
   // Units held by unpaid orders can't be bought, matching the server's check
-  const inStock = variant?.inventory
-    ? variant.inventory.quantityOnHand - variant.inventory.quantityReserved > 0
-    : true;
+  const available = variant?.inventory
+    ? variant.inventory.quantityOnHand - variant.inventory.quantityReserved
+    : Infinity;
+  const inStock = available > 0;
+  const qtyInCart = variant
+    ? cart.find((line) => line.variantId === variant.id)?.quantity ?? 0
+    : 0;
 
   useEffect(() => {
-    if (cartState !== "added") return;
-    const timer = setTimeout(() => setCartState("idle"), 1800);
+    if (!cartError) return;
+    const timer = setTimeout(() => setCartError(null), 4000);
     return () => clearTimeout(timer);
-  }, [cartState]);
+  }, [cartError]);
 
-  async function handleAddToCart() {
-    if (!variant || cartState === "adding") return;
+  /**
+   * Runs a cart change on the server, then applies it to the local cart.
+   * A refusal (e.g. not enough stock) shows its message and changes nothing;
+   * if the server can't be reached the local cart still changes, and it is
+   * synced on the next /cart visit.
+   */
+  async function runCartChange(server: () => Promise<unknown>, local: () => void) {
+    if (!variant || cartBusy) return;
     setCartError(null);
-    setCartState("adding");
+    setCartBusy(true);
     try {
-      await cartService.addItem(variant.id, 1);
+      await server();
     } catch (err) {
       if (err instanceof ApiClientError && err.status < 500) {
-        // The server refused the item (e.g. not enough stock)
         setCartError(err.message);
-        setCartState("idle");
+        setCartBusy(false);
         return;
       }
-      // Server unreachable: keep it locally, it syncs on the next /cart visit
     }
+    local();
+    setCartBusy(false);
+  }
+
+  /** Adds one unit: the first "Add to cart" and every "+". */
+  function handleAdd() {
+    if (!variant) return;
     const price = Number(variant.price) || Number(product.basePrice) || 0;
-    addToCart({
-      productId: product.id,
-      variantId: variant.id,
-      sku: variant.sku,
-      name: product.name,
-      slug: product.slug,
-      variantName: variant.name,
-      price,
-      imageUrl: product.images?.[0]?.url ?? null,
-      quantity: 1,
-    });
-    trackAnalyticsEvent("add_to_cart", {
-      currency: "INR",
-      value: price,
-      items: [{ item_id: variant.sku, item_name: product.name, price, quantity: 1 }],
-    });
-    setCartState("added");
+    return runCartChange(
+      () => cartService.addItem(variant.id, 1),
+      () => {
+        if (qtyInCart > 0) {
+          updateCartQuantity(variant.id, qtyInCart + 1);
+        } else {
+          addToCart({
+            productId: product.id,
+            variantId: variant.id,
+            sku: variant.sku,
+            name: product.name,
+            slug: product.slug,
+            variantName: variant.name,
+            price,
+            imageUrl: product.images?.[0]?.url ?? null,
+            quantity: 1,
+          });
+        }
+        trackAnalyticsEvent("add_to_cart", {
+          currency: "INR",
+          value: price,
+          items: [{ item_id: variant.sku, item_name: product.name, price, quantity: 1 }],
+        });
+      }
+    );
+  }
+
+  /** Takes one unit off; at zero the line leaves the cart. */
+  function handleRemoveOne() {
+    if (!variant || qtyInCart <= 0) return;
+    const next = qtyInCart - 1;
+    return runCartChange(
+      async () => {
+        // The server changes cart lines by their own id, so look it up
+        const res = await cartService.getCart();
+        const line = res.data?.cart.items.find((i) => i.variantId === variant.id);
+        if (!line) return;
+        if (next > 0) await cartService.updateItem(line.id, next);
+        else await cartService.removeItem(line.id);
+      },
+      () => {
+        if (next > 0) updateCartQuantity(variant.id, next);
+        else removeFromCart(variant.id);
+      }
+    );
   }
   const imageUrl = product.images?.[0]?.url ?? null;
   const priceNum = Number(product.basePrice);
@@ -208,6 +258,46 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true"><path d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 3H2" /><circle cx="9" cy="20" r="1.2" /><circle cx="18" cy="20" r="1.2" /></svg>
             View
           </Link>
+        ) : qtyInCart > 0 ? (
+          // In the cart: − quantity + stepper, in the logo colors
+          <div
+            role="group"
+            aria-label={`Quantity of ${product.name} in cart`}
+            aria-busy={cartBusy}
+            className="inline-flex items-center rounded-full bg-[#06333f] p-0.5 shadow-sm"
+          >
+            <button
+              type="button"
+              onClick={handleRemoveOne}
+              disabled={cartBusy}
+              aria-label={qtyInCart === 1 ? `Remove ${product.name} from cart` : "Decrease quantity"}
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#45e8c7] transition hover:bg-white/10 active:scale-90 disabled:opacity-60 sm:h-8 sm:w-8"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M5 12h14" />
+              </svg>
+            </button>
+            <span
+              aria-live="polite"
+              className={`min-w-[1.75rem] text-center text-xs font-bold tabular-nums text-white transition-opacity sm:text-sm ${
+                cartBusy ? "opacity-60" : ""
+              }`}
+            >
+              {qtyInCart}
+            </span>
+            <button
+              type="button"
+              onClick={handleAdd}
+              disabled={cartBusy || qtyInCart >= available}
+              aria-label="Increase quantity"
+              title={qtyInCart >= available ? "No more stock" : undefined}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#45e8c7] text-[#06333f] transition hover:bg-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
         ) : !inStock ? (
           <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-semibold text-slate-500 sm:text-xs">
             Out of stock
@@ -215,23 +305,13 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         ) : (
           <button
             type="button"
-            onClick={handleAddToCart}
-            disabled={cartState === "adding"}
+            onClick={handleAdd}
+            disabled={cartBusy}
             aria-label={`Add ${product.name} to cart`}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold shadow-sm transition active:scale-95 disabled:cursor-wait disabled:opacity-80 sm:text-xs ${
-              cartState === "added"
-                ? "bg-[#06333f] text-[#45e8c7]"
-                : "bg-teal-700 text-white hover:bg-[#06333f]"
-            }`}
+            className="inline-flex items-center gap-1.5 rounded-full bg-teal-700 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#06333f] active:scale-95 disabled:cursor-wait disabled:opacity-80 sm:text-xs"
           >
-            {cartState === "added" ? (
-              "✓ Added"
-            ) : (
-              <>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true"><path d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 3H2" /><circle cx="9" cy="20" r="1.2" /><circle cx="18" cy="20" r="1.2" /></svg>
-                {cartState === "adding" ? "Adding…" : "Add to cart"}
-              </>
-            )}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true"><path d="M6 6h15l-1.5 8.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 3H2" /><circle cx="9" cy="20" r="1.2" /><circle cx="18" cy="20" r="1.2" /></svg>
+            {cartBusy ? "Adding…" : "Add to cart"}
           </button>
         )}
       </div>
@@ -240,9 +320,6 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           {cartError}
         </p>
       )}
-      <span className="sr-only" aria-live="polite">
-        {cartState === "added" ? `${product.name} added to cart` : ""}
-      </span>
     </div>
   );
 }
