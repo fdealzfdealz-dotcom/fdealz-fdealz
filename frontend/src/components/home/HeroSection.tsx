@@ -119,8 +119,8 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
     <section className="relative overflow-hidden bg-gradient-to-br from-brand-ink via-brand-deep to-brand-ocean text-white">
       <CircuitTracks />
 
-      <Container className="relative max-w-7xl pb-7 pt-8 md:pt-10 lg:pb-9">
-        <div className="grid items-center gap-x-10 gap-y-6 lg:min-h-[440px] lg:grid-cols-2">
+      <Container className="relative max-w-7xl pb-5 pt-6 sm:pb-7 sm:pt-8 md:pt-10 lg:pb-9">
+        <div className="grid items-center gap-x-10 gap-y-3 sm:gap-y-6 lg:min-h-[440px] lg:grid-cols-2">
           {banner ? (
             <HeroCopy
               key={banner.id}
@@ -131,7 +131,7 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
                 href={banner.linkUrl ?? "/products"}
                 className="hero-cta-primary"
               >
-                Shop Now <span aria-hidden="true">→</span>
+                Shop Now <span aria-hidden="true" className="max-[359px]:hidden">→</span>
               </Link>
               <Link href="/categories" className="hero-cta-secondary">
                 Browse Categories
@@ -148,7 +148,7 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
               text="Cables, switchgear, lighting, tools and audio connectors for your home, studio or job site."
             >
               <Link href="/categories" className="hero-cta-primary">
-                Browse Categories <span aria-hidden="true">→</span>
+                Browse Categories <span aria-hidden="true" className="max-[359px]:hidden">→</span>
               </Link>
               <Link href="/products" className="hero-cta-secondary">
                 View All Products
@@ -207,12 +207,12 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
               />
             )}
 
-            <div className="mt-3 flex min-h-11 flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            <div className="mt-1 flex min-h-11 flex-wrap items-center justify-center gap-x-5 gap-y-0 sm:mt-3 sm:gap-y-1">
               {!banner && (
                 <Link
                   key={item.label}
                   href={showcaseHref(item, categories)}
-                  className="hero-caption inline-flex min-h-11 items-center justify-center gap-2 text-base font-semibold hover:text-brand-mint sm:w-56 sm:justify-end"
+                  className="hero-caption inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold hover:text-brand-mint sm:w-56 sm:justify-end sm:text-base"
                 >
                   {item.label} <span aria-hidden="true">→</span>
                 </Link>
@@ -272,9 +272,12 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
           </div>
         </div>
 
-        <ul className="hero-enter-facts mt-6 grid gap-x-8 gap-y-4 border-t border-white/15 pt-5 sm:grid-cols-3">
+        <ul className="hero-enter-facts mt-3 grid grid-cols-3 gap-x-2 border-t border-white/15 pt-4 sm:mt-6 sm:gap-x-8 sm:gap-y-4 sm:pt-5">
           {FACTS.map((fact) => (
-            <li key={fact.title} className="flex items-center gap-3">
+            <li
+              key={fact.title}
+              className="flex flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-3 sm:text-left"
+            >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -282,16 +285,16 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
                 strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-6 w-6 flex-shrink-0 text-brand-mint"
+                className="h-5 w-5 flex-shrink-0 text-brand-mint sm:h-6 sm:w-6"
                 aria-hidden="true"
               >
                 <path d={fact.icon} />
               </svg>
               <p className="text-sm leading-snug text-slate-300">
-                <span className="block font-semibold text-white">
+                <span className="block text-[11px] font-semibold text-white sm:text-sm">
                   {fact.title}
                 </span>
-                {fact.text}
+                <span className="hidden sm:inline">{fact.text}</span>
               </p>
             </li>
           ))}
@@ -312,15 +315,17 @@ function HeroCopy({
 }) {
   return (
     <div className="hero-copy min-w-0 max-w-xl">
-      <h1 className="text-balance break-words text-[2rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl xl:text-[3.4rem]">
+      <h1 className="text-balance break-words text-[1.75rem] font-extrabold leading-[1.12] tracking-tight sm:text-5xl xl:text-[3.4rem]">
         {title}
       </h1>
       {text && (
-        <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">
+        <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-200 sm:mt-4 sm:text-lg">
           {text}
         </p>
       )}
-      <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">{children}</div>
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:flex sm:flex-wrap sm:gap-3">
+        {children}
+      </div>
     </div>
   );
 }

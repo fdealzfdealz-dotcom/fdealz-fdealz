@@ -98,7 +98,7 @@ export function HeroShowcase({
   onSelect,
 }: HeroShowcaseProps) {
   return (
-    <div className="hero-stage relative mx-auto h-[250px] w-full max-w-[600px] sm:h-[330px] lg:h-[370px]">
+    <div className="hero-stage relative mx-auto h-[210px] w-full max-w-[600px] sm:h-[330px] lg:h-[370px]">
       {/* The ring draws itself once, then stays lit */}
       <svg
         aria-hidden="true"

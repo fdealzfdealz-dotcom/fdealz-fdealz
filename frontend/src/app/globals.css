@@ -48,7 +48,7 @@ button {
 
   .hero-cta-primary,
   .hero-cta-secondary {
-    @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-3 text-sm font-bold transition sm:px-6 sm:text-base;
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2.5 text-[13px] font-bold transition sm:gap-2 sm:px-6 sm:py-3 sm:text-base;
   }
 
   .hero-cta-primary {
