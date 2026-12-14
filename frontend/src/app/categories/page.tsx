@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Container } from "@/components";
 import {
   CategoryCard,
-  getCategoryIcon,
+  getCategoryImage,
 } from "@/components/categories/CategoryCard";
 import { CategorySidebar } from "@/components/categories/CategorySidebar";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
@@ -59,7 +59,7 @@ export default function CategoriesDirectoryPage() {
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
                     name={cat.name}
-                    icon={getCategoryIcon(cat)}
+                    image={getCategoryImage(cat)}
                     productCount={cat.productCount}
                     highlighted={idx === 0}
                   />

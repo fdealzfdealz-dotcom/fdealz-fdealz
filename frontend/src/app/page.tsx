@@ -7,8 +7,7 @@ import { useStoreSettings } from "@/components/StoreContact";
 import { HeroSection } from "@/components/home/HeroSection";
 import {
   CategoryCard,
-  CategoryIcon,
-  getCategoryIcon,
+  getCategoryImage,
 } from "@/components/categories/CategoryCard";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
@@ -25,7 +24,7 @@ import { useStorefront } from "@/store";
 import type { Brand, CategoryTreeNode, ProductDetail } from "@/types";
 
 /** Placeholder cards shown while the categories load. */
-const CATEGORY_SKELETON_COUNT = 8;
+const CATEGORY_SKELETON_COUNT = 6;
 
 function flattenPopularCategories(
   nodes: CategoryTreeNode[]
@@ -128,7 +127,7 @@ export default function HomePage() {
             {categoriesLoading ? (
               <CardGridSkeleton
                 count={CATEGORY_SKELETON_COUNT}
-                className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6"
+                className="mt-6 grid snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]"
               />
             ) : categories.length === 0 ? (
               <div className="card mt-6 p-10 text-center">
@@ -140,15 +139,16 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+              <div className="mt-6 grid snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
                 {categories.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
                     name={cat.name}
-                    icon={getCategoryIcon(cat)}
+                    image={getCategoryImage(cat)}
                     productCount={cat.productCount}
                     highlighted={idx === 0}
+                    className="snap-start"
                   />
                 ))}
               </div>
@@ -177,8 +177,13 @@ export default function HomePage() {
                     href={`/categories/${cat.fullPath}`}
                     className="group flex flex-col items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition group-hover:bg-teal-700 group-hover:text-white">
-                      <CategoryIcon name={getCategoryIcon(cat)} className="h-6 w-6" />
+                    <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-teal-50/70 p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getCategoryImage(cat)}
+                        alt=""
+                        className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
+                      />
                     </span>
                     <span className="line-clamp-2 text-xs font-semibold text-slate-800 group-hover:text-teal-700">
                       {cat.name}
