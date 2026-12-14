@@ -12,7 +12,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "tsx prisma/seed.ts",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "products:add-samples": "tsx prisma/add-sample-products.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
