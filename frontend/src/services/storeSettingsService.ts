@@ -4,6 +4,8 @@ import { apiRequest } from "./apiClient";
 export const DEFAULT_STORE_SETTINGS = {
   supportEmail: "fdealzfdealz@gmail.com",
   supportPhone: "",
+  /** WhatsApp chat number; the support phone when not set separately. */
+  whatsappNumber: "",
   supportHours: "Monday – Saturday, 9:30 AM – 6:30 PM IST",
   featuredHeading: "Featured Products",
   showPromo: true,
@@ -34,6 +36,9 @@ export const storeSettingsService = {
           settingText(data?.support_email) ||
           DEFAULT_STORE_SETTINGS.supportEmail,
         supportPhone: settingText(data?.support_phone),
+        whatsappNumber:
+          settingText(data?.whatsapp_number) ||
+          settingText(data?.support_phone),
         supportHours:
           settingText(data?.support_hours) ||
           DEFAULT_STORE_SETTINGS.supportHours,

@@ -31,6 +31,14 @@ const STORE_FIELDS: SettingField[] = [
     hint: "Not shown on the store while this is blank.",
   },
   {
+    key: "whatsapp_number",
+    label: "WhatsApp number",
+    group: "general",
+    type: "tel",
+    placeholder: "+91 98765 43210",
+    hint: "For the WhatsApp chat button on the store. Leave blank to use the support phone; the button is hidden when both are blank.",
+  },
+  {
     key: "support_hours",
     label: "Support hours",
     group: "general",

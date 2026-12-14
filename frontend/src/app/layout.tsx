@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { settingText } from "@/services/storeSettingsService";
 import { AuthProvider, StorefrontProvider } from "@/store";
 import "./globals.css";
@@ -96,6 +97,7 @@ export default async function RootLayout({
         </AuthProvider>
         <GoogleAnalytics />
         <ScrollReveal />
+        <WhatsAppButton />
       </body>
     </html>
   );
