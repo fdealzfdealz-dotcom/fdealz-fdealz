@@ -25,7 +25,7 @@ export function EmptyState({
       />
       <h2 className="mt-4 text-lg font-bold text-slate-900">{title}</h2>
       {description && (
-        <p className="mt-1 max-w-md text-sm leading-relaxed text-slate-600">
+        <p className="mt-1 max-w-md text-sm leading-relaxed [overflow-wrap:anywhere] text-slate-600">
           {description}
         </p>
       )}
