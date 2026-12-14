@@ -66,7 +66,7 @@ export function CategoryCard({
       data-reveal
       data-category-card
       data-lead={highlighted ? "" : undefined}
-      className={`card-glow group flex flex-col rounded-2xl border p-4 hover:-translate-y-1.5 sm:p-5 ${
+      className={`card-glow group flex flex-col items-center rounded-2xl border p-3 text-center hover:-translate-y-1.5 sm:p-4 ${
         highlighted
           ? "border-teal-700 bg-teal-700 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800"
           : "border-slate-200 bg-white text-slate-900 hover:border-teal-700 hover:bg-teal-700 hover:text-white"
@@ -74,18 +74,17 @@ export function CategoryCard({
     >
       <span
         data-category-image
-        className={`card-shine relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl p-1.5 transition-colors duration-300 ${
-          highlighted ? "bg-white" : "bg-teal-50 group-hover:bg-white"
-        }`}
+        className="card-shine relative flex aspect-square w-full max-w-[7.5rem] items-center justify-center overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-100 sm:max-w-[8.5rem]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}
           alt=""
-          className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
+          loading="lazy"
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
         />
       </span>
-      <span className="mt-4 block">
+      <span className="mt-3 block w-full">
         <span
           className="line-clamp-2 text-[15px] font-bold leading-snug tracking-tight"
         >
