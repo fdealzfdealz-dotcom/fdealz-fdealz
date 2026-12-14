@@ -33,14 +33,14 @@ export function CategoryBreadcrumbs({
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex flex-wrap items-center gap-1.5 text-xs text-teal-100/80"
+      className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500"
     >
       <JsonLd data={breadcrumbSchema} />
-      <Link href="/" className="hover:text-white">
+      <Link href="/" className="hover:text-teal-700">
         Home
       </Link>
       <span>/</span>
-      <Link href="/categories" className="hover:text-white">
+      <Link href="/categories" className="hover:text-teal-700">
         Categories
       </Link>
       {breadcrumbs.map((crumb, idx) => {
@@ -49,11 +49,11 @@ export function CategoryBreadcrumbs({
           <span key={crumb.id} className="flex items-center gap-1.5">
             <span>/</span>
             {isLast ? (
-              <span className="font-medium text-white">{crumb.name}</span>
+              <span className="font-medium text-slate-800">{crumb.name}</span>
             ) : (
               <Link
                 href={`/categories/${crumb.fullPath}`}
-                className="hover:text-white"
+                className="hover:text-teal-700"
               >
                 {crumb.name}
               </Link>

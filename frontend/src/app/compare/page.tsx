@@ -51,7 +51,7 @@ export default function ComparePage() {
               <button
                 type="button"
                 onClick={clearCompare}
-                className="rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+                className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-300 hover:text-red-600"
               >
                 Clear All
               </button>
