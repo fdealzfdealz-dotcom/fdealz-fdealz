@@ -214,25 +214,25 @@ export function ContactFormCard() {
           className="contact-wave"
           d="M0 260 C 180 170 330 330 520 250 S 860 90 1200 210 V 700 H 0 Z"
           fill="url(#cf-teal)"
-          opacity="0.28"
+          opacity="0.14"
         />
         <path
           className="contact-wave contact-wave-slow"
           d="M0 360 C 220 300 360 230 560 330 S 900 470 1200 300 V 700 H 0 Z"
           fill="url(#cf-amber)"
-          opacity="0.32"
+          opacity="0.13"
         />
         <path
           className="contact-wave"
           d="M0 470 C 200 420 400 560 640 470 S 1000 380 1200 460 V 700 H 0 Z"
           fill="url(#cf-deep)"
-          opacity="0.55"
+          opacity="0.3"
         />
       </svg>
       {/* Darken behind the text so it stays readable over the bright wave */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#06333f]/20 via-[#06333f]/35 to-[#042a33]/45"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#06333f]/30 via-[#06333f]/40 to-[#042a33]/50"
       />
 
       <div className="max-w-2xl">
