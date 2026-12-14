@@ -1,29 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Container } from "@/components";
 import { CouponBox } from "@/components/cart/CouponBox";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { ProductCard } from "@/components/products/ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHero } from "@/components/ui/PageHero";
 import { PriceBreakdown } from "@/components/ui/PriceBreakdown";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { PanelSkeleton } from "@/components/ui/Skeletons";
-import { ApiClientError, cartService } from "@/services";
+import { ApiClientError, cartService, productService } from "@/services";
 import type {
   BackendCartItem,
   BackendCartResponse,
   BackendCartTotals,
 } from "@/services/cartService";
 import { useStorefront, type CartLineItem } from "@/store";
-import type { ApiResponse } from "@/types";
+import type { ApiResponse, ProductDetail } from "@/types";
 import { formatINR } from "@/utils";
 import { toCartLineItems } from "@/utils/cart";
 
 export default function CartPage() {
-  const { setCartItems } = useStorefront();
+  const { cart, setCartItems } = useStorefront();
   const [items, setItems] = useState<BackendCartItem[]>([]);
   const [totals, setTotals] = useState<BackendCartTotals | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,6 +75,74 @@ export default function CartPage() {
   useEffect(() => {
     void loadCart();
   }, [loadCart]);
+
+  // Related products for what's in the cart, fetched once when the cart first
+  // loads so a product added from this list stays in place with its stepper.
+  const [related, setRelated] = useState<ProductDetail[]>([]);
+  const relatedLoaded = useRef(false);
+  useEffect(() => {
+    if (loading || relatedLoaded.current) return;
+    relatedLoaded.current = true;
+    const inCart = new Set(items.map((item) => item.variant.product.id));
+    const slugs = Array.from(
+      new Set(items.map((item) => item.variant.product.slug))
+    ).slice(0, 3);
+    void (async () => {
+      const lists = await Promise.all(
+        slugs.map((slug) =>
+          productService
+            .getRelated(slug)
+            .then((res) => res.data ?? [])
+            .catch(() => [] as ProductDetail[])
+        )
+      );
+      const picked = new Map<string, ProductDetail>();
+      const take = (list: ProductDetail[]) => {
+        for (const product of list) {
+          if (picked.size >= 8) return;
+          if (!inCart.has(product.id)) picked.set(product.id, product);
+        }
+      };
+      lists.forEach(take);
+      if (picked.size < 4) {
+        const featured = await productService
+          .getFeatured(8)
+          .then((res) => res.data ?? [])
+          .catch(() => [] as ProductDetail[]);
+        take(featured);
+      }
+      setRelated(Array.from(picked.values()));
+    })();
+  }, [loading, items]);
+
+  // A product card on this page changes the shared cart directly; when it no
+  // longer matches the lines shown here, re-read the cart from the server.
+  const storeSignature = cart
+    .map((line) => `${line.variantId}:${line.quantity}`)
+    .sort()
+    .join("|");
+  const pageSignature = items
+    .map((item) => `${item.variantId}:${item.quantity}`)
+    .sort()
+    .join("|");
+  const couponCode = totals?.couponCode;
+  useEffect(() => {
+    if (loading || updating || storeSignature === pageSignature) return;
+    let active = true;
+    cartService
+      .getCart(couponCode ?? undefined)
+      .then((res) => {
+        if (!active) return;
+        setItems(res.data?.cart.items ?? []);
+        setTotals(res.data?.totals ?? null);
+      })
+      .catch(() => {
+        // Keep the current view; the next change will try again
+      });
+    return () => {
+      active = false;
+    };
+  }, [storeSignature, pageSignature, loading, updating, couponCode]);
 
   /** Mutations return totals without the coupon, so re-price with it applied. */
   async function applyCartResponse(data: BackendCartResponse | undefined) {
@@ -183,8 +252,8 @@ export default function CartPage() {
               actionHref="/products"
             />
           ) : (
-            <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-              <ul className="card divide-y divide-slate-100">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+              <ul className="card divide-y divide-slate-100 lg:col-start-1 lg:row-start-1">
                 {items.map((item) => {
                   const { product } = item.variant;
                   const imageUrl = product.images[0]?.url;
@@ -259,7 +328,7 @@ export default function CartPage() {
               </ul>
 
               {totals && (
-                <div className="card space-y-4 p-5 text-sm lg:sticky lg:top-32">
+                <div className="card space-y-4 p-5 text-sm lg:sticky lg:top-32 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                   <h2 className="text-base font-bold text-slate-900">
                     Order Summary
                   </h2>
@@ -298,11 +367,59 @@ export default function CartPage() {
                   </Link>
                 </div>
               )}
+
+              {related.length > 0 && (
+                <RelatedProducts
+                  products={related}
+                  className="lg:col-start-1 lg:row-start-2"
+                />
+              )}
             </div>
+          )}
+
+          {!loading && items.length === 0 && related.length > 0 && (
+            <RelatedProducts products={related} className="mt-8" />
           )}
         </Container>
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function RelatedProducts({
+  products,
+  className = "",
+}: {
+  products: ProductDetail[];
+  className?: string;
+}) {
+  return (
+    <section aria-labelledby="cart-related" className={className}>
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+            You may also like
+          </p>
+          <h2
+            id="cart-related"
+            className="mt-0.5 text-lg font-extrabold text-brand-deep sm:text-xl"
+          >
+            Related products
+          </h2>
+        </div>
+        <Link
+          href="/products"
+          className="shrink-0 text-sm font-semibold text-teal-700 hover:text-teal-900"
+        >
+          View all →
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </section>
   );
 }

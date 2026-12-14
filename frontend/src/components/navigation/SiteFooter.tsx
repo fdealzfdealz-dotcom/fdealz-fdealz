@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
 import { useStoreSettings } from "@/components/StoreContact";
-import { toWhatsAppDigits } from "@/components/WhatsAppButton";
 import { env } from "@/utils";
 
 const FOOTER_COLUMNS = [
@@ -48,72 +46,8 @@ const LEGAL_LINKS = [
 // Matches checkout: Razorpay (UPI, cards, netbanking) and Cash on Delivery.
 const PAYMENT_METHODS = ["UPI", "Cards", "Net Banking", "Cash on Delivery"];
 
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-5 w-5"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-const TRUST_ITEMS: { title: string; text: string; icon: ReactNode }[] = [
-  {
-    title: "Genuine parts",
-    text: "Sourced from trusted brands",
-    icon: (
-      <Icon>
-        <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
-        <path d="m9 12 2 2 4-4" />
-      </Icon>
-    ),
-  },
-  {
-    title: "GST invoice",
-    text: "On every order",
-    icon: (
-      <Icon>
-        <path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21V3Z" />
-        <path d="M10 8h4M10 12h4" />
-      </Icon>
-    ),
-  },
-  {
-    title: "Pan-India delivery",
-    text: "Fast, tracked shipping",
-    icon: (
-      <Icon>
-        <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
-        <circle cx="7" cy="17.5" r="1.5" />
-        <circle cx="17" cy="17.5" r="1.5" />
-      </Icon>
-    ),
-  },
-  {
-    title: "Secure payments",
-    text: "100% protected checkout",
-    icon: (
-      <Icon>
-        <rect x="4" y="10" width="16" height="11" rx="2" />
-        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-      </Icon>
-    ),
-  },
-];
-
 export function SiteFooter() {
-  const { supportEmail, supportPhone, supportHours, whatsappNumber } =
-    useStoreSettings();
-  const waDigits = toWhatsAppDigits(whatsappNumber || "");
+  const { supportEmail, supportPhone, supportHours } = useStoreSettings();
   const telHref = supportPhone
     ? `tel:${supportPhone.replace(/[^+\d]/g, "")}`
     : "";
@@ -139,97 +73,6 @@ export function SiteFooter() {
       />
 
       <Container className="relative max-w-7xl">
-        {/* Trust strip */}
-        <ul className="grid grid-cols-2 gap-3 border-b border-white/10 py-8 sm:gap-4 lg:grid-cols-4">
-          {TRUST_ITEMS.map((item) => (
-            <li
-              key={item.title}
-              className="flex flex-col items-start gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm sm:flex-row sm:items-center sm:gap-3 transition hover:border-brand-mint/40 hover:bg-white/[0.07] sm:p-4"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-mint/15 text-brand-mint ring-1 ring-brand-mint/30 sm:h-11 sm:w-11">
-                {item.icon}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[13px] font-bold text-white sm:text-sm">
-                  {item.title}
-                </span>
-                <span className="block text-[11px] text-slate-400 sm:text-xs">
-                  {item.text}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Help CTA */}
-        <div className="relative mt-10 overflow-hidden rounded-3xl border border-brand-mint/20 bg-gradient-to-r from-brand-ocean/70 via-brand-deep/80 to-brand-ocean/60 p-6 shadow-[0_20px_60px_-25px_rgba(69,232,199,0.35)] sm:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-brand-mint/20 blur-2xl"
-          />
-          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-mint">
-                Expert support
-              </p>
-              <h2 className="mt-2 text-xl font-extrabold text-white sm:text-2xl">
-                Need help choosing the right part?
-              </h2>
-              <p className="mt-1.5 max-w-xl text-sm text-slate-300">
-                Talk to our team for specs, bulk orders, and compatibility
-                advice.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
-              {waDigits.length >= 8 && (
-                <a
-                  href={`https://wa.me/${waDigits}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-3 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm text-white shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-[#20bd5a]"
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 shrink-0 max-[359px]:hidden" aria-hidden="true">
-                    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z" />
-                  </svg>
-                  WhatsApp us
-                </a>
-              )}
-              {telHref && (
-                <a
-                  href={telHref}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-mint px-3 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm text-brand-ink shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-white"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
-                    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" />
-                  </svg>
-                  Call now
-                </a>
-              )}
-              <a
-                href={`mailto:${supportEmail}`}
-                className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm shadow-lg shadow-black/20 transition hover:-translate-y-0.5 ${
-                  telHref
-                    ? "border border-white/25 bg-white/5 text-white hover:border-brand-mint hover:text-brand-mint"
-                    : "bg-brand-mint text-brand-ink hover:bg-white"
-                }`}
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-10 6L2 7" />
-                </svg>
-                Email us
-              </a>
-              <Link
-                href="/pages/contact"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/5 px-3 py-2.5 text-[13px] font-bold sm:px-5 sm:text-sm text-white transition hover:-translate-y-0.5 hover:border-brand-mint hover:text-brand-mint"
-              >
-                Contact us
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-
         {/* Main grid */}
         <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-5">
