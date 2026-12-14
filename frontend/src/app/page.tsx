@@ -127,7 +127,7 @@ export default function HomePage() {
             {categoriesLoading ? (
               <CardGridSkeleton
                 count={CATEGORY_SKELETON_COUNT}
-                className="mt-6 grid snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]"
+                className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]"
               />
             ) : categories.length === 0 ? (
               <div className="card mt-6 p-10 text-center">
@@ -139,7 +139,7 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-6 grid snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto pb-2 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
+              <div className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
                 {categories.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
@@ -217,7 +217,7 @@ export default function HomePage() {
             {featuredLoading ? (
               <CardGridSkeleton
                 count={4}
-                className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
               />
             ) : bestSellers.length === 0 ? (
               <div className="mt-6 card p-10 text-center">
@@ -230,7 +230,7 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {bestSellers.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -301,7 +301,7 @@ export default function HomePage() {
                   View Newest →
                 </Link>
               </div>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {newArrivals.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -368,7 +368,7 @@ export default function HomePage() {
                   Trending Products
                 </h2>
               </div>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {trendingProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -384,7 +384,7 @@ export default function HomePage() {
               <h2 className="text-xl font-bold text-slate-900">
                 Recently Viewed
               </h2>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                 {recentlyViewed.slice(0, 4).map((item) => (
                   <ProductCard
                     key={item.id}

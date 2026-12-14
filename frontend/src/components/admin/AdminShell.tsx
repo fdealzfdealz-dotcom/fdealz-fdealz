@@ -67,10 +67,12 @@ export function AdminShell({
   const router = useRouter();
   const { user, isLoading, logout } = useAuth();
 
-  // Phones start with the icon strip so the page itself has room
+  // Tablets start with the icon strip so the page itself has room
   const [collapsed, setCollapsed] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 768
+    () => typeof window !== "undefined" && window.innerWidth < 1024
   );
+  // Phones: the sidebar is a drawer, opened from the header's menu button
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -96,6 +98,26 @@ export function AdminShell({
       .catch(() => setNotifications([]));
   }, [isAdmin]);
 
+  // Close the phone drawer after navigating
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // While the drawer is open: Escape closes it and the page behind stays put
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
   if (isLoading || !user || !isAdmin) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
@@ -117,17 +139,28 @@ export function AdminShell({
   });
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  // Labels hide only in the tablet/desktop icon strip, never in the phone drawer
+  const compact = collapsed && !mobileOpen;
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Sticky Collapsible Sidebar */}
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] md:hidden"
+        />
+      )}
+
+      {/* Sidebar: a slide-in drawer on phones, a sticky collapsible rail from tablets up */}
       <aside
-        className={`sticky top-0 z-30 flex h-screen flex-shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-all duration-200 ${
-          collapsed ? "w-14 md:w-16" : "w-64 max-md:fixed"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 max-w-[85vw] flex-shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-[transform,width] duration-200 md:sticky md:top-0 md:z-30 md:max-w-none md:translate-x-0 ${
+          mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        } ${collapsed ? "md:w-16" : "md:w-64"}`}
       >
         <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-3.5">
-          {!collapsed && (
+          {!compact && (
             <div className="flex items-center gap-2">
               <Logo variant="light" className="h-6" />
               <span className="rounded bg-teal-700/30 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
@@ -135,11 +168,34 @@ export function AdminShell({
               </span>
             </div>
           )}
+          {/* Phones: closes the drawer */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white md:hidden"
+            aria-label="Close menu"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+          {/* Tablets and up: icon strip or full width */}
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="rounded-lg p-1.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white"
-            aria-label="Toggle sidebar"
+            className={`hidden rounded-lg p-1.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-white md:block ${
+              collapsed ? "mx-auto" : ""
+            }`}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? "»" : "«"}
           </button>
@@ -156,7 +212,7 @@ export function AdminShell({
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={`group flex items-center gap-2.5 rounded-lg py-2 font-medium transition ${
-                  collapsed ? "justify-center px-2" : "px-3"
+                  compact ? "justify-center px-2" : "px-3"
                 } ${
                   active
                     ? "bg-teal-700 text-white shadow-sm"
@@ -166,21 +222,21 @@ export function AdminShell({
                 <AdminNavIcon
                   name={item.icon}
                   className={`flex-shrink-0 transition ${
-                    collapsed ? "h-[18px] w-[18px]" : "h-4 w-4"
+                    compact ? "h-[18px] w-[18px]" : "h-4 w-4"
                   } ${
                     active
                       ? "text-white"
                       : "text-slate-400 group-hover:text-teal-300"
                   }`}
                 />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                {!compact && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
         </nav>
 
         <div className="space-y-2 border-t border-slate-800 p-3">
-          {!collapsed && (
+          {!compact && (
             <Link
               href="/"
               target="_blank"
@@ -199,7 +255,7 @@ export function AdminShell({
             title="Sign Out"
             className="flex w-full items-center justify-between rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-2 md:px-3 text-xs font-semibold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 hover:text-red-200"
           >
-            {!collapsed && <span>Sign Out</span>}
+            {!compact && <span>Sign Out</span>}
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
@@ -208,7 +264,7 @@ export function AdminShell({
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={`h-4 w-4 ${collapsed ? "mx-auto" : ""}`}
+              className={`h-4 w-4 ${compact ? "mx-auto" : ""}`}
               aria-hidden="true"
             >
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -220,22 +276,40 @@ export function AdminShell({
       </aside>
 
       {/* Main Content Area */}
-      <div
-        className={`flex min-w-0 flex-1 flex-col ${
-          collapsed ? "" : "max-md:pl-14"
-        }`}
-      >
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b md:flex-nowrap border-slate-200 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur lg:px-6">
-          <div className="min-w-0">
-            <p className="truncate text-[10px] font-bold uppercase tracking-wider text-teal-700">
-              FDealz Management
-            </p>
-            <h1 className="truncate text-base font-bold tracking-tight text-slate-900 lg:text-lg">
-              {title}
-            </h1>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-slate-200 bg-white/95 px-3 py-2.5 shadow-sm backdrop-blur sm:px-4 lg:px-6 xl:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:border-teal-600 hover:text-teal-700 md:hidden"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-[10px] font-bold uppercase tracking-wider text-teal-700">
+                FDealz Management
+              </p>
+              <h1 className="truncate text-base font-bold tracking-tight text-slate-900 lg:text-lg">
+                {title}
+              </h1>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 md:flex-shrink-0 md:flex-nowrap lg:gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 xl:flex-shrink-0 xl:flex-nowrap xl:gap-2.5">
             {headerFilter && <div className="flex items-center">{headerFilter}</div>}
 
             {searchOpen || Boolean(onSearchChange ? searchValue : searchTerm) ? (
@@ -339,7 +413,7 @@ export function AdminShell({
                 </span>
               </button>
               {notifOpen && (
-                <div className="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                <div className="fixed inset-x-3 top-16 z-40 rounded-xl border border-slate-200 bg-white p-3 shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72">
                   <p className="text-xs font-semibold text-slate-800">
                     Notifications
                   </p>
@@ -364,13 +438,15 @@ export function AdminShell({
               )}
             </div>
 
-            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 text-xs md:flex">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
+            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 text-xs xl:flex">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">
                   {user.email.slice(0, 2).toUpperCase()}
                 </span>
-                <div className="leading-tight">
-                  <p className="font-semibold text-slate-800">{user.email}</p>
+                <div className="min-w-0 leading-tight">
+                  <p className="max-w-[12rem] truncate font-semibold text-slate-800" title={user.email}>
+                    {user.email}
+                  </p>
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-teal-700">
                     {user.roles[0]}
                   </p>
@@ -380,7 +456,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-3 md:p-6">{children}</main>
+        <main className="admin-content min-w-0 flex-1 p-3 md:p-6">{children}</main>
       </div>
     </div>
   );

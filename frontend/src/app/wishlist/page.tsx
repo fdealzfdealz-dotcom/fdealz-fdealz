@@ -155,7 +155,7 @@ export default function WishlistPage() {
           {showLoading ? (
             <CardGridSkeleton
               count={4}
-              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
             />
           ) : entries.length === 0 ? (
             <EmptyState
@@ -165,7 +165,7 @@ export default function WishlistPage() {
               actionHref="/products"
             />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {entries.map((entry) => (
                 <div
                   key={entry.key}

@@ -82,7 +82,7 @@ export function CategoryCard({
       </span>
       <span className="mt-4 block">
         <span
-          className={`line-clamp-2 block text-[15px] font-bold leading-snug tracking-tight ${
+          className={`line-clamp-2 text-[15px] font-bold leading-snug tracking-tight ${
             highlighted ? "" : "group-hover:text-teal-800"
           }`}
         >

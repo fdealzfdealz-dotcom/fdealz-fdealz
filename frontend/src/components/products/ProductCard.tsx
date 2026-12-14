@@ -26,25 +26,25 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
 
   return (
-    <div className="card group flex flex-col justify-between p-4 transition duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl">
+    <div className="card group flex min-w-0 flex-col justify-between p-2.5 transition sm:p-4 duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl">
       <div>
-        <div className="relative mb-3.5 overflow-hidden rounded-xl bg-gradient-to-b from-slate-50 to-teal-50/60">
+        <div className="relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-gradient-to-b from-slate-50 to-teal-50/60">
           <Link href={`/products/${product.slug}`} className="block">
             {imageUrl ? (
               <img
                 src={imageUrl}
                 alt={product.name}
-                className="h-44 w-full object-contain p-3 mix-blend-multiply transition duration-300 group-hover:scale-105"
+                className="h-32 w-full object-contain p-2 mix-blend-multiply sm:h-44 sm:p-3 transition duration-300 group-hover:scale-105"
               />
             ) : (
-              <div className="flex h-44 items-center justify-center text-xs text-slate-400">
+              <div className="flex h-32 items-center justify-center text-xs sm:h-44 text-slate-400">
                 No Image
               </div>
             )}
           </Link>
 
           {discountPct > 0 && (
-            <span className="absolute left-2.5 top-2.5 rounded-full bg-teal-700 px-2.5 py-1 text-[10px] font-bold text-white">
+            <span className="absolute left-1.5 top-1.5 rounded-full bg-teal-700 px-2 py-0.5 text-[10px] sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 font-bold text-white">
               {discountPct}% OFF
             </span>
           )}
@@ -62,7 +62,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 brandName: product.brand?.name ?? null,
               })
             }
-            className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border bg-white text-sm shadow-sm transition ${
+            className={`absolute right-1.5 top-1.5 flex h-7 w-7 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8 items-center justify-center rounded-full border bg-white text-sm shadow-sm transition ${
               inWishlist
                 ? "border-red-200 text-red-600"
                 : "border-slate-200 text-slate-500 hover:text-slate-900"
@@ -74,20 +74,20 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </button>
         </div>
 
-        <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+        <p className="truncate text-[10px] font-bold uppercase tracking-wider text-teal-700 sm:text-[11px]">
           {product.brand?.name ?? "Electrical"}
         </p>
         <Link
           href={`/products/${product.slug}`}
-          className="mt-1 line-clamp-2 block text-sm font-semibold text-slate-900 hover:text-teal-700"
+          className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug sm:text-sm text-slate-900 hover:text-teal-700"
         >
           {product.name}
         </Link>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t sm:mt-4 sm:gap-2 border-slate-100 pt-3">
         <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">
+          <span className="text-base font-extrabold tracking-tight sm:text-lg text-slate-900">
             {formatINR(product.basePrice)}
           </span>
           {product.compareAtPrice && mrpNum > priceNum && (
@@ -100,7 +100,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           type="button"
           onClick={() => toggleCompare(product.id)}
           aria-pressed={inCompare}
-          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+          className={`rounded-full border px-2 py-1 text-[10px] font-semibold sm:px-2.5 sm:text-[11px] transition ${
             inCompare
               ? "border-teal-700 bg-teal-50 text-teal-800"
               : "border-slate-200 text-slate-600 hover:bg-slate-50"

@@ -74,6 +74,16 @@ button {
   }
 }
 
+/* Admin tables: on narrow screens wide tables scroll sideways in their box
+   instead of squeezing their columns into unreadable slivers */
+.admin-content th {
+  white-space: nowrap;
+}
+
+.admin-content table:has(th:nth-child(5)) {
+  min-width: 44rem;
+}
+
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid #0f766e;
   outline-offset: 2px;
