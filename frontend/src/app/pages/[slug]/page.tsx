@@ -328,7 +328,7 @@ export default async function CmsPolicyPage({
       ) : slug === "contact" ? (
         <main>
           {/* Form, then the image panel and contact options */}
-          <section className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:pt-10 sm:px-6 lg:px-8">
+          <section className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:pt-10">
             {/* Form first, so it is visible as soon as the page opens */}
             <ContactFormCard />
 

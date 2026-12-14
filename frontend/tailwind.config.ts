@@ -8,6 +8,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      maxWidth: {
+        // Page content width: wider than Tailwind's 80rem so large screens are used.
+        "7xl": "96rem",
+      },
       colors: {
         brand: {
           ink: "#031b23",

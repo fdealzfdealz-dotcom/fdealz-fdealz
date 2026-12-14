@@ -218,7 +218,7 @@ export default function HomePage() {
             {featuredLoading ? (
               <CardGridSkeleton
                 count={4}
-                className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
+                className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5"
               />
             ) : bestSellers.length === 0 ? (
               <div className="mt-6 card p-10 text-center">
@@ -231,7 +231,7 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
                 {bestSellers.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -309,7 +309,7 @@ export default function HomePage() {
                   View Newest →
                 </Link>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
                 {newArrivals.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -377,7 +377,7 @@ export default function HomePage() {
                   Trending Products
                 </h2>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
                 {trendingProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -393,7 +393,7 @@ export default function HomePage() {
               <h2 className="text-xl font-bold text-slate-900">
                 Recently Viewed
               </h2>
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
                 {recentlyViewed.slice(0, 4).map((item) => (
                   <ProductCard
                     key={item.id}

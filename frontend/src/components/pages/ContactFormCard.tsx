@@ -16,33 +16,153 @@ const WAVE_FIELD =
   "w-full rounded-xl border border-white/35 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/60 backdrop-blur-sm transition focus:border-white focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/30";
 const WAVE_LABEL = "mb-1.5 block text-sm font-semibold text-white";
 
+const WAVE_FIELD_INVALID =
+  "border-rose-300 bg-rose-500/10 focus:border-rose-200 focus:ring-rose-300/40";
+
+const NAME_MAX = 120;
+const EMAIL_MAX = 190;
+const ORDER_MAX = 40;
+const MESSAGE_MIN = 10;
+const MESSAGE_MAX = 5000;
+
+type Field = "name" | "email" | "phone" | "orderNumber" | "message";
+type Values = Record<Field, string>;
+
+const EMPTY: Values = { name: "", email: "", phone: "", orderNumber: "", message: "" };
+
+/**
+ * Indian mobile number as +91XXXXXXXXXX, or null if invalid. Accepts spaces,
+ * dashes and brackets, and an optional +91, 91 or 0 prefix.
+ */
+export function normalizeIndianMobile(raw: string): string | null {
+  let digits = raw.replace(/[\s\-().]/g, "");
+  if (!/^\+?\d+$/.test(digits)) return null;
+  digits = digits.replace(/^\+/, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
+}
+
+/** Error message for one field, or "" when it is valid. */
+function validateField(field: Field, value: string): string {
+  const v = value.trim();
+  switch (field) {
+    case "name":
+      if (!v) return "Please enter your name.";
+      if (v.length < 2) return "Name must be at least 2 characters.";
+      if (v.length > NAME_MAX) return `Name must be under ${NAME_MAX} characters.`;
+      // Any script is fine (English, Telugu, Hindi...); no digits or symbols.
+      if (/[0-9<>{}[\]\\/@#$%^&*_=+|~`!?;:"(),]/.test(v) || /^[\s.'-]/.test(v))
+        return "Use letters only (spaces, dots, apostrophes and hyphens are fine).";
+      return "";
+    case "email":
+      if (!v) return "Please enter your email address.";
+      if (v.length > EMAIL_MAX) return "Email address is too long.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))
+        return "Enter a valid email, like name@example.com.";
+      return "";
+    case "phone":
+      if (!v) return "Please enter your mobile number.";
+      if (!normalizeIndianMobile(v))
+        return "Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9).";
+      return "";
+    case "orderNumber":
+      if (!v) return "";
+      if (v.length > ORDER_MAX) return `Order number must be under ${ORDER_MAX} characters.`;
+      if (!/^[A-Za-z0-9-]+$/.test(v))
+        return "Order number can only have letters, numbers and hyphens (e.g. ORD-001).";
+      return "";
+    case "message":
+      if (!v) return "Please type your message.";
+      if (v.length < MESSAGE_MIN)
+        return `Please add a little more detail (at least ${MESSAGE_MIN} characters).`;
+      if (v.length > MESSAGE_MAX) return `Message must be under ${MESSAGE_MAX} characters.`;
+      return "";
+  }
+}
+
+const FIELDS: Field[] = ["name", "email", "phone", "orderNumber", "message"];
+const FIELD_IDS: Record<Field, string> = {
+  name: "cf-name",
+  email: "cf-email",
+  phone: "cf-phone",
+  orderNumber: "cf-order",
+  message: "cf-message",
+};
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-200">
+      <span
+        aria-hidden="true"
+        className="mt-px flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full bg-rose-400 text-[9px] font-bold text-white"
+      >
+        !
+      </span>
+      {message}
+    </p>
+  );
+}
+
 /** Contact form on a layered wave background; first thing on the Contact page. */
 export function ContactFormCard() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [values, setValues] = useState<Values>(EMPTY);
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [subject, setSubject] = useState("General Inquiry");
-  const [orderNumber, setOrderNumber] = useState("");
-  const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const { name, email, phone, orderNumber, message } = values;
+
+  /** Errors are shown once a field has been left, or after a submit attempt. */
+  const errorFor = (field: Field) =>
+    touched[field] ? validateField(field, values[field]) : "";
+
+  const set = (field: Field) => (value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setSubmitted(false);
+  };
+  const blur = (field: Field) => () =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
+
+  /** Props shared by every validated input. */
+  const fieldProps = (field: Field) => {
+    const err = errorFor(field);
+    return {
+      id: FIELD_IDS[field],
+      value: values[field],
+      onBlur: blur(field),
+      "aria-invalid": err ? true : undefined,
+      "aria-describedby": err ? `${FIELD_IDS[field]}-error` : undefined,
+      className: `${WAVE_FIELD} ${err ? WAVE_FIELD_INVALID : ""}`,
+    };
+  };
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitted(false);
+
+    setTouched({ name: true, email: true, phone: true, orderNumber: true, message: true });
+    const firstInvalid = FIELDS.find((f) => validateField(f, values[f]));
+    if (firstInvalid) {
+      document.getElementById(FIELD_IDS[firstInvalid])?.focus();
+      return;
+    }
+
     setSending(true);
     try {
       await apiRequest("/contact", {
         method: "POST",
         body: JSON.stringify({
-          name,
-          email,
-          phone,
+          name: name.trim().replace(/\s+/g, " "),
+          email: email.trim().toLowerCase(),
+          phone: normalizeIndianMobile(phone),
           subject,
-          message,
-          ...(orderNumber.trim() && { orderNumber }),
+          message: message.trim(),
+          ...(orderNumber.trim() && { orderNumber: orderNumber.trim().toUpperCase() }),
         }),
       });
     } catch (err) {
@@ -56,12 +176,9 @@ export function ContactFormCard() {
       setSending(false);
     }
     setSubmitted(true);
-    setName("");
-    setEmail("");
-    setPhone("");
+    setValues(EMPTY);
+    setTouched({});
     setSubject("General Inquiry");
-    setOrderNumber("");
-    setMessage("");
   }
 
   return (
@@ -97,24 +214,25 @@ export function ContactFormCard() {
           className="contact-wave"
           d="M0 260 C 180 170 330 330 520 250 S 860 90 1200 210 V 700 H 0 Z"
           fill="url(#cf-teal)"
-          opacity="0.55"
+          opacity="0.28"
         />
         <path
           className="contact-wave contact-wave-slow"
           d="M0 360 C 220 300 360 230 560 330 S 900 470 1200 300 V 700 H 0 Z"
           fill="url(#cf-amber)"
+          opacity="0.32"
         />
         <path
           className="contact-wave"
           d="M0 470 C 200 420 400 560 640 470 S 1000 380 1200 460 V 700 H 0 Z"
           fill="url(#cf-deep)"
-          opacity="0.92"
+          opacity="0.55"
         />
       </svg>
       {/* Darken behind the text so it stays readable over the bright wave */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#06333f]/10 via-[#06333f]/25 to-[#042a33]/40"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#06333f]/20 via-[#06333f]/35 to-[#042a33]/45"
       />
 
       <div className="max-w-2xl">
@@ -156,52 +274,54 @@ export function ContactFormCard() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label htmlFor="cf-name" className={WAVE_LABEL}>
               Name *
             </label>
             <input
-              id="cf-name"
+              {...fieldProps("name")}
               type="text"
               required
               autoComplete="name"
+              maxLength={NAME_MAX}
               placeholder="First name & last name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={WAVE_FIELD}
+              onChange={(e) => set("name")(e.target.value)}
             />
+            <FieldError id="cf-name-error" message={errorFor("name")} />
           </div>
           <div>
             <label htmlFor="cf-email" className={WAVE_LABEL}>
               Email *
             </label>
             <input
-              id="cf-email"
+              {...fieldProps("email")}
               type="email"
               required
               autoComplete="email"
+              inputMode="email"
+              maxLength={EMAIL_MAX}
               placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={WAVE_FIELD}
+              onChange={(e) => set("email")(e.target.value.replace(/\s/g, ""))}
             />
+            <FieldError id="cf-email-error" message={errorFor("email")} />
           </div>
           <div className="sm:col-span-2 lg:col-span-1">
             <label htmlFor="cf-phone" className={WAVE_LABEL}>
               Mobile number *
             </label>
             <input
-              id="cf-phone"
+              {...fieldProps("phone")}
               type="tel"
               required
               autoComplete="tel"
+              inputMode="tel"
+              maxLength={17}
               placeholder="+91 98765 43210"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className={WAVE_FIELD}
+              onChange={(e) => set("phone")(e.target.value.replace(/[^\d+\s\-()]/g, ""))}
             />
+            <FieldError id="cf-phone-error" message={errorFor("phone")} />
           </div>
         </div>
 
@@ -249,13 +369,14 @@ export function ContactFormCard() {
             Order number <span className="font-normal text-white/70">(optional)</span>
           </label>
           <input
-            id="cf-order"
+            {...fieldProps("orderNumber")}
             type="text"
+            maxLength={ORDER_MAX}
             placeholder="e.g. ORD-001"
-            value={orderNumber}
-            onChange={(e) => setOrderNumber(e.target.value)}
-            className={`${WAVE_FIELD} font-mono`}
+            onChange={(e) => set("orderNumber")(e.target.value)}
+            className={`${fieldProps("orderNumber").className} font-mono uppercase placeholder:normal-case`}
           />
+          <FieldError id="cf-order-error" message={errorFor("orderNumber")} />
         </div>
 
         <div>
@@ -263,14 +384,26 @@ export function ContactFormCard() {
             Your message *
           </label>
           <textarea
-            id="cf-message"
+            {...fieldProps("message")}
             rows={5}
             required
+            maxLength={MESSAGE_MAX}
             placeholder="Please type here: product details, quantity or your order query..."
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            className={WAVE_FIELD}
+            onChange={(e) => set("message")(e.target.value)}
           />
+          <div className="flex items-start justify-between gap-3">
+            <FieldError id="cf-message-error" message={errorFor("message")} />
+            <span
+              aria-live="polite"
+              className={`ml-auto mt-1.5 flex-shrink-0 text-xs ${
+                message.trim().length >= MESSAGE_MIN ? "text-white/60" : "text-white/80"
+              }`}
+            >
+              {message.trim().length < MESSAGE_MIN
+                ? `${MESSAGE_MIN - message.trim().length} more characters needed`
+                : `${message.length} / ${MESSAGE_MAX}`}
+            </span>
+          </div>
         </div>
 
         <button

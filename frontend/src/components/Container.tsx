@@ -9,5 +9,5 @@ interface ContainerProps {
  * Reusable layout container for page sections.
  */
 export function Container({ children, className = "" }: ContainerProps) {
-  return <div className={`mx-auto w-full px-4 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full px-4 sm:px-6 lg:px-8 ${className}`}>{children}</div>;
 }
