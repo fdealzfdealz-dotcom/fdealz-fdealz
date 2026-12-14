@@ -40,6 +40,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const inWishlist = isInWishlist(product.id);
   const [cartState, setCartState] = useState<"idle" | "adding" | "added">("idle");
   const [cartError, setCartError] = useState<string | null>(null);
+  // Bumped on each add, so the burst animation plays again every time
+  const [heartBurst, setHeartBurst] = useState(0);
 
   const variant = pickCardVariant(product.variants);
   // Units held by unpaid orders can't be bought, matching the server's check
@@ -127,7 +129,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              if (!inWishlist) setHeartBurst((n) => n + 1);
               toggleWishlist({
                 id: product.id,
                 name: product.name,
@@ -136,12 +139,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 compareAtPrice: product.compareAtPrice ?? null,
                 imageUrl,
                 brandName: product.brand?.name ?? null,
-              })
-            }
-            className={`absolute right-1.5 top-1.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border shadow-sm transition active:scale-90 sm:right-2.5 sm:top-2.5 sm:h-10 sm:w-10 ${
+              });
+            }}
+            className={`group/heart absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full shadow-[0_2px_8px_-2px_rgba(6,51,63,0.25)] ring-1 backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 active:scale-90 sm:right-2.5 sm:top-2.5 sm:h-9 sm:w-9 ${
               inWishlist
-                ? "animate-heart-pop border-teal-200 bg-teal-50 text-teal-700"
-                : "border-slate-200 bg-white text-slate-500 hover:border-teal-200 hover:text-teal-700"
+                ? "bg-white text-teal-700 ring-teal-200"
+                : "bg-white/85 text-slate-400 ring-slate-200/80 hover:text-teal-700 hover:ring-teal-200"
             }`}
             aria-pressed={inWishlist}
             aria-label={`${inWishlist ? "Remove" : "Add"} ${product.name} ${inWishlist ? "from" : "to"} wishlist`}
@@ -151,14 +154,19 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               viewBox="0 0 24 24"
               fill={inWishlist ? "currentColor" : "none"}
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="h-5 w-5 sm:h-[22px] sm:w-[22px]"
+              className={`h-4 w-4 transition-transform duration-200 group-hover/heart:scale-110 sm:h-[18px] sm:w-[18px] ${
+                inWishlist ? "animate-heart-pop" : "group-hover/heart:fill-teal-50"
+              }`}
               aria-hidden="true"
             >
               <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
             </svg>
+            {inWishlist && heartBurst > 0 && (
+              <span key={heartBurst} aria-hidden="true" className="heart-burst" />
+            )}
           </button>
         </div>
 
