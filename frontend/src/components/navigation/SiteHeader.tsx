@@ -319,7 +319,7 @@ export function SiteHeader() {
                 href={isAuthenticated ? "/dashboard" : "/login"}
                 aria-label={isAuthenticated ? "Account" : "Sign In"}
                 title={isAuthenticated ? "Account" : "Sign In"}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
+                className="hidden h-9 w-9 sm:flex items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -341,7 +341,7 @@ export function SiteHeader() {
                 href="/wishlist"
                 aria-label={`Wishlist (${wishlistCount})`}
                 title="Wishlist"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
+                className="relative hidden h-9 w-9 sm:flex items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -368,7 +368,7 @@ export function SiteHeader() {
                   href="/compare"
                   aria-label={`Compare (${compareIds.length})`}
                   title={`Compare (${compareIds.length})`}
-                  className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
+                  className="relative hidden h-9 w-9 sm:flex items-center justify-center rounded-full bg-slate-50/90 shadow-sm transition hover:bg-teal-50/70"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
