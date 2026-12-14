@@ -127,7 +127,7 @@ export default function HomePage() {
             {categoriesLoading ? (
               <CardGridSkeleton
                 count={CATEGORY_SKELETON_COUNT}
-                className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]"
+                className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 no-scrollbar sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]"
               />
             ) : categories.length === 0 ? (
               <div className="card mt-6 p-10 text-center">
@@ -139,7 +139,7 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 [scrollbar-width:thin] sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
+              <div className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 no-scrollbar sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
                 {categories.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
