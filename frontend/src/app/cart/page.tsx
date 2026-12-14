@@ -259,7 +259,7 @@ export default function CartPage() {
               </ul>
 
               {totals && (
-                <div className="card space-y-4 p-5 text-sm lg:sticky lg:top-24">
+                <div className="card space-y-4 p-5 text-sm lg:sticky lg:top-32">
                   <h2 className="text-base font-bold text-slate-900">
                     Order Summary
                   </h2>

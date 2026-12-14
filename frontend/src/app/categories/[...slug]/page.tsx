@@ -106,7 +106,7 @@ export default function CategoryCatchAllPage() {
           ) : (
             <div className="space-y-6">
               <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-                <div className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+                <div className="space-y-4 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto">
                   <div className="hidden lg:block">
                     <CategorySidebar tree={tree} activeSlug={activeSlug} />
                   </div>

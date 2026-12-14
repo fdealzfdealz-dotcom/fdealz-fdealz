@@ -191,7 +191,7 @@ function ProductsCatalogContent() {
           {/* URL-Synced Filters Sidebar */}
           <aside
             id="product-filters"
-            className={`card h-fit space-y-4 p-5 text-sm lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto ${
+            className={`card h-fit space-y-4 p-5 text-sm lg:sticky lg:top-32 lg:block lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto ${
               filtersOpen ? "" : "hidden"
             }`}
           >

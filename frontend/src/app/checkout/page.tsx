@@ -537,7 +537,7 @@ export default function CheckoutPage() {
                 </fieldset>
               </form>
 
-              <aside className="card space-y-4 p-5 text-sm lg:sticky lg:top-24">
+              <aside className="card space-y-4 p-5 text-sm lg:sticky lg:top-32">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-bold text-slate-900">
                     Order Summary

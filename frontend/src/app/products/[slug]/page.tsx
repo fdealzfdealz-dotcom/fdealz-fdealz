@@ -202,7 +202,7 @@ export default function ProductDetailPage() {
               </nav>
               <div className="card grid gap-8 p-5 sm:p-7 lg:grid-cols-2">
                 {/* Sticky Image Gallery */}
-                <div className="space-y-3 lg:sticky lg:top-20 lg:self-start">
+                <div className="space-y-3 lg:sticky lg:top-32 lg:self-start">
                   <div className="relative overflow-hidden rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-teal-50/60">
                     {activeImage || activeVideo ? (
                       <>

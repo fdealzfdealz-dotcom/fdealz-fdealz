@@ -50,7 +50,7 @@ export default function CategoriesDirectoryPage() {
             />
           ) : (
             <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
-              <div className="hidden lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:block">
+              <div className="hidden lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto lg:block">
                 <CategorySidebar tree={tree} />
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">

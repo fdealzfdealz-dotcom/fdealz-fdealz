@@ -425,13 +425,12 @@ export function SiteHeader() {
             </div>
           </div>
         </Container>
-      </header>
 
-      {/* Non-sticky Category Mega Menu & Brands Strip */}
-      {pathname !== "/login" &&
+        {/* Category mega menu & brands strip: inside the header, so it sticks with it */}
+        {pathname !== "/login" &&
         pathname !== "/register" &&
         (tree.length > 0 || brands.length > 0) && (
-          <div className="relative z-20 hidden border-b border-slate-200 bg-white md:block">
+          <div className="relative z-20 hidden border-t border-slate-200/80 bg-white/95 md:block">
             <Container className="flex max-w-7xl items-center justify-between py-1">
               <div>{tree.length > 0 && <DesktopMegaMenu tree={tree} />}</div>
               <div className="flex items-center gap-5">
@@ -475,6 +474,7 @@ export function SiteHeader() {
             </Container>
           </div>
         )}
+      </header>
     </>
   );
 }
