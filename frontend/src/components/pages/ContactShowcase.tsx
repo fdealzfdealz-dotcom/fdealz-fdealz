@@ -4,13 +4,11 @@ import type { ReactNode } from "react";
 import { useStoreSettings } from "@/components/StoreContact";
 import { toWhatsAppDigits } from "@/components/WhatsAppButton";
 
-/** Product photos floating on the dark panel; position, size and float delay. */
-const SHOWCASE_IMAGES = [
-  { src: "/images/hero/cables-coils.webp", alt: "Copper cable coils", className: "left-[6%] top-[10%] h-32 w-32 sm:h-36 sm:w-36 -rotate-6", delay: "0s" },
-  { src: "/images/hero/audio-connectors.webp", alt: "Gold-plated audio connectors", className: "right-[6%] top-[6%] h-28 w-28 sm:h-32 sm:w-32 rotate-6", delay: "1.2s" },
-  { src: "/images/hero/mcb-breakers.webp", alt: "MCB circuit breakers", className: "bottom-[8%] left-[14%] h-28 w-28 sm:h-32 sm:w-32 rotate-3", delay: "0.6s" },
-  { src: "/images/hero/switches-sockets.webp", alt: "Modular switches and sockets", className: "bottom-[12%] right-[10%] h-24 w-24 sm:h-28 sm:w-28 -rotate-3", delay: "1.8s" },
-];
+/** The one product photo shown on the dark panel. */
+const SHOWCASE_IMAGE = {
+  src: "/images/hero/electrical-tools.webp",
+  alt: "Insulated pliers, screwdrivers and a voltage tester",
+};
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -127,70 +125,65 @@ function Channel({
   );
 }
 
+/** Dark panel with a single product photo and the support headline. */
+export function ContactHero() {
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#06333f] via-[#0a4b56] to-teal-800 p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#3ee8c4]/10 blur-3xl"
+      />
+
+      <div className="relative flex flex-1 items-center justify-center py-2">
+        <div
+          aria-hidden="true"
+          className="absolute h-56 w-56 rounded-full border border-[#3ee8c4]/40 shadow-[0_0_70px_rgba(62,232,196,0.25)] sm:h-64 sm:w-64"
+        />
+        <div className="hero-float relative w-full max-w-[18rem] rounded-3xl bg-white p-4 shadow-2xl shadow-black/30 ring-1 ring-white/60">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={SHOWCASE_IMAGE.src}
+            alt={SHOWCASE_IMAGE.alt}
+            className="aspect-square w-full object-contain"
+          />
+          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3ee8c4] px-3 py-1 text-[11px] font-bold text-[#06333f] shadow-lg">
+            Genuine parts · GST invoice
+          </span>
+        </div>
+      </div>
+
+      <div className="relative mt-6">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3ee8c4]">
+          Talk to an expert
+        </p>
+        <h2 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight">
+          Genuine electrical &amp; audio parts, with real people behind them.
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-teal-50/80">
+          Product selection, order tracking, GST invoices and bulk quotes:
+          our team replies within 24 business hours.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /**
- * Left side of the Contact page: a product image panel, then every way to
- * reach the store (from Admin > Settings) and the support notes.
+ * Every way to reach the store (from Admin > Settings) and the support notes.
  */
-export function ContactShowcase() {
+export function ContactChannels() {
   const { supportEmail, supportPhone, supportHours, whatsappNumber } =
     useStoreSettings();
   const waDigits = toWhatsAppDigits(whatsappNumber);
 
   return (
     <div className="space-y-5">
-      {/* Image panel */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#06333f] via-[#0a4b56] to-teal-800 p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#3ee8c4]/10 blur-3xl"
-        />
-
-        <div className="relative h-72 sm:h-80">
-          {/* Glowing ring behind the photos */}
-          <div
-            aria-hidden="true"
-            className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#3ee8c4]/40 shadow-[0_0_60px_rgba(62,232,196,0.25)]"
-          />
-          {SHOWCASE_IMAGES.map((img) => (
-            <div
-              key={img.src}
-              className={`absolute ${img.className}`}
-            >
-              <div
-                className="hero-float h-full w-full rounded-2xl bg-white p-2.5 shadow-2xl shadow-black/30 ring-1 ring-white/60"
-                style={{ animationDelay: img.delay }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img.src}
-                  alt={img.alt}
-                  className="h-full w-full object-contain mix-blend-multiply"
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="relative mt-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3ee8c4]">
-            Talk to an expert
-          </p>
-          <h2 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight">
-            Genuine electrical &amp; audio parts, with real people behind them.
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-teal-50/80">
-            Product selection, order tracking, GST invoices and bulk quotes:
-            our team replies within 24 business hours.
-          </p>
-        </div>
-      </div>
-
       {/* Ways to reach us */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Channel
           icon={ICONS.mail}
           label="Email us"
@@ -218,7 +211,7 @@ export function ContactShowcase() {
       </div>
 
       {/* Support notes */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div
           data-reveal
           className="card-glow flex gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 hover:-translate-y-0.5 hover:border-teal-400/60"

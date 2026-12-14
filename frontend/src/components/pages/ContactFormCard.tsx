@@ -91,7 +91,7 @@ export function ContactFormCard() {
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="field-label">Full Name *</label>
             <input
@@ -141,7 +141,7 @@ export function ContactFormCard() {
           </div>
         </div>
 
-        <div>
+        <div className="lg:max-w-sm">
           <label className="field-label">Order Number (Optional)</label>
           <input
             type="text"
@@ -167,7 +167,7 @@ export function ContactFormCard() {
         <button
           type="submit"
           disabled={sending}
-          className="btn-primary w-full py-3 text-base"
+          className="btn-primary w-full py-3 text-base sm:ml-auto sm:flex sm:w-auto sm:px-12"
         >
           {sending ? "Sending..." : "Send Message →"}
         </button>

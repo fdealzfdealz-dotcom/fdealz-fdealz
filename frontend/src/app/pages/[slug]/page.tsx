@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
-import { ContactShowcase } from "@/components/pages/ContactShowcase";
+import { ContactChannels, ContactHero } from "@/components/pages/ContactShowcase";
 import { ContactFormCard } from "@/components/pages/ContactFormCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
@@ -329,17 +329,20 @@ export default async function CmsPolicyPage({
         <main>
           <h1 className="sr-only">{page.title}</h1>
 
-          {/* Image panel and contact options on the left, form on the right */}
+          {/* Image panel and contact options, then the form */}
           <section className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:pt-10 sm:px-6 lg:px-8">
             <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-5">
-                <ContactShowcase />
+                <ContactHero />
               </div>
               <div className="lg:col-span-7">
-                <div className="lg:sticky lg:top-32">
-                  <ContactFormCard />
-                </div>
+                <ContactChannels />
               </div>
+            </div>
+
+            {/* Form across the full page width */}
+            <div className="mt-8 lg:mt-10">
+              <ContactFormCard />
             </div>
 
             {/* Quick help */}
