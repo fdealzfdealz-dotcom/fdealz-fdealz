@@ -46,10 +46,58 @@ const STORE_FIELDS: SettingField[] = [
   },
 ];
 
+const socialHint = "Shown as an icon in the footer. Leave blank to hide it.";
+
+const SOCIAL_FIELDS: SettingField[] = [
+  {
+    key: "social_instagram",
+    label: "Instagram",
+    group: "general",
+    type: "url",
+    placeholder: "https://instagram.com/yourpage",
+    hint: socialHint,
+  },
+  {
+    key: "social_facebook",
+    label: "Facebook",
+    group: "general",
+    type: "url",
+    placeholder: "https://facebook.com/yourpage",
+    hint: socialHint,
+  },
+  {
+    key: "social_youtube",
+    label: "YouTube",
+    group: "general",
+    type: "url",
+    placeholder: "https://youtube.com/@yourchannel",
+    hint: socialHint,
+  },
+  {
+    key: "social_x",
+    label: "X (Twitter)",
+    group: "general",
+    type: "url",
+    placeholder: "https://x.com/yourhandle",
+    hint: socialHint,
+  },
+  {
+    key: "social_linkedin",
+    label: "LinkedIn",
+    group: "general",
+    type: "url",
+    placeholder: "https://linkedin.com/company/yourcompany",
+    hint: socialHint,
+  },
+];
+
 export default function AdminSettingsPage() {
   return (
     <AdminShell title="Store Settings">
       <StoreSettingsForm title="Store details" fields={STORE_FIELDS} />
+      <div className="mt-6">
+        <StoreSettingsForm title="Social media links" fields={SOCIAL_FIELDS} />
+      </div>
     </AdminShell>
   );
 }

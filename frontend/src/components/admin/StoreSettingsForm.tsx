@@ -20,7 +20,7 @@ export interface SettingField {
   group: string;
   placeholder?: string;
   hint?: string;
-  type?: "text" | "email" | "tel" | "textarea" | "checkbox";
+  type?: "text" | "email" | "tel" | "url" | "textarea" | "checkbox";
 }
 
 /** Edits named store settings. A blank text field uses the built-in text. */

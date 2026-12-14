@@ -9,7 +9,21 @@ export const DEFAULT_STORE_SETTINGS = {
   supportHours: "Monday – Saturday, 9:30 AM – 6:30 PM IST",
   featuredHeading: "Featured Products",
   showPromo: true,
+  /** Footer social links; blank ones are not shown. */
+  social: {
+    instagram: "",
+    facebook: "",
+    youtube: "",
+    x: "",
+    linkedin: "",
+  },
 };
+
+/** Only http(s) links are used, so a saved value can never run script. */
+function webUrl(value: unknown): string {
+  const text = settingText(value);
+  return /^https?:\/\/\S+$/i.test(text) ? text : "";
+}
 
 export type StoreSettings = typeof DEFAULT_STORE_SETTINGS;
 
@@ -46,6 +60,13 @@ export const storeSettingsService = {
           settingText(data?.homepage_featured_heading) ||
           DEFAULT_STORE_SETTINGS.featuredHeading,
         showPromo: data?.homepage_show_promo !== false,
+        social: {
+          instagram: webUrl(data?.social_instagram),
+          facebook: webUrl(data?.social_facebook),
+          youtube: webUrl(data?.social_youtube),
+          x: webUrl(data?.social_x),
+          linkedin: webUrl(data?.social_linkedin),
+        },
       }))
       .catch(() => {
         cached = null;
