@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/components/analytics/GoogleAnalytics";
 import { ApiClientError, cartService } from "@/services";
 import { useStorefront } from "@/store";
 import { formatINR } from "@/utils";
+import { flyToCart } from "./flyToCart";
 
 interface CardVariant {
   id: string;
@@ -46,6 +47,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   } = useStorefront();
   const inWishlist = isInWishlist(product.id);
   const [cartBusy, setCartBusy] = useState(false);
+  const imageBoxRef = useRef<HTMLDivElement>(null);
   const [cartError, setCartError] = useState<string | null>(null);
   // Bumped on each add, so the burst animation plays again every time
   const [heartBurst, setHeartBurst] = useState(0);
@@ -111,6 +113,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             quantity: 1,
           });
         }
+        flyToCart(imageBoxRef.current, product.images?.[0]?.url ?? null);
         trackAnalyticsEvent("add_to_cart", {
           currency: "INR",
           value: price,
@@ -156,7 +159,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#06333f] via-teal-600 to-[#45e8c7] transition-transform duration-300 group-hover:scale-x-100"
       />
       <div>
-        <div className="card-shine relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f0fdfa_70%,#ccfbf1_140%)] ring-1 ring-inset ring-teal-100/70">
+        <div ref={imageBoxRef} className="card-shine relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f0fdfa_70%,#ccfbf1_140%)] ring-1 ring-inset ring-teal-100/70">
           <Link href={`/products/${product.slug}`} className="block">
             {imageUrl ? (
               <img

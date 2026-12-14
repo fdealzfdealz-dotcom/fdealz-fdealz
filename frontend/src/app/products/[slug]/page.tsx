@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components";
 import { trackAnalyticsEvent } from "@/components/analytics/GoogleAnalytics";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
+import { flyToCart } from "@/components/products/flyToCart";
 import {
   ProductVideoPlayer,
   ProductVideoThumb,
@@ -96,6 +97,9 @@ export default function ProductDetailPage() {
       ? Math.round(((mrpPrice - activePrice) / mrpPrice) * 100)
       : 0;
 
+  // The product photo flies from here into the navbar cart on "Add to cart"
+  const galleryRef = useRef<HTMLDivElement>(null);
+
   async function handleAddToCart(redirectToCart = false) {
     if (!product || !activeVariant) return;
     setAddError(null);
@@ -124,6 +128,9 @@ export default function ProductDetailPage() {
       imageUrl: product.images[0]?.url ?? null,
       quantity,
     });
+    if (!redirectToCart) {
+      flyToCart(galleryRef.current, activeImage?.url ?? product.images[0]?.url ?? null);
+    }
     trackAnalyticsEvent("add_to_cart", {
       currency: "INR",
       value: activePrice * quantity,
@@ -203,7 +210,7 @@ export default function ProductDetailPage() {
               <div className="card grid gap-8 p-5 sm:p-7 lg:grid-cols-2">
                 {/* Sticky Image Gallery */}
                 <div className="space-y-3 lg:sticky lg:top-32 lg:self-start">
-                  <div className="relative overflow-hidden rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-teal-50/60">
+                  <div ref={galleryRef} className="relative overflow-hidden rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-teal-50/60">
                     {activeImage || activeVideo ? (
                       <>
                         {activeVideo ? (
