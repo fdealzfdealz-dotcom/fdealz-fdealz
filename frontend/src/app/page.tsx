@@ -7,7 +7,8 @@ import { useStoreSettings } from "@/components/StoreContact";
 import { HeroSection } from "@/components/home/HeroSection";
 import {
   CategoryCard,
-  getCategoryImage,
+  CategoryIcon,
+  getCategoryIcon,
 } from "@/components/categories/CategoryCard";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
@@ -110,23 +111,24 @@ export default function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                  Browse By Category
+                  Electrical &amp; Audio Departments
                 </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Shop Electrical &amp; Audio Categories
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  Shop by Category
                 </h2>
               </div>
               <Link
                 href="/categories"
-                className="rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 transition hover:text-teal-900"
               >
-                View All Categories →
+                View All Categories
+                <span aria-hidden="true">›</span>
               </Link>
             </div>
             {categoriesLoading ? (
               <CardGridSkeleton
                 count={CATEGORY_SKELETON_COUNT}
-                className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6"
               />
             ) : categories.length === 0 ? (
               <div className="card mt-6 p-10 text-center">
@@ -138,19 +140,15 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
                 {categories.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
-                    index={idx}
                     href={`/categories/${cat.fullPath}`}
                     name={cat.name}
-                    description={
-                      cat.description ??
-                      "Explore certified products in this category."
-                    }
-                    image={getCategoryImage(cat)}
-                    tag={cat.children[0]?.name ?? "Category"}
+                    icon={getCategoryIcon(cat)}
+                    productCount={cat.productCount}
+                    highlighted={idx === 0}
                   />
                 ))}
               </div>
@@ -179,14 +177,9 @@ export default function HomePage() {
                     href={`/categories/${cat.fullPath}`}
                     className="group flex flex-col items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
                   >
-                    <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-teal-50/70 p-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={getCategoryImage(cat)}
-                        alt={cat.name}
-                        className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
-                      />
-                    </div>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition group-hover:bg-teal-700 group-hover:text-white">
+                      <CategoryIcon name={getCategoryIcon(cat)} className="h-6 w-6" />
+                    </span>
                     <span className="line-clamp-2 text-xs font-semibold text-slate-800 group-hover:text-teal-700">
                       {cat.name}
                     </span>

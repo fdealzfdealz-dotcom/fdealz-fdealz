@@ -17,6 +17,8 @@ export interface Category {
 export interface CategoryTreeNode extends Category {
   fullPath: string;
   depth: number;
+  /** Active products in this category and its subcategories. */
+  productCount?: number;
   children: CategoryTreeNode[];
 }
 

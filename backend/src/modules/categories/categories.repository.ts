@@ -72,6 +72,14 @@ export const categoryRepository = {
     return db.productCategory.count({ where: { categoryId } });
   },
 
+  /** Which active product sits in which category, for the tree's product counts. */
+  findActiveProductLinks(db: DbClient = prisma) {
+    return db.productCategory.findMany({
+      where: { product: { status: "ACTIVE" } },
+      select: { productId: true, categoryId: true },
+    });
+  },
+
   findProductsByCategoryIds(
     categoryIds: string[],
     searchWhere: Prisma.ProductWhereInput | undefined,

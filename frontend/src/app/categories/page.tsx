@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Container } from "@/components";
 import {
   CategoryCard,
-  getCategoryImage,
+  getCategoryIcon,
 } from "@/components/categories/CategoryCard";
 import { CategorySidebar } from "@/components/categories/CategorySidebar";
 import { SiteFooter } from "@/components/navigation/SiteFooter";
@@ -53,23 +53,15 @@ export default function CategoriesDirectoryPage() {
               <div className="hidden lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:block">
                 <CategorySidebar tree={tree} />
               </div>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
                 {tree.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
-                    index={idx}
                     href={`/categories/${cat.fullPath}`}
                     name={cat.name}
-                    description={
-                      cat.description ??
-                      "Explore certified products in this category."
-                    }
-                    image={getCategoryImage(cat)}
-                    tag={
-                      cat.children.length > 0
-                        ? `${cat.children.length} ${cat.children.length === 1 ? "subcategory" : "subcategories"}`
-                        : "Category"
-                    }
+                    icon={getCategoryIcon(cat)}
+                    productCount={cat.productCount}
+                    highlighted={idx === 0}
                   />
                 ))}
               </div>

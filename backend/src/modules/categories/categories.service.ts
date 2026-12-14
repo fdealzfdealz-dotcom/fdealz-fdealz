@@ -87,7 +87,13 @@ function buildCategoryTree(categories: Category[]): CategoryTreeNode[] {
   const roots: CategoryTreeNode[] = [];
 
   for (const cat of categories) {
-    nodeMap.set(cat.id, { ...cat, fullPath: cat.slug, depth: 0, children: [] });
+    nodeMap.set(cat.id, {
+      ...cat,
+      fullPath: cat.slug,
+      depth: 0,
+      productCount: 0,
+      children: [],
+    });
   }
 
   for (const node of nodeMap.values()) {
@@ -110,6 +116,33 @@ function buildCategoryTree(categories: Category[]): CategoryTreeNode[] {
 
   assignPaths(roots, "", 0);
   return roots;
+}
+
+/**
+ * Sets productCount on every node: the distinct active products in the
+ * category or any subcategory, the same set its category page lists.
+ */
+function assignProductCounts(
+  roots: CategoryTreeNode[],
+  links: Array<{ productId: string; categoryId: string }>
+): void {
+  const productsByCategory = new Map<string, string[]>();
+  for (const { productId, categoryId } of links) {
+    const list = productsByCategory.get(categoryId) ?? [];
+    list.push(productId);
+    productsByCategory.set(categoryId, list);
+  }
+
+  function count(node: CategoryTreeNode): Set<string> {
+    const ids = new Set(productsByCategory.get(node.id));
+    for (const child of node.children) {
+      for (const id of count(child)) ids.add(id);
+    }
+    node.productCount = ids.size;
+    return ids;
+  }
+
+  roots.forEach(count);
 }
 
 function collectDescendantIds(
@@ -201,10 +234,12 @@ export const categoryService = {
       return cached;
     }
 
-    const categories = await categoryRepository.findAllOrdered(
-      onlyActive ? { isActive: true } : {}
-    );
+    const [categories, productLinks] = await Promise.all([
+      categoryRepository.findAllOrdered(onlyActive ? { isActive: true } : {}),
+      categoryRepository.findActiveProductLinks(),
+    ]);
     const tree = buildCategoryTree(categories);
+    assignProductCounts(tree, productLinks);
     appCache.set(cacheKey, tree, CACHE_TTL_MS);
     return tree;
   },

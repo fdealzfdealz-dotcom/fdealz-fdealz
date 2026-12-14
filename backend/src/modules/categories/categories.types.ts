@@ -3,6 +3,8 @@ import type { Category } from "@prisma/client";
 export interface CategoryTreeNode extends Category {
   fullPath: string;
   depth: number;
+  /** Active products in this category and all its subcategories, each counted once. */
+  productCount: number;
   children: CategoryTreeNode[];
 }
 
