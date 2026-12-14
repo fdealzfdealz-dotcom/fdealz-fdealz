@@ -47,8 +47,13 @@ function initBackend() {
           bootstrapSequences().catch((err) =>
             console.warn("[server] number sequences failed:", err?.message || err)
           );
+          const { bootstrapSampleProducts } = require(
+            path.join(backendDir, "dist", "config", "bootstrapSampleProducts")
+          );
           bootstrapAdminUser()
             .then(() => bootstrapInitialCatalog())
+            // Runs once (a marker setting remembers it), after the categories exist
+            .then(() => bootstrapSampleProducts())
             .catch((err) => console.warn("[server] startup bootstrap failed:", err?.message || err));
         } catch {
           // ignore if not built

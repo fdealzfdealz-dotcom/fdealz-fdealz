@@ -10,7 +10,7 @@ import {
   db9SerialCable,
   stereoToMonoYCable,
   usbToXlrMicCable,
-} from "./sampleProducts";
+} from "../src/config/sampleProducts";
 
 const prisma = new PrismaClient();
 

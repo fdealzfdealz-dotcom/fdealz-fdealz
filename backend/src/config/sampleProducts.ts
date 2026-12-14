@@ -5,7 +5,8 @@ import {
 } from "@prisma/client";
 
 /**
- * fdealz sample products, shared by seed.ts and add-sample-products.ts.
+ * fdealz sample products. Used by prisma/seed.ts, prisma/add-sample-products.ts
+ * and, on the live server, bootstrapSampleProducts at startup.
  */
 
 export interface SeedStyle {
@@ -276,3 +277,79 @@ export const usbToXlrMicCable: SeedProduct = {
     { sku: "FDZ-USB-XLRF-MIC-5M", name: "5 Meter", price: "849.00", mrp: "1799.00", stock: 25 },
   ],
 };
+
+export interface AddSampleProductsResult {
+  /** Categories that could not be found; nothing was added when set. */
+  missing: string[];
+  /** Every category slug in the database, to help pick the right one. */
+  availableCategories: Array<{ slug: string; name: string }>;
+  added: string[];
+  skipped: string[];
+}
+
+async function findCategoryBySlugs(prisma: PrismaClient, slugs: string[]) {
+  for (const slug of slugs) {
+    const category = await prisma.category.findUnique({ where: { slug } });
+    if (category) return category;
+  }
+  return null;
+}
+
+/**
+ * Adds the three fdealz sample products and nothing else. Each is skipped
+ * when a product with its slug already exists. Categories are found by slug:
+ * the live store uses "wires-cables" and "connectors", the seed "cables" and
+ * "audio-cables"; other slugs can be given.
+ */
+export async function addSampleProducts(
+  prisma: PrismaClient,
+  options: { cablesSlugs?: string[]; audioSlugs?: string[] } = {}
+): Promise<AddSampleProductsResult> {
+  const cables = await findCategoryBySlugs(
+    prisma,
+    options.cablesSlugs ?? ["wires-cables", "cables", "wires-and-cables"]
+  );
+  const audio = await findCategoryBySlugs(
+    prisma,
+    options.audioSlugs ?? ["connectors", "audio-cables", "audio-connectors"]
+  );
+
+  const result: AddSampleProductsResult = {
+    missing: [],
+    availableCategories: [],
+    added: [],
+    skipped: [],
+  };
+  if (!cables) result.missing.push("cables");
+  if (!audio) result.missing.push("audio");
+  if (!cables || !audio) {
+    result.availableCategories = await prisma.category.findMany({
+      select: { slug: true, name: true },
+      orderBy: { name: "asc" },
+    });
+    return result;
+  }
+
+  // Created only if missing; an existing brand is left as it is
+  const brand = await prisma.brand.upsert({
+    where: { slug: "fdealz" },
+    update: {},
+    create: {
+      name: "fdealz",
+      slug: "fdealz",
+      description: "Precision electrical & home theater audio connectors and accessories",
+      isActive: true,
+    },
+  });
+
+  const plan = [
+    { product: stereoToMonoYCable, categoryId: audio.id },
+    { product: db9SerialCable, categoryId: cables.id },
+    { product: usbToXlrMicCable, categoryId: audio.id },
+  ];
+  for (const { product, categoryId } of plan) {
+    const created = await createProductOnce(prisma, product, brand.id, categoryId);
+    (created ? result.added : result.skipped).push(product.sku);
+  }
+  return result;
+}
