@@ -207,9 +207,9 @@ export default function ProductDetailPage() {
                   {product.name}
                 </span>
               </nav>
-              <div className="card grid gap-8 p-5 sm:p-7 lg:grid-cols-2">
+              <div className="card grid grid-cols-1 gap-6 p-3.5 sm:gap-8 sm:p-7 lg:grid-cols-2">
                 {/* Sticky Image Gallery */}
-                <div className="space-y-3 lg:sticky lg:top-32 lg:self-start">
+                <div className="min-w-0 space-y-3 lg:sticky lg:top-32 lg:self-start">
                   <div ref={galleryRef} className="relative overflow-hidden rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-teal-50/60">
                     {activeImage || activeVideo ? (
                       <>
@@ -217,13 +217,13 @@ export default function ProductDetailPage() {
                           <ProductVideoPlayer
                             url={activeVideo.url}
                             title={`${product.name} video`}
-                            className="h-80 w-full bg-black object-contain sm:h-[440px]"
+                            className="h-64 w-full bg-black object-contain sm:h-[440px]"
                           />
                         ) : (
                           <img
                             src={activeImage.url}
                             alt={activeImage.altText ?? product.name}
-                            className="h-80 w-full object-contain p-5 mix-blend-multiply sm:h-[440px]"
+                            className="h-64 w-full object-contain p-3 mix-blend-multiply sm:h-[440px] sm:p-5"
                           />
                         )}
                         {mediaCount > 1 && (
@@ -308,24 +308,24 @@ export default function ProductDetailPage() {
                 </div>
 
                 {/* Product Details */}
-                <div className="space-y-4">
+                <div className="min-w-0 space-y-4">
                   {product.brand && (
                     <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
                       {product.brand.name}
                     </p>
                   )}
-                  <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl">
+                  <h1 className="text-xl font-extrabold leading-snug tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
                     {product.name}
                   </h1>
-                  <p className="font-mono text-xs text-slate-500">
+                  <p className="font-mono text-xs text-slate-500 [overflow-wrap:anywhere]">
                     SKU: {activeVariant?.sku ?? product.sku}
                     {product.modelNumber
                       ? ` · Model: ${product.modelNumber}`
                       : ""}
                   </p>
 
-                  <div className="flex flex-wrap items-baseline gap-3">
-                    <span className="text-3xl font-extrabold tracking-tight text-slate-900">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                       {formatINR(activePrice)}
                     </span>
                     {mrpPrice > activePrice && (
@@ -385,7 +385,7 @@ export default function ProductDetailPage() {
                               }`}
                             >
                               <div
-                                className={`border-b px-2.5 py-1.5 text-xs font-semibold ${
+                                className={`border-b px-2.5 py-1.5 text-xs font-semibold [overflow-wrap:anywhere] ${
                                   isSelected
                                     ? "border-teal-200 bg-teal-50 text-teal-900"
                                     : "border-slate-200 bg-slate-50 text-slate-800"
@@ -411,7 +411,7 @@ export default function ProductDetailPage() {
                   )}
 
                   {/* Quantity & Actions */}
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2 sm:gap-3">
                     <QuantityStepper
                       value={quantity}
                       max={Math.min(99, Math.max(1, stockQty))}
@@ -423,7 +423,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={!isAvailable || adding}
                       onClick={() => handleAddToCart(false)}
-                      className="btn-secondary"
+                      className="btn-secondary min-w-[7.5rem] flex-1 justify-center sm:flex-none"
                     >
                       Add to Cart
                     </button>
@@ -431,7 +431,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={!isAvailable || adding}
                       onClick={() => handleAddToCart(true)}
-                      className="btn-primary px-7"
+                      className="btn-primary min-w-[7.5rem] flex-1 justify-center px-7 sm:flex-none"
                     >
                       Buy Now
                     </button>
@@ -483,7 +483,7 @@ export default function ProductDetailPage() {
                             href={doc.fileUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-teal-700 hover:bg-slate-50"
+                            className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-teal-700 [overflow-wrap:anywhere] hover:bg-slate-50"
                           >
                             {doc.title} ({doc.documentType})
                           </a>
@@ -496,15 +496,15 @@ export default function ProductDetailPage() {
             </div>
 
             {product.specifications.length > 0 && (
-              <section className="card p-6">
+              <section className="card p-4 sm:p-6">
                 <h2 className="text-lg font-bold text-slate-900">
                   Technical Specifications
                 </h2>
                 <dl className="mt-4 divide-y divide-slate-100 text-sm">
                   {product.specifications.map((spec) => (
-                    <div key={spec.id} className="grid grid-cols-2 py-2">
-                      <dt className="text-slate-500">{spec.label}</dt>
-                      <dd className="font-medium text-slate-900">
+                    <div key={spec.id} className="grid grid-cols-2 gap-x-3 py-2">
+                      <dt className="text-slate-500 [overflow-wrap:anywhere]">{spec.label}</dt>
+                      <dd className="font-medium text-slate-900 [overflow-wrap:anywhere]">
                         {spec.value}
                         {spec.unit ? ` ${spec.unit}` : ""}
                       </dd>
