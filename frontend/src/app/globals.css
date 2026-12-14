@@ -385,6 +385,7 @@ button {
 /* Soft teal glow under a hovered card */
 .card-glow {
   transition:
+    color 0.3s ease,
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s ease,
     border-color 0.3s ease,
@@ -395,6 +396,23 @@ button {
   box-shadow:
     0 18px 40px -16px rgb(15 118 110 / 0.35),
     0 4px 12px -4px rgb(15 23 42 / 0.08);
+}
+
+/* Category cards: while another card in the row is hovered, the teal lead
+   card turns white, so only one card is teal at a time */
+*:has(> [data-category-card]:hover) > [data-lead]:not(:hover) {
+  border-color: rgb(226 232 240);
+  background-color: #fff;
+  color: rgb(15 23 42);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+*:has(> [data-category-card]:hover) > [data-lead]:not(:hover) [data-category-image] {
+  background-color: rgb(240 253 250);
+}
+
+*:has(> [data-category-card]:hover) > [data-lead]:not(:hover) [data-category-count] {
+  color: rgb(100 116 139);
 }
 
 /* Wishlist heart pops when a product is added */

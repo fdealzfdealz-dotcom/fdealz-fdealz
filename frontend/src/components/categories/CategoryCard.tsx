@@ -3,13 +3,14 @@ import Link from "next/link";
 /** First match wins, so specific terms come before general ones. */
 const FALLBACK_IMAGES: Array<[string[], string]> = [
   [["switchgear", "mcb", "breaker", "rccb"], "/images/hero/mcb-breakers.webp"],
+  // Before connectors, so "Switches, Sockets & Plugs" is not matched by "plug"
+  [["socket", "switch"], "/images/hero/switches-sockets.webp"],
   [
     ["connector", "banana", "audio", "speaker", "jack", "plug"],
     "/images/hero/audio-connectors.webp",
   ],
   [["cable", "wire", "wiring"], "/images/hero/cables-coils.webp"],
   [["light", "led", "bulb", "lamp"], "/images/hero/led-lighting.webp"],
-  [["socket", "switch"], "/images/hero/switches-sockets.webp"],
   [["extension", "power"], "/images/hero/extension-board.webp"],
   [["tester", "meter", "multimeter"], "/images/hero/multimeter.webp"],
   [["tool"], "/images/hero/electrical-tools.webp"],
@@ -63,15 +64,18 @@ export function CategoryCard({
     <Link
       href={href}
       data-reveal
+      data-category-card
+      data-lead={highlighted ? "" : undefined}
       className={`card-glow group flex flex-col rounded-2xl border p-4 hover:-translate-y-1.5 sm:p-5 ${
         highlighted
           ? "border-teal-700 bg-teal-700 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800"
-          : "border-slate-200 bg-white text-slate-900 hover:border-teal-600"
+          : "border-slate-200 bg-white text-slate-900 hover:border-teal-700 hover:bg-teal-700 hover:text-white"
       } ${className}`}
     >
       <span
-        className={`card-shine relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl p-1.5 ${
-          highlighted ? "bg-white" : "bg-teal-50"
+        data-category-image
+        className={`card-shine relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl p-1.5 transition-colors duration-300 ${
+          highlighted ? "bg-white" : "bg-teal-50 group-hover:bg-white"
         }`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,15 +87,16 @@ export function CategoryCard({
       </span>
       <span className="mt-4 block">
         <span
-          className={`line-clamp-2 text-[15px] font-bold leading-snug tracking-tight ${
-            highlighted ? "" : "group-hover:text-teal-800"
-          }`}
+          className="line-clamp-2 text-[15px] font-bold leading-snug tracking-tight"
         >
           {name}
         </span>
         <span
-          className={`mt-1 block text-xs ${
-            highlighted ? "text-teal-50/90" : "text-slate-500"
+          data-category-count
+          className={`mt-1 block text-xs transition-colors duration-300 ${
+            highlighted
+              ? "text-teal-50/90"
+              : "text-slate-500 group-hover:text-teal-50/90"
           }`}
         >
           {countLabel(productCount)}
