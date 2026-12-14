@@ -291,4 +291,20 @@ describe("Product Management & Customer APIs", () => {
     );
     expect(relatedRes.status).toBe(200);
   });
+
+  it("filters the listing by the home page Trending and New Arrival picks", async () => {
+    vi.mocked(productRepository.findMany).mockResolvedValue([]);
+    vi.mocked(productRepository.count).mockResolvedValue(0);
+
+    const res = await request(app).get(
+      "/api/v1/products?isTrending=true&isNewArrival=false"
+    );
+    expect(res.status).toBe(200);
+    const where = vi.mocked(productRepository.findMany).mock.calls[0][0];
+    expect(where).toMatchObject({
+      status: ProductStatus.ACTIVE,
+      isTrending: true,
+      isNewArrival: false,
+    });
+  });
 });

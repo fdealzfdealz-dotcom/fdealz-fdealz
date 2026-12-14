@@ -51,6 +51,7 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<ProductDetail[]>([]);
   const [newArrivals, setNewArrivals] = useState<ProductDetail[]>([]);
   const [trending, setTrending] = useState<ProductDetail[]>([]);
+  const [trendingPicked, setTrendingPicked] = useState(false);
 
   useEffect(() => {
     bannerService
@@ -80,22 +81,42 @@ export default function HomePage() {
       .catch(() => setBestSellers([]))
       .finally(() => setFeaturedLoading(false));
 
+    // New Arrivals: products ticked in Admin > Products, else the newest ones
     productService
-      .listPublic({ sort: "newest", limit: 4 })
-      .then((res) => setNewArrivals(res.data?.items ?? []))
+      .listPublic({ isNewArrival: true, sort: "newest", limit: 4 })
+      .then(async (res) => {
+        const picked = res.data?.items ?? [];
+        if (picked.length > 0) return picked;
+        const auto = await productService.listPublic({ sort: "newest", limit: 4 });
+        return auto.data?.items ?? [];
+      })
+      .then(setNewArrivals)
       .catch(() => setNewArrivals([]));
 
+    // Trending: products ticked in Admin > Products, else the most popular ones
     productService
-      .listPublic({ sort: "popularity", limit: 8 })
-      .then((res) => setTrending(res.data?.items ?? []))
+      .listPublic({ isTrending: true, sort: "newest", limit: 4 })
+      .then(async (res) => {
+        const picked = res.data?.items ?? [];
+        if (picked.length > 0) {
+          setTrendingPicked(true);
+          return picked;
+        }
+        const auto = await productService.listPublic({ sort: "popularity", limit: 8 });
+        return auto.data?.items ?? [];
+      })
+      .then(setTrending)
       .catch(() => setTrending([]));
   }, []);
 
   const popularCategories = flattenPopularCategories(categories);
-  // Avoid repeating the products already shown under "Featured Products"
-  const trendingProducts = trending
-    .filter((p) => !bestSellers.some((b) => b.id === p.id))
-    .slice(0, 4);
+  // Admin picks are shown as chosen; the automatic list skips products
+  // already shown under "Featured Products"
+  const trendingProducts = (
+    trendingPicked
+      ? trending
+      : trending.filter((p) => !bestSellers.some((b) => b.id === p.id))
+  ).slice(0, 4);
 
   return (
     <div className="min-h-screen bg-white text-slate-900">

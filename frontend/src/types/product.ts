@@ -40,6 +40,10 @@ export interface ProductDetail {
   hsnCode: string | null;
   status: ProductStatus;
   isFeatured: boolean;
+  /** Hand-picked for the home page "Trending Products" section. */
+  isTrending?: boolean;
+  /** Hand-picked for the home page "New Arrivals" section. */
+  isNewArrival?: boolean;
   weightKg: string | null;
   shippingInfo: string | null;
   brand: { id: string; name: string; slug: string } | null;
@@ -97,6 +101,8 @@ export interface CreateProductPayload {
   hsnCode?: string | null;
   status?: ProductStatus;
   isFeatured?: boolean;
+  isTrending?: boolean;
+  isNewArrival?: boolean;
   weightKg?: number | null;
   shippingInfo?: string | null;
   metaTitle?: string | null;

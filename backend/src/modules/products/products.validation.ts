@@ -98,6 +98,14 @@ export const listProductsSchema = z.object({
       .enum(["true", "false"])
       .optional()
       .transform((val) => (val === undefined ? undefined : val === "true")),
+    isTrending: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((val) => (val === undefined ? undefined : val === "true")),
+    isNewArrival: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((val) => (val === undefined ? undefined : val === "true")),
     sort: z
       .enum([
         "newest",
@@ -165,6 +173,8 @@ export const createProductSchema = z.object({
     hsnCode: z.string().trim().max(30).nullable().optional(),
     status: z.nativeEnum(ProductStatus).optional(),
     isFeatured: z.boolean().optional(),
+    isTrending: z.boolean().optional(),
+    isNewArrival: z.boolean().optional(),
     weightKg: z.coerce.number().nonnegative().nullable().optional(),
     dimensions: z
       .object({

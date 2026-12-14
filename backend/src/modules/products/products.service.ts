@@ -159,6 +159,8 @@ export const productService = {
         status: publicOnly ? ProductStatus.ACTIVE : query.status,
         brandId: query.brandId,
         isFeatured: query.isFeatured,
+        isTrending: query.isTrending,
+        isNewArrival: query.isNewArrival,
         ...(priceFilter && { basePrice: priceFilter }),
         ...(query.brandSlug && { brand: { slug: query.brandSlug, isActive: true } }),
         ...(query.categoryId && {
@@ -343,6 +345,8 @@ export const productService = {
           hsnCode: dto.hsnCode ?? null,
           status: dto.status ?? ProductStatus.DRAFT,
           isFeatured: dto.isFeatured ?? false,
+          isTrending: dto.isTrending ?? false,
+          isNewArrival: dto.isNewArrival ?? false,
           weightKg:
             dto.weightKg !== undefined && dto.weightKg !== null
               ? String(dto.weightKg)
@@ -590,6 +594,8 @@ export const productService = {
           ...(dto.hsnCode !== undefined && { hsnCode: dto.hsnCode }),
           ...(dto.status !== undefined && { status: dto.status }),
           ...(dto.isFeatured !== undefined && { isFeatured: dto.isFeatured }),
+          ...(dto.isTrending !== undefined && { isTrending: dto.isTrending }),
+          ...(dto.isNewArrival !== undefined && { isNewArrival: dto.isNewArrival }),
           ...(dto.weightKg !== undefined && {
             weightKg: dto.weightKg !== null ? String(dto.weightKg) : null,
           }),

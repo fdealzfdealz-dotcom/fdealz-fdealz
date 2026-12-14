@@ -108,6 +108,8 @@ export default function AdminProductsPage() {
   const [taxRate, setTaxRate] = useState("18");
   const [hsnCode, setHsnCode] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
+  const [isTrending, setIsTrending] = useState(false);
+  const [isNewArrival, setIsNewArrival] = useState(false);
   const [shortDescription, setShortDescription] = useState("");
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
@@ -177,6 +179,8 @@ export default function AdminProductsPage() {
     setTaxRate("18");
     setHsnCode("");
     setIsFeatured(false);
+    setIsTrending(false);
+    setIsNewArrival(false);
     setShortDescription("");
     setDescriptionPoints([""]);
     setSpecifications([]);
@@ -236,6 +240,8 @@ export default function AdminProductsPage() {
     setTaxRate(String(product.taxRate ?? "18"));
     setHsnCode(product.hsnCode ?? "");
     setIsFeatured(product.isFeatured);
+    setIsTrending(Boolean(product.isTrending));
+    setIsNewArrival(Boolean(product.isNewArrival));
     setShortDescription(product.shortDescription ?? "");
     const parsedPoints = (product.description ?? "")
       .split(/\r?\n/)
@@ -389,6 +395,8 @@ export default function AdminProductsPage() {
           variants: cleanedVariants,
           warranty: warrantyPayload,
           isFeatured,
+          isTrending,
+          isNewArrival,
           attributeValues: cleanedAttributes,
         });
         setEditingProduct(null);
@@ -430,6 +438,8 @@ export default function AdminProductsPage() {
         ...(cleanedSpecs.length > 0 ? { specifications: cleanedSpecs } : {}),
         ...(warrantyPayload ? { warranty: warrantyPayload } : {}),
         isFeatured,
+        isTrending,
+        isNewArrival,
         attributeValues: cleanedAttributes,
       };
 
@@ -1168,14 +1178,41 @@ export default function AdminProductsPage() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
-              <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
-              />
-              Show in Featured Products on the homepage
-            </label>
+            <fieldset className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <legend className="px-1 text-xs font-semibold text-slate-800">
+                Show on the home page
+              </legend>
+              <p className="text-[11px] text-slate-500">
+                Ticked products appear in these home page sections. Product must be
+                Active. If nothing is ticked for a section, it shows products
+                automatically (most popular / newest).
+              </p>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                {[
+                  { label: "Featured Products", hint: "Top of the home page", checked: isFeatured, set: setIsFeatured },
+                  { label: "Trending Products", hint: "Trending section", checked: isTrending, set: setIsTrending },
+                  { label: "New Arrivals", hint: "New Arrivals section", checked: isNewArrival, set: setIsNewArrival },
+                ].map((opt) => (
+                  <label
+                    key={opt.label}
+                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border bg-white p-2.5 text-xs transition ${
+                      opt.checked ? "border-teal-600 ring-1 ring-teal-600" : "border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={opt.checked}
+                      onChange={(e) => opt.set(e.target.checked)}
+                      className="mt-0.5 accent-teal-700"
+                    />
+                    <span>
+                      <span className="block font-semibold text-slate-800">{opt.label}</span>
+                      <span className="block text-[11px] text-slate-500">{opt.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <p className={adminFormLabelClass}>
@@ -1327,11 +1364,26 @@ export default function AdminProductsPage() {
                             {product.name.slice(0, 1).toUpperCase()}
                           </div>
                         )}
-                        <span
-                          title={product.name}
-                          className="max-w-[180px] truncate text-xs font-semibold text-slate-900"
-                        >
-                          {product.name}
+                        <span className="min-w-0">
+                          <span
+                            title={product.name}
+                            className="block max-w-[180px] truncate text-xs font-semibold text-slate-900"
+                          >
+                            {product.name}
+                          </span>
+                          {(product.isFeatured || product.isTrending || product.isNewArrival) && (
+                            <span className="mt-0.5 flex flex-wrap gap-1">
+                              {product.isFeatured && (
+                                <span className="rounded bg-amber-50 px-1.5 py-px text-[10px] font-semibold text-amber-800">Featured</span>
+                              )}
+                              {product.isTrending && (
+                                <span className="rounded bg-rose-50 px-1.5 py-px text-[10px] font-semibold text-rose-700">Trending</span>
+                              )}
+                              {product.isNewArrival && (
+                                <span className="rounded bg-teal-50 px-1.5 py-px text-[10px] font-semibold text-teal-800">New</span>
+                              )}
+                            </span>
+                          )}
                         </span>
                       </div>
                     </td>

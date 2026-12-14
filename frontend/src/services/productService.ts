@@ -41,6 +41,8 @@ export const productService = {
     minDiscount?: number;
     minWarrantyMonths?: number;
     isFeatured?: boolean;
+    isTrending?: boolean;
+    isNewArrival?: boolean;
     sort?:
       | "newest"
       | "featured"
@@ -71,6 +73,8 @@ export const productService = {
       query.set("minWarrantyMonths", String(params.minWarrantyMonths));
     }
     if (params?.isFeatured !== undefined) query.set("isFeatured", String(params.isFeatured));
+    if (params?.isTrending !== undefined) query.set("isTrending", String(params.isTrending));
+    if (params?.isNewArrival !== undefined) query.set("isNewArrival", String(params.isNewArrival));
     if (params?.sort) query.set("sort", params.sort);
     const qs = query.toString();
     return apiRequest<

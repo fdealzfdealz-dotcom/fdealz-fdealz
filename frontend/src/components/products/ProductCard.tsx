@@ -28,10 +28,15 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <div
       data-reveal
-      className="card card-glow group flex min-w-0 flex-col justify-between p-2.5 hover:-translate-y-1.5 hover:border-teal-400/60 sm:p-4"
+      className="card card-glow group relative flex min-w-0 flex-col justify-between overflow-hidden p-2.5 hover:-translate-y-1.5 hover:border-teal-600/50 sm:p-4"
     >
+      {/* Logo-colored accent bar that slides in on hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-[#06333f] via-teal-600 to-[#45e8c7] transition-transform duration-300 group-hover:scale-x-100"
+      />
       <div>
-        <div className="card-shine relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-gradient-to-b from-slate-50 to-teal-50/60">
+        <div className="card-shine relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-[radial-gradient(circle_at_50%_40%,#ffffff_0%,#f0fdfa_70%,#ccfbf1_140%)] ring-1 ring-inset ring-teal-100/70">
           <Link href={`/products/${product.slug}`} className="block">
             {imageUrl ? (
               <img
@@ -47,7 +52,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </Link>
 
           {discountPct > 0 && (
-            <span className="absolute left-1.5 top-1.5 rounded-full bg-teal-700 px-2 py-0.5 text-[10px] sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1 font-bold text-white">
+            <span className="absolute left-1.5 top-1.5 rounded-full bg-[#06333f] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#45e8c7] shadow-sm sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1">
               {discountPct}% OFF
             </span>
           )}
@@ -65,48 +70,68 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 brandName: product.brand?.name ?? null,
               })
             }
-            className={`absolute right-1.5 top-1.5 z-10 flex h-7 w-7 active:scale-90 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8 items-center justify-center rounded-full border bg-white text-sm shadow-sm transition ${
+            className={`absolute right-1.5 top-1.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border shadow-sm transition active:scale-90 sm:right-2.5 sm:top-2.5 sm:h-10 sm:w-10 ${
               inWishlist
-                ? "animate-heart-pop border-red-200 text-red-600"
-                : "border-slate-200 text-slate-500 hover:text-slate-900"
+                ? "animate-heart-pop border-teal-200 bg-teal-50 text-teal-700"
+                : "border-slate-200 bg-white text-slate-500 hover:border-teal-200 hover:text-teal-700"
             }`}
             aria-pressed={inWishlist}
             aria-label={`${inWishlist ? "Remove" : "Add"} ${product.name} ${inWishlist ? "from" : "to"} wishlist`}
           >
-            {inWishlist ? "♥" : "♡"}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill={inWishlist ? "currentColor" : "none"}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5 sm:h-[22px] sm:w-[22px]"
+              aria-hidden="true"
+            >
+              <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42Z" />
+            </svg>
           </button>
         </div>
 
-        <p className="truncate text-[10px] font-bold uppercase tracking-wider text-teal-700 sm:text-[11px]">
+        <p className="flex items-center gap-1.5 truncate text-[10px] font-bold uppercase tracking-wider text-teal-700 sm:text-[11px]">
+          <span aria-hidden="true" className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#45e8c7]" />
           {product.brand?.name ?? "Electrical"}
         </p>
         <Link
           href={`/products/${product.slug}`}
-          className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug sm:text-sm text-slate-900 hover:text-teal-700"
+          className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug text-[#06333f] transition-colors hover:text-teal-700 sm:text-sm"
         >
           {product.name}
         </Link>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t sm:mt-4 sm:gap-2 border-slate-100 pt-3">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-base font-extrabold tracking-tight sm:text-lg text-slate-900">
-            {formatINR(product.basePrice)}
-          </span>
-          {product.compareAtPrice && mrpNum > priceNum && (
-            <span className="text-xs text-slate-400 line-through">
-              {formatINR(product.compareAtPrice)}
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-1.5 border-t border-dashed border-teal-100 pt-3 sm:mt-4 sm:gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-base font-extrabold tracking-tight text-[#06333f] sm:text-lg">
+              {formatINR(product.basePrice)}
             </span>
+            {product.compareAtPrice && mrpNum > priceNum && (
+              <span className="text-xs text-slate-400 line-through">
+                {formatINR(product.compareAtPrice)}
+              </span>
+            )}
+          </div>
+          {mrpNum > priceNum && (
+            <p className="mt-0.5 text-[10px] font-semibold text-teal-700 sm:text-[11px]">
+              You save {formatINR(Math.round((mrpNum - priceNum) * 100) / 100)}
+            </p>
           )}
         </div>
         <button
           type="button"
           onClick={() => toggleCompare(product.id)}
           aria-pressed={inCompare}
-          className={`rounded-full border px-2 py-1 text-[10px] font-semibold sm:px-2.5 sm:text-[11px] transition ${
+          className={`rounded-full border px-2 py-1 text-[10px] font-semibold transition sm:px-2.5 sm:text-[11px] ${
             inCompare
-              ? "border-teal-700 bg-teal-50 text-teal-800"
-              : "border-slate-200 text-slate-600 hover:bg-slate-50"
+              ? "border-[#06333f] bg-[#06333f] text-[#45e8c7]"
+              : "border-teal-200 bg-white text-teal-800 hover:border-teal-600 hover:bg-teal-50"
           }`}
         >
           {inCompare ? "✓ Compare" : "+ Compare"}

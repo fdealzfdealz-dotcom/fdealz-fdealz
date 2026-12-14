@@ -77,6 +77,8 @@ export interface CreateProductDTO {
   hsnCode?: string | null;
   status?: ProductStatus;
   isFeatured?: boolean;
+  isTrending?: boolean;
+  isNewArrival?: boolean;
   weightKg?: number | null;
   dimensions?: ProductDimensions | null;
   shippingInfo?: string | null;
@@ -124,5 +126,7 @@ export interface ListProductsQuery {
   specLabel?: string;
   specValue?: string;
   isFeatured?: boolean;
+  isTrending?: boolean;
+  isNewArrival?: boolean;
   sort?: ProductSortOption;
 }

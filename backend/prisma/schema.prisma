@@ -396,6 +396,10 @@ model Product {
   hsnCode          String?       @map("hsn_code")
   status           ProductStatus @default(DRAFT)
   isFeatured       Boolean       @default(false) @map("is_featured")
+  /// Hand-picked for the home page "Trending Products" section
+  isTrending       Boolean       @default(false) @map("is_trending")
+  /// Hand-picked for the home page "New Arrivals" section
+  isNewArrival     Boolean       @default(false) @map("is_new_arrival")
   weightKg         Decimal?      @map("weight_kg") @db.Decimal(8, 3)
   dimensions       Json?
   shippingInfo     String?       @map("shipping_info") @db.Text
@@ -426,6 +430,8 @@ model Product {
   @@index([status])
   @@index([brandId])
   @@index([isFeatured, status])
+  @@index([isTrending, status])
+  @@index([isNewArrival, status])
   @@index([basePrice])
   @@map("products")
 }
