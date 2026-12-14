@@ -175,9 +175,10 @@ export default function HomePage() {
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
-                    className="group flex flex-col items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
+                    data-reveal
+                    className="card-glow group flex flex-col items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-center shadow-sm hover:-translate-y-1 hover:border-teal-600"
                   >
-                    <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-teal-50/70 p-2">
+                    <span className="card-shine relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-teal-50/70 p-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={getCategoryImage(cat)}
@@ -248,13 +249,14 @@ export default function HomePage() {
                   <Link
                     key={banner.id}
                     href={banner.linkUrl ?? "/products"}
-                    className="group relative flex min-h-[140px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md transition hover:shadow-lg"
+                    data-reveal
+                    className="card-glow group relative flex min-h-[140px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md hover:-translate-y-1"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={banner.imageUrl}
                       alt=""
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                     <div
                       aria-hidden="true"
@@ -272,7 +274,13 @@ export default function HomePage() {
                       )}
                     </div>
                     <span className="relative flex-shrink-0 rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:bg-teal-600">
-                      Explore →
+                      Explore{" "}
+                      <span
+                        aria-hidden="true"
+                        className="inline-block transition-transform group-hover:translate-x-1"
+                      >
+                        →
+                      </span>
                     </span>
                   </Link>
                 ))}
@@ -329,17 +337,18 @@ export default function HomePage() {
                   <Link
                     key={brand.id}
                     href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                    className="group flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md"
+                    data-reveal
+                    className="card-glow group flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm hover:-translate-y-1 hover:border-teal-600"
                   >
                     {brand.logoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={brand.logoUrl}
                         alt=""
-                        className="h-11 max-w-full object-contain"
+                        className="h-11 max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
                       />
                     ) : (
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-200">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-200 transition duration-300 group-hover:scale-110 group-hover:bg-teal-700 group-hover:text-white">
                         {brand.name.slice(0, 2).toUpperCase()}
                       </span>
                     )}
@@ -408,7 +417,10 @@ export default function HomePage() {
         <section className="border-t border-slate-200 bg-slate-50 py-12">
           <Container className="max-w-7xl">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div
+                data-reveal
+                className="card-glow rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-teal-400/60"
+              >
                 <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
                   GST Billing
                 </p>
@@ -420,7 +432,10 @@ export default function HomePage() {
                   electrical orders.
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div
+                data-reveal
+                className="card-glow rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-teal-400/60"
+              >
                 <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
                   Pan-India Shipping
                 </p>
@@ -432,7 +447,10 @@ export default function HomePage() {
                   status updates.
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div
+                data-reveal
+                className="card-glow rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-teal-400/60"
+              >
                 <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
                   Secure Checkout
                 </p>
@@ -444,7 +462,10 @@ export default function HomePage() {
                   reservation.
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div
+                data-reveal
+                className="card-glow rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-teal-400/60"
+              >
                 <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
                   Warranty &amp; Returns
                 </p>

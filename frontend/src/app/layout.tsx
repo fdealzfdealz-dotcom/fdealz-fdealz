@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { settingText } from "@/services/storeSettingsService";
 import { AuthProvider, StorefrontProvider } from "@/store";
 import "./globals.css";
@@ -94,6 +95,7 @@ export default async function RootLayout({
           <StorefrontProvider>{children}</StorefrontProvider>
         </AuthProvider>
         <GoogleAnalytics />
+        <ScrollReveal />
       </body>
     </html>
   );

@@ -26,9 +26,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
 
   return (
-    <div className="card group flex min-w-0 flex-col justify-between p-2.5 transition sm:p-4 duration-300 hover:-translate-y-1 hover:border-teal-400/60 hover:shadow-xl">
+    <div
+      data-reveal
+      className="card card-glow group flex min-w-0 flex-col justify-between p-2.5 hover:-translate-y-1.5 hover:border-teal-400/60 sm:p-4"
+    >
       <div>
-        <div className="relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-gradient-to-b from-slate-50 to-teal-50/60">
+        <div className="card-shine relative mb-2.5 overflow-hidden sm:mb-3.5 rounded-xl bg-gradient-to-b from-slate-50 to-teal-50/60">
           <Link href={`/products/${product.slug}`} className="block">
             {imageUrl ? (
               <img
@@ -62,9 +65,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 brandName: product.brand?.name ?? null,
               })
             }
-            className={`absolute right-1.5 top-1.5 flex h-7 w-7 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8 items-center justify-center rounded-full border bg-white text-sm shadow-sm transition ${
+            className={`absolute right-1.5 top-1.5 z-10 flex h-7 w-7 active:scale-90 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8 items-center justify-center rounded-full border bg-white text-sm shadow-sm transition ${
               inWishlist
-                ? "border-red-200 text-red-600"
+                ? "animate-heart-pop border-red-200 text-red-600"
                 : "border-slate-200 text-slate-500 hover:text-slate-900"
             }`}
             aria-pressed={inWishlist}

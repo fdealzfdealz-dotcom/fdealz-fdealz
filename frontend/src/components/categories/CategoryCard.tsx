@@ -62,14 +62,15 @@ export function CategoryCard({
   return (
     <Link
       href={href}
-      className={`group flex flex-col rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 sm:p-5 ${
+      data-reveal
+      className={`card-glow group flex flex-col rounded-2xl border p-4 hover:-translate-y-1.5 sm:p-5 ${
         highlighted
           ? "border-teal-700 bg-teal-700 text-white shadow-lg shadow-teal-900/20 hover:bg-teal-800"
-          : "border-slate-200 bg-white text-slate-900 hover:border-teal-600 hover:shadow-md"
+          : "border-slate-200 bg-white text-slate-900 hover:border-teal-600"
       } ${className}`}
     >
       <span
-        className={`flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl p-1.5 ${
+        className={`card-shine relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl p-1.5 ${
           highlighted ? "bg-white" : "bg-teal-50"
         }`}
       >
