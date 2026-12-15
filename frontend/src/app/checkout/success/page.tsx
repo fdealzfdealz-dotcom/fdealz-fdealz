@@ -79,15 +79,7 @@ export default function OrderPlacedPage() {
                     </p>
                   )}
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
-                    {isAuthenticated && (
-                      <Link
-                        href={`/orders/${order.id}`}
-                        className={unpaid ? "btn-secondary" : "btn-primary"}
-                      >
-                        Track Order
-                      </Link>
-                    )}
-                    <Link href="/products" className="btn-secondary">
+                    <Link href="/products" className="btn-primary">
                       Continue Shopping
                     </Link>
                   </div>
