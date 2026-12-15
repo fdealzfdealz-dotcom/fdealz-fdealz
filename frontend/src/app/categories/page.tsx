@@ -32,7 +32,7 @@ export default function CategoriesDirectoryPage() {
       <SiteHeader />
       <main>
         <h1 className="sr-only">All Categories</h1>
-        <Container className="max-w-7xl py-8">
+        <Container className="max-w-7xl py-5">
           {loading ? (
             <CardGridSkeleton />
           ) : tree.length === 0 ? (

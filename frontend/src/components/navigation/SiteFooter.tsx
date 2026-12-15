@@ -104,7 +104,7 @@ export function SiteFooter() {
 
       <Container className="relative max-w-7xl">
         {/* Main grid */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-5">
             <Link
               href="/"
@@ -225,7 +225,7 @@ export function SiteFooter() {
         </div>
 
         {/* Payments */}
-        <div className="flex flex-col gap-3 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
             We accept
           </p>
@@ -242,7 +242,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-slate-400 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/10 py-4 text-xs text-slate-400 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {env.appName}. All rights reserved.
             <span className="ml-1 text-slate-500">Made in India</span>

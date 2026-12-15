@@ -150,7 +150,7 @@ function ProductsCatalogContent() {
             ? "New Arrivals"
             : "All Products"}
       </h1>
-      <Container className="max-w-7xl py-8">
+      <Container className="max-w-7xl py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-600" aria-live="polite">
             {loading
@@ -344,7 +344,7 @@ function ProductsCatalogContent() {
                   ))}
                 </div>
 
-                <div className="mt-8 flex items-center justify-center gap-3 text-sm">
+                <div className="mt-5 flex items-center justify-center gap-3 text-sm">
                   <button
                     type="button"
                     disabled={page <= 1}

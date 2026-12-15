@@ -145,7 +145,7 @@ export default function WishlistPage() {
           description="Products you've saved for later."
           crumbs={[{ label: "Wishlist" }]}
         />
-        <Container className="max-w-7xl py-8">
+        <Container className="max-w-7xl py-5">
           {error && (
             <div role="alert" className="alert-error mb-5">
               {error}

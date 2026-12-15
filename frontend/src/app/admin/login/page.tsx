@@ -36,105 +36,67 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-teal-50/50 to-emerald-50/40 px-6 py-4 sm:px-10 lg:h-screen lg:overflow-hidden lg:px-14 lg:py-5">
-      {/* Subtle bottom-left curved brand accent & soft radial glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-96 -rotate-12 rounded-[60px] bg-gradient-to-tr from-teal-700/85 via-teal-600/75 to-teal-400/30"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-1/4 top-0 h-96 w-96 rounded-full bg-teal-200/35 blur-3xl"
-      />
+    <main className="flex min-h-screen w-full flex-col bg-slate-50 lg:h-screen lg:flex-row lg:overflow-hidden">
+      {/* Left Side: Full-Bleed Executive Studio Visual + Branding */}
+      <div className="relative flex w-full flex-col justify-between overflow-hidden bg-[#041f28] p-6 text-white sm:p-8 lg:w-1/2 lg:p-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/admin-login-hero.jpg"
+          alt="FDealz Admin Studio"
+          className="absolute inset-0 h-full w-full object-cover opacity-55"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#031b23]/95 via-[#06333f]/70 to-[#041f28]/80"
+        />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-        {/* Left: Brand Logo, Admin Panel Heading & Bespoke Analytics Laptop Visual */}
-        <div className="flex flex-col items-start lg:col-span-6">
-          <Link href="/" className="inline-flex items-center transition hover:opacity-90">
-            <Logo className="h-10" />
+        <div className="relative z-10 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center rounded-xl bg-white/95 px-3 py-1.5 shadow-sm transition hover:bg-white"
+          >
+            <Logo className="h-8" />
           </Link>
+          <span className="rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#45e8c7]">
+            Admin Portal
+          </span>
+        </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Admin Panel
+        <div className="relative z-10 my-8 max-w-lg lg:my-0">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#45e8c7]">
+            FDealz Operations Center
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Manage Products, Orders &amp; Analytics
           </h1>
-          <p className="mt-1.5 max-w-lg text-sm text-slate-600">
-            Manage products, orders and more with ease.
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
+            Control live catalog inventory, multi-variant pricing, Shiprocket dispatches, and GST invoicing from one unified dashboard.
           </p>
 
-          {/* Clean Bespoke Admin Dashboard Laptop Illustration (Teal + Charcoal) */}
-          <div className="relative mt-5 w-full max-w-lg">
-            {/* Soft dot grid */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 right-12 grid grid-cols-5 gap-1.5 opacity-35"
-            >
-              {Array.from({ length: 15 }).map((_, i) => (
-                <span key={i} className="h-1.5 w-1.5 rounded-full bg-teal-600" />
-              ))}
+          <div className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+              <p className="text-sm font-extrabold text-[#45e8c7]">Live</p>
+              <p className="text-[11px] text-slate-200">Catalog &amp; Stock</p>
             </div>
-
-            {/* Laptop Screen */}
-            <div className="relative overflow-hidden rounded-2xl border-4 border-slate-800 bg-white shadow-[0_24px_50px_-12px_rgba(15,23,42,0.22)]">
-              <div className="flex">
-                {/* Mini Teal/Slate Sidebar */}
-                <div className="flex w-12 flex-col items-center gap-3 bg-gradient-to-b from-teal-700 to-slate-900 py-4 text-white/80">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/20 text-xs font-bold text-white">
-                    ⌂
-                  </span>
-                  <span className="h-2 w-5 rounded bg-white/30" />
-                  <span className="h-2 w-5 rounded bg-white/20" />
-                  <span className="h-2 w-5 rounded bg-white/20" />
-                </div>
-
-                {/* Mini Dashboard Content */}
-                <div className="flex-1 bg-slate-50/70 p-4">
-                  {/* Growth Bar + Line Chart */}
-                  <div className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs">
-                    <svg viewBox="0 0 300 90" className="h-20 w-full" fill="none" aria-hidden="true">
-                      <rect x="20" y="58" width="22" height="24" rx="4" fill="#ccfbf1" />
-                      <rect x="58" y="48" width="22" height="34" rx="4" fill="#99f6e4" />
-                      <rect x="96" y="54" width="22" height="28" rx="4" fill="#5eead4" />
-                      <rect x="134" y="38" width="22" height="44" rx="4" fill="#2dd4bf" />
-                      <rect x="172" y="28" width="22" height="54" rx="4" fill="#14b8a6" />
-                      <rect x="210" y="20" width="22" height="62" rx="4" fill="#0d9488" />
-                      <rect x="248" y="12" width="22" height="70" rx="4" fill="#0f766e" />
-                      <path
-                        d="M30 52 L68 42 L106 46 L144 30 L182 22 L220 14 L258 8"
-                        stroke="#0f172a"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-
-                  {/* 3 Mini Metric Tiles */}
-                  <div className="mt-3 grid grid-cols-3 gap-2.5 text-center">
-                    <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-xs">
-                      <p className="text-sm font-extrabold text-slate-900">1.2k</p>
-                      <p className="text-[10px] font-medium text-slate-500">Orders</p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-xs">
-                      <p className="text-sm font-extrabold text-teal-700">Live</p>
-                      <p className="text-[10px] font-medium text-slate-500">Products</p>
-                    </div>
-                    <div className="rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-xs">
-                      <p className="text-sm font-extrabold text-slate-900">GST</p>
-                      <p className="text-[10px] font-medium text-slate-500">Ready</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+              <p className="text-sm font-extrabold text-[#45e8c7]">GST</p>
+              <p className="text-[11px] text-slate-200">Invoice Ready</p>
             </div>
-
-            {/* Laptop Base */}
-            <div className="mx-auto h-3 w-[104%] -translate-x-[2%] rounded-b-xl bg-gradient-to-b from-slate-300 to-slate-400 shadow-md" />
+            <div className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
+              <p className="text-sm font-extrabold text-[#45e8c7]">24/7</p>
+              <p className="text-[11px] text-slate-200">Order Tracking</p>
+            </div>
           </div>
         </div>
 
-        {/* Right: Floating White Admin Login Card */}
-        <div className="flex justify-center lg:col-span-6 lg:justify-end">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] sm:p-7">
+        <p className="relative z-10 text-xs text-slate-300/80">
+          © {new Date().getFullYear()} FDealz. Secure Role-Based Access.
+        </p>
+      </div>
+
+      {/* Right Side: Full-Width Centered Admin Sign-In */}
+      <div className="flex w-full flex-1 items-center justify-center bg-gradient-to-br from-slate-50 via-teal-50/40 to-white px-6 py-8 lg:w-1/2 lg:px-12">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] sm:p-8">
             {/* Shield + Lock Badge */}
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/25">
               <svg
@@ -300,14 +262,8 @@ export default function AdminLoginPage() {
             >
               <span>Need Help? Contact Support</span>
             </Link>
-          </div>
         </div>
       </div>
-
-      {/* Bottom Copyright */}
-      <p className="relative z-10 mt-3 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} FDealz. All rights reserved.
-      </p>
     </main>
   );
 }

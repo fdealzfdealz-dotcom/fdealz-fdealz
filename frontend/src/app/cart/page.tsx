@@ -235,7 +235,7 @@ export default function CartPage() {
           }
           crumbs={[{ label: "Cart" }]}
         />
-        <Container className="max-w-7xl py-8">
+        <Container className="max-w-7xl py-5">
           {error && (
             <div role="alert" className="alert-error mb-5">
               {error}
@@ -378,7 +378,7 @@ export default function CartPage() {
           )}
 
           {!loading && items.length === 0 && related.length > 0 && (
-            <RelatedProducts products={related} className="mt-8" />
+            <RelatedProducts products={related} className="mt-5" />
           )}
         </Container>
       </main>

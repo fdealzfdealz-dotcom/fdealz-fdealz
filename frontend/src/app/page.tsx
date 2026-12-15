@@ -122,7 +122,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-white text-slate-900">
       <SiteHeader />
 
-      <main className="space-y-14 pb-16">
+      <main className="space-y-4 pb-0">
         <HeroSection banners={heroBanners} categories={categories} />
 
         {/* Main Categories */}
@@ -160,7 +160,7 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="-mx-3 mt-3 grid scroll-px-3 snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto px-3 pb-5 pt-3 no-scrollbar sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
+              <div className="-mx-3 mt-2 grid scroll-px-3 snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto px-3 pb-2 pt-2 no-scrollbar sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
                 {categories.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
@@ -179,7 +179,7 @@ export default function HomePage() {
 
         {/* Popular Subcategories */}
         {popularCategories.length > 0 && (
-          <section className="border-y border-slate-100 bg-slate-50/70 py-10">
+          <section className="border-y border-slate-100 bg-slate-50/70 py-5">
             <Container className="max-w-7xl">
               <div className="flex items-end justify-between">
                 <div>
@@ -191,7 +191,7 @@ export default function HomePage() {
                   </h2>
                 </div>
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {popularCategories.map((cat) => (
                   <Link
                     key={cat.id}
@@ -252,7 +252,7 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
                 {bestSellers.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -312,7 +312,7 @@ export default function HomePage() {
 
         {/* New Arrivals */}
         {newArrivals.length > 0 && (
-          <section className="border-t border-slate-100 bg-slate-50/50 py-12">
+          <section className="border-t border-slate-100 bg-slate-50/50 py-5">
             <Container className="max-w-7xl">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
@@ -330,7 +330,7 @@ export default function HomePage() {
                   View Newest →
                 </Link>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
                 {newArrivals.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -353,7 +353,7 @@ export default function HomePage() {
                   </h2>
                 </div>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {brands.map((brand) => (
                   <Link
                     key={brand.id}
@@ -398,7 +398,7 @@ export default function HomePage() {
                   Trending Products
                 </h2>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5">
                 {trendingProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
@@ -435,7 +435,7 @@ export default function HomePage() {
         )}
 
         {/* Storefront Value Propositions */}
-        <section className="border-t border-slate-200 bg-slate-50 py-12">
+        <section className="border-t border-slate-200 bg-slate-50 py-6">
           <Container className="max-w-7xl">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <div
