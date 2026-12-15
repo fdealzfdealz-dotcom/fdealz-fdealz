@@ -36,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Inventory", href: "/admin/inventory", icon: "inventory", permission: "inventory:read", roles: ["INVENTORY_MANAGER"] },
   { label: "Orders", href: "/admin/orders", icon: "orders", permission: "orders:read", roles: ["ORDER_MANAGER", "CUSTOMER_SUPPORT"] },
   { label: "Shipments", href: "/admin/shipments", icon: "shipments", permission: "orders:read", roles: ["ORDER_MANAGER"] },
-  { label: "Payments & Refunds", href: "/admin/payments", icon: "payments", permission: "orders:read", roles: ["ORDER_MANAGER"] },
+  { label: "Payments", href: "/admin/payments", icon: "payments", permission: "orders:read", roles: ["ORDER_MANAGER"] },
   { label: "Returns", href: "/admin/returns", icon: "returns", permission: "orders:read", roles: ["ORDER_MANAGER", "CUSTOMER_SUPPORT"] },
   { label: "Reviews", href: "/admin/reviews", icon: "reviews", permission: "catalog:read", roles: ["CUSTOMER_SUPPORT", "PRODUCT_MANAGER"] },
   { label: "Coupons", href: "/admin/coupons", icon: "coupons", permission: "marketing:write" },
