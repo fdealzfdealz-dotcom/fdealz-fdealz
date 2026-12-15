@@ -261,16 +261,150 @@ async function ensureDummyShipmentAndReturn(): Promise<void> {
   }
 }
 
+async function ensureDummyProductDetails(): Promise<void> {
+  const firstProduct = await prisma.product.findFirst({
+    where: { status: "ACTIVE" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+  });
+  if (!firstProduct) return;
+
+  if ((await prisma.productSpecification.count()) === 0) {
+    await prisma.productSpecification.createMany({
+      data: [
+        {
+          productId: firstProduct.id,
+          groupName: "General",
+          label: "Connector Plating",
+          value: "24K Gold-Plated",
+          sortOrder: 0,
+        },
+        {
+          productId: firstProduct.id,
+          groupName: "General",
+          label: "Body Material",
+          value: "Solid Brass Alloy",
+          sortOrder: 1,
+        },
+        {
+          productId: firstProduct.id,
+          groupName: "Compatibility",
+          label: "Cable Gauge Support",
+          value: "12 AWG – 18 AWG",
+          sortOrder: 2,
+        },
+      ],
+    });
+    logger.info("Seeded sample product specifications into database");
+  }
+
+  if ((await prisma.productWarranty.count()) === 0) {
+    await prisma.productWarranty.create({
+      data: {
+        productId: firstProduct.id,
+        durationMonths: 12,
+        warrantyType: "Manufacturer Replacement Warranty",
+        coverageDetails:
+          "Covers manufacturing defects and connector plating integrity for 12 months.",
+      },
+    });
+    logger.info("Seeded sample product warranty into database");
+  }
+}
+
+async function ensureDummyAddresses(): Promise<void> {
+  if ((await prisma.address.count()) > 0) return;
+
+  const customer = await prisma.user.findFirst({
+    where: {
+      isActive: true,
+      roles: { none: { role: { name: "SUPER_ADMIN" } } },
+    },
+    select: { id: true, firstName: true, lastName: true, phone: true },
+  });
+  if (!customer) return;
+
+  await prisma.address.create({
+    data: {
+      userId: customer.id,
+      label: "Home",
+      fullName:
+        [customer.firstName, customer.lastName].filter(Boolean).join(" ") ||
+        "Customer",
+      phone: customer.phone || "+919876543210",
+      addressLine1: "Plot 42, Madhapur Main Road",
+      addressLine2: "Near HITEC City Metro",
+      city: "Hyderabad",
+      state: "Telangana",
+      postalCode: "500081",
+      country: "IN",
+      isDefault: true,
+    },
+  });
+  logger.info("Seeded sample customer address into database");
+}
+
+async function ensureDummySuperCapacitors(): Promise<void> {
+  if ((await prisma.superCapacitor.count()) > 0) return;
+
+  await prisma.superCapacitor.createMany({
+    data: [
+      {
+        name: "2.7V 10F Radial Super Capacitor",
+        sku: "SCAP-2V7-10F",
+        capacitance: "10F",
+        voltage: "2.7V",
+        esr: "45 mΩ",
+        tolerance: "±20%",
+        packageSize: "10 × 30 mm",
+        price: "149.00",
+        stock: 60,
+        description:
+          "High-reliability EDLC radial supercapacitor for backup power, solar modules, and IoT memory retention.",
+        isActive: true,
+      },
+      {
+        name: "5.5V 1.5F Coin Type Super Capacitor",
+        sku: "SCAP-5V5-1F5",
+        capacitance: "1.5F",
+        voltage: "5.5V",
+        esr: "180 mΩ",
+        tolerance: "-20% / +80%",
+        packageSize: "21.5 × 8.5 mm",
+        price: "199.00",
+        stock: 45,
+        description:
+          "Compact 5.5V coin-cell supercapacitor ideal for RTC backup, smart meters, and industrial controllers.",
+        isActive: true,
+      },
+    ],
+  });
+  logger.info("Seeded sample super capacitors into database");
+}
+
 /**
  * Seeds lightweight sample rows into empty tables on startup so both Admin and
  * Customer views have realistic data to inspect and test CRUD without affecting
  * any existing records.
  */
 export async function seedDummyTablesIfEmpty(): Promise<void> {
-  await ensureDummyReviews();
-  await ensureDummyBanners();
-  await ensureDummyCoupons();
-  await ensureDummyContactMessages();
-  await ensureDummyNotifications();
-  await ensureDummyShipmentAndReturn();
+  const tasks: Array<[string, () => Promise<void>]> = [
+    ["reviews", ensureDummyReviews],
+    ["banners", ensureDummyBanners],
+    ["coupons", ensureDummyCoupons],
+    ["contact_messages", ensureDummyContactMessages],
+    ["notifications", ensureDummyNotifications],
+    ["shipments_and_returns", ensureDummyShipmentAndReturn],
+    ["product_details", ensureDummyProductDetails],
+    ["addresses", ensureDummyAddresses],
+    ["super_capacitors", ensureDummySuperCapacitors],
+  ];
+
+  for (const [name, task] of tasks) {
+    try {
+      await task();
+    } catch (err) {
+      logger.warn({ err, table: name }, "Skipped startup dummy seed for table");
+    }
+  }
 }
