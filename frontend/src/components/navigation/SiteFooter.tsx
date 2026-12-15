@@ -59,9 +59,6 @@ const LEGAL_LINKS = [
   { label: "Admin Portal", href: "/admin/login" },
 ];
 
-// Matches checkout: Razorpay (UPI, cards, netbanking) and Cash on Delivery.
-const PAYMENT_METHODS = ["UPI", "Cards", "Net Banking", "Cash on Delivery"];
-
 export function SiteFooter() {
   const { supportEmail, supportPhone, supportHours, whatsappNumber, social } =
     useStoreSettings();
@@ -222,23 +219,6 @@ export function SiteFooter() {
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Payments */}
-        <div className="flex flex-col gap-3 border-t border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-            We accept
-          </p>
-          <ul className="flex flex-wrap gap-2">
-            {PAYMENT_METHODS.map((method) => (
-              <li
-                key={method}
-                className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-bold tracking-wide text-white"
-              >
-                {method}
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Bottom bar */}
