@@ -30,14 +30,17 @@ export function WhatsAppButton() {
   }, [pathname]);
 
   const digits = toWhatsAppDigits(whatsappNumber);
-  if (digits.length < 8 || HIDDEN_ON.some((p) => pathname.startsWith(p))) {
+  if (HIDDEN_ON.some((p) => pathname.startsWith(p))) {
     return null;
   }
 
   const message = pathname.startsWith("/products/")
     ? `Hello FDealz! I have a question about this product: ${pageUrl}`
     : "Hello FDealz! I have a question.";
-  const href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  const href =
+    digits.length >= 8
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
 
   return (
     <a
