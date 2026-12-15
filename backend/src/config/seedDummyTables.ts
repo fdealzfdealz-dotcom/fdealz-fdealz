@@ -315,13 +315,19 @@ async function ensureDummyProductDetails(): Promise<void> {
 async function ensureDummyAddresses(): Promise<void> {
   if ((await prisma.address.count()) > 0) return;
 
-  const customer = await prisma.user.findFirst({
-    where: {
-      isActive: true,
-      roles: { none: { role: { name: "SUPER_ADMIN" } } },
-    },
-    select: { id: true, firstName: true, lastName: true, phone: true },
-  });
+  const customer =
+    (await prisma.user.findFirst({
+      where: {
+        isActive: true,
+        roles: { none: { role: { name: "SUPER_ADMIN" } } },
+      },
+      select: { id: true, firstName: true, lastName: true, phone: true },
+    })) ??
+    (await prisma.user.findFirst({
+      where: { isActive: true },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, firstName: true, lastName: true, phone: true },
+    }));
   if (!customer) return;
 
   await prisma.address.create({

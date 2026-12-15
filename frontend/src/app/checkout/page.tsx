@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -241,16 +240,6 @@ export default function CheckoutPage() {
 
   // ---- Placing the order ---------------------------------------------------
 
-  const keepAddress = useCallback(
-    (used: IndianAddressForm) => {
-      customerService
-        .createAddress(toSavedAddress(used, savedAddresses.length === 0))
-        // The order is placed; not having saved the address must not disturb it
-        .catch(() => {});
-    },
-    [savedAddresses.length]
-  );
-
   async function handlePlaceOrder(e: FormEvent) {
     e.preventDefault();
     if (placing || !totals) return;
@@ -300,7 +289,15 @@ export default function CheckoutPage() {
       // The server has emptied the cart; clear the local copy too, otherwise
       // the next cart visit would push these items back in.
       setCartItems([]);
-      if (user && !selected && saveAddress) keepAddress(payload.address);
+      if (user && !selected && saveAddress) {
+        try {
+          await customerService.createAddress(
+            toSavedAddress(payload.address, savedAddresses.length === 0)
+          );
+        } catch {
+          // The order is placed; not having saved the address must not disturb it
+        }
+      }
 
       if (payload.paymentMethod === "RAZORPAY") {
         setPlacing("payment");
