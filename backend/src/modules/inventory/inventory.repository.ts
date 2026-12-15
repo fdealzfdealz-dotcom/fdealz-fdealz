@@ -21,7 +21,7 @@ export const inventoryRepository = {
       where,
       skip,
       take,
-      orderBy: { updatedAt: "desc" },
+      orderBy: { variant: { sku: "asc" } },
       include: {
         variant: {
           include: {

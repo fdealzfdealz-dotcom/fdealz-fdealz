@@ -249,7 +249,8 @@ export default function AdminInventoryPage() {
         <AdminTable
           columns={[
             "SKU",
-            "Product / Variant",
+            "Product",
+            "Variant",
             "In Store",
             "Reserved",
             "Available",
@@ -263,9 +264,21 @@ export default function AdminInventoryPage() {
         >
           {list.items.map((row) => (
             <tr key={row.id} className="hover:bg-slate-50/70">
-              <td className="p-3.5 font-mono text-xs">{row.variant.sku}</td>
-              <td className="p-3.5">
-                {row.variant.product.name} ({row.variant.name})
+              <td className="whitespace-nowrap p-3.5 font-mono text-xs font-medium text-slate-700">
+                {row.variant.sku}
+              </td>
+              <td className="max-w-md p-3.5">
+                <p
+                  className="line-clamp-2 text-xs font-medium text-slate-800"
+                  title={row.variant.product.name}
+                >
+                  {row.variant.product.name}
+                </p>
+              </td>
+              <td className="whitespace-nowrap p-3.5">
+                <span className="inline-flex items-center rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-200">
+                  {row.variant.name}
+                </span>
               </td>
               <td className="p-3.5 tabular-nums">{row.quantityOnHand}</td>
               <td className="p-3.5 tabular-nums text-amber-700">
