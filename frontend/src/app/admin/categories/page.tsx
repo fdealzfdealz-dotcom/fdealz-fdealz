@@ -271,15 +271,21 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-3">
-              <div>
-                <p className="font-semibold text-slate-500">Status</p>
+            <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</p>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {viewingCategory.node.isActive ? "Active" : "Disabled"}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">URL Slug</p>
+                <p className="mt-0.5 font-mono text-slate-900">
+                  {viewingCategory.node.slug}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   {viewingCategory.parentName ? "Parent Category" : "Subcategories"}
                 </p>
                 <p className="mt-0.5 text-slate-900">
@@ -290,18 +296,39 @@ export default function AdminCategoriesPage() {
                     : "None"}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">SEO Title</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Category ID</p>
+                <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingCategory.node.id}>
+                  {viewingCategory.node.id}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Title</p>
                 <p className="mt-0.5 text-slate-900">
-                  {viewingCategory.node.metaTitle ?? "—"}
+                  {viewingCategory.node.metaTitle || "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Description</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingCategory.node.metaDescription || "—"}
                 </p>
               </div>
             </div>
-            {viewingCategory.node.description && (
-              <p className="mt-3 text-xs text-slate-600">
-                {viewingCategory.node.description}
-              </p>
+            {viewingCategory.node.image && (
+              <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Image URL</p>
+                <p className="mt-0.5 break-all font-mono text-slate-700">
+                  {viewingCategory.node.image}
+                </p>
+              </div>
             )}
+            <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Description</p>
+              <p className="mt-0.5 text-slate-700">
+                {viewingCategory.node.description || "—"}
+              </p>
+            </div>
           </div>
         )}
 

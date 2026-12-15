@@ -1264,36 +1264,119 @@ export default function AdminProductsPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-4">
-              <div>
-                <p className="font-semibold text-slate-500">Price</p>
+            <div className="mt-4 grid gap-3 text-xs sm:grid-cols-4">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Selling Price</p>
                 <p className="mt-0.5 font-mono text-sm font-bold text-slate-900">
                   ₹{viewingProduct.basePrice}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">Status</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">MRP</p>
+                <p className="mt-0.5 font-mono font-semibold text-slate-800">
+                  {viewingProduct.compareAtPrice ? `₹${viewingProduct.compareAtPrice}` : "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</p>
                 <p className="mt-0.5 font-semibold text-slate-800">
                   {viewingProduct.status}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">Brand</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Brand</p>
                 <p className="mt-0.5 text-slate-800">
                   {viewingProduct.brand?.name ?? "—"}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">Variants</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">GST / HSN</p>
                 <p className="mt-0.5 text-slate-800">
-                  {viewingProduct.variants.length} variant(s)
+                  {viewingProduct.taxRate ?? "0"}% · {viewingProduct.hsnCode || "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Model / Part No.</p>
+                <p className="mt-0.5 text-slate-800">
+                  {[viewingProduct.modelNumber, viewingProduct.partNumber].filter(Boolean).join(" / ") || "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Categories</p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewingProduct.categories.length > 0
+                    ? viewingProduct.categories.map((c) => c.category.name).join(", ")
+                    : "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Warranty</p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewingProduct.warranty
+                    ? `${viewingProduct.warranty.durationMonths} months (${viewingProduct.warranty.warrantyType})`
+                    : "—"}
                 </p>
               </div>
             </div>
+
+            {viewingProduct.images.length > 0 && (
+              <div className="mt-3">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Images ({viewingProduct.images.length})
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {viewingProduct.images.map((img, i) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={img.id ?? i}
+                      src={img.url}
+                      alt={`${viewingProduct.name} ${i + 1}`}
+                      className="h-14 w-14 rounded-lg border border-slate-200 bg-slate-50 object-contain p-1"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {viewingProduct.variants.length > 0 && (
+              <div className="mt-3">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Variants ({viewingProduct.variants.length})
+                </p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {viewingProduct.variants.map((v) => (
+                    <div
+                      key={v.id}
+                      className="rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 text-xs"
+                    >
+                      <p className="font-semibold text-slate-900">{v.name}</p>
+                      <p className="font-mono text-[11px] text-slate-500">{v.sku}</p>
+                      <p className="mt-1 font-mono font-bold text-slate-800">
+                        ₹{v.price}
+                        {v.compareAtPrice ? (
+                          <span className="ml-1.5 font-normal text-slate-400 line-through">
+                            ₹{v.compareAtPrice}
+                          </span>
+                        ) : null}
+                        <span className="ml-2 font-sans font-medium text-teal-700">
+                          Stock: {v.inventory?.quantityOnHand ?? 0}
+                        </span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {viewingProduct.description && (
-              <p className="mt-3 text-xs text-slate-600">
-                {viewingProduct.description}
-              </p>
+              <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-3 text-xs text-slate-700">
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Description
+                </p>
+                <p className="whitespace-pre-line leading-relaxed">
+                  {viewingProduct.description}
+                </p>
+              </div>
             )}
           </div>
         )}

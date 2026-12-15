@@ -302,16 +302,30 @@ export default function AdminBrandsPage() {
         {viewingBrand && (
           <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                  Brand Details
-                </p>
-                <h3 className="text-base font-bold text-slate-900">
-                  {viewingBrand.name}
-                </h3>
-                <p className="font-mono text-xs text-slate-500">
-                  /{viewingBrand.slug}
-                </p>
+              <div className="flex items-center gap-3">
+                {viewingBrand.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={viewingBrand.logoUrl}
+                    alt={viewingBrand.name}
+                    className="h-12 w-12 flex-shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-base font-bold text-teal-800">
+                    {viewingBrand.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                    Brand Details
+                  </p>
+                  <h3 className="text-base font-bold text-slate-900">
+                    {viewingBrand.name}
+                  </h3>
+                  <p className="font-mono text-xs text-slate-500">
+                    /{viewingBrand.slug}
+                  </p>
+                </div>
               </div>
               <div className="flex gap-2">
                 <button
@@ -340,31 +354,44 @@ export default function AdminBrandsPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-3">
-              <div>
-                <p className="font-semibold text-slate-500">Status</p>
+            <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</p>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {viewingBrand.isActive ? "Active" : "Inactive"}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">Website</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Website</p>
                 <p className="mt-0.5 text-slate-900">
-                  {viewingBrand.websiteUrl ?? "—"}
+                  {viewingBrand.websiteUrl || "—"}
                 </p>
               </div>
-              <div>
-                <p className="font-semibold text-slate-500">SEO Title</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Title</p>
                 <p className="mt-0.5 text-slate-900">
-                  {viewingBrand.metaTitle ?? "—"}
+                  {viewingBrand.metaTitle || "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 sm:col-span-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Description</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingBrand.metaDescription || "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Logo URL</p>
+                <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingBrand.logoUrl ?? ""}>
+                  {viewingBrand.logoUrl || "—"}
                 </p>
               </div>
             </div>
-            {viewingBrand.description && (
-              <p className="mt-3 text-xs text-slate-600">
-                {viewingBrand.description}
+            <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Description</p>
+              <p className="mt-0.5 text-slate-700">
+                {viewingBrand.description || "—"}
               </p>
-            )}
+            </div>
           </div>
         )}
 
