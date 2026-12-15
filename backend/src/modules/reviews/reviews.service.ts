@@ -1,4 +1,5 @@
 import type { Prisma, ReviewStatus } from "@prisma/client";
+import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/AppError";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { reviewsRepository } from "./reviews.repository";
@@ -56,6 +57,26 @@ export const reviewsService = {
       throw new AppError("Review not found.", 404);
     }
     await reviewsRepository.delete(id);
+  },
+
+  async createAdminReview(dto: {
+    productId: string;
+    userId?: string;
+    reviewerName?: string;
+    rating: number;
+    title?: string;
+    comment?: string;
+    isVerifiedPurchase?: boolean;
+    status?: ReviewStatus;
+  }) {
+    const product = await prisma.product.findUnique({
+      where: { id: dto.productId },
+      select: { id: true },
+    });
+    if (!product) {
+      throw new AppError("Product not found.", 404);
+    }
+    return reviewsRepository.createAdminReview(dto);
   },
 
   async moderate(

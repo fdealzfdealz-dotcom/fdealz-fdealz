@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import type { Prisma, ReviewStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 
@@ -97,6 +98,68 @@ export const reviewsRepository = {
         images: data.images,
         isVerifiedPurchase: data.isVerifiedPurchase,
         status: "PENDING",
+      },
+    });
+  },
+
+  async createAdminReview(
+    data: {
+      productId: string;
+      userId?: string;
+      reviewerName?: string;
+      rating: number;
+      title?: string;
+      comment?: string;
+      isVerifiedPurchase?: boolean;
+      status?: ReviewStatus;
+    },
+    db: DbClient = prisma
+  ) {
+    let resolvedUserId = data.userId;
+    if (!resolvedUserId) {
+      const parts = (data.reviewerName?.trim() || "Verified Customer").split(/\s+/);
+      const firstName = parts[0] || "Verified";
+      const lastName = parts.slice(1).join(" ") || null;
+      const reviewer = await db.user.create({
+        data: {
+          email: `review+${randomUUID()}@fdealz.local`,
+          passwordHash: "admin-seeded-review",
+          firstName,
+          lastName,
+          isActive: false,
+          emailVerified: true,
+        },
+        select: { id: true },
+      });
+      resolvedUserId = reviewer.id;
+    }
+
+    return db.review.upsert({
+      where: {
+        productId_userId: {
+          productId: data.productId,
+          userId: resolvedUserId,
+        },
+      },
+      update: {
+        rating: data.rating,
+        title: data.title ?? null,
+        comment: data.comment ?? null,
+        isVerifiedPurchase: data.isVerifiedPurchase ?? true,
+        status: data.status ?? "APPROVED",
+      },
+      create: {
+        productId: data.productId,
+        userId: resolvedUserId,
+        rating: data.rating,
+        title: data.title ?? null,
+        comment: data.comment ?? null,
+        isVerifiedPurchase: data.isVerifiedPurchase ?? true,
+        status: data.status ?? "APPROVED",
+      },
+      include: {
+        user: { select: { id: true, firstName: true, lastName: true } },
+        product: { select: { id: true, name: true, slug: true } },
       },
     });
   },

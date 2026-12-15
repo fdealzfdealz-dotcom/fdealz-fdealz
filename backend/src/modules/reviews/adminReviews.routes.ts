@@ -5,6 +5,7 @@ import { requirePermission } from "../../middlewares/requirePermission";
 import { validate } from "../../middlewares/validate";
 import { reviewsController } from "./reviews.controller";
 import {
+  createAdminReviewSchema,
   listAdminReviewsSchema,
   moderateReviewSchema,
   reviewIdParamSchema,
@@ -22,6 +23,13 @@ adminReviewsRouter.get(
   requirePermission("catalog:read"),
   validate(listAdminReviewsSchema),
   reviewsController.listAdmin
+);
+
+adminReviewsRouter.post(
+  "/",
+  requirePermission("catalog:write"),
+  validate(createAdminReviewSchema),
+  reviewsController.createAdmin
 );
 
 adminReviewsRouter.patch(

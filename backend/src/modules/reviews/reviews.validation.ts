@@ -11,6 +11,19 @@ export const createCustomerReviewSchema = z.object({
   }),
 });
 
+export const createAdminReviewSchema = z.object({
+  body: z.object({
+    productId: z.string().uuid("Invalid product ID"),
+    userId: z.string().uuid("Invalid user ID").optional(),
+    reviewerName: z.string().trim().min(1).max(120).optional(),
+    rating: z.coerce.number().int().min(1).max(5),
+    title: z.string().trim().max(160).optional(),
+    comment: z.string().trim().max(2000).optional(),
+    isVerifiedPurchase: z.boolean().optional(),
+    status: z.nativeEnum(ReviewStatus).optional(),
+  }),
+});
+
 export const listAdminReviewsSchema = z.object({
   query: z.object({
     page: z.coerce.number().int().positive().optional(),

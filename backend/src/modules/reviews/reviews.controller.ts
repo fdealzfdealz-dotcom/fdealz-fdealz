@@ -68,6 +68,19 @@ export const reviewsController = {
     }
   },
 
+  async createAdmin(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const review = await reviewsService.createAdminReview(req.body);
+      sendSuccess(res, review, "Review added successfully", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async moderate(
     req: Request,
     res: Response,
