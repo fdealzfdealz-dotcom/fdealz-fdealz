@@ -15,7 +15,7 @@ import {
   adminPrimaryButtonClass,
   adminSecondaryButtonClass,
 } from "@/components/admin/formStyles";
-import { ApiClientError, brandService } from "@/services";
+import { ApiClientError, brandService, productService } from "@/services";
 import type { Brand, BrandPayload } from "@/types";
 
 function toSlug(val: string): string {
@@ -38,6 +38,7 @@ export default function AdminBrandsPage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [metaTitle, setMetaTitle] = useState("");
@@ -191,13 +192,55 @@ export default function AdminBrandsPage() {
               </div>
               <div>
                 <label className={adminFormLabelClass}>Logo URL</label>
-                <input
-                  type="text"
-                  placeholder="https://..."
-                  value={logoUrl}
-                  onChange={(e) => setLogoUrl(e.target.value)}
-                  className={adminInputClass}
-                />
+                <div className="flex items-center gap-2">
+                  {logoUrl.trim() ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={logoUrl.trim()}
+                      alt={name || "Brand logo preview"}
+                      className="h-11 w-11 flex-shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+                    />
+                  ) : (
+                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-[10px] font-medium text-slate-400">
+                      Logo
+                    </div>
+                  )}
+                  <input
+                    type="text"
+                    placeholder="https://..."
+                    value={logoUrl}
+                    onChange={(e) => setLogoUrl(e.target.value)}
+                    className={`${adminInputClass} flex-1`}
+                  />
+                  <label className="cursor-pointer rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100">
+                    {uploadingLogo ? "Uploading..." : "Upload"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploadingLogo}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        setError(null);
+                        setUploadingLogo(true);
+                        try {
+                          const uploaded = await productService.uploadImage(file);
+                          setLogoUrl(uploaded.url);
+                        } catch (err) {
+                          setError(
+                            err instanceof ApiClientError
+                              ? err.message
+                              : "Logo upload failed"
+                          );
+                        } finally {
+                          setUploadingLogo(false);
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
               <div>
                 <label className={adminFormLabelClass}>SEO Title</label>

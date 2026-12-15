@@ -815,11 +815,11 @@ export default function AdminProductsPage() {
                       <img
                         src={url.trim()}
                         alt={`Product image ${idx + 1}`}
-                        className="h-8 w-8 flex-shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5"
+                        className="h-12 w-12 flex-shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1"
                       />
                     ) : (
-                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white text-[10px] font-semibold text-slate-400">
-                        {idx + 1}
+                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-[10px] font-semibold text-slate-400">
+                        Preview
                       </div>
                     )}
                     <input

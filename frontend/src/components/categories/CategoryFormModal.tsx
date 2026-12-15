@@ -273,7 +273,19 @@ export function CategoryFormModal({
           <label className={labelClass}>
             Category Image (Cloudinary Upload or URL)
           </label>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+            {image.trim() ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={image.trim()}
+                alt={name || "Category preview"}
+                className="h-12 w-12 flex-shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+              />
+            ) : (
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-[10px] font-medium text-slate-400">
+                Preview
+              </div>
+            )}
             <input
               type="text"
               placeholder="https://..."
