@@ -2,7 +2,6 @@
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BannerManager } from "@/components/admin/BannerManager";
-import { CmsPageManager } from "@/components/admin/CmsPageManager";
 import {
   StoreSettingsForm,
   type SettingField,
@@ -39,12 +38,9 @@ const HOMEPAGE_AND_SEO_FIELDS: SettingField[] = [
 
 export default function AdminMarketingPage() {
   return (
-    <AdminShell title="Banners, SEO & CMS">
+    <AdminShell title="Banners & SEO">
       <div className="space-y-6">
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <BannerManager />
-          <CmsPageManager />
-        </div>
+        <BannerManager />
         <StoreSettingsForm
           title="Homepage & SEO"
           fields={HOMEPAGE_AND_SEO_FIELDS}

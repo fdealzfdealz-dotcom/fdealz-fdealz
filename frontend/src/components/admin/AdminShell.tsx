@@ -40,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Returns", href: "/admin/returns", icon: "returns", permission: "orders:read", roles: ["ORDER_MANAGER", "CUSTOMER_SUPPORT"] },
   { label: "Reviews", href: "/admin/reviews", icon: "reviews", permission: "catalog:read", roles: ["CUSTOMER_SUPPORT", "PRODUCT_MANAGER"] },
   { label: "Coupons", href: "/admin/coupons", icon: "coupons", permission: "marketing:write" },
-  { label: "Banners & CMS", href: "/admin/marketing", icon: "marketing", permission: "marketing:write" },
+  { label: "Banners & SEO", href: "/admin/marketing", icon: "marketing", permission: "marketing:write" },
   { label: "Customers", href: "/admin/customers", icon: "customers", permission: "customers:read" },
   { label: "Messages", href: "/admin/messages", icon: "messages", permission: "customers:read" },
   { label: "Staff & Roles", href: "/admin/staff", icon: "staff", permission: "users:read" },
