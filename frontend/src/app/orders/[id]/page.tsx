@@ -9,7 +9,6 @@ import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { DeliveredActions } from "@/components/orders/DeliveredActions";
 import { OrderReceipt } from "@/components/orders/OrderReceipt";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
-import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { PayNow } from "@/components/orders/PayNow";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PanelSkeleton } from "@/components/ui/Skeletons";
@@ -92,17 +91,10 @@ export default function OrderDetailPage() {
                 />
               )}
 
-              {order.status === "CANCELLED" ? (
+              {order.status === "CANCELLED" && (
                 <p className="alert-error">
                   This order was cancelled and will not be delivered.
                 </p>
-              ) : (
-                order.status !== "REFUNDED" && (
-                  <section className="card p-5 sm:p-6">
-                    <h2 className="sr-only">Order progress</h2>
-                    <OrderTimeline order={order} />
-                  </section>
-                )
               )}
 
               {order.shipments?.map((shipment) => {
