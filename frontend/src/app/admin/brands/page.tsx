@@ -356,6 +356,18 @@ export default function AdminBrandsPage() {
             </div>
             <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Brand ID</p>
+                <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingBrand.id}>
+                  {viewingBrand.id}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">URL Slug</p>
+                <p className="mt-0.5 font-mono text-slate-900">
+                  {viewingBrand.slug}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</p>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {viewingBrand.isActive ? "Active" : "Inactive"}
@@ -373,6 +385,12 @@ export default function AdminBrandsPage() {
                   {viewingBrand.metaTitle || "—"}
                 </p>
               </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Keywords</p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewingBrand.metaKeywords || "—"}
+                </p>
+              </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 sm:col-span-2">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Description</p>
                 <p className="mt-0.5 text-slate-900">
@@ -383,6 +401,18 @@ export default function AdminBrandsPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Logo URL</p>
                 <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingBrand.logoUrl ?? ""}>
                   {viewingBrand.logoUrl || "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Created At</p>
+                <p className="mt-0.5 text-slate-700">
+                  {new Date(viewingBrand.createdAt).toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Updated At</p>
+                <p className="mt-0.5 text-slate-700">
+                  {new Date(viewingBrand.updatedAt).toLocaleString()}
                 </p>
               </div>
             </div>
