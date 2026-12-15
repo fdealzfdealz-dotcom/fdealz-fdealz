@@ -25,6 +25,11 @@ export const reviewsService = {
     return reviewsRepository.findApprovedByProductSlug(slug);
   },
 
+  listLatestPublic(limit = 6) {
+    const safeLimit = Math.min(Math.max(limit, 1), 12);
+    return reviewsRepository.findLatestApproved(safeLimit);
+  },
+
   async submitCustomerReview(
     userId: string,
     dto: {

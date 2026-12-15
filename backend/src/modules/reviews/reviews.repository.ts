@@ -46,6 +46,27 @@ export const reviewsRepository = {
     });
   },
 
+  findLatestApproved(take = 6, db: DbClient = prisma) {
+    return db.review.findMany({
+      where: {
+        status: "APPROVED",
+        product: { status: "ACTIVE" },
+      },
+      orderBy: { createdAt: "desc" },
+      take,
+      select: {
+        id: true,
+        rating: true,
+        title: true,
+        comment: true,
+        isVerifiedPurchase: true,
+        createdAt: true,
+        user: { select: { firstName: true, lastName: true } },
+        product: { select: { name: true, slug: true } },
+      },
+    });
+  },
+
   findById(id: string, db: DbClient = prisma) {
     return db.review.findUnique({ where: { id } });
   },

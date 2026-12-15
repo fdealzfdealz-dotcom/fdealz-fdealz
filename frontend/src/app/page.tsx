@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Container } from "@/components";
 import { useStoreSettings } from "@/components/StoreContact";
 import { HeroSection } from "@/components/home/HeroSection";
+import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
 import {
   CategoryCard,
   getCategoryImage,
@@ -433,6 +434,8 @@ export default function HomePage() {
             </Container>
           </section>
         )}
+
+        <HomeReviewsSection />
 
         {/* Storefront Value Propositions */}
         <section className="border-t border-slate-200 bg-slate-50 py-6">

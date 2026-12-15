@@ -34,6 +34,22 @@ export const reviewsController = {
     }
   },
 
+  async listLatestPublic(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const rawLimit = Number(req.query.limit ?? 6);
+      const reviews = await reviewsService.listLatestPublic(
+        Number.isFinite(rawLimit) ? rawLimit : 6
+      );
+      sendSuccess(res, reviews, "Latest reviews fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async submit(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const review = await reviewsService.submitCustomerReview(
