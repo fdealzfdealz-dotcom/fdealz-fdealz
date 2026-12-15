@@ -134,14 +134,13 @@ export const productRepository = {
       },
     });
     const manualProducts = manualRows.map((row) => row.relatedProduct);
-    if (manualProducts.length >= take) {
+    if (manualProducts.length > 0) {
       return manualProducts.slice(0, take);
     }
 
-    const excludeIds = [productId, ...manualProducts.map((p) => p.id)];
     const autoProducts = await db.product.findMany({
       where: {
-        id: { notIn: excludeIds },
+        id: { not: productId },
         status: "ACTIVE",
         OR: [
           ...(categoryIds.length > 0
@@ -150,7 +149,7 @@ export const productRepository = {
           ...(brandId ? [{ brandId }] : []),
         ],
       },
-      take: take - manualProducts.length,
+      take,
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
       include: {
         brand: true,
@@ -158,7 +157,7 @@ export const productRepository = {
         variants: { where: { isActive: true }, take: 1 },
       },
     });
-    return [...manualProducts, ...autoProducts];
+    return autoProducts;
   },
 
   create(data: Prisma.ProductCreateInput, db: DbClient = prisma) {

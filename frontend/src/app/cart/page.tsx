@@ -104,7 +104,7 @@ export default function CartPage() {
         }
       };
       lists.forEach(take);
-      if (picked.size < 4) {
+      if (picked.size === 0) {
         const featured = await productService
           .getFeatured(8)
           .then((res) => res.data ?? [])
