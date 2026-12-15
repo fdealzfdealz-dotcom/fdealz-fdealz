@@ -66,32 +66,7 @@ export default function LoginPage() {
 
             {/* Clean Customer Account Highlights Card */}
             <div className="mt-5 w-full max-w-xl rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="h-4 w-4"
-                    >
-                      <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-                      <path d="M15 18H9" />
-                      <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-                      <circle cx="17" cy="18" r="2" />
-                      <circle cx="7" cy="18" r="2" />
-                    </svg>
-                  </div>
-                  <p className="mt-3 text-xs font-bold text-slate-900">
-                    Live Tracking
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-600">
-                    Real-time Shiprocket updates
-                  </p>
-                </div>
-
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
                     <svg
