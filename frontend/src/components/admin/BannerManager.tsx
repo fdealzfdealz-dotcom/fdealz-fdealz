@@ -34,6 +34,17 @@ const PLACEMENTS: Record<string, string> = {
   PROMO: "Homepage offer card",
 };
 
+const PLACEMENT_DIMENSIONS: Record<string, { label: string; previewClass: string }> = {
+  HOME_HERO: {
+    label: "Fixed ratio 16:10 · Recommended 1600 × 1000 px",
+    previewClass: "aspect-[16/10] w-full max-w-md",
+  },
+  PROMO: {
+    label: "Fixed height 180 px · Recommended 1200 × 450 px",
+    previewClass: "h-[180px] w-full max-w-xl",
+  },
+};
+
 export function BannerManager() {
   const {
     items: banners,
@@ -140,9 +151,14 @@ export function BannerManager() {
           />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="banner-imageUrl" className={adminFormLabelClass}>
-            Image URL *
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="banner-imageUrl" className={adminFormLabelClass}>
+              Image URL *
+            </label>
+            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 ring-1 ring-teal-200/70">
+              {(PLACEMENT_DIMENSIONS[form.placement] ?? PLACEMENT_DIMENSIONS.HOME_HERO).label}
+            </span>
+          </div>
           <input
             type="text"
             required
@@ -158,6 +174,25 @@ export function BannerManager() {
             aria-label="Upload banner image"
             className="mt-2 block w-full text-xs text-slate-600"
           />
+          {form.imageUrl.trim() && (
+            <div className="mt-3">
+              <p className="mb-1 text-[11px] font-semibold text-slate-500">
+                Fixed-Dimension Preview
+              </p>
+              <div
+                className={`overflow-hidden rounded-xl border border-slate-200 bg-slate-900 ${
+                  (PLACEMENT_DIMENSIONS[form.placement] ?? PLACEMENT_DIMENSIONS.HOME_HERO).previewClass
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={form.imageUrl}
+                  alt="Banner preview"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          )}
         </div>
         <div>
           <label htmlFor="banner-linkUrl" className={adminFormLabelClass}>

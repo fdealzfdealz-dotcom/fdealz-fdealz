@@ -271,7 +271,7 @@ export default function HomePage() {
                     key={banner.id}
                     href={banner.linkUrl ?? "/products"}
                     data-reveal
-                    className="card-glow group relative flex min-h-[140px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md hover:-translate-y-1"
+                    className="card-glow group relative flex h-[160px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md hover:-translate-y-1 sm:h-[180px]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
