@@ -13,8 +13,8 @@ const SUBJECTS = [
 
 /** Crisp light-surface input style for the professional contact form. */
 const FIELD_CLASS =
-  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15";
-const LABEL_CLASS = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700";
+  "w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15";
+const LABEL_CLASS = "mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-700";
 
 const FIELD_INVALID =
   "border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-500/20";
@@ -182,24 +182,25 @@ export function ContactFormCard() {
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
-      <div className="border-b border-slate-100 pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
-          Direct Inquiry Form
-        </p>
-        <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-          Send Us a Message
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+    <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+      <div className="border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+            Send Us a Message
+          </h2>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700">
+            24h Business Response
+          </span>
+        </div>
+        <p className="mt-0.5 text-xs text-slate-600">
           Share your product question, order number, or B2B bulk requirement.
-          Our team responds within 24 business hours.
         </p>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 [overflow-wrap:anywhere]"
+          className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 [overflow-wrap:anywhere]"
         >
           {error}
         </p>
@@ -207,23 +208,23 @@ export function ContactFormCard() {
       {submitted && (
         <div
           role="status"
-          className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 sm:text-sm"
+          className="mt-3 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"
         >
           <span
             aria-hidden="true"
-            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs text-white"
+            className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[10px] text-white"
           >
             ✓
           </span>
           <span>
-            <span className="block font-semibold">Message sent</span>
-            Thank you for reaching out. Our team will respond shortly.
+            <span className="font-semibold">Message sent.</span> Our team will
+            respond shortly.
           </span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="cf-name" className={LABEL_CLASS}>
               Name *
@@ -234,7 +235,7 @@ export function ContactFormCard() {
               required
               autoComplete="name"
               maxLength={NAME_MAX}
-              placeholder="First name & last name"
+              placeholder="Full name"
               onChange={(e) => set("name")(e.target.value)}
             />
             <FieldError id="cf-name-error" message={errorFor("name")} />
@@ -255,9 +256,9 @@ export function ContactFormCard() {
             />
             <FieldError id="cf-email-error" message={errorFor("email")} />
           </div>
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div>
             <label htmlFor="cf-phone" className={LABEL_CLASS}>
-              Mobile number *
+              Mobile *
             </label>
             <input
               {...fieldProps("phone")}
@@ -271,17 +272,31 @@ export function ContactFormCard() {
             />
             <FieldError id="cf-phone-error" message={errorFor("phone")} />
           </div>
+          <div>
+            <label htmlFor="cf-order" className={LABEL_CLASS}>
+              Order # <span className="font-normal normal-case text-slate-400">(opt.)</span>
+            </label>
+            <input
+              {...fieldProps("orderNumber")}
+              type="text"
+              maxLength={ORDER_MAX}
+              placeholder="ORD-001"
+              onChange={(e) => set("orderNumber")(e.target.value)}
+              className={`${fieldProps("orderNumber").className} font-mono uppercase placeholder:normal-case`}
+            />
+            <FieldError id="cf-order-error" message={errorFor("orderNumber")} />
+          </div>
         </div>
 
         <fieldset>
           <legend className={LABEL_CLASS}>Topic *</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {SUBJECTS.map((s) => {
               const active = subject === s;
               return (
                 <label
                   key={s}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  className={`flex cursor-pointer items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
                     active
                       ? "border-teal-700 bg-teal-700 text-white shadow-xs"
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/60"
@@ -302,28 +317,13 @@ export function ContactFormCard() {
           </div>
         </fieldset>
 
-        <div className="sm:max-w-xs">
-          <label htmlFor="cf-order" className={LABEL_CLASS}>
-            Order number <span className="font-normal normal-case text-slate-400">(optional)</span>
-          </label>
-          <input
-            {...fieldProps("orderNumber")}
-            type="text"
-            maxLength={ORDER_MAX}
-            placeholder="e.g. ORD-001"
-            onChange={(e) => set("orderNumber")(e.target.value)}
-            className={`${fieldProps("orderNumber").className} font-mono uppercase placeholder:normal-case`}
-          />
-          <FieldError id="cf-order-error" message={errorFor("orderNumber")} />
-        </div>
-
         <div>
           <label htmlFor="cf-message" className={LABEL_CLASS}>
             Your message *
           </label>
           <textarea
             {...fieldProps("message")}
-            rows={4}
+            rows={2}
             required
             maxLength={MESSAGE_MAX}
             placeholder="Share product details, quantity, delivery PIN code, or your order query..."
@@ -333,7 +333,7 @@ export function ContactFormCard() {
             <FieldError id="cf-message-error" message={errorFor("message")} />
             <span
               aria-live="polite"
-              className={`ml-auto mt-1.5 flex-shrink-0 text-xs ${
+              className={`ml-auto mt-1 flex-shrink-0 text-[11px] ${
                 message.trim().length >= MESSAGE_MIN ? "text-slate-400" : "text-slate-500"
               }`}
             >
@@ -344,11 +344,11 @@ export function ContactFormCard() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end border-t border-slate-100 pt-4">
+        <div className="flex items-center justify-end border-t border-slate-100 pt-2.5">
           <button
             type="submit"
             disabled={sending}
-            className="w-full rounded-xl bg-gradient-to-r from-[#06333f] to-teal-700 px-8 py-3 text-sm font-bold text-white shadow-md shadow-teal-900/15 transition hover:from-[#04242d] hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+            className="w-full rounded-xl bg-gradient-to-r from-[#06333f] to-teal-700 px-7 py-2.5 text-xs font-bold text-white shadow-md shadow-teal-900/15 transition hover:from-[#04242d] hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
           >
             {sending ? "Sending..." : "Send Message →"}
           </button>

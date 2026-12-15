@@ -477,9 +477,9 @@ export default async function CmsPolicyPage({
           </Container>
         </main>
       ) : slug === "contact" ? (
-        <main className="pb-10 pt-5">
-          <Container className="max-w-7xl space-y-6">
-            <div className="grid items-stretch gap-6 lg:grid-cols-12">
+        <main className="pb-8 pt-3">
+          <Container className="max-w-7xl space-y-5">
+            <div className="grid items-stretch gap-5 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <ContactHero />
               </div>
