@@ -174,25 +174,74 @@ export function BannerManager() {
             aria-label="Upload banner image"
             className="mt-2 block w-full text-xs text-slate-600"
           />
-          {form.imageUrl.trim() && (
-            <div className="mt-3">
-              <p className="mb-1 text-[11px] font-semibold text-slate-500">
-                Fixed-Dimension Preview
+          <div className="mt-3">
+            <div className="mb-1 flex items-center justify-between">
+              <p className="text-[11px] font-semibold text-slate-500">
+                Banner Preview ({form.placement === "PROMO" ? "Offer Card" : "Top Banner"})
               </p>
-              <div
-                className={`overflow-hidden rounded-xl border border-slate-200 bg-slate-900 ${
-                  (PLACEMENT_DIMENSIONS[form.placement] ?? PLACEMENT_DIMENSIONS.HOME_HERO).previewClass
-                }`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={form.imageUrl}
-                  alt="Banner preview"
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              <span className="text-[11px] text-slate-400">
+                {form.placement === "PROMO" ? "1200 × 450 px (180 px)" : "1600 × 1000 px (16:10)"}
+              </span>
             </div>
-          )}
+            <div
+              className={`relative overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-[#04242d] via-[#06333f] to-[#0a4b56] ${
+                (PLACEMENT_DIMENSIONS[form.placement] ?? PLACEMENT_DIMENSIONS.HOME_HERO).previewClass
+              }`}
+            >
+              {form.imageUrl.trim() ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={form.imageUrl}
+                    alt="Banner preview"
+                    className="h-full w-full object-cover"
+                  />
+                  {form.placement === "PROMO" && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-[#04242d]/90 via-[#04242d]/60 to-transparent"
+                    />
+                  )}
+                </>
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center text-teal-100/80">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    className="mb-1.5 h-7 w-7 text-[#3ee8c4]"
+                    aria-hidden="true"
+                  >
+                    <rect width="18" height="14" x="3" y="5" rx="2" />
+                    <circle cx="8.5" cy="10.5" r="1.5" />
+                    <path d="m21 15-5-5L5 19" />
+                  </svg>
+                  <p className="text-xs font-semibold text-white">
+                    Upload or paste an image URL to preview
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-teal-200/80">
+                    {(PLACEMENT_DIMENSIONS[form.placement] ?? PLACEMENT_DIMENSIONS.HOME_HERO).label}
+                  </p>
+                </div>
+              )}
+              {(form.title.trim() || form.subtitle.trim()) && form.placement === "PROMO" && (
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex max-w-[75%] flex-col justify-center p-4 text-white">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                    Special Offer
+                  </span>
+                  {form.title.trim() && (
+                    <p className="mt-0.5 truncate text-sm font-bold">{form.title}</p>
+                  )}
+                  {form.subtitle.trim() && (
+                    <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-200">
+                      {form.subtitle}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
         <div>
           <label htmlFor="banner-linkUrl" className={adminFormLabelClass}>
