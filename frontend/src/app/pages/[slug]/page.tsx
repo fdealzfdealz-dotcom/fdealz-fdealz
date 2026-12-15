@@ -477,23 +477,21 @@ export default async function CmsPolicyPage({
           </Container>
         </main>
       ) : slug === "contact" ? (
-        <main>
-          {/* Form, then the image panel and contact options */}
-          <section className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:pt-10">
-            {/* Form first, so it is visible as soon as the page opens */}
-            <ContactFormCard />
-
-            <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-12 lg:gap-8">
+        <main className="pb-10 pt-5">
+          <Container className="max-w-7xl space-y-6">
+            <div className="grid items-stretch gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <ContactHero />
               </div>
               <div className="lg:col-span-7">
-                <ContactChannels />
+                <ContactFormCard />
               </div>
             </div>
 
+            <ContactChannels />
+
             {/* Quick help */}
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-3">
               {[
                 {
                   href: "/dashboard",
@@ -532,7 +530,7 @@ export default async function CmsPolicyPage({
                 </Link>
               ))}
             </div>
-          </section>
+          </Container>
         </main>
       ) : (
         <main>

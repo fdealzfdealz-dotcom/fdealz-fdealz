@@ -4,12 +4,6 @@ import type { ReactNode } from "react";
 import { useStoreSettings } from "@/components/StoreContact";
 import { toWhatsAppDigits } from "@/components/WhatsAppButton";
 
-/** The one product photo shown on the dark panel. */
-const SHOWCASE_IMAGE = {
-  src: "/images/hero/electrical-tools.webp",
-  alt: "Insulated pliers, screwdrivers and a voltage tester",
-};
-
 function Icon({ children }: { children: ReactNode }) {
   return (
     <svg
@@ -71,183 +65,168 @@ const ICONS = {
   ),
 };
 
-function Channel({
-  icon,
-  label,
-  value,
-  href,
-  external,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  href?: string;
-  external?: boolean;
-}) {
-  const body = (
-    <>
-      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 transition-colors duration-300 group-hover:bg-teal-700 group-hover:text-white">
-        {icon}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          {label}
-        </span>
-        <span className="block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere] group-hover:text-teal-800">
-          {value}
-        </span>
-      </span>
-      {href && (
-        <span
-          aria-hidden="true"
-          className="ml-auto text-slate-300 transition group-hover:translate-x-1 group-hover:text-teal-700"
-        >
-          →
-        </span>
-      )}
-    </>
-  );
-  const className =
-    "card-glow group flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-3.5 hover:-translate-y-0.5 hover:border-teal-400/60";
-  return href ? (
-    <a
-      href={href}
-      data-reveal
-      className={className}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
-      {body}
-    </a>
-  ) : (
-    <div data-reveal className={className}>
-      {body}
-    </div>
-  );
-}
-
-/** Dark panel with a single product photo and the support headline. */
+/** Dark executive support panel with direct contact channels. */
 export function ContactHero() {
+  const { supportEmail, supportPhone, supportHours, whatsappNumber } =
+    useStoreSettings();
+  const waDigits = toWhatsAppDigits(whatsappNumber);
+
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#06333f] via-[#0a4b56] to-teal-800 p-6 text-white shadow-xl shadow-teal-950/20 sm:p-7">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#031d25] via-[#06333f] to-[#0a4b56] p-6 text-white shadow-xl shadow-teal-950/20 sm:p-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-400/20 blur-3xl"
+        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#3ee8c4]/15 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#3ee8c4]/10 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:20px_20px]"
       />
 
-      <div className="relative flex flex-1 items-center justify-center py-2">
-        <div
-          aria-hidden="true"
-          className="absolute h-56 w-56 rounded-full border border-[#3ee8c4]/40 shadow-[0_0_70px_rgba(62,232,196,0.25)] sm:h-64 sm:w-64"
-        />
-        <div className="hero-float relative w-full max-w-[18rem] rounded-3xl bg-white p-4 shadow-2xl shadow-black/30 ring-1 ring-white/60">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={SHOWCASE_IMAGE.src}
-            alt={SHOWCASE_IMAGE.alt}
-            className="aspect-square w-full object-contain"
-          />
-          <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#3ee8c4] px-3 py-1 text-[11px] font-bold text-[#06333f] shadow-lg">
-            Genuine parts · GST invoice
-          </span>
+      <div className="relative">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#3ee8c4]/30 bg-[#3ee8c4]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#5ef0d1]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#3ee8c4]" />
+          Customer &amp; Trade Desk
+        </div>
+
+        <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+          Contact FDealz Support
+        </h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-200/90">
+          Product selection, order tracking, GST invoices, or contractor bulk
+          quotes — our support team responds within 24 business hours.
+        </p>
+
+        <div className="mt-7 space-y-3">
+          <a
+            href={`mailto:${supportEmail}`}
+            className="group flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/[0.07] p-3.5 backdrop-blur-sm transition hover:border-[#3ee8c4]/50 hover:bg-white/[0.12]"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3ee8c4]/15 text-[#3ee8c4]">
+              {ICONS.mail}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-200/80">
+                Email Support
+              </span>
+              <span className="block text-sm font-semibold text-white [overflow-wrap:anywhere]">
+                {supportEmail}
+              </span>
+            </span>
+          </a>
+
+          {supportPhone && (
+            <a
+              href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}
+              className="group flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/[0.07] p-3.5 backdrop-blur-sm transition hover:border-[#3ee8c4]/50 hover:bg-white/[0.12]"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3ee8c4]/15 text-[#3ee8c4]">
+                {ICONS.phone}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-200/80">
+                  Call Us
+                </span>
+                <span className="block text-sm font-semibold text-white">
+                  {supportPhone}
+                </span>
+              </span>
+            </a>
+          )}
+
+          {waDigits.length >= 8 && (
+            <a
+              href={`https://wa.me/${waDigits}?text=${encodeURIComponent("Hello FDealz! I have a question.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/[0.07] p-3.5 backdrop-blur-sm transition hover:border-[#3ee8c4]/50 hover:bg-white/[0.12]"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/20 text-[#25D366]">
+                {ICONS.whatsapp}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-200/80">
+                  WhatsApp Desk
+                </span>
+                <span className="block text-sm font-semibold text-white">
+                  Chat with our team →
+                </span>
+              </span>
+            </a>
+          )}
+
+          <div className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-teal-200">
+              {ICONS.clock}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-teal-200/80">
+                Support Hours
+              </span>
+              <span className="block text-sm font-semibold text-white">
+                {supportHours}
+              </span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="relative mt-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3ee8c4]">
-          Talk to an expert
-        </p>
-        <h2 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight">
-          Genuine electrical &amp; audio parts, with real people behind them.
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-teal-50/80">
-          Product selection, order tracking, GST invoices and bulk quotes:
-          our team replies within 24 business hours.
-        </p>
+      <div className="relative mt-6 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4 text-[11px] font-semibold text-teal-100/90">
+        <span className="rounded-full bg-white/10 px-2.5 py-1">
+          GST-Compliant B2B Billing
+        </span>
+        <span className="rounded-full bg-white/10 px-2.5 py-1">
+          Pan-India Dispatch
+        </span>
       </div>
     </div>
   );
 }
 
 /**
- * Every way to reach the store (from Admin > Settings) and the support notes.
+ * Support notes for order help and B2B/trade enquiries.
  */
 export function ContactChannels() {
-  const { supportEmail, supportPhone, supportHours, whatsappNumber } =
-    useStoreSettings();
-  const waDigits = toWhatsAppDigits(whatsappNumber);
-
   return (
-    <div className="space-y-5">
-      {/* Ways to reach us */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Channel
-          icon={ICONS.mail}
-          label="Email us"
-          value={supportEmail}
-          href={`mailto:${supportEmail}`}
-        />
-        {supportPhone && (
-          <Channel
-            icon={ICONS.phone}
-            label="Call us"
-            value={supportPhone}
-            href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}
-          />
-        )}
-        {waDigits.length >= 8 && (
-          <Channel
-            icon={ICONS.whatsapp}
-            label="WhatsApp"
-            value="Chat with our team"
-            href={`https://wa.me/${waDigits}?text=${encodeURIComponent("Hello FDealz! I have a question.")}`}
-            external
-          />
-        )}
-        <Channel icon={ICONS.clock} label="Support hours" value={supportHours} />
-      </div>
-
-      {/* Support notes */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div
-          data-reveal
-          className="card-glow flex gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 hover:-translate-y-0.5 hover:border-teal-400/60"
-        >
-          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-            {ICONS.box}
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900">
-              Order &amp; shipping help
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-              Include your order number (e.g.{" "}
-              <span className="font-mono font-semibold text-slate-800">
-                ORD-001
-              </span>
-              ) so we can track your shipment or GST invoice faster.
-            </p>
-          </div>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div
+        data-reveal
+        className="card-glow flex gap-3.5 rounded-2xl border border-slate-200 bg-white p-5 hover:-translate-y-0.5 hover:border-teal-400/60"
+      >
+        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          {ICONS.box}
+        </span>
+        <div>
+          <p className="text-sm font-bold text-slate-900">
+            Order &amp; shipping help
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+            Include your order number (e.g.{" "}
+            <span className="font-mono font-semibold text-slate-800">
+              ORD-001
+            </span>
+            ) so we can track your shipment or GST invoice faster.
+          </p>
         </div>
-        <div
-          data-reveal
-          className="card-glow flex gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 hover:-translate-y-0.5 hover:border-teal-400/60"
-        >
-          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
-            {ICONS.briefcase}
-          </span>
-          <div>
-            <p className="text-sm font-bold text-slate-900">
-              Business &amp; trade enquiries
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-              For bulk hardware, audio connectors or B2B GST orders, share the
-              SKUs, quantity and delivery PIN code for a custom quote.
-            </p>
-          </div>
+      </div>
+      <div
+        data-reveal
+        className="card-glow flex gap-3.5 rounded-2xl border border-slate-200 bg-white p-5 hover:-translate-y-0.5 hover:border-teal-400/60"
+      >
+        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+          {ICONS.briefcase}
+        </span>
+        <div>
+          <p className="text-sm font-bold text-slate-900">
+            Business &amp; trade enquiries
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+            For bulk hardware, audio connectors or B2B GST orders, share the
+            SKUs, quantity and delivery PIN code for a custom quote.
+          </p>
         </div>
       </div>
     </div>

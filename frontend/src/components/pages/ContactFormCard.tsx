@@ -11,13 +11,13 @@ const SUBJECTS = [
   "Returns & Warranty",
 ];
 
-/** Translucent input style for the dark wave background. */
-const WAVE_FIELD =
-  "w-full rounded-xl border border-white/35 bg-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/60 backdrop-blur-sm transition focus:border-white focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/30";
-const WAVE_LABEL = "mb-1.5 block text-sm font-semibold text-white";
+/** Crisp light-surface input style for the professional contact form. */
+const FIELD_CLASS =
+  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/15";
+const LABEL_CLASS = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700";
 
-const WAVE_FIELD_INVALID =
-  "border-rose-300 bg-rose-500/10 focus:border-rose-200 focus:ring-rose-300/40";
+const FIELD_INVALID =
+  "border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-500/20";
 
 const NAME_MAX = 120;
 const EMAIL_MAX = 190;
@@ -93,10 +93,10 @@ const FIELD_IDS: Record<Field, string> = {
 function FieldError({ id, message }: { id: string; message: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-200">
+    <p id={id} className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-rose-600">
       <span
         aria-hidden="true"
-        className="mt-px flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full bg-rose-400 text-[9px] font-bold text-white"
+        className="mt-px flex h-3.5 w-3.5 flex-shrink-0 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white"
       >
         !
       </span>
@@ -136,7 +136,7 @@ export function ContactFormCard() {
       onBlur: blur(field),
       "aria-invalid": err ? true : undefined,
       "aria-describedby": err ? `${FIELD_IDS[field]}-error` : undefined,
-      className: `${WAVE_FIELD} ${err ? WAVE_FIELD_INVALID : ""}`,
+      className: `${FIELD_CLASS} ${err ? FIELD_INVALID : ""}`,
     };
   };
 
@@ -182,76 +182,24 @@ export function ContactFormCard() {
   }
 
   return (
-    <div className="relative isolate overflow-hidden rounded-3xl bg-[#06333f] p-6 text-white shadow-2xl shadow-teal-950/30 sm:p-10">
-      {/* Layered waves behind the form */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 700"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-      >
-        <defs>
-          <linearGradient id="cf-base" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#06333f" />
-            <stop offset="0.55" stopColor="#0a4b56" />
-            <stop offset="1" stopColor="#0f766e" />
-          </linearGradient>
-          <linearGradient id="cf-amber" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#f59e0b" stopOpacity="0.95" />
-            <stop offset="1" stopColor="#fb923c" stopOpacity="0.85" />
-          </linearGradient>
-          <linearGradient id="cf-teal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#14b8a6" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#3ee8c4" stopOpacity="0.6" />
-          </linearGradient>
-          <linearGradient id="cf-deep" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0b5f63" />
-            <stop offset="1" stopColor="#042a33" />
-          </linearGradient>
-        </defs>
-        <rect width="1200" height="700" fill="url(#cf-base)" />
-        <path
-          className="contact-wave"
-          d="M0 260 C 180 170 330 330 520 250 S 860 90 1200 210 V 700 H 0 Z"
-          fill="url(#cf-teal)"
-          opacity="0.14"
-        />
-        <path
-          className="contact-wave contact-wave-slow"
-          d="M0 360 C 220 300 360 230 560 330 S 900 470 1200 300 V 700 H 0 Z"
-          fill="url(#cf-amber)"
-          opacity="0.13"
-        />
-        <path
-          className="contact-wave"
-          d="M0 470 C 200 420 400 560 640 470 S 1000 380 1200 460 V 700 H 0 Z"
-          fill="url(#cf-deep)"
-          opacity="0.3"
-        />
-      </svg>
-      {/* Darken behind the text so it stays readable over the bright wave */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#06333f]/30 via-[#06333f]/40 to-[#042a33]/50"
-      />
-
-      <div className="max-w-2xl">
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3ee8c4]">
-          We&apos;re here to help
+    <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
+      <div className="border-b border-slate-100 pb-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
+          Direct Inquiry Form
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Contact Us
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">
-          Questions about a product, an order, a GST invoice or a bulk quote?
-          Send us a message and our team will reply within 24 business hours.
+        <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          Send Us a Message
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          Share your product question, order number, or B2B bulk requirement.
+          Our team responds within 24 business hours.
         </p>
       </div>
 
       {error && (
         <p
           role="alert"
-          className="mt-5 rounded-xl border border-red-300/60 bg-red-500/20 px-4 py-3 text-sm font-medium text-white [overflow-wrap:anywhere]"
+          className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 [overflow-wrap:anywhere]"
         >
           {error}
         </p>
@@ -259,11 +207,11 @@ export function ContactFormCard() {
       {submitted && (
         <div
           role="status"
-          className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-300/60 bg-emerald-500/20 p-4 text-sm text-white backdrop-blur-sm"
+          className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 sm:text-sm"
         >
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"
+            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs text-white"
           >
             ✓
           </span>
@@ -274,10 +222,10 @@ export function ContactFormCard() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label htmlFor="cf-name" className={WAVE_LABEL}>
+            <label htmlFor="cf-name" className={LABEL_CLASS}>
               Name *
             </label>
             <input
@@ -292,7 +240,7 @@ export function ContactFormCard() {
             <FieldError id="cf-name-error" message={errorFor("name")} />
           </div>
           <div>
-            <label htmlFor="cf-email" className={WAVE_LABEL}>
+            <label htmlFor="cf-email" className={LABEL_CLASS}>
               Email *
             </label>
             <input
@@ -308,7 +256,7 @@ export function ContactFormCard() {
             <FieldError id="cf-email-error" message={errorFor("email")} />
           </div>
           <div className="sm:col-span-2 lg:col-span-1">
-            <label htmlFor="cf-phone" className={WAVE_LABEL}>
+            <label htmlFor="cf-phone" className={LABEL_CLASS}>
               Mobile number *
             </label>
             <input
@@ -326,17 +274,17 @@ export function ContactFormCard() {
         </div>
 
         <fieldset>
-          <legend className={WAVE_LABEL}>What is your message about?</legend>
+          <legend className={LABEL_CLASS}>Topic *</legend>
           <div className="flex flex-wrap gap-2">
             {SUBJECTS.map((s) => {
               const active = subject === s;
               return (
                 <label
                   key={s}
-                  className={`flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? "border-white bg-white text-[#06333f]"
-                      : "border-white/40 bg-white/10 text-white hover:bg-white/20"
+                      ? "border-teal-700 bg-teal-700 text-white shadow-xs"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/60"
                   }`}
                 >
                   <input
@@ -347,16 +295,6 @@ export function ContactFormCard() {
                     onChange={() => setSubject(s)}
                     className="sr-only"
                   />
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
-                      active
-                        ? "border-[#06333f] bg-[#06333f] text-white"
-                        : "border-white/70"
-                    }`}
-                  >
-                    {active ? "✓" : ""}
-                  </span>
                   {s}
                 </label>
               );
@@ -364,9 +302,9 @@ export function ContactFormCard() {
           </div>
         </fieldset>
 
-        <div className="sm:max-w-sm">
-          <label htmlFor="cf-order" className={WAVE_LABEL}>
-            Order number <span className="font-normal text-white/70">(optional)</span>
+        <div className="sm:max-w-xs">
+          <label htmlFor="cf-order" className={LABEL_CLASS}>
+            Order number <span className="font-normal normal-case text-slate-400">(optional)</span>
           </label>
           <input
             {...fieldProps("orderNumber")}
@@ -380,15 +318,15 @@ export function ContactFormCard() {
         </div>
 
         <div>
-          <label htmlFor="cf-message" className={WAVE_LABEL}>
+          <label htmlFor="cf-message" className={LABEL_CLASS}>
             Your message *
           </label>
           <textarea
             {...fieldProps("message")}
-            rows={5}
+            rows={4}
             required
             maxLength={MESSAGE_MAX}
-            placeholder="Please type here: product details, quantity or your order query..."
+            placeholder="Share product details, quantity, delivery PIN code, or your order query..."
             onChange={(e) => set("message")(e.target.value)}
           />
           <div className="flex items-start justify-between gap-3">
@@ -396,7 +334,7 @@ export function ContactFormCard() {
             <span
               aria-live="polite"
               className={`ml-auto mt-1.5 flex-shrink-0 text-xs ${
-                message.trim().length >= MESSAGE_MIN ? "text-white/60" : "text-white/80"
+                message.trim().length >= MESSAGE_MIN ? "text-slate-400" : "text-slate-500"
               }`}
             >
               {message.trim().length < MESSAGE_MIN
@@ -406,13 +344,15 @@ export function ContactFormCard() {
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={sending}
-          className="w-full rounded-xl bg-white py-3 text-base font-bold text-[#06333f] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-70 sm:ml-auto sm:block sm:w-auto sm:px-14"
-        >
-          {sending ? "Sending..." : "Send Message →"}
-        </button>
+        <div className="flex items-center justify-end border-t border-slate-100 pt-4">
+          <button
+            type="submit"
+            disabled={sending}
+            className="w-full rounded-xl bg-gradient-to-r from-[#06333f] to-teal-700 px-8 py-3 text-sm font-bold text-white shadow-md shadow-teal-900/15 transition hover:from-[#04242d] hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+          >
+            {sending ? "Sending..." : "Send Message →"}
+          </button>
+        </div>
       </form>
     </div>
   );
