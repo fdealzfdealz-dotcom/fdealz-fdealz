@@ -271,17 +271,11 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </div>
-            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-4">
+            <div className="mt-4 grid gap-4 text-xs sm:grid-cols-3">
               <div>
                 <p className="font-semibold text-slate-500">Status</p>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {viewingCategory.node.isActive ? "Active" : "Disabled"}
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold text-slate-500">Display Order</p>
-                <p className="mt-0.5 font-mono text-slate-900">
-                  {viewingCategory.node.sortOrder}
                 </p>
               </div>
               <div>
