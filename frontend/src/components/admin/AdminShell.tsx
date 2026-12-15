@@ -32,7 +32,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard & Reports", href: "/admin", icon: "dashboard" },
   { label: "Categories", href: "/admin/categories", icon: "categories", permission: "catalog:read", roles: ["CATEGORY_MANAGER"] },
   { label: "Brands", href: "/admin/brands", icon: "brands", permission: "catalog:read", roles: ["PRODUCT_MANAGER", "CATEGORY_MANAGER"] },
-  { label: "Attributes & Specs", href: "/admin/attributes", icon: "attributes", permission: "catalog:read", roles: ["CATEGORY_MANAGER", "PRODUCT_MANAGER"] },
   { label: "Products", href: "/admin/products", icon: "products", permission: "catalog:read", roles: ["PRODUCT_MANAGER"] },
   { label: "Inventory", href: "/admin/inventory", icon: "inventory", permission: "inventory:read", roles: ["INVENTORY_MANAGER"] },
   { label: "Orders", href: "/admin/orders", icon: "orders", permission: "orders:read", roles: ["ORDER_MANAGER", "CUSTOMER_SUPPORT"] },
