@@ -64,17 +64,41 @@ export function SiteFooter() {
     useStoreSettings();
   const waDigits = toWhatsAppDigits(whatsappNumber || "");
   const socialLinks = [
-    { name: "Instagram", href: social.instagram, icon: SOCIAL_ICONS.instagram },
-    { name: "Facebook", href: social.facebook, icon: SOCIAL_ICONS.facebook },
-    { name: "YouTube", href: social.youtube, icon: SOCIAL_ICONS.youtube },
-    { name: "X", href: social.x, icon: SOCIAL_ICONS.x },
-    { name: "LinkedIn", href: social.linkedin, icon: SOCIAL_ICONS.linkedin },
     {
-      name: "WhatsApp",
-      href: waDigits.length >= 8 ? `https://wa.me/${waDigits}` : "",
-      icon: SOCIAL_ICONS.whatsapp,
+      name: "Instagram",
+      href: social.instagram || "https://instagram.com",
+      icon: SOCIAL_ICONS.instagram,
     },
-  ].filter((link) => link.href);
+    {
+      name: "Facebook",
+      href: social.facebook || "https://facebook.com",
+      icon: SOCIAL_ICONS.facebook,
+    },
+    {
+      name: "YouTube",
+      href: social.youtube || "https://youtube.com",
+      icon: SOCIAL_ICONS.youtube,
+    },
+    {
+      name: "X",
+      href: social.x || "https://x.com",
+      icon: SOCIAL_ICONS.x,
+    },
+    {
+      name: "LinkedIn",
+      href: social.linkedin || "https://linkedin.com",
+      icon: SOCIAL_ICONS.linkedin,
+    },
+    ...(waDigits.length >= 8
+      ? [
+          {
+            name: "WhatsApp",
+            href: `https://wa.me/${waDigits}`,
+            icon: SOCIAL_ICONS.whatsapp,
+          },
+        ]
+      : []),
+  ];
   const telHref = supportPhone
     ? `tel:${supportPhone.replace(/[^+\d]/g, "")}`
     : "";
