@@ -177,6 +177,55 @@ export default function HomePage() {
           </Container>
         </section>
 
+        {/* Promotional Banners (Admin Marketing) — right after Categories */}
+        {showPromo !== false && promoBanners.length > 0 && (
+          <section>
+            <Container className="max-w-7xl">
+              <div className="grid gap-4 md:grid-cols-2">
+                {promoBanners.map((banner) => (
+                  <Link
+                    key={banner.id}
+                    href={banner.linkUrl ?? "/products"}
+                    data-reveal
+                    className="card-glow group relative flex h-[160px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md hover:-translate-y-1 sm:h-[180px]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={banner.imageUrl}
+                      alt=""
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-r from-brand-ink/95 via-brand-ink/70 to-brand-ink/30"
+                    />
+                    <div className="relative">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
+                        Special Offer
+                      </span>
+                      <h3 className="mt-1 text-lg font-bold">{banner.title}</h3>
+                      {banner.subtitle && (
+                        <p className="mt-1 text-xs text-slate-200">
+                          {banner.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <span className="relative flex-shrink-0 rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:bg-teal-600">
+                      Explore{" "}
+                      <span
+                        aria-hidden="true"
+                        className="inline-block transition-transform group-hover:translate-x-1"
+                      >
+                        →
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </Container>
+          </section>
+        )}
+
         {/* Popular Subcategories */}
         {popularCategories.length > 0 && (
           <section className="border-y border-slate-100 bg-slate-50/70 py-5">
@@ -260,55 +309,6 @@ export default function HomePage() {
             )}
           </Container>
         </section>
-
-        {/* Promotional Banners (Admin Marketing) */}
-        {showPromo && promoBanners.length > 0 && (
-          <section>
-            <Container className="max-w-7xl">
-              <div className="grid gap-4 md:grid-cols-2">
-                {promoBanners.map((banner) => (
-                  <Link
-                    key={banner.id}
-                    href={banner.linkUrl ?? "/products"}
-                    data-reveal
-                    className="card-glow group relative flex h-[160px] items-center justify-between gap-4 overflow-hidden rounded-2xl bg-brand-ink p-6 text-white shadow-md hover:-translate-y-1 sm:h-[180px]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={banner.imageUrl}
-                      alt=""
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-r from-brand-ink/95 via-brand-ink/70 to-brand-ink/30"
-                    />
-                    <div className="relative">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300">
-                        Special Offer
-                      </span>
-                      <h3 className="mt-1 text-lg font-bold">{banner.title}</h3>
-                      {banner.subtitle && (
-                        <p className="mt-1 text-xs text-slate-200">
-                          {banner.subtitle}
-                        </p>
-                      )}
-                    </div>
-                    <span className="relative flex-shrink-0 rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white transition group-hover:bg-teal-600">
-                      Explore{" "}
-                      <span
-                        aria-hidden="true"
-                        className="inline-block transition-transform group-hover:translate-x-1"
-                      >
-                        →
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </Container>
-          </section>
-        )}
 
         {/* New Arrivals */}
         {newArrivals.length > 0 && (
