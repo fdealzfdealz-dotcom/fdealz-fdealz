@@ -68,16 +68,16 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
   privacy: {
     slug: "privacy",
     title: "Privacy Policy",
-    excerpt: "How FDealz protects your personal and payment information.",
+    excerpt: "How FDealz collects, uses, and protects your personal and payment information.",
     content:
-      "FDealz respects your privacy. We collect only the information required to process your orders, deliver shipments, issue GST invoices, and provide customer support.\n\nAll online payments are processed securely through Razorpay's encrypted payment gateway; we never store your card or UPI credentials on our servers.",
+      "1. Information We Collect\nWe collect only the information needed to fulfill your orders and support your account — including your name, email address, phone number, shipping/billing addresses, GSTIN (when provided for B2B invoices), and order history.\n\n2. How We Use Your Information\n• Processing, packing, and delivering orders across India\n• Generating GST-compliant tax invoices and order receipts\n• Sending order confirmations, dispatch updates, and customer support replies\n• Preventing fraud and maintaining platform security\n\n3. Payment Security\nAll online payments (UPI, Credit/Debit Cards, NetBanking, and Wallets) are processed securely through Razorpay's encrypted payment gateway. FDealz never stores your card numbers, CVV, or UPI PINs on our servers.\n\n4. Data Sharing\nWe share only the minimum required delivery details with our courier and logistics partners to complete shipment. We never sell, rent, or trade your personal information to third-party marketers.\n\n5. Cookies & Session Storage\nEssential cookies and local storage are used to keep your shopping cart, wishlist, and signed-in session active.\n\n6. Your Rights & Contact\nYou may update your profile and saved addresses anytime from your Account Dashboard, or write to fdealzfdealz@gmail.com for account or data inquiries.",
   },
   terms: {
     slug: "terms",
     title: "Terms & Conditions",
-    excerpt: "Terms governing use of the FDealz storefront and purchases.",
+    excerpt: "Terms governing use of the FDealz storefront, orders, pricing, and warranties.",
     content:
-      "By placing an order on FDealz (fdealz.in), you agree to provide accurate shipping and billing details. Product specifications, images, and pricing are kept up to date; in rare cases of pricing or stock discrepancies, our team will notify you prior to dispatch.",
+      "1. Acceptance of Terms\nBy accessing or placing an order on FDealz (fdealz.in), you agree to these Terms & Conditions and our Shipping, Returns, and Privacy policies.\n\n2. Account & Order Accuracy\nYou agree to provide accurate contact, shipping, and billing details (including GSTIN for business tax invoices). FDealz is not liable for delivery delays caused by incorrect addresses or unreachable phone numbers.\n\n3. Product Specifications & Pricing\nAll prices are listed in Indian Rupees (INR). Product descriptions, technical specifications, and images are kept accurate; in rare cases of typographical pricing errors or sudden stock unavailability, our team will notify you before dispatch with the option to confirm or cancel for a full refund.\n\n4. Payments & GST Invoices\nOrders may be paid online via Razorpay (UPI, Cards, NetBanking, Wallets) or Cash on Delivery where eligible. A GST-compliant tax invoice is issued for every fulfilled order.\n\n5. Shipping & Delivery\nOrders are dispatched from our fulfillment center across India. Delivery timelines are estimates and may vary due to courier or regional conditions.\n\n6. Returns, Replacements & Warranty\nUnused items in original packaging are eligible for return within the stated return window if damaged, defective, or incorrect. Manufacturer warranties apply as specified on each product page.\n\n7. Limitation of Liability & Contact\nElectrical components and audio accessories should be installed and used within their rated voltage and current specifications. For assistance, contact fdealzfdealz@gmail.com.",
   },
 };
 
