@@ -388,6 +388,20 @@ async function ensureDummySuperCapacitors(): Promise<void> {
   logger.info("Seeded sample super capacitors into database");
 }
 
+async function ensureSuperAdminName(): Promise<void> {
+  const admin = await prisma.user.findUnique({
+    where: { email: "fdealzfdealz@gmail.com" },
+    select: { id: true, firstName: true },
+  });
+  if (admin && admin.firstName?.toLowerCase() === "sravani") {
+    await prisma.user.update({
+      where: { id: admin.id },
+      data: { firstName: "FDealz", lastName: "Admin" },
+    });
+    logger.info("Updated Super Admin display name to FDealz Admin");
+  }
+}
+
 /**
  * Seeds lightweight sample rows into empty tables on startup so both Admin and
  * Customer views have realistic data to inspect and test CRUD without affecting
@@ -395,6 +409,7 @@ async function ensureDummySuperCapacitors(): Promise<void> {
  */
 export async function seedDummyTablesIfEmpty(): Promise<void> {
   const tasks: Array<[string, () => Promise<void>]> = [
+    ["super_admin_name", ensureSuperAdminName],
     ["reviews", ensureDummyReviews],
     ["banners", ensureDummyBanners],
     ["coupons", ensureDummyCoupons],
