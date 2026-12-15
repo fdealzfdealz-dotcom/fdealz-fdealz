@@ -96,6 +96,22 @@ export default function AdminAttributesPage() {
     setShowForm(true);
   }
 
+  function openSample() {
+    setEditing(null);
+    setViewingAttr(null);
+    setName("Voltage Rating");
+    setCode("voltage_rating");
+    setInputType("SELECT");
+    setUnit("V");
+    setIsRequired(false);
+    setIsFilterable(true);
+    setIsComparable(true);
+    setSortOrder(1);
+    setSelectedCategoryIds(categories.slice(0, 1).map((c) => c.id));
+    setOptionsText("2.7V, 5.5V, 16V, 25V, 50V");
+    setShowForm(true);
+  }
+
   function openEdit(attr: CategoryAttribute) {
     setEditing(attr);
     setName(attr.name);
@@ -162,13 +178,22 @@ export default function AdminAttributesPage() {
               Dynamic Product Attributes
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            + Add Attribute
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={openSample}
+              className="rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+            >
+              Load Sample Attribute
+            </button>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
+            >
+              + Add Attribute
+            </button>
+          </div>
         </div>
 
         {error && (
