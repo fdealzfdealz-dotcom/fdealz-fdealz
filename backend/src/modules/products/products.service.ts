@@ -503,6 +503,17 @@ export const productService = {
                 create: buildAttributeValueCreateInputs(dto.attributeValues),
               },
             }),
+          ...(dto.relatedProductIds &&
+            dto.relatedProductIds.length > 0 && {
+              relatedProducts: {
+                create: Array.from(new Set(dto.relatedProductIds)).map(
+                  (relatedProductId, sortOrder) => ({
+                    relatedProductId,
+                    sortOrder,
+                  })
+                ),
+              },
+            }),
         },
         tx
       );
@@ -698,6 +709,17 @@ export const productService = {
             attributeValues: {
               deleteMany: {},
               create: buildAttributeValueCreateInputs(dto.attributeValues),
+            },
+          }),
+          ...(dto.relatedProductIds !== undefined && {
+            relatedProducts: {
+              deleteMany: {},
+              create: Array.from(new Set(dto.relatedProductIds))
+                .filter((relatedId) => relatedId !== id)
+                .map((relatedProductId, sortOrder) => ({
+                  relatedProductId,
+                  sortOrder,
+                })),
             },
           }),
           ...(dto.warranty !== undefined && {

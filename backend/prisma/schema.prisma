@@ -424,6 +424,8 @@ model Product {
   comparisons     ProductComparison[]
   orderItems      OrderItem[]
   reviews         Review[]
+  relatedProducts ProductRelated[] @relation("ProductToRelated")
+  relatedTo       ProductRelated[] @relation("RelatedToProduct")
 
   @@index([slug])
   @@index([sku])
@@ -451,6 +453,22 @@ model ProductCategory {
   @@index([productId])
   @@index([categoryId])
   @@map("product_categories")
+}
+
+model ProductRelated {
+  id               String   @id @default(uuid())
+  productId        String   @map("product_id")
+  relatedProductId String   @map("related_product_id")
+  sortOrder        Int      @default(0) @map("sort_order")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  product        Product @relation("ProductToRelated", fields: [productId], references: [id], onDelete: Cascade)
+  relatedProduct Product @relation("RelatedToProduct", fields: [relatedProductId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, relatedProductId])
+  @@index([productId])
+  @@index([relatedProductId])
+  @@map("product_related")
 }
 
 model ProductVariant {

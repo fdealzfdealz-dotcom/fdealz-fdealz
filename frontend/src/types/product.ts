@@ -81,6 +81,21 @@ export interface ProductDetail {
     jsonValue: unknown;
     option: { value: string } | null;
   }>;
+  relatedProducts?: Array<{
+    id: string;
+    relatedProductId: string;
+    sortOrder: number;
+    relatedProduct: {
+      id: string;
+      name: string;
+      slug: string;
+      sku: string;
+      basePrice: string;
+      compareAtPrice: string | null;
+      status: ProductStatus;
+      images: Array<{ url: string }>;
+    };
+  }>;
 }
 
 export interface CreateProductPayload {
@@ -134,4 +149,5 @@ export interface CreateProductPayload {
     coverageDetails?: string | null;
   } | null;
   attributeValues?: Array<{ attributeId: string; value: unknown }>;
+  relatedProductIds?: string[];
 }

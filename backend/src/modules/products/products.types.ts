@@ -95,6 +95,7 @@ export interface CreateProductDTO {
   warranty?: ProductWarrantyInput | null;
   documents?: ProductDocumentInput[];
   attributeValues?: ProductAttributeInput[];
+  relatedProductIds?: string[];
 }
 
 export type UpdateProductDTO = Partial<CreateProductDTO>;

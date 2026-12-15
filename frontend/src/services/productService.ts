@@ -138,9 +138,14 @@ export const productService = {
     );
   },
 
-  listAdmin(params?: { search?: string; status?: ProductStatus; page?: number }) {
+  listAdmin(params?: {
+    search?: string;
+    status?: ProductStatus;
+    page?: number;
+    limit?: number;
+  }) {
     const query = new URLSearchParams({
-      limit: "50",
+      limit: String(params?.limit ?? 50),
       page: String(params?.page ?? 1),
     });
     if (params?.search) query.set("search", params.search);

@@ -14,6 +14,7 @@ import { Pager } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ListPage } from "@/components/admin/useAdminList";
 import { ProductVideosField } from "@/components/admin/ProductVideosField";
+import { RelatedProductsField } from "@/components/admin/RelatedProductsField";
 import {
   adminFormCardClass,
   adminFormLabelClass,
@@ -119,6 +120,8 @@ export default function AdminProductsPage() {
   const [warrantyMonths, setWarrantyMonths] = useState("");
   const [warrantyType, setWarrantyType] = useState("Manufacturer Replacement Warranty");
   const [warrantyCoverage, setWarrantyCoverage] = useState("");
+  const [relatedProductIds, setRelatedProductIds] = useState<string[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<ProductDetail[]>([]);
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
   const [pagination, setPagination] = useState<ListPage | null>(null);
@@ -128,16 +131,18 @@ export default function AdminProductsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [prodRes, brandRes, catRes] = await Promise.all([
+      const [prodRes, allProdRes, brandRes, catRes] = await Promise.all([
         productService.listAdmin({
           search: search || undefined,
           status: (statusFilter || undefined) as ProductStatus | undefined,
           page,
         }),
+        productService.listAdmin({ limit: 100 }),
         brandService.listAdmin({ limit: 100 }),
         categoryService.getAdminTree(),
       ]);
       setProducts(prodRes.data?.items ?? []);
+      setCatalogProducts(allProdRes.data?.items ?? []);
       setPagination(prodRes.data?.pagination ?? null);
       setBrands(brandRes.data?.items ?? []);
       setCategories(flattenCategories(catRes.data ?? []));
@@ -189,6 +194,7 @@ export default function AdminProductsPage() {
     setWarrantyMonths("");
     setWarrantyType("Manufacturer Replacement Warranty");
     setWarrantyCoverage("");
+    setRelatedProductIds([]);
     setShowCreate(true);
     void fillNextSku();
   }
@@ -274,6 +280,9 @@ export default function AdminProductsPage() {
       product.warranty?.warrantyType || "Manufacturer Replacement Warranty"
     );
     setWarrantyCoverage(product.warranty?.coverageDetails ?? "");
+    setRelatedProductIds(
+      product.relatedProducts?.map((r) => r.relatedProductId) ?? []
+    );
     setShowCreate(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -383,6 +392,7 @@ export default function AdminProductsPage() {
           isTrending,
           isNewArrival,
           attributeValues: cleanedAttributes,
+          relatedProductIds,
         });
         setEditingProduct(null);
         setShowCreate(false);
@@ -425,6 +435,7 @@ export default function AdminProductsPage() {
         isTrending,
         isNewArrival,
         attributeValues: cleanedAttributes,
+        ...(relatedProductIds.length > 0 ? { relatedProductIds } : {}),
       };
 
       await productService.create(payload);
@@ -1195,6 +1206,19 @@ export default function AdminProductsPage() {
                 }
               />
             </div>
+
+            <RelatedProductsField
+              currentProductId={editingProduct?.id}
+              products={catalogProducts.length > 0 ? catalogProducts : products}
+              categories={categories}
+              defaultCategoryIds={selectedCategoryIds}
+              selectedIds={relatedProductIds}
+              onChange={setRelatedProductIds}
+              onProductCreated={(created) => {
+                setCatalogProducts((prev) => [created, ...prev]);
+                setProducts((prev) => [created, ...prev]);
+              }}
+            />
 
             <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
               <button

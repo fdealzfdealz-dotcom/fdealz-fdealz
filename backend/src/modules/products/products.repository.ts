@@ -28,6 +28,23 @@ export const productDetailInclude = {
   specifications: { orderBy: { sortOrder: "asc" as const } },
   warranty: true,
   documents: { orderBy: { sortOrder: "asc" as const } },
+  relatedProducts: {
+    orderBy: { sortOrder: "asc" as const },
+    include: {
+      relatedProduct: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          sku: true,
+          basePrice: true,
+          compareAtPrice: true,
+          status: true,
+          images: { orderBy: { sortOrder: "asc" as const }, take: 1 },
+        },
+      },
+    },
+  },
 };
 
 export const productRepository = {
@@ -92,16 +109,39 @@ export const productRepository = {
     return db.product.findUnique({ where: { sku } });
   },
 
-  findRelated(
+  async findRelated(
     productId: string,
     categoryIds: string[],
     brandId: string | null,
     take = 6,
     db: DbClient = prisma
   ) {
-    return db.product.findMany({
+    const manualRows = await db.productRelated.findMany({
       where: {
-        id: { not: productId },
+        productId,
+        relatedProduct: { status: "ACTIVE" },
+      },
+      orderBy: { sortOrder: "asc" },
+      take,
+      include: {
+        relatedProduct: {
+          include: {
+            brand: true,
+            images: { orderBy: { sortOrder: "asc" } },
+            variants: { where: { isActive: true }, take: 1 },
+          },
+        },
+      },
+    });
+    const manualProducts = manualRows.map((row) => row.relatedProduct);
+    if (manualProducts.length >= take) {
+      return manualProducts.slice(0, take);
+    }
+
+    const excludeIds = [productId, ...manualProducts.map((p) => p.id)];
+    const autoProducts = await db.product.findMany({
+      where: {
+        id: { notIn: excludeIds },
         status: "ACTIVE",
         OR: [
           ...(categoryIds.length > 0
@@ -110,7 +150,7 @@ export const productRepository = {
           ...(brandId ? [{ brandId }] : []),
         ],
       },
-      take,
+      take: take - manualProducts.length,
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
       include: {
         brand: true,
@@ -118,6 +158,7 @@ export const productRepository = {
         variants: { where: { isActive: true }, take: 1 },
       },
     });
+    return [...manualProducts, ...autoProducts];
   },
 
   create(data: Prisma.ProductCreateInput, db: DbClient = prisma) {

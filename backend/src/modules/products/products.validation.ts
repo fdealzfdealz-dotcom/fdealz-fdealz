@@ -197,6 +197,7 @@ export const createProductSchema = z.object({
     warranty: warrantySchema.nullable().optional(),
     documents: z.array(documentSchema).optional(),
     attributeValues: z.array(attributeValueSchema).optional(),
+    relatedProductIds: z.array(z.string().uuid()).max(20).optional(),
   }),
 });
 
