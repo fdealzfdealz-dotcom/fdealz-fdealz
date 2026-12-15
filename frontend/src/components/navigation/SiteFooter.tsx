@@ -68,26 +68,32 @@ export function SiteFooter() {
       name: "Instagram",
       href: social.instagram || "https://instagram.com",
       icon: SOCIAL_ICONS.instagram,
+      badgeClass:
+        "bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] text-white shadow-sm",
     },
     {
       name: "Facebook",
       href: social.facebook || "https://facebook.com",
       icon: SOCIAL_ICONS.facebook,
+      badgeClass: "bg-[#1877F2] text-white shadow-sm",
     },
     {
       name: "YouTube",
       href: social.youtube || "https://youtube.com",
       icon: SOCIAL_ICONS.youtube,
+      badgeClass: "bg-[#FF0000] text-white shadow-sm",
     },
     {
       name: "X",
       href: social.x || "https://x.com",
       icon: SOCIAL_ICONS.x,
+      badgeClass: "bg-black text-white ring-1 ring-white/25 shadow-sm",
     },
     {
       name: "LinkedIn",
       href: social.linkedin || "https://linkedin.com",
       icon: SOCIAL_ICONS.linkedin,
+      badgeClass: "bg-[#0A66C2] text-white shadow-sm",
     },
     ...(waDigits.length >= 8
       ? [
@@ -95,6 +101,7 @@ export function SiteFooter() {
             name: "WhatsApp",
             href: `https://wa.me/${waDigits}`,
             icon: SOCIAL_ICONS.whatsapp,
+            badgeClass: "bg-[#25D366] text-white shadow-sm",
           },
         ]
       : []),
@@ -198,7 +205,7 @@ export function SiteFooter() {
                         rel="noopener noreferrer"
                         aria-label={`${env.appName} on ${link.name}`}
                         title={link.name}
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-slate-200 ring-1 ring-white/15 transition duration-300 hover:-translate-y-0.5 hover:bg-brand-mint hover:text-brand-ink hover:ring-brand-mint"
+                        className={`flex h-10 w-10 items-center justify-center rounded-full transition duration-300 hover:-translate-y-0.5 hover:brightness-110 ${link.badgeClass}`}
                       >
                         <svg
                           viewBox="0 0 24 24"
