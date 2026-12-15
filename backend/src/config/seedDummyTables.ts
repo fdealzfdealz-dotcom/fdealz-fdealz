@@ -1,0 +1,276 @@
+import { logger } from "./logger";
+import { prisma } from "./prisma";
+
+const SAMPLE_REVIEWS = [
+  {
+    email: "review+ramesh@fdealz.local",
+    firstName: "Ramesh",
+    lastName: "Kumar",
+    rating: 5,
+    title: "Solid build & clean finish",
+    comment:
+      "Works flawlessly with my audio setup. Tight fit, zero signal loss, and arrived quickly with a proper GST invoice.",
+  },
+  {
+    email: "review+priya@fdealz.local",
+    firstName: "Priya",
+    lastName: "Sharma",
+    rating: 5,
+    title: "Genuine quality, worth the price",
+    comment:
+      "Using this for our workshop and studio wiring. Conductivity and insulation quality are reliable, and packaging was neat.",
+  },
+  {
+    email: "review+karthik@fdealz.local",
+    firstName: "Karthik",
+    lastName: "Reddy",
+    rating: 4,
+    title: "Good industrial-grade component",
+    comment:
+      "Sturdy construction and accurate specs. Great value for electricians, contractors, and regular installation work.",
+  },
+];
+
+async function ensureDummyReviews(): Promise<void> {
+  if ((await prisma.review.count()) > 0) return;
+
+  const products = await prisma.product.findMany({
+    where: { status: "ACTIVE" },
+    orderBy: { createdAt: "asc" },
+    take: 3,
+    select: { id: true },
+  });
+  if (products.length === 0) return;
+
+  for (let i = 0; i < SAMPLE_REVIEWS.length; i++) {
+    const sample = SAMPLE_REVIEWS[i];
+    const product = products[i % products.length];
+    const reviewer = await prisma.user.upsert({
+      where: { email: sample.email },
+      update: {},
+      create: {
+        email: sample.email,
+        passwordHash: "admin-seeded-review",
+        firstName: sample.firstName,
+        lastName: sample.lastName,
+        isActive: false,
+        emailVerified: true,
+      },
+      select: { id: true },
+    });
+
+    await prisma.review.upsert({
+      where: {
+        productId_userId: {
+          productId: product.id,
+          userId: reviewer.id,
+        },
+      },
+      update: {},
+      create: {
+        productId: product.id,
+        userId: reviewer.id,
+        rating: sample.rating,
+        title: sample.title,
+        comment: sample.comment,
+        isVerifiedPurchase: true,
+        status: "APPROVED",
+      },
+    });
+  }
+  logger.info("Seeded 3 sample approved reviews into database");
+}
+
+async function ensureDummyBanners(): Promise<void> {
+  if ((await prisma.banner.count()) > 0) return;
+
+  await prisma.banner.createMany({
+    data: [
+      {
+        title: "Pro Electrical & Cabling Deals",
+        subtitle: "Certified copper wires, switchgear & testing tools with GST invoice.",
+        imageUrl: "/images/hero/electrical-tools.webp",
+        linkUrl: "/products",
+        placement: "PROMO",
+        sortOrder: 0,
+        isActive: true,
+      },
+      {
+        title: "24K Gold-Plated Audio Connectors",
+        subtitle: "Studio-grade banana plugs, XLR cables & stereo splitters in stock.",
+        imageUrl: "/images/hero/copper-cables.webp",
+        linkUrl: "/categories",
+        placement: "PROMO",
+        sortOrder: 1,
+        isActive: true,
+      },
+    ],
+  });
+  logger.info("Seeded sample promotional banners into database");
+}
+
+async function ensureDummyCoupons(): Promise<void> {
+  if ((await prisma.coupon.count()) > 0) return;
+
+  const now = new Date();
+  const nextYear = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+
+  await prisma.coupon.createMany({
+    data: [
+      {
+        code: "WEL10",
+        description: "10% off on your order above ₹299",
+        discountType: "PERCENTAGE",
+        discountValue: "10",
+        minOrderAmount: "299",
+        maxDiscountAmount: "500",
+        startsAt: now,
+        expiresAt: nextYear,
+        isActive: true,
+        isPublic: true,
+      },
+      {
+        code: "FDEALZ50",
+        description: "Flat ₹50 off on orders above ₹499",
+        discountType: "FIXED_AMOUNT",
+        discountValue: "50",
+        minOrderAmount: "499",
+        startsAt: now,
+        expiresAt: nextYear,
+        isActive: true,
+        isPublic: true,
+      },
+    ],
+  });
+  logger.info("Seeded sample coupons into database");
+}
+
+async function ensureDummyContactMessages(): Promise<void> {
+  if ((await prisma.contactMessage.count()) > 0) return;
+
+  await prisma.contactMessage.createMany({
+    data: [
+      {
+        name: "Arjun Verma",
+        email: "arjun.verma@example.com",
+        phone: "+919876543210",
+        subject: "Bulk / B2B Quote",
+        message:
+          "Looking for bulk pricing on 200m copper speaker cables and 50 banana plug pairs with GST invoice.",
+        isHandled: false,
+      },
+      {
+        name: "Meera Nair",
+        email: "meera.nair@example.com",
+        phone: "+919812345678",
+        subject: "General Inquiry",
+        message:
+          "Do you dispatch electrical switchgear orders to Kochi with same-week delivery?",
+        isHandled: false,
+      },
+    ],
+  });
+  logger.info("Seeded sample contact messages into database");
+}
+
+async function ensureDummyNotifications(): Promise<void> {
+  if ((await prisma.notification.count()) > 0) return;
+
+  const customer = await prisma.user.findFirst({
+    where: {
+      isActive: true,
+      roles: { none: { role: { name: "SUPER_ADMIN" } } },
+    },
+    select: { id: true },
+  });
+  if (!customer) return;
+
+  await prisma.notification.createMany({
+    data: [
+      {
+        userId: customer.id,
+        type: "WELCOME",
+        title: "Welcome to FDealz",
+        message:
+          "Explore genuine electrical components and audio gear with GST-compliant invoices.",
+        isRead: false,
+      },
+      {
+        userId: customer.id,
+        type: "PROMO",
+        title: "Use code WEL10 for 10% off",
+        message: "Apply WEL10 at checkout on orders above ₹299.",
+        isRead: false,
+      },
+    ],
+  });
+  logger.info("Seeded sample notifications into database");
+}
+
+async function ensureDummyShipmentAndReturn(): Promise<void> {
+  const sampleOrder = await prisma.order.findFirst({
+    orderBy: { createdAt: "desc" },
+    include: { items: { take: 1 } },
+  });
+  if (!sampleOrder) return;
+
+  if ((await prisma.shipment.count()) === 0) {
+    await prisma.shipment.create({
+      data: {
+        orderId: sampleOrder.id,
+        carrier: "Delhivery",
+        trackingNumber: `DLV-${sampleOrder.orderNumber}`,
+        status: "IN_TRANSIT",
+        shippedAt: new Date(),
+        trackingEvents: {
+          create: {
+            status: "IN_TRANSIT",
+            location: "Hyderabad Hub",
+            description: "Package dispatched from fulfillment center",
+            occurredAt: new Date(),
+          },
+        },
+      },
+    });
+    logger.info("Seeded sample shipment into database");
+  }
+
+  if (
+    (await prisma.returnRequest.count()) === 0 &&
+    sampleOrder.userId &&
+    sampleOrder.items[0]
+  ) {
+    await prisma.returnRequest.create({
+      data: {
+        returnNumber: `RET-${sampleOrder.orderNumber}`,
+        orderId: sampleOrder.id,
+        userId: sampleOrder.userId,
+        status: "REQUESTED",
+        reason: "Requested exchange for alternate variant length",
+        items: {
+          create: {
+            orderItemId: sampleOrder.items[0].id,
+            quantity: 1,
+            condition: "Unopened",
+            reason: "Alternate length required",
+          },
+        },
+      },
+    });
+    logger.info("Seeded sample return request into database");
+  }
+}
+
+/**
+ * Seeds lightweight sample rows into empty tables on startup so both Admin and
+ * Customer views have realistic data to inspect and test CRUD without affecting
+ * any existing records.
+ */
+export async function seedDummyTablesIfEmpty(): Promise<void> {
+  await ensureDummyReviews();
+  await ensureDummyBanners();
+  await ensureDummyCoupons();
+  await ensureDummyContactMessages();
+  await ensureDummyNotifications();
+  await ensureDummyShipmentAndReturn();
+}
