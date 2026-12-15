@@ -182,7 +182,11 @@ export default function HomePage() {
         {showPromo !== false && promoBanners.length > 0 && (
           <section>
             <Container className="max-w-7xl">
-              <div className="grid gap-4 md:grid-cols-2">
+              <div
+                className={`grid gap-4 ${
+                  promoBanners.length === 1 ? "grid-cols-1" : "md:grid-cols-2"
+                }`}
+              >
                 {promoBanners.map((banner) => (
                   <Link
                     key={banner.id}
