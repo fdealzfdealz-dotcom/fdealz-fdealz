@@ -21,14 +21,13 @@ const FIELD_INVALID =
 
 const NAME_MAX = 120;
 const EMAIL_MAX = 190;
-const ORDER_MAX = 40;
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 5000;
 
-type Field = "name" | "email" | "phone" | "orderNumber" | "message";
+type Field = "name" | "email" | "phone" | "message";
 type Values = Record<Field, string>;
 
-const EMPTY: Values = { name: "", email: "", phone: "", orderNumber: "", message: "" };
+const EMPTY: Values = { name: "", email: "", phone: "", message: "" };
 
 /**
  * Indian mobile number as +91XXXXXXXXXX, or null if invalid. Accepts spaces,
@@ -66,12 +65,6 @@ function validateField(field: Field, value: string): string {
       if (!normalizeIndianMobile(v))
         return "Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9).";
       return "";
-    case "orderNumber":
-      if (!v) return "";
-      if (v.length > ORDER_MAX) return `Order number must be under ${ORDER_MAX} characters.`;
-      if (!/^[A-Za-z0-9-]+$/.test(v))
-        return "Order number can only have letters, numbers and hyphens (e.g. ORD-001).";
-      return "";
     case "message":
       if (!v) return "Please type your message.";
       if (v.length < MESSAGE_MIN)
@@ -81,12 +74,11 @@ function validateField(field: Field, value: string): string {
   }
 }
 
-const FIELDS: Field[] = ["name", "email", "phone", "orderNumber", "message"];
+const FIELDS: Field[] = ["name", "email", "phone", "message"];
 const FIELD_IDS: Record<Field, string> = {
   name: "cf-name",
   email: "cf-email",
   phone: "cf-phone",
-  orderNumber: "cf-order",
   message: "cf-message",
 };
 
@@ -114,7 +106,7 @@ export function ContactFormCard() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { name, email, phone, orderNumber, message } = values;
+  const { name, email, phone, message } = values;
 
   /** Errors are shown once a field has been left, or after a submit attempt. */
   const errorFor = (field: Field) =>
@@ -145,7 +137,7 @@ export function ContactFormCard() {
     setError(null);
     setSubmitted(false);
 
-    setTouched({ name: true, email: true, phone: true, orderNumber: true, message: true });
+    setTouched({ name: true, email: true, phone: true, message: true });
     const firstInvalid = FIELDS.find((f) => validateField(f, values[f]));
     if (firstInvalid) {
       document.getElementById(FIELD_IDS[firstInvalid])?.focus();
@@ -162,7 +154,6 @@ export function ContactFormCard() {
           phone: normalizeIndianMobile(phone),
           subject,
           message: message.trim(),
-          ...(orderNumber.trim() && { orderNumber: orderNumber.trim().toUpperCase() }),
         }),
       });
     } catch (err) {
@@ -224,7 +215,7 @@ export function ContactFormCard() {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="cf-name" className={LABEL_CLASS}>
               Name *
@@ -271,20 +262,6 @@ export function ContactFormCard() {
               onChange={(e) => set("phone")(e.target.value.replace(/[^\d+\s\-()]/g, ""))}
             />
             <FieldError id="cf-phone-error" message={errorFor("phone")} />
-          </div>
-          <div>
-            <label htmlFor="cf-order" className={LABEL_CLASS}>
-              Order # <span className="font-normal normal-case text-slate-400">(opt.)</span>
-            </label>
-            <input
-              {...fieldProps("orderNumber")}
-              type="text"
-              maxLength={ORDER_MAX}
-              placeholder="ORD-001"
-              onChange={(e) => set("orderNumber")(e.target.value)}
-              className={`${fieldProps("orderNumber").className} font-mono uppercase placeholder:normal-case`}
-            />
-            <FieldError id="cf-order-error" message={errorFor("orderNumber")} />
           </div>
         </div>
 
