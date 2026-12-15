@@ -224,7 +224,7 @@ export default function AdminLoginPage() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center text-xs">
                 <label className="flex items-center gap-2 text-slate-600">
                   <input
                     type="checkbox"
@@ -233,12 +233,6 @@ export default function AdminLoginPage() {
                   />
                   <span>Remember Me</span>
                 </label>
-                <Link
-                  href="/forgot-password"
-                  className="font-semibold text-teal-700 hover:text-teal-900"
-                >
-                  Forgot Password?
-                </Link>
               </div>
 
               <button
