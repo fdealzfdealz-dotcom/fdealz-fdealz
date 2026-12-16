@@ -3,6 +3,7 @@ import {
   ProductStatus,
   type PrismaClient,
 } from "@prisma/client";
+import { nextSequenceNumber } from "../utils/sequence";
 
 /**
  * fdealz sample products. Used by prisma/seed.ts, prisma/add-sample-products.ts
@@ -35,6 +36,8 @@ export interface SeedProduct {
   metaDescription: string;
   metaKeywords: string;
   image: { url: string; altText: string };
+  /** More pictures shown after the main image, in this order */
+  gallery?: Array<{ url: string; altText: string }>;
   specs: Array<{ label: string; value: string; groupName: string; unit?: string }>;
   styles: SeedStyle[];
 }
@@ -73,7 +76,12 @@ export async function createProductOnce(
       metaDescription: p.metaDescription,
       metaKeywords: p.metaKeywords,
       categories: { create: { categoryId, isPrimary: true, sortOrder: 1 } },
-      images: { create: { ...p.image, isPrimary: true, sortOrder: 1 } },
+      images: {
+        create: [
+          { ...p.image, isPrimary: true, sortOrder: 1 },
+          ...(p.gallery ?? []).map((img, i) => ({ ...img, isPrimary: false, sortOrder: i + 2 })),
+        ],
+      },
       specifications: {
         create: p.specs.map((spec, i) => ({ ...spec, sortOrder: i + 1 })),
       },
@@ -172,6 +180,200 @@ export const stereoToMonoYCable: SeedProduct = {
     { sku: "FDZ-635M-2X635M-MONO", name: "6.35 Male to Dual Mono 6.35 Male Cable", price: "1230.00", mrp: "1999.00", stock: 50 },
   ],
 };
+
+const STEREO_635_Y_IMAGES = "/images/products/635mm-stereo-to-dual-635mm-mono-y-cable";
+
+// fdealz 1.5 m 6.35mm stereo TRS male to 2 x 6.35mm mono TS male Y splitter cable
+export const stereo635ToDualMonoYCable: SeedProduct = {
+  slug: "fdealz-6-35mm-stereo-to-dual-6-35mm-mono-y-splitter-cable-1-5m",
+  name: "1.5 Meter 6.35mm Stereo to Dual 6.35mm Mono Y Splitter Cable, 1/4 Inch TRS Male to 2 x 1/4 Inch TS Male Insert Cable, Gold-Plated Shell Audio Splitter Cable for Mixer, Amplifier and Audio Equipment",
+  sku: "FDZ-635ST-2X635M-YCBL-1.5M",
+  modelNumber: "FDZ-635ST-2X635M",
+  shortDescription:
+    "1.5 m Y splitter cable: one 6.35mm (1/4 inch) TRS stereo male plug to two 6.35mm (1/4 inch) TS mono male plugs, with gold-plated contacts and dual shielding for mixers, amplifiers and audio equipment.",
+  description: [
+    "Connects audio output devices with a 6.35mm jack output to a device with 2 x 6.35mm jack inputs, such as speakers, a mixing desk and so on. Dual shielding and corrosion-resistant gold-plated connectors make the sound signal transmit with minimal signal loss.",
+    "6.35mm 1/4 inch Male to 2 x 6.35mm 1/4 inch Male cable is durable: this cable has a flexible PVC jacket for easy use and storage, sturdy copper housing connectors have 24K gold-plated contacts, and both ends can be used as input and output.",
+    "Durable material protects the cable from harsh installation where the cable is tugged across sharp edges. Dual shielding and corrosion-resistant gold-plated connectors greatly minimise sound signal loss.",
+    "Compatible with professional audio equipment, it is often used in recording studios and live performances. Can be used for microphones, mixers, amplifiers and speakers. Also suitable for keyboards, electric pianos, drums, monitor speakers and more.",
+    "Package Contents: 1 x 1/4 inch TRS Male to Dual 6.35mm 1/4 inch TS Male Mono Cable [ 1.5 Meter ]",
+  ],
+  highlights: [
+    "6.35mm (1/4 inch) TRS stereo male to 2 x 6.35mm TS mono male",
+    "Splits one stereo output into two mono inputs",
+    "24K gold-plated contacts, copper housing",
+    "Dual-shielded, flexible PVC jacket",
+    "1.5 metre length",
+  ],
+  basePrice: "899.00",
+  compareAtPrice: "1899.00",
+  discountPercent: "53.00",
+  weightKg: "0.150",
+  metaTitle: "fdealz 1.5m 6.35mm Stereo to Dual 6.35mm Mono Y Splitter Cable",
+  metaDescription:
+    "Buy fdealz 1.5 m 6.35mm (1/4 inch) TRS stereo male to dual 6.35mm TS mono male Y splitter cable with gold-plated connectors for mixers, amplifiers, speakers and audio equipment.",
+  metaKeywords:
+    "6.35mm stereo to dual 6.35mm mono, 1/4 trs to 2 x 1/4 ts, y splitter cable, 6.35mm y cable, insert cable, fdealz",
+  image: {
+    url: `${STEREO_635_Y_IMAGES}/1.png`,
+    altText: "fdealz 6.35mm stereo to dual 6.35mm mono Y splitter cable, 1.5 metre, coiled",
+  },
+  gallery: [
+    {
+      url: `${STEREO_635_Y_IMAGES}/2.png`,
+      altText: "Close-up of the gold-plated 6.35mm stereo TRS plug and two 6.35mm mono TS plugs",
+    },
+    {
+      url: `${STEREO_635_Y_IMAGES}/3.png`,
+      altText: "Full 1.5 metre Y splitter cable with moulded junction and fdealz plugs",
+    },
+    {
+      url: `${STEREO_635_Y_IMAGES}/4.png`,
+      altText: "Input 6.35mm stereo plug to 2 ports 6.35mm mono output",
+    },
+    {
+      url: `${STEREO_635_Y_IMAGES}/5.png`,
+      altText: "Compatible with speakers, headphones, electric piano, amplifier, electric guitar, mixer and CD player",
+    },
+  ],
+  specs: [
+    { label: "Input Connector", value: "6.35mm (1/4 inch) TRS Stereo Male Plug", groupName: "Connectivity" },
+    { label: "Output Connectors", value: "2 x 6.35mm (1/4 inch) TS Mono Male Plugs", groupName: "Connectivity" },
+    { label: "Signal Type", value: "Stereo to Dual Mono (Left / Right) Y Splitter / Insert Cable", groupName: "Audio" },
+    { label: "Cable Length", value: "1.5", unit: "m", groupName: "General" },
+    { label: "Connector Finish", value: "24K Gold-Plated Contacts, Copper Housing", groupName: "Construction" },
+    { label: "Cable Jacket", value: "Flexible PVC, Dual Shielded", groupName: "Construction" },
+    { label: "Colour", value: "Black", groupName: "General" },
+    { label: "Compatibility", value: "Mixers, Amplifiers, Speakers, Microphones, Keyboards, Electric Pianos, Drums, Monitor Speakers", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x 1/4 inch TRS Male to Dual 6.35mm 1/4 inch TS Male Mono Cable (1.5 m)", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-635ST-2X635M-YCBL-1.5M-STD", name: "6.35mm Stereo to 2 x 6.35mm Cable", price: "899.00", mrp: "1899.00", stock: 50, isDefault: true },
+  ],
+};
+
+const MONO_35_SPLITTER_IMAGES = "/images/products/35mm-to-dual-635mm-mono-splitter-cable";
+
+// fdealz 1.5 m 3.5mm stereo TRS male to 2 x 6.35mm mono TS male splitter cable
+export const mono35ToDual635SplitterCable: SeedProduct = {
+  slug: "fdealz-3-5mm-to-2-x-mono-6-35mm-splitter-cable-1-5m",
+  name: "[ 1.5 Meter ] 3.5mm to 2 x Mono 6.35mm Splitter Cable ; 3.5mm 1/8\" TRS to Dual 6.35mm 1/4\" TS Mono Stereo Y-Cable Splitter Cord for Smartphone, Computer, CD Player, Speakers",
+  sku: "FDZ-35M-2X635M-SPLT-1.5M",
+  modelNumber: "FDZ-35M-2X635M",
+  shortDescription:
+    "1.5 m Y splitter cord: one 3.5mm (1/8 inch) TRS stereo male plug to two 6.35mm (1/4 inch) TS mono male plugs, with 24K gold-plated plugs and oxygen-free copper for phones, laptops, mixers, amplifiers and speakers.",
+  description: [
+    "1/8 inch to 1/4 inch stereo cable provides a high quality connection between your laptop or PC with a 3.5mm jack output and an AV receiver, amplifier, mixer, Hi-Fi stereo audio system, home theater system, computer sound, recording equipment, or speaker with dual 6.35mm jack inputs. Suitable for all kinds of audio signal transmission and interconnection between electrical appliances.",
+    "The 3.5 to double 6.35 splitter cable features a high quality jacket that makes it easier to route, place and install the cable under any circumstances, adding to its durability and keeping it tangle free. Polished metal moulding and corrosion-resistant 24K gold-plated plugs ensure reliable performance and minimal signal loss. Ideal for live performance, recording and computer multimedia settings.",
+    "The cable is built with good quality oxygen-free copper with shielding, ensuring high fidelity sound quality and providing maximum conductivity and durability. It is especially great for studio or live performances.",
+    "The cable is very flexible and soft: it is made of PVC, flexible and strong. Repeated bend tests make the audio cable durable and tangle free, and its tensile strength protects the lead, avoiding breaking easily when twisting and kinking.",
+    "Package Contents: 1 x 3.5mm to 2 x Mono 6.35mm Splitter Cable [ 1.5 Meter ]",
+  ],
+  highlights: [
+    "3.5mm (1/8 inch) TRS stereo male to 2 x 6.35mm (1/4 inch) TS mono male",
+    "Connects phones, laptops and PCs to mixers, amplifiers and speakers",
+    "24K gold-plated plugs, polished metal moulding",
+    "Oxygen-free copper with shielding, flexible PVC jacket",
+    "1.5 metre length",
+  ],
+  basePrice: "547.00",
+  compareAtPrice: "1100.00",
+  discountPercent: "50.00",
+  weightKg: "0.100",
+  metaTitle: "fdealz 1.5m 3.5mm to 2 x Mono 6.35mm Splitter Cable",
+  metaDescription:
+    "Buy fdealz 1.5 m 3.5mm (1/8 inch) TRS to dual 6.35mm (1/4 inch) TS mono Y splitter cable with gold-plated plugs for smartphones, computers, CD players, mixers and speakers.",
+  metaKeywords:
+    "3.5mm to 2 x 6.35mm cable, 1/8 to dual 1/4 cable, 3.5mm to 6.35mm y splitter, aux to 2 x 6.35mm mono, stereo y cable, fdealz",
+  image: {
+    url: `${MONO_35_SPLITTER_IMAGES}/1.png`,
+    altText: "fdealz 3.5mm to 2 x mono 6.35mm splitter cable, 1.5 metre, coiled",
+  },
+  gallery: [
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/2.png`,
+      altText: "3.5mm plug and two 6.35mm mono plugs with moulded Y junction",
+    },
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/3.png`,
+      altText: "Full 1.5 metre 3.5mm to dual 6.35mm splitter cable",
+    },
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/4.png`,
+      altText: "3.5mm to dual 6.35mm splitter cable with cable tie",
+    },
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/5.png`,
+      altText: "Close-up of the gold-plated 3.5mm TRS plug and two 6.35mm TS plugs",
+    },
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/6.png`,
+      altText: "fdealz branded 3.5mm and 6.35mm plugs on coiled cable",
+    },
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/7.png`,
+      altText: "Cable construction: PVC sheath, shielding layers and tinned copper conductors",
+    },
+    {
+      url: `${MONO_35_SPLITTER_IMAGES}/8.png`,
+      altText: "Compatible with speakers, smartphones, laptops, MP3 players, amplifiers, mixers and CD players",
+    },
+  ],
+  specs: [
+    { label: "Input Connector", value: "3.5mm (1/8 inch) TRS Stereo Male Plug", groupName: "Connectivity" },
+    { label: "Output Connectors", value: "2 x 6.35mm (1/4 inch) TS Mono Male Plugs", groupName: "Connectivity" },
+    { label: "Signal Type", value: "Stereo to Dual Mono (Left / Right) Y Splitter", groupName: "Audio" },
+    { label: "Cable Length", value: "1.5", unit: "m", groupName: "General" },
+    { label: "Connector Finish", value: "24K Gold-Plated, Polished Metal Moulding", groupName: "Construction" },
+    { label: "Conductor", value: "Oxygen-Free Copper, Shielded", groupName: "Construction" },
+    { label: "Cable Jacket", value: "Flexible PVC", groupName: "Construction" },
+    { label: "Colour", value: "Black", groupName: "General" },
+    { label: "Compatibility", value: "Smartphones, Laptops, PCs, MP3 Players, CD Players, AV Receivers, Amplifiers, Mixers, Speakers", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x 3.5mm to 2 x Mono 6.35mm Splitter Cable (1.5 m)", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-35M-2X635M-SPLT-1.5M-STD", name: "3.5mm to 2 x Mono 6.35mm Splitter Cable", price: "547.00", mrp: "1100.00", stock: 50, isDefault: true },
+  ],
+};
+
+/**
+ * Adds a product once, in the audio category, with the next SKU in the
+ * store's FDZ series (e.g. FDZ-007, style FDZ-007-V1). Skipped when a product
+ * with its slug already exists or no audio category exists.
+ */
+export async function addProductWithNextSku(
+  prisma: PrismaClient,
+  product: SeedProduct
+): Promise<"added" | "exists" | "no-category"> {
+  if (await prisma.product.findUnique({ where: { slug: product.slug } })) return "exists";
+
+  const category = await findCategoryBySlugs(prisma, ["connectors", "audio-cables", "audio-connectors"]);
+  if (!category) return "no-category";
+
+  const brand = await prisma.brand.upsert({
+    where: { slug: "fdealz" },
+    update: {},
+    create: {
+      name: "fdealz",
+      slug: "fdealz",
+      description: "Precision electrical & home theater audio connectors and accessories",
+      isActive: true,
+    },
+  });
+
+  const sku = await prisma.$transaction((tx) => nextSequenceNumber("product", tx));
+  await createProductOnce(
+    prisma,
+    {
+      ...product,
+      sku,
+      styles: product.styles.map((style, i) => ({ ...style, sku: `${sku}-V${i + 1}` })),
+    },
+    brand.id,
+    category.id
+  );
+  return "added";
+}
 
 // Sample data: fdealz DB9 serial cable, male to male, pack of 2, three lengths
 export const db9SerialCable: SeedProduct = {

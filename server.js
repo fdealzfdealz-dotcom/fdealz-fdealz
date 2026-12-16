@@ -47,7 +47,7 @@ function initBackend() {
           bootstrapSequences().catch((err) =>
             console.warn("[server] number sequences failed:", err?.message || err)
           );
-          const { bootstrapSampleProducts } = require(
+          const { bootstrapSampleProducts, bootstrapNewProducts } = require(
             path.join(backendDir, "dist", "config", "bootstrapSampleProducts")
           );
           const { bootstrapProductSkus } = require(
@@ -59,6 +59,8 @@ function initBackend() {
             .then(() => bootstrapSampleProducts())
             // After every startup product exists: SKUs in one FDZ-001 series
             .then(() => bootstrapProductSkus())
+            // Takes the next FDZ number, so only once the counter is up to date
+            .then(() => bootstrapNewProducts())
             .catch((err) => console.warn("[server] startup bootstrap failed:", err?.message || err));
         } catch {
           // ignore if not built

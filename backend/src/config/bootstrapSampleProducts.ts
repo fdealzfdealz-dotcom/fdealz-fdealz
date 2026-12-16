@@ -1,5 +1,10 @@
 import { prisma } from "./prisma";
-import { addSampleProducts } from "./sampleProducts";
+import {
+  addProductWithNextSku,
+  addSampleProducts,
+  mono35ToDual635SplitterCable,
+  stereo635ToDualMonoYCable,
+} from "./sampleProducts";
 
 const MARKER_KEY = "sample_products_v1_added";
 
@@ -34,4 +39,45 @@ export async function bootstrapSampleProducts(): Promise<void> {
   console.log(
     `[bootstrap] Sample products: ${result.added.length} added, ${result.skipped.length} already present`
   );
+}
+
+
+/** Products added after the first sample set, each with its own run-once marker */
+const NEW_PRODUCTS = [
+  {
+    product: stereo635ToDualMonoYCable,
+    marker: "sample_product_635_stereo_y_cable_added",
+    label: "6.35mm stereo Y splitter cable",
+  },
+  {
+    product: mono35ToDual635SplitterCable,
+    marker: "sample_product_35mm_mono_splitter_cable_added",
+    label: "3.5mm to 2 x mono 6.35mm splitter cable",
+  },
+];
+
+/**
+ * Adds each new fdealz product once, at server startup, with the next FDZ
+ * SKU. Like the other sample products, a marker stops a product coming back
+ * after it is deleted in the admin panel.
+ */
+export async function bootstrapNewProducts(): Promise<void> {
+  for (const { product, marker, label } of NEW_PRODUCTS) {
+    if (await prisma.storeSetting.findUnique({ where: { key: marker } })) continue;
+
+    const result = await addProductWithNextSku(prisma, product);
+    if (result === "no-category") {
+      console.warn(`[bootstrap] ${label} not added; no audio category found`);
+      continue;
+    }
+    await prisma.storeSetting.create({
+      data: {
+        key: marker,
+        value: true,
+        group: "system",
+        description: `fdealz ${label} already added; do not add it again`,
+      },
+    });
+    console.log(`[bootstrap] ${label}: ${result}`);
+  }
 }
