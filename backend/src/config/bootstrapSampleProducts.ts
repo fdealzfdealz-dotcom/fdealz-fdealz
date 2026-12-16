@@ -7,6 +7,7 @@ import {
   db9MaleToMale2mCable,
   mono35ToDual635SplitterCable,
   stereo635ToDualMonoYCable,
+  usbToXlrMicCable3mBoost,
   xlrFemalePanelSocket4pk,
 } from "./sampleProducts";
 
@@ -69,6 +70,12 @@ const NEW_PRODUCTS = [
     product: xlrFemalePanelSocket4pk,
     marker: "sample_product_xlr_female_panel_socket_4pk_added",
     label: "XLR 3-pin female panel mount socket (pack of 4)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: usbToXlrMicCable3mBoost,
+    marker: "sample_product_usb_to_xlr_3m_boost_added",
+    label: "USB to XLR microphone cable 3 m",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

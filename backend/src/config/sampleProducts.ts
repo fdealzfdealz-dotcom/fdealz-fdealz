@@ -468,6 +468,61 @@ export const xlrFemalePanelSocket4pk: SeedProduct = {
   ],
 };
 
+// fdealz USB to XLR microphone cable with audio signal boost, 3 m
+export const usbToXlrMicCable3mBoost: SeedProduct = {
+  slug: "fdealz-usb-to-xlr-microphone-cable-3m",
+  name: "3 Meters USB Microphone Cable, Computer USB to XLR Audio Cable Adapter, Microphone Connect Computer Cable (USB to XLR (3 Meter))",
+  sku: "FDZ-USB-XLR-3M-BOOST",
+  modelNumber: "FDZ-USB-XLR-3M",
+  shortDescription:
+    "3 m USB 2.0 male to XLR female microphone cable with embedded A/D converter and audio signal boost. USB powered, plug and play with no driver, with an LED indicator.",
+  description: [
+    "Embedded A/D converter with audio signal boost.",
+    "Power supply via the USB interface, with a USB connection LED indicator. The red indicator light shows when a signal is being transmitted.",
+    "Easily change your standard XLR microphone or other XLR device into a perfect personal recording studio, enabling you to record high quality digital music.",
+    "Plug and play connection without an additional driver.",
+    "Great for recording high quality digital music, karaoke and home audio recording.",
+    "Length: 3 Meters. Colour: Black.",
+    "Package Contents: 1 x USB to XLR Microphone Cable",
+  ],
+  highlights: [
+    "USB 2.0 male to XLR female",
+    "Embedded A/D converter with audio signal boost",
+    "USB powered, plug and play, no driver needed",
+    "Red LED indicator while signal is transmitted",
+    "3 metre length",
+  ],
+  basePrice: "1499.00",
+  compareAtPrice: "2200.00",
+  discountPercent: "32.00",
+  weightKg: "0.180",
+  metaTitle: "fdealz 3m USB to XLR Microphone Cable with Audio Signal Boost",
+  metaDescription:
+    "Buy fdealz 3 metre USB to XLR female microphone cable with embedded A/D converter and signal boost. Plug and play recording for laptops, guitars and microphones.",
+  metaKeywords:
+    "usb to xlr cable 3m, usb microphone cable, xlr to usb adapter, microphone to computer cable, usb xlr converter, fdealz",
+  image: {
+    url: "/images/products/usb-to-xlr-female-microphone-cable/1.png",
+    altText: "Black fdealz USB male to XLR female microphone cable, 3 metre, with LED indicator",
+  },
+  specs: [
+    { label: "Connector A", value: "USB 2.0 Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "XLR Female", groupName: "Connectivity" },
+    { label: "Cable Type", value: "USB", groupName: "Connectivity" },
+    { label: "Audio Converter", value: "Embedded A/D Converter with Audio Signal Boost", groupName: "Audio" },
+    { label: "Power", value: "USB Bus Powered", groupName: "General" },
+    { label: "Driver", value: "Plug and Play, No Driver Required", groupName: "Compatibility" },
+    { label: "Indicator", value: "Red LED when signal is transmitted", groupName: "General" },
+    { label: "Cable Length", value: "3", unit: "m", groupName: "General" },
+    { label: "Colour", value: "Black", groupName: "General" },
+    { label: "Compatible Devices", value: "Guitar, Laptop, Microphone", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x USB to XLR Microphone Cable", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-USB-XLR-3M-BOOST-STD", name: "USB Microphone Cable (3 Meter)", price: "1499.00", mrp: "2200.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
