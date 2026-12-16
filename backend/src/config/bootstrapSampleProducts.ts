@@ -222,6 +222,19 @@ const MANUFACTURER_IMAGES: Array<{
       },
     ],
   },
+  {
+    marker: "manufacturer_images_xlr_male_to_male_added",
+    nameContains: "XLR 3 Pin Male to XLR 3 Pin Male",
+    images: [
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/1.jpg", altText: "XLR 3-pin male to male adapter: two male ends, one clean join" },
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/2.jpg", altText: "What it does: joins two female XLR ends and changes connector gender" },
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/3.jpg", altText: "Straight-through wiring: pin 1 ground, pin 2 hot, pin 3 cold" },
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/4.jpg", altText: "Frequently asked questions about the XLR male to male adapter" },
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/5.jpg", altText: "Compatible with microphones, mixers, PA systems, speakers, studios and broadcasting" },
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/6.jpg", altText: "Compact metal build: 2.5 inch long, 0.73 inch across" },
+      { url: "/images/products/xlr-male-to-male-adapter-aplus/7.jpg", altText: "Specifications of the XLR 3-pin male to male adapter, 1 in the box" },
+    ],
+  },
 ];
 
 async function bootstrapManufacturerImages(): Promise<void> {
