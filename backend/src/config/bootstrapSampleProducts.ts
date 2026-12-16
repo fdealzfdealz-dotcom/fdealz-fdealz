@@ -11,6 +11,7 @@ import {
   stereo635MaleToDual635FemaleSplitter,
   stereo635MaleToDual35FemaleSplitter30cm,
   stereo35MaleToXlrMaleAdapter,
+  shortHdmiCable,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -116,6 +117,13 @@ const NEW_PRODUCTS = [
     marker: "sample_product_35mm_male_to_xlr_male_adapter_added",
     label: "3.5mm stereo male to XLR male adapter",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    // Draft until its photos are uploaded in the admin panel
+    product: shortHdmiCable,
+    marker: "sample_product_short_hdmi_cable_added",
+    label: "short HDMI 1.4 cable, 27-50 cm, flat / round (draft)",
+    categorySlugs: CABLES_CATEGORY_SLUGS,
   },
 ];
 

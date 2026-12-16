@@ -28,6 +28,7 @@ const RELATED_CATEGORIES: Record<string, string[][]> = {
   "fdealz-db9-rs232-serial-cable-male-to-male-pack-of-2": [CABLES, ELECTRONICS],
   "fdealz-db9-male-to-male-rs232-serial-cable-2m-pack-of-2": [CABLES, ELECTRONICS],
   "fdealz-30cm-90-degree-rj45-male-to-female-panel-mount-extension-cable": [CABLES, ELECTRONICS],
+  "fdealz-short-high-speed-hdmi-cable-flat-round-27-50cm": [CABLES, ELECTRONICS],
 };
 
 const DONE_KEY = "related_categories_v1";

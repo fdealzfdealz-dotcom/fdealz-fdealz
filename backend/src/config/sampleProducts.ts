@@ -784,6 +784,61 @@ export const stereo35MaleToXlrMaleAdapter: SeedProduct = {
   ],
 };
 
+// fdealz short high speed HDMI 1.4 cable, flat and round, 27 to 50 cm, 1 or 2 pieces.
+// Draft until its photos are uploaded: the listing came without product images.
+export const shortHdmiCable: SeedProduct = {
+  slug: "fdealz-short-high-speed-hdmi-cable-flat-round-27-50cm",
+  name: "Short HDMI Cable, Flat / Round, 27 CM to 50 CM Small Length High Speed HDMI Cable - Ultra HD 4K x 2K - HDMI Male to Male - HDMI 1.4 Cable (1 or 2 Pieces)",
+  sku: "FDZ-HDMI-SHORT",
+  modelNumber: "FDZ-HDMI-MM-14",
+  status: ProductStatus.DRAFT,
+  shortDescription:
+    "Short high speed HDMI 1.4 male to male cable in flat and round styles, 27 cm to 50 cm, with gold-plated connectors and oxygen-free copper conductors, supporting Ultra HD 4K x 2K, for connecting devices placed next to each other.",
+  description: [
+    "Flexible & Tangle-resistant Construction: solid, durable patch cable with a good connection that transmits a high fidelity signal to the equipment. Perfect for connecting devices placed next to each other at a short distance.",
+    "Minimize Distortion: shielding rejects signal disturbance for quiet operation, and ultra low capacitance gives pure signal transparency. It is wrapped in layers of protective and isolating material to minimize the loss of signal. This high quality HDMI cable connects any HDMI source, such as a 3D player, HDTV or other HDMI device, to an HDMI equipped HDTV or A/V receiver.",
+    "Low impedance pure Oxygen-Free Copper: standard HDMI audio / video cable with a solid outside casting, using ultra-pure, oxygen-free copper conductors for low capacitance and pure tone.",
+    "Ideal for close-range device connections, with no excess cable clutter. Lightweight, portable cable, suitable for carrying as a mobile accessory.",
+    "Wide Application: gold-plated HDMI connectors. Connects computers and other HDMI-enabled devices to TVs, displays, A/V receivers and more. Durable HDMI cable.",
+  ],
+  highlights: [
+    "HDMI 1.4 male to male, Ultra HD 4K x 2K",
+    "Short lengths: 27 cm, 30 cm, 47 cm and 50 cm, flat or round",
+    "Gold-plated connectors, oxygen-free copper conductors",
+    "Shielded for low signal loss and distortion",
+    "Single piece or pack of 2",
+  ],
+  basePrice: "597.00",
+  compareAtPrice: "990.00",
+  discountPercent: "40.00",
+  weightKg: "0.060",
+  metaTitle: "fdealz Short HDMI Cable 27-50 CM, Flat / Round, HDMI 1.4 4K",
+  metaDescription:
+    "Buy fdealz short high speed HDMI 1.4 male to male cables, flat or round, 27 cm to 50 cm, 4K x 2K, with gold-plated connectors. Single piece or pack of 2.",
+  metaKeywords:
+    "short hdmi cable, 50cm hdmi cable, 30cm hdmi cable, flat hdmi cable, hdmi 1.4 cable, hdmi male to male, fdealz",
+  specs: [
+    { label: "Connector A", value: "HDMI Type A Male, Gold-Plated", groupName: "Connectivity" },
+    { label: "Connector B", value: "HDMI Type A Male, Gold-Plated", groupName: "Connectivity" },
+    { label: "HDMI Version", value: "1.4, High Speed", groupName: "Connectivity" },
+    { label: "Resolution", value: "Ultra HD 4K x 2K", groupName: "Connectivity" },
+    { label: "Conductor", value: "Oxygen-Free Copper", groupName: "Construction" },
+    { label: "Cable Shape", value: "Flat or Round, as per the style chosen", groupName: "Construction" },
+    { label: "Cable Length", value: "27 cm / 30 cm / 47 cm / 50 cm, as per the style chosen", groupName: "General" },
+    { label: "Compatibility", value: "Computers, 3D Players, HDTVs, Displays, A/V Receivers and other HDMI devices", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 or 2 HDMI Cables, as per the style chosen", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-HDMI-50-FLAT-2PC", name: "50 CM / FLAT [ 2 Pieces ]", price: "597.00", mrp: "990.00", stock: 30, isDefault: true },
+    { sku: "FDZ-HDMI-50-FLAT-1PC", name: "50 CM / FLAT [ 1 Piece ]", price: "379.00", mrp: "790.00", stock: 30 },
+    { sku: "FDZ-HDMI-30-FLAT-1PC", name: "30 CM / FLAT [ 1 Piece ]", price: "399.00", mrp: "790.00", stock: 30 },
+    { sku: "FDZ-HDMI-30-FLAT-2PC", name: "30 CM / FLAT [ 2 Pieces ]", price: "599.00", mrp: "990.00", stock: 30 },
+    { sku: "FDZ-HDMI-47-ROUND-1PC", name: "47 CM / Round [ 1 Piece ]", price: "305.00", mrp: "790.00", stock: 30 },
+    { sku: "FDZ-HDMI-47-ROUND-2PC", name: "47 CM / Round [ 2 Pieces ]", price: "549.00", mrp: "990.00", stock: 30 },
+    { sku: "FDZ-HDMI-27-ROUND-2PC", name: "27 CM / Round [ 2 Pieces ]", price: "590.00", mrp: "990.00", stock: 30 },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
