@@ -862,6 +862,70 @@ export const shortHdmiCable: SeedProduct = {
   ],
 };
 
+// fdealz BNC male to dual 4mm banana adapter set: 2 to banana female + 2 to banana male.
+const BNC_BANANA_IMAGES = "/images/products/bnc-to-dual-banana-adapter-set";
+
+export const bncToDualBananaAdapterSet4pc: SeedProduct = {
+  slug: "fdealz-bnc-male-to-dual-4mm-banana-adapter-set-4-pieces",
+  name: "(4 Pieces) 2 × BNC Male to Dual 4mm Banana Female Jack Socket Adapters + 2 × BNC Male to Dual 4mm Banana Male Plug Adapters for Electronic Testing and Measurement Equipment, Complete 4 Piece Adapter Set",
+  sku: "FDZ-BNC-BANANA-SET-4PC",
+  modelNumber: "FDZ-BNC-2BAN",
+  shortDescription:
+    "Set of 4 BNC adapters: 2 x BNC male to dual 4mm banana female binding posts and 2 x BNC male to dual 4mm banana male plugs, for oscilloscopes, signal generators, multimeters, radios and other test and measurement equipment.",
+  description: [
+    "BNC Male Plug to 2 x 4mm Dual Banana Female Jack Socket Binding Post: used for adapting a single BNC plug to a dual banana jack, for example for QRP rigs, odd connections to oscilloscopes and frequency generators, radio antennas, dipole antennas and KX4 radios, and provides isolation for a four terminal network. The binding posts make it easy to connect test leads or additional components, and the double tail hole takes a 5mm banana plug.",
+    "BNC Male to Banana Female Dual Binding Posts Adapter: converts from a BNC plug (male pin) to a banana jack (female socket). Connections can be made to the binding posts with spade lugs, banana plugs or wire leads. Withstands high and low temperatures, with electrical insulation.",
+    "BNC Male to Banana Male Binding Post RF Coaxial Adapter: keeps both hands free for measurements of controlled voltage. The BNC sleeve is coated to prevent it from starting up. Designed to easily connect your DMM to a BNC test lead. Use this adapter when connecting accessories that have a male BNC output.",
+    "Allows hands-free testing in controlled voltage environments (500 Vrms max). The banana plugs are nickel-plated beryllium copper for low contact resistance, and the BNC shell is plated for tarnish resistance. A BNC plug is placed at the end of coaxial cables to link wiring to a piece of electronic equipment, most commonly an audio or visual device.",
+    "Package Contents: 2 x BNC Male to Dual 4mm Banana Female Jack Socket Adapter + 2 x BNC Male to Dual 4mm Banana Male Plug Adapter",
+  ],
+  highlights: [
+    "2 x BNC male to dual 4mm banana female binding posts",
+    "2 x BNC male to dual 4mm banana male plugs",
+    "For oscilloscopes, signal generators, multimeters and radios",
+    "Nickel-plated beryllium copper banana plugs, plated BNC shell",
+    "Rated 500 Vrms max",
+  ],
+  basePrice: "1199.00",
+  compareAtPrice: "1800.00",
+  discountPercent: "33.00",
+  weightKg: "0.100",
+  metaTitle: "fdealz BNC Male to Dual 4mm Banana Adapter Set (4 Pieces)",
+  metaDescription:
+    "Buy fdealz set of 4 BNC male to dual 4mm banana adapters: 2 to banana female binding posts and 2 to banana male plugs, for oscilloscopes, signal generators and multimeters.",
+  metaKeywords:
+    "bnc to banana adapter, bnc male to dual banana, bnc to binding post, 4mm banana adapter, oscilloscope adapter, test equipment adapter, fdealz",
+  image: {
+    url: `${BNC_BANANA_IMAGES}/1.png`,
+    altText: "fdealz BNC male to dual 4mm banana adapter set: 2 banana male and 2 binding post adapters",
+  },
+  gallery: [
+    { url: `${BNC_BANANA_IMAGES}/2.png`, altText: "BNC to binding post adapter with 4mm banana leads and a wire connected" },
+    { url: `${BNC_BANANA_IMAGES}/3.png`, altText: "Dimensions of the BNC male to dual banana female binding post adapter, in mm" },
+    { url: `${BNC_BANANA_IMAGES}/4.png`, altText: "Two BNC male to dual 4mm banana female binding post adapters" },
+    { url: `${BNC_BANANA_IMAGES}/5.png`, altText: "Two BNC male to dual 4mm banana male plug adapters" },
+    { url: `${BNC_BANANA_IMAGES}/6.png`, altText: "BNC male to dual 4mm banana male adapter" },
+    { url: `${BNC_BANANA_IMAGES}/7.png`, altText: "Dimensions of the BNC male to dual banana male adapter" },
+    { url: `${BNC_BANANA_IMAGES}/8.png`, altText: "Close-up of the BNC male connector" },
+    { url: `${BNC_BANANA_IMAGES}/9.png`, altText: "BNC male to dual banana male adapter with nickel-plated banana plugs" },
+  ],
+  specs: [
+    { label: "Connector A", value: "BNC Male (4 adapters)", groupName: "Connectivity" },
+    { label: "Connector B", value: "2 x Dual 4mm Banana Female Binding Posts, 2 x Dual 4mm Banana Male Plugs", groupName: "Connectivity" },
+    { label: "Banana Spacing", value: "19.2", unit: "mm", groupName: "Connectivity" },
+    { label: "Voltage Rating", value: "500 Vrms max", groupName: "Electrical" },
+    { label: "Banana Plug Material", value: "Nickel-Plated Beryllium Copper", groupName: "Construction" },
+    { label: "BNC Shell", value: "Plated, Tarnish Resistant", groupName: "Construction" },
+    { label: "Binding Post Adapter Size", value: "38.7 mm tall, BNC 13.3 mm diameter", groupName: "General" },
+    { label: "Banana Male Adapter Size", value: "38.5 mm wide, 16.5 mm banana pins, 17.5 mm BNC", groupName: "General" },
+    { label: "Compatibility", value: "Oscilloscopes, Signal / Frequency Generators, Multimeters (DMM), QRP Rigs, Radios, Antennas", groupName: "Compatibility" },
+    { label: "Package Contents", value: "2 x BNC Male to Dual 4mm Banana Female + 2 x BNC Male to Dual 4mm Banana Male", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-BNC-BANANA-SET-4PC-STD", name: "(BNC M to Banana M) + (BNC M to Banana F)", price: "1199.00", mrp: "1800.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

@@ -15,6 +15,7 @@ import {
   stereo635MaleToDual35FemaleSplitter30cm,
   stereo35MaleToXlrMaleAdapter,
   shortHdmiCable,
+  bncToDualBananaAdapterSet4pc,
   stereo635ToDualMonoYCable,
   stereoToMonoYCable,
   trsStereoSolderPlug5pk,
@@ -868,6 +869,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, stereo635MaleToDual35FemaleSplitter30cm, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, stereo35MaleToXlrMaleAdapter, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, shortHdmiCable, fdealzBrand.id, categories.cablesCat.id);
+  await createProductOnce(prisma, bncToDualBananaAdapterSet4pc, fdealzBrand.id, audioCablesCat.id);
   await linkRelatedCategories(prisma);
   await linkProductsByCategoryRules(prisma);
 }

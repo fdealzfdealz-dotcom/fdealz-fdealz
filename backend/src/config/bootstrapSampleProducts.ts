@@ -13,6 +13,7 @@ import {
   stereo635MaleToDual35FemaleSplitter30cm,
   stereo35MaleToXlrMaleAdapter,
   shortHdmiCable,
+  bncToDualBananaAdapterSet4pc,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -125,6 +126,12 @@ const NEW_PRODUCTS = [
     marker: "sample_product_short_hdmi_cable_added",
     label: "short HDMI 1.4 cable, 27-50 cm, flat / round",
     categorySlugs: CABLES_CATEGORY_SLUGS,
+  },
+  {
+    product: bncToDualBananaAdapterSet4pc,
+    marker: "sample_product_bnc_to_dual_banana_set_4pc_added",
+    label: "BNC male to dual 4mm banana adapter set (4 pieces)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];
 
