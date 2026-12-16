@@ -235,7 +235,7 @@ export function SiteHeader() {
                   <input
                     ref={searchInputRef}
                     type="search"
-                    placeholder="Search products, SKU..."
+                    placeholder="Search cables, switches, connectors..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => {

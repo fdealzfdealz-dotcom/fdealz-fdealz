@@ -420,7 +420,7 @@ export function MobileCategoryNav({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search cables, switches, SKU..."
+                placeholder="Search cables, switches, connectors..."
                 aria-label="Search products"
                 tabIndex={open ? 0 : -1}
                 className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"

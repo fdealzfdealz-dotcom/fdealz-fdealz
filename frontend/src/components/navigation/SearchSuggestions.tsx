@@ -111,9 +111,6 @@ export function SearchSuggestions({
                     <span className="block truncate text-xs font-semibold text-slate-900">
                       <Highlight text={product.name} term={term} />
                     </span>
-                    <span className="block truncate text-[11px] text-slate-500">
-                      SKU: {product.sku}
-                    </span>
                   </span>
                   <span className="flex-shrink-0 font-mono text-xs font-semibold text-teal-800">
                     {formatINR(product.basePrice)}

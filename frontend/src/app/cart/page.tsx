@@ -287,7 +287,7 @@ export default function CartPage() {
                               {product.name}
                             </Link>
                             <p className="mt-0.5 break-words text-xs text-slate-500">
-                              {item.variant.name} · SKU: {item.variant.sku}
+                              {item.variant.name}
                             </p>
                           </div>
                           <div className="flex-shrink-0 text-right">

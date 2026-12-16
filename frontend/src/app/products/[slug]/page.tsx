@@ -317,12 +317,6 @@ export default function ProductDetailPage() {
                   <h1 className="text-xl font-extrabold leading-snug tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
                     {product.name}
                   </h1>
-                  <p className="font-mono text-xs text-slate-500 [overflow-wrap:anywhere]">
-                    SKU: {activeVariant?.sku ?? product.sku}
-                    {product.modelNumber
-                      ? ` · Model: ${product.modelNumber}`
-                      : ""}
-                  </p>
 
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
