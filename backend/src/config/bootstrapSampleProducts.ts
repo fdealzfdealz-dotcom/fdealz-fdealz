@@ -16,6 +16,7 @@ import {
   shortHdmiCable,
   bncToDualBananaAdapterSet4pc,
   female635ToFemale635Coupler,
+  xlrMaleToRcaMaleAdapter,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -139,6 +140,12 @@ const NEW_PRODUCTS = [
     product: female635ToFemale635Coupler,
     marker: "sample_product_635_female_to_female_coupler_added",
     label: "6.35mm female to female jack coupler (1 piece)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: xlrMaleToRcaMaleAdapter,
+    marker: "sample_product_xlr_male_to_rca_male_adapter_added",
+    label: "XLR male to RCA male adapter (1 piece)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

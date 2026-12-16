@@ -983,6 +983,63 @@ export const female635ToFemale635Coupler: SeedProduct = {
   ],
 };
 
+// fdealz 3-pin XLR male to RCA male adapter, 1 piece
+const XLR_RCA_IMAGES = "/images/products/xlr-male-to-rca-male-adapter";
+
+export const xlrMaleToRcaMaleAdapter: SeedProduct = {
+  slug: "fdealz-xlr-male-to-rca-male-adapter-1-piece",
+  name: "[1Piece] XLR Male to RCA Male Adapter, 3-Pin XLR to RCA Audio Connector, RCA to XLR Converter, Microphone Audio Coupler Gender Changer Adapter for Amplifier, Mixer, Speaker, Receiver and Audio Equipment",
+  sku: "FDZ-XLRM-RCAM-ADPT",
+  modelNumber: "FDZ-XLRM-RCAM",
+  shortDescription:
+    "3-pin XLR male to RCA (phono) male adapter with a sturdy die-cast metal housing and screw-free design, for connecting players, microphones, guitars, stage lights and mixers between XLR and RCA.",
+  description: [
+    "Screw Free Design: the RCA male to XLR male converter audio microphone connector adopts a special screw-free design, which is more durable than traditional connectors and does not fall off easily.",
+    "Occasion Application: this XLR to phono (RCA) converter is very suitable for XLR audio cable connections of players, microphones, guitars, stage lights, mixers, etc. The connection quality is good.",
+    "XLR 3-Pin Male to RCA Male Connector: the RCA male to XLR male adapter has a compact design and a sturdy die-cast housing, designed to turn XLR inputs into (compatible) RCA outputs.",
+    "Conductivity and Durability: XLR to RCA microphone connector with high conductivity and super durability. This connector has a long service life, so you can use it with confidence.",
+    "Package Contents: 1 x XLR Male to RCA Male Connector",
+  ],
+  highlights: [
+    "3-pin XLR male to RCA (phono) male",
+    "Sturdy die-cast metal housing, screw-free design",
+    "For players, microphones, guitars, stage lights and mixers",
+    "Compact: 2.60 inch (66 mm) long, 0.72 inch (18.3 mm) wide",
+    "1 piece",
+  ],
+  basePrice: "445.00",
+  compareAtPrice: "1100.00",
+  discountPercent: "60.00",
+  weightKg: "0.040",
+  metaTitle: "fdealz XLR Male to RCA Male Adapter, 3-Pin XLR to RCA Connector, 1 Piece",
+  metaDescription:
+    "Buy fdealz 3-pin XLR male to RCA male adapter with die-cast metal housing, an XLR to phono gender changer for amplifiers, mixers, speakers, receivers and microphones.",
+  metaKeywords:
+    "xlr male to rca male, xlr to rca adapter, rca to xlr converter, xlr to phono, 3 pin xlr adapter, fdealz",
+  image: {
+    url: `${XLR_RCA_IMAGES}/1.png`,
+    altText: "fdealz 3-pin XLR male to RCA male adapter",
+  },
+  gallery: [
+    { url: `${XLR_RCA_IMAGES}/2.png`, altText: "RCA male plug end of the XLR to RCA adapter" },
+    { url: `${XLR_RCA_IMAGES}/3.png`, altText: "XLR to RCA adapter with close-ups of the RCA male and 3-pin XLR male ends" },
+    { url: `${XLR_RCA_IMAGES}/4.png`, altText: "Dimensions of the XLR to RCA adapter: 2.60 inch long, 0.72 inch wide, 0.54 inch RCA plug" },
+  ],
+  specs: [
+    { label: "Connector A", value: "3-Pin XLR Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "RCA (Phono) Male", groupName: "Connectivity" },
+    { label: "Housing", value: "Die-cast metal, nickel finish", groupName: "Construction" },
+    { label: "Length", value: "66", unit: "mm (2.60 inch)", groupName: "General" },
+    { label: "Diameter", value: "18.3", unit: "mm (0.72 inch)", groupName: "General" },
+    { label: "RCA Plug Length", value: "13.7", unit: "mm (0.54 inch)", groupName: "General" },
+    { label: "Compatibility", value: "Amplifiers, Mixers, Speakers, Receivers, Microphones, Players, Guitars, Stage Lights", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x XLR Male to RCA Male Connector", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-XLRM-RCAM-ADPT-STD", name: "XLR Male-RCA Male [1 Piece]", price: "445.00", mrp: "1100.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
