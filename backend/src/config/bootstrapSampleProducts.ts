@@ -20,6 +20,7 @@ import {
   xlrMaleToMaleAdapter,
   xlrFemaleToFemaleAdapter,
   usb3AngleAdapterUpDown2pc,
+  bindingPost4mmBananaSocket4pc,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -167,6 +168,12 @@ const NEW_PRODUCTS = [
     product: usb3AngleAdapterUpDown2pc,
     marker: "sample_product_usb3_90_degree_up_down_2pc_added",
     label: "USB 3.0 90 degree up and down adapters (2 pieces)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: bindingPost4mmBananaSocket4pc,
+    marker: "sample_product_binding_post_4mm_4pc_added",
+    label: "speaker terminal binding posts, 4mm banana socket (4 pieces)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

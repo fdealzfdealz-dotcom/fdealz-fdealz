@@ -1215,6 +1215,68 @@ export const usb3AngleAdapterUpDown2pc: SeedProduct = {
   ],
 };
 
+// fdealz 4mm banana socket binding posts, 2 black + 2 red, 4 pieces
+const BINDING_POST_IMAGES = "/images/products/binding-post-4mm-banana-socket-4pc";
+
+export const bindingPost4mmBananaSocket4pc: SeedProduct = {
+  slug: "fdealz-speaker-terminal-binding-post-4mm-banana-socket-4-pieces",
+  name: "[ 4 Pieces ] Test Probe Audio Speaker Terminal Binding Post Banana Plug Jack Socket Adapter Connector 4mm Panel Mount Banana Socket Plug ; 2 Black, 2 Red",
+  sku: "FDZ-BINDPOST-4MM-4PC",
+  modelNumber: "FDZ-BINDPOST-4MM",
+  shortDescription:
+    "Set of 4 panel mount speaker terminal binding posts (2 black, 2 red) with gold-plated threaded studs and 4mm banana sockets, for amplifiers, speakers, mixers, test probes and DIY audio projects.",
+  description: [
+    "High quality for long lasting service and excellent performance: this banana socket is made of high quality gilded material, with good conductivity, resistance to insertion wear, anti-oxidation and durability.",
+    "Temperature resistance and high insulation for safe use: this banana jack socket uses high temperature, high pressure resistant and highly insulating material for safe and stable use.",
+    "Easy to install and wire: the screw on the back screws up or down, making the wire easy to install.",
+    "Ideal test probe, speaker terminal and binding post banana plug jack socket: maximum signal transmission durability, suitable for 4mm banana plugs and speaker terminals.",
+    "Package Contents: 4 x Binding Post (2 Black, 2 Red), each with nuts and washers",
+  ],
+  highlights: [
+    "4 binding posts: 2 black and 2 red",
+    "Takes 4mm banana plugs, or bare wire on the post",
+    "Gold-plated threaded stud with nuts and washers",
+    "High temperature, high insulation body",
+    "50 mm tall, 15.7 mm wide, panel mount",
+  ],
+  basePrice: "390.00",
+  compareAtPrice: "600.00",
+  discountPercent: "35.00",
+  weightKg: "0.060",
+  metaTitle: "fdealz Speaker Terminal Binding Post, 4mm Banana Socket, 4 Pieces (2 Black, 2 Red)",
+  metaDescription:
+    "Buy fdealz set of 4 panel mount speaker terminal binding posts with 4mm banana sockets and gold-plated studs, 2 black and 2 red, for amplifiers, speakers and test probes.",
+  metaKeywords:
+    "binding post, speaker terminal, 4mm banana socket, banana jack, panel mount binding post, amplifier terminal, fdealz",
+  image: {
+    url: `${BINDING_POST_IMAGES}/1.png`,
+    altText: "fdealz speaker terminal binding posts, 2 black and 2 red, 4 pieces",
+  },
+  gallery: [
+    { url: `${BINDING_POST_IMAGES}/2.png`, altText: "Speaker binding post for banana jack adapter connectors" },
+    { url: `${BINDING_POST_IMAGES}/3.png`, altText: "Binding post size: 5 cm tall, 1.57 cm wide" },
+    { url: `${BINDING_POST_IMAGES}/4.png`, altText: "4mm banana sockets of the black and red binding posts" },
+    { url: `${BINDING_POST_IMAGES}/5.png`, altText: "Black and red binding posts with gold-plated studs" },
+    { url: `${BINDING_POST_IMAGES}/6.png`, altText: "Black and red binding posts standing upright" },
+    { url: `${BINDING_POST_IMAGES}/7.png`, altText: "Binding posts for DIY projects, amplifiers, mixers and speakers" },
+    { url: `${BINDING_POST_IMAGES}/8.png`, altText: "Binding post parts: body, threaded stud, nuts and washers" },
+  ],
+  specs: [
+    { label: "Type", value: "Panel mount speaker terminal binding post", groupName: "Connectivity" },
+    { label: "Socket", value: "4mm banana socket", groupName: "Connectivity" },
+    { label: "Stud", value: "Gold-plated threaded stud with nuts and washers", groupName: "Construction" },
+    { label: "Body", value: "High temperature, high insulation plastic", groupName: "Construction" },
+    { label: "Height", value: "50", unit: "mm (1.9 inch)", groupName: "General" },
+    { label: "Width", value: "15.7", unit: "mm (0.6 inch)", groupName: "General" },
+    { label: "Colour", value: "2 Black, 2 Red", groupName: "General" },
+    { label: "Compatibility", value: "Amplifiers, Speakers, Mixers, Test Probes, DIY Audio Projects", groupName: "Compatibility" },
+    { label: "Package Contents", value: "4 x Binding Post (2 Black, 2 Red)", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-BINDPOST-4MM-4PC-STD", name: "Binding Post Connector [ 4 Pieces ]", price: "390.00", mrp: "600.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
