@@ -25,32 +25,7 @@ export interface ProductReview {
   user: { firstName: string | null };
 }
 
-/** Listing text written by Gemini for the admin to check. */
-export interface AiListing {
-  name: string;
-  shortDescription: string;
-  bulletPoints: string[];
-  highlights: string[];
-  specifications: Array<{ groupName: string; label: string; value: string; unit: string }>;
-  metaTitle: string;
-  metaDescription: string;
-  metaKeywords: string;
-}
-
 export const productService = {
-  /** Asks Gemini to write the listing; nothing is saved. */
-  aiGenerate(payload: {
-    name?: string;
-    notes?: string;
-    brand?: string;
-    category?: string;
-    imageUrls?: string[];
-  }) {
-    return apiRequest<ApiResponse<AiListing>>("/admin/products/ai-generate", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-  },
 
   listPublic(params?: {
     page?: number;

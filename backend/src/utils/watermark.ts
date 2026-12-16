@@ -13,7 +13,7 @@ type Sharp = typeof import("sharp");
 let sharpLib: Sharp | null | undefined;
 
 /** sharp is a native module; if it cannot load, photos are shown unwatermarked. */
-export function getSharp(): Sharp | null {
+function getSharp(): Sharp | null {
   if (sharpLib === undefined) {
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports

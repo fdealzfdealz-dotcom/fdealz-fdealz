@@ -2,22 +2,12 @@ import type { NextFunction, Request, Response } from "express";
 import { uploadImageBufferToCloudinary } from "../../config/cloudinary";
 import { sendSuccess } from "../../utils/apiResponse";
 import { AppError } from "../../utils/AppError";
-import { generateListing, type AiListingInput } from "../../utils/aiListing";
 import { storeImage } from "../../utils/storeImage";
 import { isPlayableVideo, storeVideo } from "../../utils/storeVideo";
 import { productService } from "./products.service";
 import type { ListProductsQuery } from "./products.types";
 
 export const productController = {
-  /** Listing text from Gemini, shown in the form for the admin to check. */
-  async aiGenerate(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const listing = await generateListing(req.body as AiListingInput);
-      sendSuccess(res, listing, "Listing generated. Check every detail before saving.");
-    } catch (error) {
-      next(error);
-    }
-  },
 
   async listAdmin(
     req: Request,

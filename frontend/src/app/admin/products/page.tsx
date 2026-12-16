@@ -13,7 +13,6 @@ import {
 import { Pager } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ListPage } from "@/components/admin/useAdminList";
-import { AiListingPanel, type AiListingPart } from "@/components/admin/AiListingPanel";
 import { ManufacturerImagesField } from "@/components/admin/ManufacturerImagesField";
 import { ProductVideosField } from "@/components/admin/ProductVideosField";
 import { RelatedProductsField } from "@/components/admin/RelatedProductsField";
@@ -32,7 +31,6 @@ import {
   brandService,
   categoryService,
   productService,
-  type AiListing,
 } from "@/services";
 import type {
   Brand,
@@ -375,49 +373,6 @@ export default function AdminProductsPage() {
     );
     setShowCreate(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /** Copies the AI's text into the form; the admin checks it and saves. */
-  function applyAiListing(listing: AiListing, parts: Set<AiListingPart>) {
-    if (parts.has("name") && listing.name) {
-      setName(listing.name);
-      // A live product keeps its address; a new one follows the title
-      if (!editingProduct) {
-        setSlug(
-          listing.name
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-+|-+$/g, "")
-            .slice(0, 180)
-            .replace(/-+$/g, "")
-        );
-      }
-    }
-    if (parts.has("bulletPoints") && listing.bulletPoints.length) {
-      setDescriptionPoints(listing.bulletPoints);
-    }
-    if (parts.has("shortDescription") && listing.shortDescription) {
-      setShortDescription(listing.shortDescription);
-    }
-    if (parts.has("highlights") && listing.highlights.length) {
-      setHighlightsText(listing.highlights.join("\n"));
-    }
-    if (parts.has("specifications") && listing.specifications.length) {
-      setSpecifications(
-        listing.specifications.map((s) => ({
-          groupName: s.groupName || "General",
-          label: s.label,
-          value: s.value,
-          unit: s.unit ?? "",
-        }))
-      );
-    }
-    if (parts.has("seo")) {
-      if (listing.metaTitle) setMetaTitle(listing.metaTitle);
-      if (listing.metaDescription) setMetaDescription(listing.metaDescription);
-      if (listing.metaKeywords) setMetaKeywords(listing.metaKeywords);
-    }
   }
 
   async function handleCreate(e: FormEvent) {
@@ -1242,18 +1197,6 @@ export default function AdminProductsPage() {
                 ))}
               </div>
             </div>
-
-            <AiListingPanel
-              key={editingProduct?.id ?? "new"}
-              name={name}
-              brand={brands.find((b) => b.id === brandId)?.name}
-              category={categories
-                .filter((c) => selectedCategoryIds.includes(c.id))
-                .map((c) => c.label.replace(/^(— )+/, ""))
-                .join(", ")}
-              imageUrls={imageUrls}
-              onApply={applyAiListing}
-            />
 
             <ManufacturerImagesField
               urls={manufacturerUrls}

@@ -9,6 +9,6 @@ export { checkoutService } from "./checkoutService";
 export { customerService } from "./customerService";
 export { fetchHealthStatus } from "./healthService";
 export { paymentService } from "./paymentService";
-export { productService, type AiListing } from "./productService";
+export { productService } from "./productService";
 export { settingText, storeSettingsService } from "./storeSettingsService";
 export { wishlistService } from "./wishlistService";
