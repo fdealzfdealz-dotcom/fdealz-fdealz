@@ -160,7 +160,42 @@ export const dashboardRepository = {
       }))
       .filter((i) => i.availableStock <= i.reorderLevel);
 
+    const [
+      categoryCount,
+      activeCategoryCount,
+      productCount,
+      activeProductCount,
+      draftProductCount,
+      reviewCount,
+      pendingReviewCount,
+      ratingAgg,
+      brandCount,
+      activeBrandCount,
+    ] = await Promise.all([
+      prisma.category.count(),
+      prisma.category.count({ where: { isActive: true } }),
+      prisma.product.count(),
+      prisma.product.count({ where: { status: "ACTIVE" } }),
+      prisma.product.count({ where: { status: "DRAFT" } }),
+      prisma.review.count(),
+      prisma.review.count({ where: { status: "PENDING" } }),
+      prisma.review.aggregate({ where: { status: "APPROVED" }, _avg: { rating: true } }),
+      prisma.brand.count(),
+      prisma.brand.count({ where: { isActive: true } }),
+    ]);
+
     return {
+      /** Catalog size for the dashboard's catalog row */
+      catalog: {
+        categories: { total: categoryCount, active: activeCategoryCount },
+        products: { total: productCount, active: activeProductCount, draft: draftProductCount },
+        reviews: {
+          total: reviewCount,
+          pending: pendingReviewCount,
+          averageRating: Number(ratingAgg._avg.rating ?? 0).toFixed(1),
+        },
+        brands: { total: brandCount, active: activeBrandCount },
+      },
       totalRevenue: Number(revenueAgg._sum.grandTotal ?? 0).toFixed(2),
       averageOrderValue: Number(revenueAgg._avg.grandTotal ?? 0).toFixed(2),
       /** Paid (captured) orders that Total Revenue and Average Order Value are based on */

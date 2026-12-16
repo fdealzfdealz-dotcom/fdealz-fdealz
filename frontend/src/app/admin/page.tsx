@@ -15,6 +15,12 @@ interface DashboardMetrics {
   totalOrders: number;
   pendingOrders: number;
   deliveredOrders: number;
+  catalog?: {
+    categories: { total: number; active: number };
+    products: { total: number; active: number; draft: number };
+    reviews: { total: number; pending: number; averageRating: string };
+    brands: { total: number; active: number };
+  };
   customers: number;
   bestSellingProducts: Array<{
     productId: string | null;
@@ -203,6 +209,71 @@ export default function AdminDashboardPage() {
                 </p>
               </Link>
             </div>
+
+            {/* Catalog: categories, products, reviews, brands */}
+            {metrics.catalog && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Link
+                href="/admin/categories"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Categories
+                </p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">
+                  {metrics.catalog.categories.total}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {metrics.catalog.categories.active} active
+                </p>
+              </Link>
+              <Link
+                href="/admin/products"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Total Products
+                </p>
+                <p className="mt-2 text-2xl font-bold text-teal-700">
+                  {metrics.catalog.products.total}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {metrics.catalog.products.active} live · {metrics.catalog.products.draft} draft
+                </p>
+              </Link>
+              <Link
+                href="/admin/reviews"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Reviews
+                </p>
+                <p className="mt-2 text-2xl font-bold text-amber-700">
+                  {metrics.catalog.reviews.total}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {Number(metrics.catalog.reviews.averageRating) > 0
+                    ? `★ ${metrics.catalog.reviews.averageRating} avg · `
+                    : ""}
+                  {metrics.catalog.reviews.pending} waiting for approval
+                </p>
+              </Link>
+              <Link
+                href="/admin/brands"
+                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Brands
+                </p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">
+                  {metrics.catalog.brands.total}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {metrics.catalog.brands.active} active
+                </p>
+              </Link>
+              </div>
+            )}
 
             {/* Analytics Graphs & Pie Charts */}
             {(() => {

@@ -7,6 +7,14 @@
   --foreground: #0f172a;
 }
 
+/* Safety net for phones: nothing wider than the screen may widen the page,
+   which makes mobile browsers zoom the whole site out. clip (unlike hidden)
+   keeps sticky headers working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);

@@ -50,7 +50,7 @@ export function HomeReviewsSection() {
           </Link>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {reviews.map((review) => {
             const reviewerName =
               [review.user.firstName, review.user.lastName]
@@ -60,7 +60,7 @@ export function HomeReviewsSection() {
               <article
                 key={review.id}
                 data-reveal
-                className="card-glow flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-slate-50/50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400/60 hover:bg-white"
+                className="card-glow flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/90 bg-slate-50/50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400/60 hover:bg-white"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
