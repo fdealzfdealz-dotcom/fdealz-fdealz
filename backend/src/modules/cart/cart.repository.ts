@@ -16,6 +16,10 @@ export const cartInclude = {
               slug: true,
               taxRate: true,
               status: true,
+              quantityDiscounts: {
+                orderBy: { minQuantity: "asc" as const },
+                select: { minQuantity: true, discountPercent: true },
+              },
               images: {
                 where: { isPrimary: true },
                 take: 1,

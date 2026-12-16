@@ -510,6 +510,15 @@ export const productService = {
                 create: buildAttributeValueCreateInputs(dto.attributeValues),
               },
             }),
+          ...(dto.quantityDiscounts &&
+            dto.quantityDiscounts.length > 0 && {
+              quantityDiscounts: {
+                create: dto.quantityDiscounts.map((t) => ({
+                  minQuantity: t.minQuantity,
+                  discountPercent: String(t.discountPercent),
+                })),
+              },
+            }),
           ...(dto.relatedProductIds &&
             dto.relatedProductIds.length > 0 && {
               relatedProducts: {
@@ -718,6 +727,15 @@ export const productService = {
             attributeValues: {
               deleteMany: {},
               create: buildAttributeValueCreateInputs(dto.attributeValues),
+            },
+          }),
+          ...(dto.quantityDiscounts !== undefined && {
+            quantityDiscounts: {
+              deleteMany: {},
+              create: dto.quantityDiscounts.map((t) => ({
+                minQuantity: t.minQuantity,
+                discountPercent: String(t.discountPercent),
+              })),
             },
           }),
           ...(dto.relatedProductIds !== undefined && {

@@ -96,6 +96,8 @@ export interface CreateProductDTO {
   documents?: ProductDocumentInput[];
   attributeValues?: ProductAttributeInput[];
   relatedProductIds?: string[];
+  /** Buy minQuantity or more of a style, get discountPercent off each */
+  quantityDiscounts?: Array<{ minQuantity: number; discountPercent: number }>;
 }
 
 export type UpdateProductDTO = Partial<CreateProductDTO>;

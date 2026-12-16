@@ -6,6 +6,10 @@ export interface BackendCartItem {
   variantId: string;
   quantity: number;
   unitPriceSnapshot: string;
+  /** Price per unit after the quantity discount (set by the server) */
+  unitPrice?: string;
+  /** % off from the quantity discount, 0 when none applies */
+  quantityDiscountPercent?: number;
   variant: {
     id: string;
     sku: string;

@@ -198,6 +198,23 @@ export const createProductSchema = z.object({
     documents: z.array(documentSchema).optional(),
     attributeValues: z.array(attributeValueSchema).optional(),
     relatedProductIds: z.array(z.string().uuid()).max(20).optional(),
+    /** Buy minQuantity or more of a style, get discountPercent off each */
+    quantityDiscounts: z
+      .array(
+        z.object({
+          minQuantity: z.coerce.number().int().min(2, "Minimum quantity must be at least 2").max(100000),
+          discountPercent: z.coerce
+            .number()
+            .gt(0, "Discount must be more than 0%")
+            .max(90, "Discount can be at most 90%"),
+        })
+      )
+      .max(10)
+      .refine(
+        (tiers) => new Set(tiers.map((t) => t.minQuantity)).size === tiers.length,
+        { message: "Each quantity discount needs a different minimum quantity" }
+      )
+      .optional(),
   }),
 });
 

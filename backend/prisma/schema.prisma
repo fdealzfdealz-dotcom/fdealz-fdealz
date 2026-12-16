@@ -415,6 +415,8 @@ model Product {
   categories      ProductCategory[]
   images          ProductImage[]
   videos          ProductVideo[]
+  /** Buy more, pay less: % off per unit from a minimum quantity */
+  quantityDiscounts ProductQuantityDiscount[]
   variants        ProductVariant[]
   attributeValues ProductAttributeValue[]
   specifications  ProductSpecification[]
@@ -436,6 +438,21 @@ model Product {
   @@index([isNewArrival, status])
   @@index([basePrice])
   @@map("products")
+}
+
+/// Quantity discount tier: buying minQuantity or more of one style of the
+/// product takes discountPercent off its unit price.
+model ProductQuantityDiscount {
+  id              String   @id @default(uuid())
+  productId       String   @map("product_id")
+  minQuantity     Int      @map("min_quantity")
+  discountPercent Decimal  @map("discount_percent") @db.Decimal(5, 2)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, minQuantity])
+  @@map("product_quantity_discounts")
 }
 
 model ProductCategory {

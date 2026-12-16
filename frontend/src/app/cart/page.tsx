@@ -293,12 +293,22 @@ export default function CartPage() {
                           <div className="flex-shrink-0 text-right">
                             <p className="font-bold text-slate-900">
                               {formatINR(
-                                Number(item.variant.price) * item.quantity
+                                Number(item.unitPrice ?? item.variant.price) * item.quantity
                               )}
                             </p>
+                            {(item.quantityDiscountPercent ?? 0) > 0 && (
+                              <p className="text-xs text-slate-400 line-through">
+                                {formatINR(Number(item.variant.price) * item.quantity)}
+                              </p>
+                            )}
                             {item.quantity > 1 && (
                               <p className="text-xs text-slate-500">
-                                {formatINR(item.variant.price)} each
+                                {formatINR(item.unitPrice ?? item.variant.price)} each
+                              </p>
+                            )}
+                            {(item.quantityDiscountPercent ?? 0) > 0 && (
+                              <p className="mt-0.5 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                {item.quantityDiscountPercent}% bulk discount
                               </p>
                             )}
                           </div>

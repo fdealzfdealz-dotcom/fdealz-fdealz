@@ -8,6 +8,7 @@ import {
 import { AppError } from "../../utils/AppError";
 import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
+import { discountedUnitPrice, quantityDiscountPercent } from "../../utils/quantityDiscount";
 import { notificationService } from "../notifications/notification.service";
 import { cartRepository } from "../cart/cart.repository";
 import type { CartActor } from "../cart/cart.types";
@@ -60,7 +61,11 @@ async function loadAndValidateCheckoutCart(
       );
     }
 
-    const unitPrice = Number(item.variant.price);
+    // Quantity discount: buying more of one style lowers its unit price
+    const unitPrice = discountedUnitPrice(
+      Number(item.variant.price),
+      quantityDiscountPercent(item.variant.product.quantityDiscounts, item.quantity)
+    );
     const lineSubtotal = unitPrice * item.quantity;
     const taxRate = Number(item.variant.product.taxRate ?? 0);
     const taxAmount = (lineSubtotal * taxRate) / 100;

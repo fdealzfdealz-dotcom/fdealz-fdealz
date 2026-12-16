@@ -162,6 +162,10 @@ export default function AdminProductsPage() {
   const [warrantyType, setWarrantyType] = useState("Manufacturer Replacement Warranty");
   const [warrantyCoverage, setWarrantyCoverage] = useState("");
   const [relatedProductIds, setRelatedProductIds] = useState<string[]>([]);
+  /** Quantity discount tiers being edited: buy minQuantity+, get discountPercent off */
+  const [quantityTiers, setQuantityTiers] = useState<
+    Array<{ minQuantity: string; discountPercent: string }>
+  >([]);
   const [catalogProducts, setCatalogProducts] = useState<ProductDetail[]>([]);
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
@@ -236,6 +240,7 @@ export default function AdminProductsPage() {
     setWarrantyType("Manufacturer Replacement Warranty");
     setWarrantyCoverage("");
     setRelatedProductIds([]);
+    setQuantityTiers([]);
     setShowCreate(true);
     void fillNextSku();
   }
@@ -324,6 +329,12 @@ export default function AdminProductsPage() {
     setRelatedProductIds(
       product.relatedProducts?.map((r) => r.relatedProductId) ?? []
     );
+    setQuantityTiers(
+      (product.quantityDiscounts ?? []).map((t) => ({
+        minQuantity: String(t.minQuantity),
+        discountPercent: String(Number(t.discountPercent)),
+      }))
+    );
     setShowCreate(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -334,6 +345,28 @@ export default function AdminProductsPage() {
     const skuProblem = Object.values(variantSkuIssues).find(Boolean);
     if (skuProblem) {
       setError(skuProblem);
+      return;
+    }
+    // Quantity discount tiers: whole rows only, each minimum used once
+    const cleanedTiers = quantityTiers
+      .filter((t) => t.minQuantity.trim() || t.discountPercent.trim())
+      .map((t) => ({
+        minQuantity: Number(t.minQuantity),
+        discountPercent: Number(t.discountPercent),
+      }));
+    const badTier = cleanedTiers.find(
+      (t) =>
+        !Number.isInteger(t.minQuantity) ||
+        t.minQuantity < 2 ||
+        !(t.discountPercent > 0) ||
+        t.discountPercent > 90
+    );
+    if (badTier) {
+      setError("Quantity discounts: minimum quantity must be 2 or more, and the discount between 0.01% and 90%.");
+      return;
+    }
+    if (new Set(cleanedTiers.map((t) => t.minQuantity)).size !== cleanedTiers.length) {
+      setError("Quantity discounts: each row needs a different minimum quantity.");
       return;
     }
 
@@ -439,6 +472,7 @@ export default function AdminProductsPage() {
           isNewArrival,
           attributeValues: cleanedAttributes,
           relatedProductIds,
+          quantityDiscounts: cleanedTiers,
         });
         setEditingProduct(null);
         setShowCreate(false);
@@ -482,6 +516,7 @@ export default function AdminProductsPage() {
         isNewArrival,
         attributeValues: cleanedAttributes,
         ...(relatedProductIds.length > 0 ? { relatedProductIds } : {}),
+        ...(cleanedTiers.length > 0 ? { quantityDiscounts: cleanedTiers } : {}),
       };
 
       await productService.create(payload);
@@ -1260,6 +1295,76 @@ export default function AdminProductsPage() {
                 }
               />
             </div>
+
+            <fieldset className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <legend className="px-1 text-xs font-semibold text-slate-800">
+                Quantity discounts
+              </legend>
+              <p className="text-[11px] text-slate-500">
+                Buy more, pay less. Example: 5+ pieces 5% off, 10+ pieces 10% off. The
+                discount applies to each style&apos;s quantity in the cart; the best tier
+                reached is used. Leave empty for no quantity discount.
+              </p>
+              <div className="mt-3 space-y-2">
+                {quantityTiers.map((tier, idx) => (
+                  <div key={idx} className="flex flex-wrap items-end gap-2">
+                    <div>
+                      <label className={adminFormLabelClass}>Min quantity</label>
+                      <input
+                        type="number"
+                        min={2}
+                        step={1}
+                        placeholder="e.g. 5"
+                        value={tier.minQuantity}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setQuantityTiers((prev) =>
+                            prev.map((t, i) => (i === idx ? { ...t, minQuantity: val } : t))
+                          );
+                        }}
+                        className={`${adminInputClass} w-32`}
+                      />
+                    </div>
+                    <div>
+                      <label className={adminFormLabelClass}>Discount %</label>
+                      <input
+                        type="number"
+                        min={0.01}
+                        max={90}
+                        step={0.01}
+                        placeholder="e.g. 5"
+                        value={tier.discountPercent}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setQuantityTiers((prev) =>
+                            prev.map((t, i) => (i === idx ? { ...t, discountPercent: val } : t))
+                          );
+                        }}
+                        className={`${adminInputClass} w-32`}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setQuantityTiers((prev) => prev.filter((_, i) => i !== idx))}
+                      className="rounded-md border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {quantityTiers.length < 10 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantityTiers((prev) => [...prev, { minQuantity: "", discountPercent: "" }])
+                  }
+                  className="mt-3 rounded-md border border-teal-200 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+                >
+                  + Add quantity discount
+                </button>
+              )}
+            </fieldset>
 
             <RelatedProductsField
               currentProductId={editingProduct?.id}

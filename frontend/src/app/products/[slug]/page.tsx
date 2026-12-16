@@ -337,6 +337,15 @@ export default function ProductDetailPage() {
                     </span>
                   </div>
 
+                  {(product.quantityDiscounts?.length ?? 0) > 0 && (
+                    <QuantityDiscountTable
+                      tiers={product.quantityDiscounts ?? []}
+                      unitPrice={activePrice}
+                      quantity={quantity}
+                      onPick={(q) => setQuantity(Math.min(q, Math.max(1, stockQty)))}
+                    />
+                  )}
+
                   <p
                     className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
                       isAvailable
@@ -526,6 +535,67 @@ export default function ProductDetailPage() {
         )}
       </Container>
       <SiteFooter />
+    </div>
+  );
+}
+
+/** "Buy more, save more": the product's quantity discount tiers, with the
+ *  price per unit at each and the tier the chosen quantity has reached. */
+function QuantityDiscountTable({
+  tiers,
+  unitPrice,
+  quantity,
+  onPick,
+}: {
+  tiers: Array<{ minQuantity: number; discountPercent: string | number }>;
+  unitPrice: number;
+  quantity: number;
+  onPick: (quantity: number) => void;
+}) {
+  const sorted = [...tiers].sort((a, b) => a.minQuantity - b.minQuantity);
+  const reached = sorted.filter((t) => quantity >= t.minQuantity).pop();
+  const next = sorted.find((t) => quantity < t.minQuantity);
+  return (
+    <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">
+        Buy more, save more
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {sorted.map((t) => {
+          const pct = Number(t.discountPercent);
+          const each = Math.round(unitPrice * (1 - pct / 100) * 100) / 100;
+          const active = reached?.minQuantity === t.minQuantity;
+          return (
+            <button
+              key={t.minQuantity}
+              type="button"
+              onClick={() => onPick(t.minQuantity)}
+              className={`min-w-[96px] rounded-lg border px-3 py-2 text-left transition ${
+                active
+                  ? "border-emerald-600 bg-white ring-2 ring-emerald-200"
+                  : "border-emerald-200 bg-white/70 hover:border-emerald-400"
+              }`}
+            >
+              <span className="block text-[11px] font-semibold text-slate-600">
+                {t.minQuantity}+ pieces
+              </span>
+              <span className="block text-sm font-bold text-slate-900">
+                {formatINR(each)} <span className="text-[11px] font-medium text-slate-500">each</span>
+              </span>
+              <span className="block text-[11px] font-bold text-emerald-700">{pct}% off</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[11px] text-slate-600">
+        {reached
+          ? `${Number(reached.discountPercent)}% off applied for ${quantity} pieces.`
+          : ""}
+        {next
+          ? ` Add ${next.minQuantity - quantity} more to save ${Number(next.discountPercent)}%.`
+          : ""}
+        {" "}Discount applies per style in the cart.
+      </p>
     </div>
   );
 }

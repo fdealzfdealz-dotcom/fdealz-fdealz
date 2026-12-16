@@ -1,6 +1,7 @@
 import { DiscountType, ProductStatus } from "@prisma/client";
 import { AppError } from "../../utils/AppError";
 import { withTransaction } from "../../utils/transaction";
+import { discountedUnitPrice, quantityDiscountPercent } from "../../utils/quantityDiscount";
 import { cartRepository } from "./cart.repository";
 import type {
   AddCartItemDTO,
@@ -40,7 +41,10 @@ async function computeTotals(
   let taxTotal = 0;
 
   for (const item of cart.items) {
-    const unitPrice = Number(item.variant.price);
+    const unitPrice = discountedUnitPrice(
+      Number(item.variant.price),
+      quantityDiscountPercent(item.variant.product.quantityDiscounts, item.quantity)
+    );
     const lineSubtotal = unitPrice * item.quantity;
     const taxRate = Number(item.variant.product.taxRate ?? 0);
     const lineTax = (lineSubtotal * taxRate) / 100;
@@ -136,7 +140,19 @@ export const cartService = {
   async getCart(actor: CartActor, couponCode?: string) {
     const cart = await getOrCreateCart(actor);
     const totals = await computeTotals(cart, couponCode);
-    return { cart, totals };
+    // Each line's price after its quantity discount, for the cart page
+    const items = cart.items.map((item) => {
+      const quantityDiscountPct = quantityDiscountPercent(
+        item.variant.product.quantityDiscounts,
+        item.quantity
+      );
+      return {
+        ...item,
+        quantityDiscountPercent: quantityDiscountPct,
+        unitPrice: discountedUnitPrice(Number(item.variant.price), quantityDiscountPct).toFixed(2),
+      };
+    });
+    return { cart: { ...cart, items }, totals };
   },
 
   async addItem(actor: CartActor, dto: AddCartItemDTO) {

@@ -81,6 +81,8 @@ export interface ProductDetail {
     jsonValue: unknown;
     option: { value: string } | null;
   }>;
+  /** Buy minQuantity or more of a style, get discountPercent off each */
+  quantityDiscounts?: Array<{ minQuantity: number; discountPercent: string | number }>;
   relatedProducts?: Array<{
     id: string;
     relatedProductId: string;
@@ -150,4 +152,5 @@ export interface CreateProductPayload {
   } | null;
   attributeValues?: Array<{ attributeId: string; value: unknown }>;
   relatedProductIds?: string[];
+  quantityDiscounts?: Array<{ minQuantity: number; discountPercent: number }>;
 }
