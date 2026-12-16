@@ -18,6 +18,7 @@ import {
   female635ToFemale635Coupler,
   xlrMaleToRcaMaleAdapter,
   xlrMaleToMaleAdapter,
+  xlrFemaleToFemaleAdapter,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -153,6 +154,12 @@ const NEW_PRODUCTS = [
     product: xlrMaleToMaleAdapter,
     marker: "sample_product_xlr_male_to_male_adapter_added",
     label: "XLR 3 pin male to male adapter (1 piece)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: xlrFemaleToFemaleAdapter,
+    marker: "sample_product_xlr_female_to_female_adapter_added",
+    label: "XLR 3 pin female to female adapter (1 piece)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

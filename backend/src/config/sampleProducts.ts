@@ -1099,6 +1099,63 @@ export const xlrMaleToMaleAdapter: SeedProduct = {
   ],
 };
 
+// fdealz 3-pin XLR female to 3-pin XLR female adapter (gender changer), 1 piece
+const XLR_FF_IMAGES = "/images/products/xlr-female-to-female-adapter";
+
+export const xlrFemaleToFemaleAdapter: SeedProduct = {
+  slug: "fdealz-xlr-3-pin-female-to-female-adapter-1-piece",
+  name: "[ 1 Piece ] XLR 3 Pin Female to Female Adapter, XLR 3-Pin Female to Female Microphone Line Connector, Professional 3-Pole XLR Cable Gender Changer Coupler, Metal Adapter, Silver [ 1 Piece ]",
+  sku: "FDZ-XLRF-XLRF-ADPT",
+  modelNumber: "FDZ-XLRF-XLRF",
+  shortDescription:
+    "3-pin XLR female to 3-pin XLR female gender changer coupler with an all-metal die-cast housing and brass-plated nickel contacts, to join two male XLR cables or extend a microphone line.",
+  description: [
+    "Conversion Type: 3 Pin XLR Female to XLR Female adapter.",
+    "Robust and durable all-metal housing. Professional appearance and ingenious design, sturdy die-cast housing, high quality and durable.",
+    "The contact material is brass-plated nickel, which ensures low loss of audio transmission and high fidelity of sound quality.",
+    "The 3-pin female adapter can be used to extend the audio signal.",
+    "Protective shielding for RF and EMI noise elimination.",
+    "Package Contents: 1 x Female XLR to Female XLR Connector",
+  ],
+  highlights: [
+    "3-pin XLR female to 3-pin XLR female gender changer",
+    "Joins two male XLR ends to extend a line",
+    "All-metal die-cast housing with latch locks",
+    "Brass-plated nickel contacts, RF / EMI shielded",
+    "1 piece",
+  ],
+  basePrice: "412.00",
+  compareAtPrice: "690.00",
+  discountPercent: "40.00",
+  weightKg: "0.040",
+  metaTitle: "fdealz XLR 3 Pin Female to Female Adapter, Metal Gender Changer, 1 Piece",
+  metaDescription:
+    "Buy fdealz 3-pin XLR female to female adapter with all-metal die-cast housing and brass-plated nickel contacts, a coupler for microphones, mixers, amplifiers and recorders.",
+  metaKeywords:
+    "xlr female to female, xlr gender changer, xlr coupler, 3 pin xlr female adapter, mic cable joiner, fdealz",
+  image: {
+    url: `${XLR_FF_IMAGES}/1.png`,
+    altText: "fdealz 3-pin XLR female to female adapter",
+  },
+  gallery: [
+    { url: `${XLR_FF_IMAGES}/2.png`, altText: "3-pin XLR female socket of the female to female coupler" },
+    { url: `${XLR_FF_IMAGES}/3.png`, altText: "XLR female to female adapter, standing upright" },
+    { url: `${XLR_FF_IMAGES}/4.png`, altText: "XLR female to female adapter for amplifiers, sound boxes, mixing consoles, recorders and microphones" },
+  ],
+  specs: [
+    { label: "Connector A", value: "3-Pin XLR Female", groupName: "Connectivity" },
+    { label: "Connector B", value: "3-Pin XLR Female", groupName: "Connectivity" },
+    { label: "Contacts", value: "Brass-plated nickel", groupName: "Construction" },
+    { label: "Housing", value: "All-metal die-cast, with latch locks", groupName: "Construction" },
+    { label: "Shielding", value: "Protective shielding against RF and EMI noise", groupName: "Construction" },
+    { label: "Compatibility", value: "Microphones, Mixing Consoles, Amplifiers, Sound Boxes, Recorders", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x Female XLR to Female XLR Connector", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-XLRF-XLRF-ADPT-STD", name: "XLR Female - Female [1 Piece]", price: "412.00", mrp: "690.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
