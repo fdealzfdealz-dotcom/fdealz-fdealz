@@ -21,6 +21,7 @@ import {
   xlrFemaleToFemaleAdapter,
   usb3AngleAdapterUpDown2pc,
   bindingPost4mmBananaSocket4pc,
+  bananaPlug4mmGold20pc,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -174,6 +175,12 @@ const NEW_PRODUCTS = [
     product: bindingPost4mmBananaSocket4pc,
     marker: "sample_product_binding_post_4mm_4pc_added",
     label: "speaker terminal binding posts, 4mm banana socket (4 pieces)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: bananaPlug4mmGold20pc,
+    marker: "sample_product_banana_plug_4mm_20pc_added",
+    label: "4mm gold plated banana plugs (20 pieces)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

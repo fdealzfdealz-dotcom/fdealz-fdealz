@@ -1277,6 +1277,65 @@ export const bindingPost4mmBananaSocket4pc: SeedProduct = {
   ],
 };
 
+// fdealz 4mm gold plated screw banana plugs, 10 red + 10 black, 20 pieces
+const BANANA_20_IMAGES = "/images/products/banana-plug-4mm-gold-20pc";
+
+export const bananaPlug4mmGold20pc: SeedProduct = {
+  slug: "fdealz-4mm-gold-plated-banana-plug-speaker-connector-20-pieces",
+  name: "[ 20 Pieces ] Gold Plated Banana Audio Connector ; 4mm Audio Speaker Wire Cable Screw Banana Plug Connector Adapter Red 10 Pieces, Black 10 Pieces",
+  sku: "FDZ-BANANA-4MM-20PC",
+  modelNumber: "FDZ-BANANA-4MM",
+  shortDescription:
+    "Set of 20 gold-plated 4mm banana plugs (10 red, 10 black) with screw terminals, for speaker wire up to 3 mm diameter. No soldering needed, and they stack with other 4mm banana plugs.",
+  description: [
+    "Gold plated contacts.",
+    "The pin is the standard 4mm diameter, fitted for most speakers worldwide.",
+    "The plugs can be stacked with existing 4mm banana plugs.",
+    "Compatible with speaker cables up to 3mm diameter. Screw connector fitting, no soldering required.",
+    "Package Contents: 20 Pieces Banana plug audio jack connectors (10 Black + 10 Red)",
+  ],
+  highlights: [
+    "20 banana plugs: 10 red and 10 black",
+    "Standard 4mm gold-plated pin",
+    "Screw terminal, no soldering needed",
+    "Takes speaker cable up to 3 mm diameter",
+    "Stackable with other 4mm banana plugs",
+  ],
+  basePrice: "610.00",
+  compareAtPrice: "1150.00",
+  discountPercent: "47.00",
+  weightKg: "0.080",
+  metaTitle: "fdealz 4mm Gold Plated Banana Plugs, Screw Type, 20 Pieces (10 Red, 10 Black)",
+  metaDescription:
+    "Buy fdealz set of 20 gold-plated 4mm screw banana plugs, 10 red and 10 black, for speaker wire up to 3 mm, no soldering, stackable.",
+  metaKeywords:
+    "banana plug, 4mm banana plug, speaker banana connector, gold plated banana plug, speaker wire plug, fdealz",
+  image: {
+    url: `${BANANA_20_IMAGES}/7.png`,
+    altText: "fdealz 20 gold-plated 4mm banana plugs, 10 red and 10 black",
+  },
+  gallery: [
+    { url: `${BANANA_20_IMAGES}/1.png`, altText: "20 banana plugs laid out in pairs of black and red" },
+    { url: `${BANANA_20_IMAGES}/2.png`, altText: "Red and black 4mm banana plugs with gold-plated pins" },
+    { url: `${BANANA_20_IMAGES}/3.png`, altText: "Black and red banana plug pair" },
+    { url: `${BANANA_20_IMAGES}/4.png`, altText: "Single red 4mm banana plug" },
+    { url: `${BANANA_20_IMAGES}/5.png`, altText: "Banana plugs, red and black" },
+    { url: `${BANANA_20_IMAGES}/6.png`, altText: "Banana plugs connected to speaker terminals" },
+  ],
+  specs: [
+    { label: "Plug Type", value: "4mm Banana Plug, screw terminal", groupName: "Connectivity" },
+    { label: "Contacts", value: "Gold plated", groupName: "Construction" },
+    { label: "Cable Size", value: "Speaker cable up to 3 mm diameter", groupName: "Connectivity" },
+    { label: "Fitting", value: "Screw connector, no soldering required; stackable", groupName: "Construction" },
+    { label: "Colour", value: "10 Red, 10 Black", groupName: "General" },
+    { label: "Compatibility", value: "Speakers, Amplifiers, AV Receivers, Binding Posts with 4mm sockets", groupName: "Compatibility" },
+    { label: "Package Contents", value: "20 x Banana Plug (10 Black + 10 Red)", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-BANANA-4MM-20PC-STD", name: "[ 20 Pieces ] 4mm Gold Banana Plug", price: "610.00", mrp: "1150.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
