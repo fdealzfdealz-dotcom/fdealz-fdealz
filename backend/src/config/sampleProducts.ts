@@ -1398,6 +1398,66 @@ export const usb3AuxFlushMountCable1m: SeedProduct = {
   ],
 };
 
+// fdealz 1 m dual USB 3.0 flush mount dash panel extension cable (round)
+const FLUSH_DUAL_USB_IMAGES = "/images/products/dual-usb3-flush-mount-cable-1m";
+
+export const dualUsb3FlushMountCable1m: SeedProduct = {
+  slug: "fdealz-dual-usb-3-0-flush-mount-cable-1-meter",
+  name: "[ 1 Meter ] USB 3.0 Flush Mount Cable, Dual USB Flush Dash Panel Mount Cable Male to Female Extension Code for Car Truck Boat Motorcycle Dashboard ; Dual USB 3.0",
+  sku: "FDZ-DUSB3-FLUSH-1M",
+  modelNumber: "FDZ-DUSB3-FLUSH",
+  shortDescription:
+    "1 m dual USB 3.0 male to dual USB 3.0 female flush mount extension cable with a round waterproof panel socket, dust cover and mounting bracket, for cars, trucks, boats, motorcycles and trailers. Up to 5 Gbps.",
+  description: [
+    "Super Speed 2 port USB 3.0 extension mount cable for cars, boats, marine, bikes, motorcycles and more: dual USB male to dual USB female dash flush mount waterproof cable, with USB 3.0 data transfer at up to 5 Gbps, 10x faster than a USB 2.0 extension mount cable.",
+    "This USB panel flush mount cable is designed for cars: use this 2 USB mount cable to DIY your car, boat, motorcycle, trailer or any other device. Compatible with any stereo with a USB input, and with both USB 1.1 (standard) and USB 2.0 (high-speed).",
+    "To install this 2 USB mount cable: use an existing hole (car cigarette lighter) or cut a 28mm - 30mm hole in your dashboard, clip in the adapter socket and fix it with the bracket. This way you can flush mount the cable to your vehicle's, boat's or motorcycle's dash.",
+    "Accessories such as the bracket, nuts, flush mount parts and lid / cover are included, so the socket can be mounted on your car's dashboard or another surface.",
+    "Package: 1 x Dual USB 3.0 flush mount cable with plugs, 3 foot (1 meter) long. Note: please check the length needed before buying.",
+  ],
+  highlights: [
+    "Dual USB 3.0 male to dual USB 3.0 female, 1 meter",
+    "Up to 5 Gbps, works with USB 2.0 and 1.1",
+    "Round waterproof flush mount socket with dust cover",
+    "Mounting bracket, lock nuts and screws included",
+    "Fits a 28 - 30 mm hole or the cigarette lighter socket",
+  ],
+  basePrice: "1399.00",
+  compareAtPrice: "1850.00",
+  discountPercent: "24.00",
+  weightKg: "0.150",
+  metaTitle: "fdealz 1m Dual USB 3.0 Flush Mount Dash Panel Cable for Car, Truck, Boat, Motorcycle",
+  metaDescription:
+    "Buy fdealz 1 meter dual USB 3.0 flush mount extension cable with round waterproof dash socket, dust cover and bracket, 5 Gbps, for cars, trucks, boats and motorcycles.",
+  metaKeywords:
+    "dual usb flush mount cable, usb 3.0 dash mount, car usb extension, usb panel mount cable, 2 port usb flush mount, fdealz",
+  image: {
+    url: `${FLUSH_DUAL_USB_IMAGES}/1.png`,
+    altText: "fdealz 1m dual USB 3.0 flush mount cable with bracket, cover, nuts and screws",
+  },
+  gallery: [
+    { url: `${FLUSH_DUAL_USB_IMAGES}/2.png`, altText: "Dual USB 3.0 flush mount cable, coiled" },
+    { url: `${FLUSH_DUAL_USB_IMAGES}/3.png`, altText: "Round flush mount socket with two USB 3.0 ports and two USB 3.0 plugs" },
+    { url: `${FLUSH_DUAL_USB_IMAGES}/4.png`, altText: "Dual USB 3.0 flush mount socket and cable" },
+    { url: `${FLUSH_DUAL_USB_IMAGES}/5.png`, altText: "Everything in the box: cable, bracket, cover, nuts and screws" },
+    { url: `${FLUSH_DUAL_USB_IMAGES}/6.png`, altText: "Mounting bracket, dust cover, lock nuts and screws" },
+    { url: `${FLUSH_DUAL_USB_IMAGES}/7.png`, altText: "Flush mount socket and two USB 3.0 male plugs" },
+  ],
+  specs: [
+    { label: "Connector A", value: "2 x USB 3.0 Type-A Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "2 x USB 3.0 Type-A Female (round flush mount)", groupName: "Connectivity" },
+    { label: "Data Rate", value: "Up to 5 Gbps; works with USB 2.0 and 1.1", groupName: "Performance" },
+    { label: "Cable Length", value: "1", unit: "m", groupName: "General" },
+    { label: "Mounting Hole", value: "28 - 30 mm, or the cigarette lighter socket", groupName: "Installation" },
+    { label: "Included", value: "Mounting bracket, dust cover, 2 lock nuts, 4 screws", groupName: "Installation" },
+    { label: "Compatibility", value: "Cars, Trucks, Boats, Motorcycles, Trailers, Car Stereos with USB input", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x Dual USB 3.0 Flush Mount Cable", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-DUSB3-FLUSH-1M-STD", name: "Dual USB 3.0 [ 1 Meter ] Round", price: "1399.00", mrp: "1850.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

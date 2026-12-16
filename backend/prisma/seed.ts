@@ -24,6 +24,7 @@ import {
   bindingPost4mmBananaSocket4pc,
   bananaPlug4mmGold20pc,
   usb3AuxFlushMountCable1m,
+  dualUsb3FlushMountCable1m,
   stereo635ToDualMonoYCable,
   stereoToMonoYCable,
   trsStereoSolderPlug5pk,
@@ -886,6 +887,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, bindingPost4mmBananaSocket4pc, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, bananaPlug4mmGold20pc, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, usb3AuxFlushMountCable1m, fdealzBrand.id, categories.cablesCat.id);
+  await createProductOnce(prisma, dualUsb3FlushMountCable1m, fdealzBrand.id, categories.cablesCat.id);
   await linkRelatedCategories(prisma);
   await linkProductsByCategoryRules(prisma);
 }
