@@ -767,7 +767,14 @@ export default function AdminProductsPage() {
                   step="0.01"
                   placeholder="e.g. 285"
                   value={basePrice}
-                  onChange={(e) => setBasePrice(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setBasePrice(next);
+                    // A lone style always sells at the product's price
+                    setVariants((prev) =>
+                      prev.length === 1 ? [{ ...prev[0], price: next }] : prev
+                    );
+                  }}
                   className={adminInputClass}
                 />
               </div>
@@ -778,7 +785,13 @@ export default function AdminProductsPage() {
                   step="0.01"
                   placeholder="e.g. 499"
                   value={compareAtPrice}
-                  onChange={(e) => setCompareAtPrice(e.target.value)}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setCompareAtPrice(next);
+                    setVariants((prev) =>
+                      prev.length === 1 ? [{ ...prev[0], compareAtPrice: next }] : prev
+                    );
+                  }}
                   className={adminInputClass}
                 />
               </div>

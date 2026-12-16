@@ -5,6 +5,7 @@ import {
   buildPaginationMeta,
   parsePagination,
 } from "../../utils/pagination";
+import { syncProductPrices } from "../../utils/productPrice";
 import { withTransaction } from "../../utils/transaction";
 import { attributeService } from "../attributes/attributes.service";
 import { categoryRepository } from "../categories/categories.repository";
@@ -358,7 +359,7 @@ export const productService = {
 
       const primaryCatId = dto.primaryCategoryId ?? dto.categoryIds[0];
 
-      return productRepository.create(
+      const created = await productRepository.create(
         {
           name: dto.name,
           slug: dto.slug,
@@ -536,6 +537,11 @@ export const productService = {
         },
         tx
       );
+      // Card, product page and cart must show the same price
+      if (await syncProductPrices(tx, created.id)) {
+        return productRepository.update(created.id, {}, tx);
+      }
+      return created;
     });
   },
 
@@ -637,7 +643,7 @@ export const productService = {
         }
       }
 
-      return productRepository.update(
+      const updated = await productRepository.update(
         id,
         {
           ...(dto.name !== undefined && { name: dto.name }),
@@ -786,6 +792,11 @@ export const productService = {
         },
         tx
       );
+      // Card, product page and cart must show the same price
+      if (await syncProductPrices(tx, updated.id)) {
+        return productRepository.update(updated.id, {}, tx);
+      }
+      return updated;
     });
   },
 

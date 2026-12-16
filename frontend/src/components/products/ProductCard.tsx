@@ -13,6 +13,7 @@ interface CardVariant {
   sku: string;
   name: string;
   price: string;
+  compareAtPrice?: string | null;
   isDefault: boolean;
   isActive: boolean;
   inventory: { quantityOnHand: number; quantityReserved: number } | null;
@@ -143,8 +144,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     );
   }
   const imageUrl = product.images?.[0]?.url ?? null;
-  const priceNum = Number(product.basePrice);
-  const mrpNum = product.compareAtPrice ? Number(product.compareAtPrice) : 0;
+  // The price "Add to cart" charges: the same style the product page opens with
+  const shownPrice = variant?.price ?? product.basePrice;
+  const shownMrp = variant?.compareAtPrice ?? product.compareAtPrice ?? null;
+  const priceNum = Number(shownPrice);
+  const mrpNum = shownMrp ? Number(shownMrp) : 0;
   const discountPct =
     mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
 
@@ -241,11 +245,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-base font-extrabold tracking-tight text-[#06333f] sm:text-lg">
-              {formatINR(product.basePrice)}
+              {formatINR(shownPrice)}
             </span>
-            {product.compareAtPrice && mrpNum > priceNum && (
+            {shownMrp && mrpNum > priceNum && (
               <span className="text-xs text-slate-400 line-through">
-                {formatINR(product.compareAtPrice)}
+                {formatINR(shownMrp)}
               </span>
             )}
           </div>

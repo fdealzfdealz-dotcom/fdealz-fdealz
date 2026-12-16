@@ -188,7 +188,8 @@ export default function ProductDetailPage() {
       ) ?? withValue[0]
     );
   };
-  const mrpPrice = product?.compareAtPrice ? Number(product.compareAtPrice) : 0;
+  // MRP of the chosen style, so price and MRP always belong together
+  const mrpPrice = Number(activeVariant?.compareAtPrice ?? product?.compareAtPrice ?? 0);
   const discountPct =
     mrpPrice > activePrice
       ? Math.round(((mrpPrice - activePrice) / mrpPrice) * 100)

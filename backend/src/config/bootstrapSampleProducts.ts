@@ -1,5 +1,6 @@
 import { ProductStatus } from "@prisma/client";
 import { prisma } from "./prisma";
+import { syncAllProductPrices } from "../utils/productPrice";
 import { linkProductsByCategoryRules, linkRelatedCategories } from "./relatedCategories";
 import {
   addProductWithNextSku,
@@ -161,6 +162,28 @@ export async function bootstrapNewProducts(): Promise<void> {
   }
   await bootstrapLatePhotos();
   await bootstrapHdmiOptions();
+  await bootstrapPriceSync();
+}
+
+/**
+ * Once: lines up prices saved before product and style prices were kept in
+ * step, e.g. a product whose card said ₹293 while its only style ("Standard",
+ * left at the form's starting ₹499 / ₹699) charged ₹499. One style takes the
+ * product's price; with several, the card takes the default style's.
+ */
+async function bootstrapPriceSync(): Promise<void> {
+  const marker = "product_prices_synced_v1";
+  if (await prisma.storeSetting.findUnique({ where: { key: marker } })) return;
+  const changed = await syncAllProductPrices(prisma);
+  await prisma.storeSetting.create({
+    data: {
+      key: marker,
+      value: true,
+      group: "system",
+      description: "Product and style prices lined up once; saves keep them in step",
+    },
+  });
+  console.log(`[bootstrap] product prices lined up: ${changed} changed`);
 }
 
 /**
