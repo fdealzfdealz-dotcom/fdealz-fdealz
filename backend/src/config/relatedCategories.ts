@@ -91,3 +91,91 @@ export async function linkRelatedCategories(prisma: PrismaClient): Promise<numbe
   });
   return linksAdded;
 }
+
+/**
+ * Which categories a product belongs in, by words in its name. A product
+ * goes in every category whose words it matches, not just one. Each rule
+ * lists candidate category slugs; the first that exists is used.
+ */
+const CATEGORY_RULES: Array<{ match: RegExp; slugs: string[] }> = [
+  { match: /\bcables?\b|\bwires?\b|\bcords?\b/i, slugs: CABLES },
+  {
+    match: /connector|\bplugs?\b|\bjacks?\b|adapt(?:e|o)r|\bsockets?\b|splitter|\bxlr\b|\brca\b|banana|terminal/i,
+    slugs: CONNECTORS,
+  },
+  { match: /\bswitch(?:es)?\b|\bsockets?\b|\bplugs?\b/i, slugs: SOCKETS_PLUGS },
+  {
+    match: /\bhdmi\b|\busb\b|\brj45\b|ethernet|\bdb9\b|\bserial\b|rs232|\bvga\b|\bnetwork\b|capacitor|\bpcb\b|resistor/i,
+    slugs: ELECTRONICS,
+  },
+  { match: /capacitor/i, slugs: ["capacitors", "super-capacitors"] },
+  { match: /\bled\b|\bbulbs?\b|tube ?lights?|\bbatten\b/i, slugs: ["led-bulbs-tube-lights"] },
+  {
+    match: /extension board|power strip|spike guard|surge protector|\bmulti ?plug\b/i,
+    slugs: ["extension-boards"],
+  },
+  {
+    match: /tester|multimeter|pliers?|screwdriver|crimp|stripper|soldering iron|tool kit/i,
+    slugs: ["electrical-tools-testers"],
+  },
+  { match: /\bmcbs?\b|circuit breaker|\brccb\b/i, slugs: ["mcbs-circuit-breakers"] },
+];
+
+const RULES_DONE_KEY = "category_rules_v1";
+
+/**
+ * Adds each product to every category its name matches (see CATEGORY_RULES),
+ * once per product: products already handled are remembered, so links removed
+ * in the admin panel are not added back. Products added later are handled at
+ * the next startup. Returns the number of links added.
+ */
+export async function linkProductsByCategoryRules(prisma: PrismaClient): Promise<number> {
+  const setting = await prisma.storeSetting.findUnique({ where: { key: RULES_DONE_KEY } });
+  const done = new Set<string>(Array.isArray(setting?.value) ? (setting.value as string[]) : []);
+
+  const products = await prisma.product.findMany({
+    select: { id: true, name: true, categories: { select: { categoryId: true } } },
+  });
+  const pending = products.filter((p) => !done.has(p.id));
+  if (pending.length === 0) return 0;
+
+  const categories = await prisma.category.findMany({ select: { id: true, slug: true } });
+  const categoryIdBySlug = new Map(categories.map((c) => [c.slug, c.id]));
+
+  const toAdd: Prisma.ProductCategoryCreateManyInput[] = [];
+  for (const product of pending) {
+    const linked = new Set(product.categories.map((c) => c.categoryId));
+    const hadCategories = linked.size > 0;
+    for (const rule of CATEGORY_RULES) {
+      if (!rule.match.test(product.name)) continue;
+      const categoryId = rule.slugs.map((s) => categoryIdBySlug.get(s)).find(Boolean);
+      if (!categoryId || linked.has(categoryId)) continue;
+      linked.add(categoryId);
+      toAdd.push({
+        productId: product.id,
+        categoryId,
+        isPrimary: !hadCategories && linked.size === 1,
+        sortOrder: linked.size,
+      });
+    }
+    done.add(product.id);
+  }
+
+  let linksAdded = 0;
+  if (toAdd.length > 0) {
+    const result = await prisma.productCategory.createMany({ data: toAdd, skipDuplicates: true });
+    linksAdded = result.count;
+  }
+
+  await prisma.storeSetting.upsert({
+    where: { key: RULES_DONE_KEY },
+    update: { value: [...done] },
+    create: {
+      key: RULES_DONE_KEY,
+      value: [...done],
+      group: "system",
+      description: "Products already added to the categories their names match",
+    },
+  });
+  return linksAdded;
+}

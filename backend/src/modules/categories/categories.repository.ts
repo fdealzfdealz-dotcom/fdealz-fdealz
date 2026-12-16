@@ -73,6 +73,13 @@ export const categoryRepository = {
   },
 
   /** Which active product sits in which category, for the tree's product counts. */
+  /** Every product link, with the product's status. */
+  findAllProductLinks(db: DbClient = prisma) {
+    return db.productCategory.findMany({
+      select: { productId: true, categoryId: true, product: { select: { status: true } } },
+    });
+  },
+
   findActiveProductLinks(db: DbClient = prisma) {
     return db.productCategory.findMany({
       where: { product: { status: "ACTIVE" } },

@@ -5,6 +5,8 @@ export interface CategoryTreeNode extends Category {
   depth: number;
   /** Active products in this category and all its subcategories, each counted once. */
   productCount: number;
+  /** Admin tree only: every product, draft and archived included, counted the same way. */
+  totalProductCount?: number;
   children: CategoryTreeNode[];
 }
 

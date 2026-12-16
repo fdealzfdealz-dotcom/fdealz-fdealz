@@ -124,7 +124,8 @@ function buildCategoryTree(categories: Category[]): CategoryTreeNode[] {
  */
 function assignProductCounts(
   roots: CategoryTreeNode[],
-  links: Array<{ productId: string; categoryId: string }>
+  links: Array<{ productId: string; categoryId: string }>,
+  field: "productCount" | "totalProductCount" = "productCount"
 ): void {
   const productsByCategory = new Map<string, string[]>();
   for (const { productId, categoryId } of links) {
@@ -138,7 +139,7 @@ function assignProductCounts(
     for (const child of node.children) {
       for (const id of count(child)) ids.add(id);
     }
-    node.productCount = ids.size;
+    node[field] = ids.size;
     return ids;
   }
 
@@ -236,10 +237,15 @@ export const categoryService = {
 
     const [categories, productLinks] = await Promise.all([
       categoryRepository.findAllOrdered(onlyActive ? { isActive: true } : {}),
-      categoryRepository.findActiveProductLinks(),
+      categoryRepository.findAllProductLinks(),
     ]);
     const tree = buildCategoryTree(categories);
-    assignProductCounts(tree, productLinks);
+    assignProductCounts(
+      tree,
+      productLinks.filter((l) => l.product.status === "ACTIVE")
+    );
+    // The admin panel also sees drafts and archived products
+    if (!onlyActive) assignProductCounts(tree, productLinks, "totalProductCount");
     appCache.set(cacheKey, tree, CACHE_TTL_MS);
     return tree;
   },

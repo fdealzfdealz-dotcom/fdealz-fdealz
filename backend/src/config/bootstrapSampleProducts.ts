@@ -1,5 +1,6 @@
+import { ProductStatus } from "@prisma/client";
 import { prisma } from "./prisma";
-import { linkRelatedCategories } from "./relatedCategories";
+import { linkProductsByCategoryRules, linkRelatedCategories } from "./relatedCategories";
 import {
   addProductWithNextSku,
   addSampleProducts,
@@ -16,6 +17,7 @@ import {
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
   xlrFemalePanelSocket4pk,
+  type SeedProduct,
 } from "./sampleProducts";
 
 const MARKER_KEY = "sample_products_v1_added";
@@ -119,10 +121,9 @@ const NEW_PRODUCTS = [
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
   {
-    // Draft until its photos are uploaded in the admin panel
     product: shortHdmiCable,
     marker: "sample_product_short_hdmi_cable_added",
-    label: "short HDMI 1.4 cable, 27-50 cm, flat / round (draft)",
+    label: "short HDMI 1.4 cable, 27-50 cm, flat / round",
     categorySlugs: CABLES_CATEGORY_SLUGS,
   },
 ];
@@ -151,6 +152,58 @@ export async function bootstrapNewProducts(): Promise<void> {
     });
     console.log(`[bootstrap] ${label}: ${result}`);
   }
+  await bootstrapLatePhotos();
+}
+
+/**
+ * Products first added as drafts without photos, whose photos came later.
+ * Once each: if the product still has no images, its photos are added, and a
+ * draft is made active. A product given photos in the admin panel is left as it is.
+ */
+const LATE_PHOTOS: Array<{ product: SeedProduct; marker: string }> = [
+  { product: shortHdmiCable, marker: "sample_product_short_hdmi_cable_photos_added" },
+];
+
+async function bootstrapLatePhotos(): Promise<void> {
+  for (const { product, marker } of LATE_PHOTOS) {
+    if (await prisma.storeSetting.findUnique({ where: { key: marker } })) continue;
+    const existing = await prisma.product.findUnique({
+      where: { slug: product.slug },
+      select: { id: true, status: true, _count: { select: { images: true } } },
+    });
+    if (!existing) continue; // not added yet; it is added with its photos
+
+    if (existing._count.images === 0) {
+      const photos = [
+        ...(product.image ? [{ ...product.image, isPrimary: true }] : []),
+        ...(product.gallery ?? []).map((img) => ({ ...img, isPrimary: false })),
+      ];
+      await prisma.productImage.createMany({
+        data: photos.map((img, i) => ({
+          productId: existing.id,
+          url: img.url,
+          altText: img.altText,
+          isPrimary: i === 0,
+          sortOrder: i + 1,
+        })),
+      });
+      if (existing.status === ProductStatus.DRAFT) {
+        await prisma.product.update({
+          where: { id: existing.id },
+          data: { status: ProductStatus.ACTIVE },
+        });
+      }
+      console.log(`[bootstrap] ${product.slug}: ${photos.length} photos added`);
+    }
+    await prisma.storeSetting.create({
+      data: {
+        key: marker,
+        value: true,
+        group: "system",
+        description: `Photos for ${product.slug} already added; do not add them again`,
+      },
+    });
+  }
 }
 
 /**
@@ -160,5 +213,8 @@ export async function bootstrapNewProducts(): Promise<void> {
  */
 export async function bootstrapRelatedCategories(): Promise<void> {
   const added = await linkRelatedCategories(prisma);
-  if (added > 0) console.log(`[bootstrap] Related categories: ${added} product links added`);
+  const byRules = await linkProductsByCategoryRules(prisma);
+  if (added + byRules > 0) {
+    console.log(`[bootstrap] Related categories: ${added + byRules} product links added`);
+  }
 }

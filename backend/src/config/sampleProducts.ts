@@ -785,13 +785,13 @@ export const stereo35MaleToXlrMaleAdapter: SeedProduct = {
 };
 
 // fdealz short high speed HDMI 1.4 cable, flat and round, 27 to 50 cm, 1 or 2 pieces.
-// Draft until its photos are uploaded: the listing came without product images.
+const SHORT_HDMI_IMAGES = "/images/products/short-hdmi-cable";
+
 export const shortHdmiCable: SeedProduct = {
   slug: "fdealz-short-high-speed-hdmi-cable-flat-round-27-50cm",
   name: "Short HDMI Cable, Flat / Round, 27 CM to 50 CM Small Length High Speed HDMI Cable - Ultra HD 4K x 2K - HDMI Male to Male - HDMI 1.4 Cable (1 or 2 Pieces)",
   sku: "FDZ-HDMI-SHORT",
   modelNumber: "FDZ-HDMI-MM-14",
-  status: ProductStatus.DRAFT,
   shortDescription:
     "Short high speed HDMI 1.4 male to male cable in flat and round styles, 27 cm to 50 cm, with gold-plated connectors and oxygen-free copper conductors, supporting Ultra HD 4K x 2K, for connecting devices placed next to each other.",
   description: [
@@ -817,6 +817,29 @@ export const shortHdmiCable: SeedProduct = {
     "Buy fdealz short high speed HDMI 1.4 male to male cables, flat or round, 27 cm to 50 cm, 4K x 2K, with gold-plated connectors. Single piece or pack of 2.",
   metaKeywords:
     "short hdmi cable, 50cm hdmi cable, 30cm hdmi cable, flat hdmi cable, hdmi 1.4 cable, hdmi male to male, fdealz",
+  image: {
+    url: `${SHORT_HDMI_IMAGES}/10.png`,
+    altText: "fdealz short flat HDMI male to male cable with gold-plated connectors",
+  },
+  gallery: [
+    { url: `${SHORT_HDMI_IMAGES}/11.png`, altText: "Flat HDMI cable for set top boxes, TVs, computers, projectors, laptops and game consoles" },
+    { url: `${SHORT_HDMI_IMAGES}/12.png`, altText: "High speed flat HDMI M-M cable for PCs, projectors, game consoles, TV boxes, displays and HDTVs" },
+    { url: `${SHORT_HDMI_IMAGES}/13.png`, altText: "Gold-plated connectors of the flat HDMI cable, close-up" },
+    { url: `${SHORT_HDMI_IMAGES}/14.png`, altText: "Short flat HDMI cable" },
+    { url: `${SHORT_HDMI_IMAGES}/15.png`, altText: "Flat HDMI cable with both gold-plated male connectors" },
+    { url: `${SHORT_HDMI_IMAGES}/1.png`, altText: "fdealz short round HDMI male to male cables, coiled, with gold-plated connectors" },
+    { url: `${SHORT_HDMI_IMAGES}/2.png`, altText: "Gold-plated HDMI male connectors of two short HDMI cables" },
+    { url: `${SHORT_HDMI_IMAGES}/3.png`, altText: "HDMI male to male cable connectors, Full HD 1080" },
+    { url: `${SHORT_HDMI_IMAGES}/4.png`, altText: "Short round HDMI cable with two gold-plated male connectors" },
+    { url: `${SHORT_HDMI_IMAGES}/5.png`, altText: "Close-up of gold-plated HDMI male connectors" },
+    {
+      url: `${SHORT_HDMI_IMAGES}/6.png`,
+      altText: "High speed round HDMI M-M cable for PCs, projectors, game consoles, TV boxes, displays and HDTVs",
+    },
+    { url: `${SHORT_HDMI_IMAGES}/7.png`, altText: "Pair of round HDMI male to male cables with gold-plated connectors" },
+    { url: `${SHORT_HDMI_IMAGES}/8.png`, altText: "Round HDMI cable connectors close-up" },
+    { url: `${SHORT_HDMI_IMAGES}/9.png`, altText: "fdealz short round HDMI cable, coiled" },
+  ],
   specs: [
     { label: "Connector A", value: "HDMI Type A Male, Gold-Plated", groupName: "Connectivity" },
     { label: "Connector B", value: "HDMI Type A Male, Gold-Plated", groupName: "Connectivity" },

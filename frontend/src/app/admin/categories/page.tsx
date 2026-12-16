@@ -372,6 +372,7 @@ export default function AdminCategoriesPage() {
                       <th className="p-3.5">Category</th>
                       <th className="p-3.5">Slug</th>
                       <th className="p-3.5">Subcategories</th>
+                      <th className="p-3.5">Products</th>
                       <th className="p-3.5">Status</th>
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
@@ -405,6 +406,9 @@ export default function AdminCategoriesPage() {
                           <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
                             {cat.children.length}
                           </span>
+                        </td>
+                        <td className="p-3.5">
+                          <ProductCountBadge node={cat} />
                         </td>
                         <td className="p-3.5">
                           <span
@@ -498,6 +502,7 @@ export default function AdminCategoriesPage() {
                     <th className="p-3.5">Subcategory</th>
                     <th className="p-3.5">Parent Category</th>
                     <th className="p-3.5">Path</th>
+                    <th className="p-3.5">Products</th>
                     <th className="p-3.5">Status</th>
                     <th className="p-3.5 text-right">Actions</th>
                   </tr>
@@ -531,6 +536,9 @@ export default function AdminCategoriesPage() {
                       </td>
                       <td className="p-3.5 font-mono text-xs text-slate-600">
                         /{sub.fullPath}
+                      </td>
+                      <td className="p-3.5">
+                        <ProductCountBadge node={sub} />
                       </td>
                       <td className="p-3.5">
                         <span
@@ -739,6 +747,20 @@ function CategoryProductList({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Products in a category and its subcategories: all of them, and how many are live. */
+function ProductCountBadge({ node }: { node: CategoryTreeNode }) {
+  const total = node.totalProductCount ?? node.productCount ?? 0;
+  const live = node.productCount ?? 0;
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="w-fit rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+        {total}
+      </span>
+      {total !== live && <span className="text-[10px] text-slate-500">{live} live</span>}
     </div>
   );
 }

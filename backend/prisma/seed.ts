@@ -22,7 +22,7 @@ import {
   usbToXlrMicCable3mBoost,
   xlrFemalePanelSocket4pk,
 } from "../src/config/sampleProducts";
-import { linkRelatedCategories } from "../src/config/relatedCategories";
+import { linkProductsByCategoryRules, linkRelatedCategories } from "../src/config/relatedCategories";
 
 const prisma = new PrismaClient();
 
@@ -869,6 +869,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, stereo35MaleToXlrMaleAdapter, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, shortHdmiCable, fdealzBrand.id, categories.cablesCat.id);
   await linkRelatedCategories(prisma);
+  await linkProductsByCategoryRules(prisma);
 }
 
 async function seedCmsPages() {
