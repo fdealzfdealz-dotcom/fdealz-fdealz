@@ -7,6 +7,7 @@ import {
   db9MaleToMale2mCable,
   mono35ToDual635SplitterCable,
   stereo635ToDualMonoYCable,
+  trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
   xlrFemalePanelSocket4pk,
 } from "./sampleProducts";
@@ -76,6 +77,12 @@ const NEW_PRODUCTS = [
     product: usbToXlrMicCable3mBoost,
     marker: "sample_product_usb_to_xlr_3m_boost_added",
     label: "USB to XLR microphone cable 3 m",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: trsStereoSolderPlug5pk,
+    marker: "sample_product_635_trs_solder_plug_5pk_added",
+    label: "6.35mm TRS stereo male solder plug (pack of 5)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

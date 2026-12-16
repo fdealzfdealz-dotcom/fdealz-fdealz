@@ -523,6 +523,65 @@ export const usbToXlrMicCable3mBoost: SeedProduct = {
   ],
 };
 
+const TRS_PLUG_IMAGES = "/images/products/635mm-trs-stereo-male-solder-plug";
+
+// fdealz 6.35mm (1/4 inch) TRS stereo male solder plug, pack of 5
+export const trsStereoSolderPlug5pk: SeedProduct = {
+  slug: "fdealz-6-35mm-trs-stereo-male-solder-plug-pack-of-5",
+  name: "[ 5 Pieces ] 1/4\" Audio Plugs 6.35 mm Plug TRS Male 1/4 inch Solder Type Stereo Plug Straight Design Connector Spring DJ Mixer Speaker Cables Guitar Cables Phono Patch Cable Microphone Cable",
+  sku: "FDZ-635-TRS-SOLDER-5PK",
+  modelNumber: "FDZ-635-TRS-SLD",
+  shortDescription:
+    "Pack of 5 nickel-plated 6.35mm (1/4 inch) TRS stereo male solder plugs with die-cast metal shell and spring strain relief, fitting cables up to 7.0 mm, for guitar, DJ mixer, speaker, patch and microphone cables.",
+  description: [
+    "High quality 6.35mm (1/4 inch) stereo male connector; needs soldering.",
+    "6.35mm (1/4 inch) stereo male, nickel plated, robust die-cast connector with a spring strain relief.",
+    "Fits up to 7.0 mm cable. Used for the termination of guitar and instrument audio cables.",
+    "Ideal for demanding professional stage, PA/DJ, live sound and studio recording applications.",
+    "Package Contents: 5 x 6.35mm Stereo Connector for soldering",
+  ],
+  highlights: [
+    "Pack of 5 6.35mm (1/4 inch) TRS stereo male plugs",
+    "Solder type, fits cables up to 7.0 mm",
+    "Nickel-plated die-cast metal shell",
+    "Spring strain relief protects the cable",
+    "For guitar, DJ mixer, speaker, patch and microphone cables",
+  ],
+  basePrice: "469.00",
+  compareAtPrice: "950.00",
+  discountPercent: "51.00",
+  weightKg: "0.100",
+  metaTitle: "fdealz 6.35mm TRS Stereo Male Solder Plug (Pack of 5)",
+  metaDescription:
+    "Buy fdealz pack of 5 6.35mm (1/4 inch) TRS stereo male solder plugs with nickel-plated die-cast shell and spring strain relief for guitar, DJ, speaker and microphone cables.",
+  metaKeywords:
+    "6.35mm stereo plug, 1/4 inch trs plug, jack plug solder, guitar cable connector, 6.35mm male connector, fdealz",
+  image: {
+    url: `${TRS_PLUG_IMAGES}/1.png`,
+    altText: "fdealz 6.35mm TRS stereo male solder plug with metal shell, spring strain relief and insulating sleeve",
+  },
+  gallery: [
+    {
+      url: `${TRS_PLUG_IMAGES}/2.png`,
+      altText: "6.35mm plugs used with guitars, DJ mixers, amplifiers and microphones",
+    },
+  ],
+  specs: [
+    { label: "Connector Type", value: "6.35mm (1/4 inch) TRS Stereo Male Plug", groupName: "Connectivity" },
+    { label: "Termination", value: "Solder", groupName: "Connectivity" },
+    { label: "Cable Diameter", value: "Up to 7.0", unit: "mm", groupName: "Connectivity" },
+    { label: "Design", value: "Straight", groupName: "General" },
+    { label: "Shell", value: "Nickel-Plated Die-Cast Metal", groupName: "Construction" },
+    { label: "Strain Relief", value: "Spring", groupName: "Construction" },
+    { label: "Colour", value: "Silver", groupName: "General" },
+    { label: "Compatibility", value: "Guitar, DJ Mixer, Speaker, Patch and Microphone Cables", groupName: "Compatibility" },
+    { label: "Package Contents", value: "5 x 6.35mm Stereo Connector for soldering", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-635-TRS-SOLDER-5PK-STD", name: "6.35MM Stereo [ 5 Pieces ]", price: "469.00", mrp: "950.00", stock: 50, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

@@ -12,6 +12,7 @@ import {
   mono35ToDual635SplitterCable,
   stereo635ToDualMonoYCable,
   stereoToMonoYCable,
+  trsStereoSolderPlug5pk,
   usbToXlrMicCable,
   usbToXlrMicCable3mBoost,
   xlrFemalePanelSocket4pk,
@@ -855,6 +856,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, db9MaleToMale2mCable, fdealzBrand.id, categories.cablesCat.id);
   await createProductOnce(prisma, xlrFemalePanelSocket4pk, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, usbToXlrMicCable3mBoost, fdealzBrand.id, audioCablesCat.id);
+  await createProductOnce(prisma, trsStereoSolderPlug5pk, fdealzBrand.id, audioCablesCat.id);
 }
 
 async function seedCmsPages() {
