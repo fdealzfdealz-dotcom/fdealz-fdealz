@@ -638,6 +638,152 @@ export const rj45RightAnglePanelExtension30cm: SeedProduct = {
   ],
 };
 
+// fdealz 6.35mm stereo male to dual 6.35mm female audio splitter cable, 0.3 m and 3 m.
+// Draft until its photos are uploaded: the listing came without product images.
+export const stereo635MaleToDual635FemaleSplitter: SeedProduct = {
+  slug: "fdealz-6-35mm-stereo-male-to-dual-6-35mm-female-audio-splitter-cable",
+  name: "6.35mm Stereo Audio Splitter Cable, 1/4 Inch TRS Stereo Male to Dual 6.35mm (1/4 Inch) TRS Female Adapter, 2-Port Headphone Audio Y Splitter Cable for Headphones, Studio Monitors, Audio Interfaces, Audio Mixer, Amplifier",
+  sku: "FDZ-635M-2X635F-SPLIT",
+  modelNumber: "FDZ-635M-2X635F",
+  status: ProductStatus.DRAFT,
+  shortDescription:
+    "6.35mm (1/4 inch) TRS stereo male to dual 6.35mm TRS female Y splitter cable in 0.3 m and 3 m lengths, with a 24K gold-plated male plug, for headphones, studio monitors, audio interfaces, mixers and home recording.",
+  description: [
+    "6.35mm (1/4 Inch) audio splitter with a 24K gold-plated connector on the male end and PVC chrome plated female connectors on the other end for high-fidelity audio transmission, delivering an exceptional listening experience for music enthusiasts. 6.35mm (1/4 Inch) Audio Splitter, 1/4 Inch TRS to Dual 1/4 Inch TRS Female for Headphones.",
+    "This 6.35mm (1/4 Inch) splitter is designed to withstand wear and tear, ensuring long-lasting durability and a secure audio connection. Robust shielding minimizes external electromagnetic interference, providing a clear and noise-free audio experience.",
+    "This versatile splitter works with a variety of audio devices such as home theaters, sound systems, amplifiers and mixers, making it a must-have accessory for your audio setup.",
+    "The 6.35mm (1/4 Inch) splitter is simple to install, offering a hassle-free solution for expanding your audio connections. We are dedicated to providing high-quality products and exceptional customer service. If you have any issues during your purchase or usage, we are always here to help.",
+    "Package Contents: 1 x 6.35 Stereo Male to 2 x 6.35 Female Cable [ 30 CM or 300 CM, as per the style chosen ]",
+  ],
+  highlights: [
+    "6.35mm (1/4 inch) TRS stereo male to 2 x 6.35mm TRS female",
+    "24K gold-plated male plug, chrome plated female sockets",
+    "Shielded cable for clear, noise-free audio",
+    "For headphones, studio monitors, audio interfaces, amplifiers and mixers",
+    "Available in 30 cm and 3 m lengths",
+  ],
+  basePrice: "595.00",
+  compareAtPrice: "1100.00",
+  discountPercent: "46.00",
+  weightKg: "0.060",
+  metaTitle: "fdealz 6.35mm Stereo Male to Dual 6.35mm Female Splitter Cable, 0.3m / 3m",
+  metaDescription:
+    "Buy fdealz 0.3 m or 3 m 6.35mm (1/4 inch) TRS stereo male to dual 6.35mm female Y splitter cable with gold-plated plug for headphones, studio monitors and audio interfaces.",
+  metaKeywords:
+    "6.35mm splitter, 1/4 inch y splitter, 6.35mm male to dual female, trs y adapter, headphone splitter 6.35mm, fdealz",
+  specs: [
+    { label: "Connector A", value: "6.35mm (1/4 inch) TRS Stereo Male, 24K Gold-Plated", groupName: "Connectivity" },
+    { label: "Connector B", value: "2 x 6.35mm (1/4 inch) TRS Stereo Female, Chrome Plated", groupName: "Connectivity" },
+    { label: "Cable Type", value: "Y Splitter, Shielded", groupName: "Connectivity" },
+    { label: "Cable Length", value: "30 cm / 300 cm (3 m)", groupName: "General" },
+    { label: "Compatibility", value: "Headphones, Studio Monitors, Audio Interfaces, Home Theaters, Amplifiers, Mixers, Home Recording Equipment", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x 6.35 Stereo Male to 2 x 6.35 Female Cable [ 30 CM or 300 CM ]", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-635M-2X635F-SPLIT-30CM", name: "6.35 Stereo Male to 2 x 6.35 Female (30 CM)", price: "595.00", mrp: "1100.00", stock: 30, isDefault: true },
+    { sku: "FDZ-635M-2X635F-SPLIT-300CM", name: "6.35mm - 2 x 6.35mm (300 CM)", price: "999.00", mrp: "1900.00", stock: 30 },
+  ],
+};
+
+// fdealz 30 cm 6.35mm stereo male to 2 x 3.5mm stereo female audio splitter cable.
+// Draft until its photos are uploaded: the listing came without product images.
+export const stereo635MaleToDual35FemaleSplitter30cm: SeedProduct = {
+  slug: "fdealz-6-35mm-stereo-male-to-2-x-3-5mm-stereo-female-splitter-cable-30cm",
+  name: "[ 30 CM Length ] 6.35 Stereo Male to 2 x 3.5mm Stereo Female Cable, 6.35mm (1/4 Inch) Audio Splitter, 1/4 Inch TRS to Dual 1/8 Inch TRS Female for Headphones Speakers Guitars Audio System",
+  sku: "FDZ-635M-2X35F-SPLIT-30CM",
+  modelNumber: "FDZ-635M-2X35F",
+  status: ProductStatus.DRAFT,
+  shortDescription:
+    "30 cm 6.35mm (1/4 inch) TRS stereo male to dual 3.5mm (1/8 inch) TRS stereo female Y splitter cable with gold-plated connectors, for headphones, speakers, guitars and audio systems.",
+  description: [
+    "6.35mm (1/4 Inch) audio splitter with a 24K gold-plated connector on the male end and gold-plated female 3.5mm stereo connectors on the other end for high-fidelity audio transmission, delivering an exceptional listening experience for music enthusiasts. 1/4 Inch TRS to Dual 1/8 Inch TRS Female for Headphones, Speakers, Guitars and Audio Systems.",
+    "This 6.35mm (1/4 Inch) splitter is designed to withstand wear and tear, ensuring long-lasting durability and a secure audio connection. Robust shielding minimizes external electromagnetic interference, providing a clear and noise-free audio experience.",
+    "This versatile splitter works with a variety of audio devices such as home theaters, sound systems, amplifiers and mixers, making it a must-have accessory for your audio setup.",
+    "The 6.35mm (1/4 Inch) splitter is simple to install, offering a hassle-free solution for expanding your audio connections. We are dedicated to providing high-quality products and exceptional customer service. If you have any issues during your purchase or usage, we are always here to help.",
+    "Package Contents: 1 x 6.35 Stereo Male to 2 x 3.5mm Stereo Female Cable [ 30 CM ]",
+  ],
+  highlights: [
+    "6.35mm (1/4 inch) TRS stereo male to 2 x 3.5mm (1/8 inch) TRS stereo female",
+    "24K gold-plated male plug, gold-plated 3.5mm female sockets",
+    "Shielded cable for clear, noise-free audio",
+    "For headphones, speakers, guitars, amplifiers, mixers and home theaters",
+    "Length 30 cm",
+  ],
+  basePrice: "599.00",
+  compareAtPrice: "1199.00",
+  discountPercent: "50.00",
+  weightKg: "0.050",
+  metaTitle: "fdealz 30cm 6.35mm Stereo Male to 2 x 3.5mm Stereo Female Splitter Cable",
+  metaDescription:
+    "Buy fdealz 30 cm 6.35mm (1/4 inch) TRS stereo male to dual 3.5mm (1/8 inch) TRS female Y splitter cable with gold-plated connectors for headphones, speakers and guitars.",
+  metaKeywords:
+    "6.35mm to 3.5mm splitter, 1/4 inch to dual 1/8 inch, 6.35mm male to 2 x 3.5mm female, trs y splitter, headphone splitter, fdealz",
+  specs: [
+    { label: "Connector A", value: "6.35mm (1/4 inch) TRS Stereo Male, 24K Gold-Plated", groupName: "Connectivity" },
+    { label: "Connector B", value: "2 x 3.5mm (1/8 inch) TRS Stereo Female, Gold-Plated", groupName: "Connectivity" },
+    { label: "Cable Type", value: "Y Splitter, Shielded", groupName: "Connectivity" },
+    { label: "Cable Length", value: "30", unit: "cm", groupName: "General" },
+    { label: "Compatibility", value: "Headphones, Speakers, Guitars, Home Theaters, Sound Systems, Amplifiers, Mixers", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x 6.35 Stereo Male to 2 x 3.5mm Stereo Female Cable [ 30 CM ]", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-635M-2X35F-SPLIT-30CM-STD", name: "6.35mm - 2 x 3.5mm (30 CM)", price: "599.00", mrp: "1199.00", stock: 30, isDefault: true },
+  ],
+};
+
+// fdealz 3.5mm stereo male to XLR male adapter, 1 piece.
+const XLR_35_ADAPTER_IMAGES = "/images/products/35mm-stereo-male-to-xlr-male-adapter";
+
+export const stereo35MaleToXlrMaleAdapter: SeedProduct = {
+  slug: "fdealz-3-5mm-stereo-trs-male-to-xlr-male-adapter-1-piece",
+  name: "[ 1 Piece ] 1/8 inch Stereo TRS to XLR Male Adapter for Speaker Mic Mixer Amplifier (XLR Male to 3.5MM Male), 3.5mm Stereo Male to XLR Male Connector",
+  sku: "FDZ-35M-XLRM-ADPT",
+  modelNumber: "FDZ-35M-XLRM",
+  shortDescription:
+    "3.5mm (1/8 inch) TRS stereo male to 3-pin XLR male adapter with a copper nickel plated plug and zinc alloy locking XLR housing, for connecting the stereo output of CD players, phones and laptops to a mixer, amplifier or speaker XLR input.",
+  description: [
+    "3.5mm TRS Stereo to XLR Adapter: this connector can be used to connect the stereo output of a portable CD player, DVD player and so on to a single XLR line input on the mixing console, mixer or amplifier.",
+    "High Compatibility: 3.5mm AUX plug to XLR connector, ideal for connecting to amplifiers, recording equipment, speakers, HI-FI audio systems and mixer boards. Note: used for AUX out to XLR in; it cannot be used from an XLR output to a mic input.",
+    "Copper nickel plated 3.5MM plug: for good conductivity and enhanced signal clarity. Ensures stable transmission and provides minimal hum and noise.",
+    "Locking design: the XLR end has a lock design, so it connects firmly and stays stable, which solves the problem of frequent cable drops. The XLR plug housing is made of all zinc alloy metal, polished, attractive and durable. The compact size is convenient to carry.",
+    "Package Contents: 1 x XLR Male to 3.5MM Stereo Male",
+  ],
+  highlights: [
+    "3.5mm (1/8 inch) TRS stereo male to 3-pin XLR male",
+    "For AUX out to XLR in: mixers, amplifiers, speakers, recording equipment",
+    "Copper nickel plated 3.5mm plug for low hum and noise",
+    "Locking XLR end with zinc alloy metal housing",
+    "Compact: 66 mm long, 18 mm wide",
+  ],
+  basePrice: "599.00",
+  compareAtPrice: "950.00",
+  discountPercent: "37.00",
+  weightKg: "0.030",
+  metaTitle: "fdealz 3.5mm Stereo Male to XLR Male Adapter (1 Piece)",
+  metaDescription:
+    "Buy fdealz 3.5mm (1/8 inch) TRS stereo male to XLR male adapter with locking zinc alloy housing to connect phones, laptops and CD players to mixers, amplifiers and speakers.",
+  metaKeywords:
+    "3.5mm to xlr male adapter, 1/8 inch trs to xlr, aux to xlr, xlr male to 3.5mm male, xlr adapter, fdealz",
+  image: {
+    url: `${XLR_35_ADAPTER_IMAGES}/1.png`,
+    altText: "fdealz 3.5mm stereo male to XLR male adapter, 66 mm long and 18 mm wide, with a 15 mm 3.5mm plug",
+  },
+  specs: [
+    { label: "Connector A", value: "3.5mm (1/8 inch) TRS Stereo Male, Copper Nickel Plated", groupName: "Connectivity" },
+    { label: "Connector B", value: "3-Pin XLR Male, Locking", groupName: "Connectivity" },
+    { label: "Signal Direction", value: "AUX Out to XLR In Only", groupName: "Connectivity" },
+    { label: "Housing Material", value: "Zinc Alloy Metal", groupName: "Construction" },
+    { label: "Length", value: "66", unit: "mm", groupName: "General" },
+    { label: "Width", value: "18", unit: "mm", groupName: "General" },
+    { label: "3.5mm Plug Length", value: "15", unit: "mm", groupName: "General" },
+    { label: "Compatibility", value: "CD Players, DVD Players, Mixers, Amplifiers, Speakers, Recording Equipment, HI-FI Audio Systems", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x XLR Male to 3.5MM Stereo Male", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-35M-XLRM-ADPT-1PC", name: "3.5MM Male-XLR Male [1 Piece]", price: "599.00", mrp: "950.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

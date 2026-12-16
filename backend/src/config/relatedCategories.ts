@@ -17,10 +17,13 @@ const RELATED_CATEGORIES: Record<string, string[][]> = {
   "fdealz-3-5mm-stereo-female-to-dual-6-35mm-mono-male-y-cable-1-5m": [CONNECTORS, CABLES],
   "fdealz-usb-to-xlr-female-microphone-cable": [CONNECTORS, CABLES],
   "fdealz-usb-to-xlr-microphone-cable-3m": [CONNECTORS, CABLES],
+  "fdealz-6-35mm-stereo-male-to-dual-6-35mm-female-audio-splitter-cable": [CONNECTORS, CABLES],
+  "fdealz-6-35mm-stereo-male-to-2-x-3-5mm-stereo-female-splitter-cable-30cm": [CONNECTORS, CABLES],
   // Plugs and sockets: connectors and sockets & plugs
   "fdealz-xlr-3-pin-female-panel-mount-socket-pack-of-4": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-6-35mm-trs-stereo-male-solder-plug-pack-of-5": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-banana-audio-connector-plug-1-pair-black-red": [CONNECTORS, SOCKETS_PLUGS],
+  "fdealz-3-5mm-stereo-trs-male-to-xlr-male-adapter-1-piece": [CONNECTORS, SOCKETS_PLUGS],
   // Computer and network cables: cables and electronics
   "fdealz-db9-rs232-serial-cable-male-to-male-pack-of-2": [CABLES, ELECTRONICS],
   "fdealz-db9-male-to-male-rs232-serial-cable-2m-pack-of-2": [CABLES, ELECTRONICS],

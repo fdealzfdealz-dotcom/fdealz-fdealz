@@ -8,6 +8,9 @@ import {
   db9MaleToMale2mCable,
   mono35ToDual635SplitterCable,
   rj45RightAnglePanelExtension30cm,
+  stereo635MaleToDual635FemaleSplitter,
+  stereo635MaleToDual35FemaleSplitter30cm,
+  stereo35MaleToXlrMaleAdapter,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -93,6 +96,26 @@ const NEW_PRODUCTS = [
     marker: "sample_product_rj45_90_panel_extension_30cm_added",
     label: "30 cm 90 degree RJ45 panel mount extension cable (draft)",
     categorySlugs: CABLES_CATEGORY_SLUGS,
+  },
+  {
+    // Draft until its photos are uploaded in the admin panel
+    product: stereo635MaleToDual635FemaleSplitter,
+    marker: "sample_product_635_male_to_dual_female_splitter_added",
+    label: "6.35mm stereo male to dual 6.35mm female splitter cable, 0.3 m and 3 m (draft)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    // Draft until its photos are uploaded in the admin panel
+    product: stereo635MaleToDual35FemaleSplitter30cm,
+    marker: "sample_product_635_male_to_dual_35_female_splitter_30cm_added",
+    label: "30 cm 6.35mm stereo male to 2 x 3.5mm female splitter cable (draft)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: stereo35MaleToXlrMaleAdapter,
+    marker: "sample_product_35mm_male_to_xlr_male_adapter_added",
+    label: "3.5mm stereo male to XLR male adapter",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];
 
