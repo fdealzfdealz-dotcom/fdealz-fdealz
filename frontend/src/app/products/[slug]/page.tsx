@@ -31,7 +31,7 @@ export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
   const slug = params?.slug ?? "";
-  const { addToCart, recordRecentlyViewed } = useStorefront();
+  const { addToCart, recordRecentlyViewed, cart, updateCartQuantity } = useStorefront();
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [related, setRelated] = useState<ProductDetail[]>([]);
@@ -96,6 +96,54 @@ export default function ProductDetailPage() {
   );
   const isAvailable = stockQty > 0;
   const activePrice = Number(activeVariant?.price ?? product?.basePrice ?? 0);
+  // Once this style is in the cart, the stepper edits the cart line itself
+  const qtyInCart = activeVariant
+    ? cart.find((line) => line.variantId === activeVariant.id)?.quantity ?? 0
+    : 0;
+  const inCart = qtyInCart > 0;
+  const shownQuantity = inCart ? qtyInCart : quantity;
+  const cartSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (cartSyncTimer.current) clearTimeout(cartSyncTimer.current);
+    },
+    []
+  );
+
+  /**
+   * The stepper's + / −: before adding, it only picks how many to add; once the
+   * style is in the cart, it changes the cart right away. The cart updates on
+   * screen at once and is saved to the server after the clicks settle; if the
+   * server refuses (e.g. not enough stock), the cart goes back to what it holds.
+   */
+  function changeQuantity(next: number) {
+    const q = Math.min(Math.max(1, next), Math.max(1, stockQty), 99);
+    if (!inCart || !activeVariant) {
+      setQuantity(q);
+      return;
+    }
+    const variantId = activeVariant.id;
+    const previous = qtyInCart;
+    setAddError(null);
+    updateCartQuantity(variantId, q);
+    if (cartSyncTimer.current) clearTimeout(cartSyncTimer.current);
+    cartSyncTimer.current = setTimeout(async () => {
+      try {
+        // The server changes cart lines by their own id, so look it up
+        const res = await cartService.getCart();
+        const line = res.data?.cart.items.find((i) => i.variantId === variantId);
+        if (line) await cartService.updateItem(line.id, q);
+        else await cartService.addItem(variantId, q);
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status < 500) {
+          setAddError(err.message);
+          updateCartQuantity(variantId, previous);
+        }
+        // Server unreachable: the local cart keeps it and syncs on /cart
+      }
+    }, 400);
+  }
 
   // Options customers choose by (Length, Pack...), when every variant has them;
   // otherwise the variants show as one list of style names
@@ -395,8 +443,8 @@ export default function ProductDetailPage() {
                     <QuantityDiscountTable
                       tiers={product.quantityDiscounts ?? []}
                       unitPrice={activePrice}
-                      quantity={quantity}
-                      onPick={(q) => setQuantity(Math.min(q, Math.max(1, stockQty)))}
+                      quantity={shownQuantity}
+                      onPick={changeQuantity}
                     />
                   )}
 
@@ -515,24 +563,33 @@ export default function ProductDetailPage() {
                   {/* Quantity & Actions */}
                   <div className="flex flex-wrap items-center gap-2.5 pt-2 sm:gap-3">
                     <QuantityStepper
-                      value={quantity}
+                      value={shownQuantity}
                       max={Math.min(99, Math.max(1, stockQty))}
                       disabled={!isAvailable}
-                      onChange={setQuantity}
+                      onChange={changeQuantity}
                     />
 
+                    {inCart ? (
+                      <Link
+                        href="/cart"
+                        className="btn-secondary min-w-[7.5rem] flex-1 justify-center sm:flex-none"
+                      >
+                        ✓ In Cart · View
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!isAvailable || adding}
+                        onClick={() => handleAddToCart(false)}
+                        className="btn-secondary min-w-[7.5rem] flex-1 justify-center sm:flex-none"
+                      >
+                        Add to Cart
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={!isAvailable || adding}
-                      onClick={() => handleAddToCart(false)}
-                      className="btn-secondary min-w-[7.5rem] flex-1 justify-center sm:flex-none"
-                    >
-                      Add to Cart
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!isAvailable || adding}
-                      onClick={() => handleAddToCart(true)}
+                      onClick={() => (inCart ? router.push("/cart") : handleAddToCart(true))}
                       className="btn-primary min-w-[7.5rem] flex-1 justify-center px-7 sm:flex-none"
                     >
                       Buy Now
