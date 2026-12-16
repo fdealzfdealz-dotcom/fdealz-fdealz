@@ -13,6 +13,7 @@ import {
 import { Pager } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ListPage } from "@/components/admin/useAdminList";
+import { ManufacturerImagesField } from "@/components/admin/ManufacturerImagesField";
 import { ProductVideosField } from "@/components/admin/ProductVideosField";
 import { RelatedProductsField } from "@/components/admin/RelatedProductsField";
 import {
@@ -162,6 +163,8 @@ export default function AdminProductsPage() {
   }, [variants, editingProduct]);
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
   const [videoUrls, setVideoUrls] = useState<string[]>([""]);
+  /** "From the manufacturer" pictures at the bottom of the product page */
+  const [manufacturerUrls, setManufacturerUrls] = useState<string[]>([]);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [warrantyMonths, setWarrantyMonths] = useState("");
   const [warrantyType, setWarrantyType] = useState("Manufacturer Replacement Warranty");
@@ -241,6 +244,7 @@ export default function AdminProductsPage() {
     setVariants([createEmptyVariantDraft(1)]);
     setOptionNames([]);
     setImageUrls([""]);
+    setManufacturerUrls([]);
     setVideoUrls([""]);
     setWarrantyMonths("");
     setWarrantyType("Manufacturer Replacement Warranty");
@@ -334,6 +338,7 @@ export default function AdminProductsPage() {
     setImageUrls(
       product.images.length > 0 ? product.images.map((img) => img.url) : [""]
     );
+    setManufacturerUrls((product.manufacturerImages ?? []).map((img) => img.url));
     setVideoUrls(
       product.videos?.length ? product.videos.map((v) => v.url) : [""]
     );
@@ -396,6 +401,11 @@ export default function AdminProductsPage() {
         isPrimary: idx === 0,
         sortOrder: idx,
       }));
+
+    const cleanedManufacturerImages = manufacturerUrls
+      .map((u) => u.trim())
+      .filter(Boolean)
+      .map((url) => ({ url }));
 
     const cleanedVideos = videoUrls
       .map((u) => u.trim())
@@ -508,6 +518,7 @@ export default function AdminProductsPage() {
           shortDescription: shortDescription.trim() || null,
           description: serializedDescription,
           images: cleanedImages,
+          manufacturerImages: cleanedManufacturerImages,
           videos: cleanedVideos,
           specifications: cleanedSpecs,
           variants: cleanedVariants,
@@ -554,6 +565,9 @@ export default function AdminProductsPage() {
               ],
         ...(cleanedImages.length > 0 ? { images: cleanedImages } : {}),
         ...(cleanedVideos.length > 0 ? { videos: cleanedVideos } : {}),
+        ...(cleanedManufacturerImages.length > 0
+          ? { manufacturerImages: cleanedManufacturerImages }
+          : {}),
         ...(cleanedSpecs.length > 0 ? { specifications: cleanedSpecs } : {}),
         ...(warrantyPayload ? { warranty: warrantyPayload } : {}),
         isFeatured,
@@ -1145,6 +1159,12 @@ export default function AdminProductsPage() {
                 ))}
               </div>
             </div>
+
+            <ManufacturerImagesField
+              urls={manufacturerUrls}
+              onChange={setManufacturerUrls}
+              onError={setError}
+            />
 
             <ProductVideosField
               key={editingProduct?.id ?? "new"}

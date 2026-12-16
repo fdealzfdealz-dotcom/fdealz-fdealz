@@ -403,6 +403,9 @@ model Product {
   weightKg         Decimal?      @map("weight_kg") @db.Decimal(8, 3)
   dimensions       Json?
   shippingInfo     String?       @map("shipping_info") @db.Text
+  /// Large photos for the "From the manufacturer" section at the bottom of
+  /// the product page, like Amazon's: [{ url, altText }]
+  manufacturerImages Json?       @map("manufacturer_images")
   isReturnable     Boolean       @default(true) @map("is_returnable")
   returnWindowDays Int?          @map("return_window_days")
   metaTitle        String?       @map("meta_title")

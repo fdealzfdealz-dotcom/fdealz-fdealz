@@ -509,3 +509,11 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .contact-wave { animation: none; }
 }
+
+/* Product photos: no text-style selection, drag-out or long-press save menu. */
+.protected-img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}

@@ -25,7 +25,7 @@ import { PanelSkeleton } from "@/components/ui/Skeletons";
 import { ApiClientError, cartService, productService } from "@/services";
 import { useStorefront } from "@/store";
 import type { ProductDetail } from "@/types";
-import { formatINR } from "@/utils";
+import { formatINR, productImageUrl, protectedImageProps } from "@/utils";
 
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -178,7 +178,10 @@ export default function ProductDetailPage() {
       quantity,
     });
     if (!redirectToCart) {
-      flyToCart(galleryRef.current, activeImage?.url ?? product.images[0]?.url ?? null);
+      flyToCart(
+        galleryRef.current,
+        productImageUrl(activeImage?.url ?? product.images[0]?.url) || null
+      );
     }
     trackAnalyticsEvent("add_to_cart", {
       currency: "INR",
@@ -329,9 +332,10 @@ export default function ProductDetailPage() {
                           }`}
                         >
                           <img
-                            src={img.url}
+                            src={productImageUrl(img.url)}
                             alt={img.altText ?? product.name}
-                            className="h-full w-full object-contain"
+                            {...protectedImageProps}
+                            className="protected-img h-full w-full object-contain"
                           />
                         </button>
                       ))}
@@ -609,6 +613,28 @@ export default function ProductDetailPage() {
                     </div>
                   ))}
                 </dl>
+              </section>
+            )}
+
+            {(product.manufacturerImages?.length ?? 0) > 0 && (
+              <section className="card overflow-hidden p-0">
+                <h2 className="border-b border-slate-100 px-4 py-3 text-lg font-bold text-slate-900 sm:px-6">
+                  From the manufacturer
+                </h2>
+                {/* Full-width photos stacked like Amazon's A+ content */}
+                <div className="mx-auto flex max-w-[970px] flex-col">
+                  {product.manufacturerImages!.map((img, idx) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={`${img.url}-${idx}`}
+                      src={productImageUrl(img.url)}
+                      alt={img.altText || `${product.name} – picture ${idx + 1}`}
+                      loading="lazy"
+                      {...protectedImageProps}
+                      className="protected-img block h-auto w-full"
+                    />
+                  ))}
+                </div>
               </section>
             )}
 

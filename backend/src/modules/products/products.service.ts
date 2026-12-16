@@ -396,6 +396,9 @@ export const productService = {
             ? (dto.dimensions as Prisma.InputJsonValue)
             : undefined,
           shippingInfo: dto.shippingInfo ?? null,
+          ...(dto.manufacturerImages && {
+            manufacturerImages: dto.manufacturerImages as Prisma.InputJsonValue,
+          }),
           metaTitle: dto.metaTitle ?? null,
           metaDescription: dto.metaDescription ?? null,
           metaKeywords: dto.metaKeywords ?? null,
@@ -676,6 +679,9 @@ export const productService = {
             dimensions: dto.dimensions
               ? (dto.dimensions as Prisma.InputJsonValue)
               : undefined,
+          }),
+          ...(dto.manufacturerImages !== undefined && {
+            manufacturerImages: dto.manufacturerImages as Prisma.InputJsonValue,
           }),
           ...(dto.shippingInfo !== undefined && {
             shippingInfo: dto.shippingInfo,

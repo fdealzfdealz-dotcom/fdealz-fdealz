@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/components/analytics/GoogleAnalytics";
 import { ApiClientError, cartService } from "@/services";
 import { useStorefront } from "@/store";
-import { formatINR } from "@/utils";
+import { formatINR, productImageUrl, protectedImageProps } from "@/utils";
 import { flyToCart } from "./flyToCart";
 
 interface CardVariant {
@@ -113,7 +113,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             quantity: 1,
           });
         }
-        flyToCart(imageBoxRef.current, product.images?.[0]?.url ?? null);
+        flyToCart(imageBoxRef.current, productImageUrl(product.images?.[0]?.url) || null);
         trackAnalyticsEvent("add_to_cart", {
           currency: "INR",
           value: price,
@@ -163,9 +163,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <Link href={`/products/${product.slug}`} className="block">
             {imageUrl ? (
               <img
-                src={imageUrl}
+                src={productImageUrl(imageUrl)}
                 alt={product.name}
-                className="h-32 w-full object-contain p-2 mix-blend-multiply sm:h-44 sm:p-3 transition duration-300 group-hover:scale-105"
+                loading="lazy"
+                {...protectedImageProps}
+                className="protected-img h-32 w-full object-contain p-2 mix-blend-multiply sm:h-44 sm:p-3 transition duration-300 group-hover:scale-105"
               />
             ) : (
               <div className="flex h-32 items-center justify-center text-xs sm:h-44 text-slate-400">

@@ -1,3 +1,8 @@
+export interface ManufacturerImage {
+  url: string;
+  altText?: string | null;
+}
+
 export type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
 
 export interface ProductVariant {
@@ -46,6 +51,8 @@ export interface ProductDetail {
   isNewArrival?: boolean;
   weightKg: string | null;
   shippingInfo: string | null;
+  /** Large photos for the "From the manufacturer" section, like Amazon's A+ content. */
+  manufacturerImages?: ManufacturerImage[] | null;
   brand: { id: string; name: string; slug: string } | null;
   categories: Array<{
     categoryId: string;
@@ -123,6 +130,7 @@ export interface CreateProductPayload {
   isNewArrival?: boolean;
   weightKg?: number | null;
   shippingInfo?: string | null;
+  manufacturerImages?: ManufacturerImage[];
   metaTitle?: string | null;
   metaDescription?: string | null;
   variants: Array<{

@@ -4,6 +4,13 @@ import { Router } from "express";
 import { prisma } from "../config/prisma";
 import { AppError } from "../utils/AppError";
 import { VIDEO_CHUNK_BYTES } from "../utils/storeVideo";
+import {
+  cacheGet,
+  cacheSet,
+  isWatermarkableSource,
+  loadSourceImage,
+  watermark,
+} from "../utils/watermark";
 
 const mediaRouter = Router();
 
@@ -26,6 +33,54 @@ async function* readVideo(assetId: string, start: number, end: number) {
     );
   }
 }
+
+/** Watermarks being made right now, so one photo is not made twice at once. */
+const inFlight = new Map<string, Promise<{ body: Buffer; type: string } | null>>();
+
+/**
+ * A product photo with the FDealz watermark: /media/wm?src=/images/products/x.png
+ * (also uploaded photos and allowed linked photos). Cached by browsers for a week.
+ */
+mediaRouter.get("/wm", async (req, res, next) => {
+  try {
+    const src = typeof req.query.src === "string" ? req.query.src : "";
+    if (!src || src.length > 2000 || !isWatermarkableSource(src)) {
+      throw new AppError("Image not found.", 404);
+    }
+
+    let result = cacheGet(src);
+    if (!result) {
+      let job = inFlight.get(src);
+      if (!job) {
+        job = (async () => {
+          const original = await loadSourceImage(src);
+          if (!original) return null;
+          const marked = await watermark(original).catch((err) => {
+            console.warn("[watermark] failed for", src, err?.message ?? err);
+            return null;
+          });
+          // Without a watermark (image library missing), the original is shown
+          return marked ?? { body: original, type: "application/octet-stream" };
+        })();
+        inFlight.set(src, job);
+        job.finally(() => inFlight.delete(src)).catch(() => undefined);
+      }
+      const made = await job;
+      if (!made) throw new AppError("Image not found.", 404);
+      result = made;
+      if (made.type !== "application/octet-stream") cacheSet(src, made);
+    }
+
+    res.set({
+      "Content-Type": result.type === "application/octet-stream" ? "image/*" : result.type,
+      "Cache-Control": "public, max-age=604800",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+    });
+    res.send(result.body);
+  } catch (error) {
+    next(error);
+  }
+});
 
 mediaRouter.get("/:id", async (req, res, next) => {
   try {

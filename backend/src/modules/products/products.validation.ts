@@ -187,6 +187,16 @@ export const createProductSchema = z.object({
       .nullable()
       .optional(),
     shippingInfo: z.string().trim().max(1000).nullable().optional(),
+    /** "From the manufacturer" photos at the bottom of the product page */
+    manufacturerImages: z
+      .array(
+        z.object({
+          url: z.string().trim().min(1).max(2000),
+          altText: z.string().trim().max(300).nullable().optional(),
+        })
+      )
+      .max(15)
+      .optional(),
     metaTitle: z.string().trim().max(160).nullable().optional(),
     metaDescription: z.string().trim().max(320).nullable().optional(),
     metaKeywords: z.string().trim().max(320).nullable().optional(),

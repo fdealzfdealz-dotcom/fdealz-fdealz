@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { productImageUrl, protectedImageProps } from "@/utils";
 
 interface ZoomImage {
   url: string;
@@ -46,9 +47,10 @@ export function ZoomableProductImage({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={image.url}
+        src={productImageUrl(image.url)}
         alt={image.altText ?? fallbackAlt}
-        className={`${className ?? ""} transition-transform duration-150 ease-out`}
+        {...protectedImageProps}
+        className={`${className ?? ""} protected-img transition-transform duration-150 ease-out`}
         style={{
           transformOrigin: origin,
           transform: hovering ? "scale(2.2)" : "scale(1)",
@@ -190,14 +192,14 @@ export function ProductImageLightbox({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={image.url}
+            src={productImageUrl(image.url)}
             alt={image.altText ?? fallbackAlt}
             onClick={toggleZoom}
-            draggable={false}
+            {...protectedImageProps}
             className={
               zoomed
-                ? "h-full w-full cursor-zoom-out select-none object-contain"
-                : "max-h-full max-w-full cursor-zoom-in select-none rounded-lg bg-white object-contain"
+                ? "protected-img h-full w-full cursor-zoom-out select-none object-contain"
+                : "protected-img max-h-full max-w-full cursor-zoom-in select-none rounded-lg bg-white object-contain"
             }
           />
         </div>
@@ -235,7 +237,7 @@ export function ProductImageLightbox({
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.url} alt="" className="h-full w-full object-contain" />
+                <img src={productImageUrl(img.url)} alt="" {...protectedImageProps} className="protected-img h-full w-full object-contain" />
               </button>
             ))}
           </div>

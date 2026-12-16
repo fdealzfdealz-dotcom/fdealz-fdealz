@@ -84,6 +84,7 @@ export interface CreateProductDTO {
   weightKg?: number | null;
   dimensions?: ProductDimensions | null;
   shippingInfo?: string | null;
+  manufacturerImages?: Array<{ url: string; altText?: string | null }>;
   metaTitle?: string | null;
   metaDescription?: string | null;
   metaKeywords?: string | null;
