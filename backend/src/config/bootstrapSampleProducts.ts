@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { linkRelatedCategories } from "./relatedCategories";
 import {
   addProductWithNextSku,
   addSampleProducts,
@@ -6,6 +7,7 @@ import {
   CABLES_CATEGORY_SLUGS,
   db9MaleToMale2mCable,
   mono35ToDual635SplitterCable,
+  rj45RightAnglePanelExtension30cm,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -85,6 +87,13 @@ const NEW_PRODUCTS = [
     label: "6.35mm TRS stereo male solder plug (pack of 5)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
+  {
+    // Draft until its photos are uploaded in the admin panel
+    product: rj45RightAnglePanelExtension30cm,
+    marker: "sample_product_rj45_90_panel_extension_30cm_added",
+    label: "30 cm 90 degree RJ45 panel mount extension cable (draft)",
+    categorySlugs: CABLES_CATEGORY_SLUGS,
+  },
 ];
 
 /**
@@ -111,4 +120,14 @@ export async function bootstrapNewProducts(): Promise<void> {
     });
     console.log(`[bootstrap] ${label}: ${result}`);
   }
+}
+
+/**
+ * Links the fdealz products to every category they belong in (for example an
+ * audio cable in both Connectors and Wires & Cables). Each product is linked
+ * once; links removed later in the admin panel stay removed.
+ */
+export async function bootstrapRelatedCategories(): Promise<void> {
+  const added = await linkRelatedCategories(prisma);
+  if (added > 0) console.log(`[bootstrap] Related categories: ${added} product links added`);
 }

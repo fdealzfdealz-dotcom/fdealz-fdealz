@@ -1,0 +1,89 @@
+import type { Prisma, PrismaClient } from "@prisma/client";
+
+/** Category slugs tried in order: the live store's first, then the local seed's */
+const CONNECTORS = ["connectors", "audio-cables", "audio-connectors"];
+const CABLES = ["wires-cables", "cables", "wires-and-cables"];
+const SOCKETS_PLUGS = ["switches-sockets-plugs"];
+const ELECTRONICS = ["electronics", "electrical-and-audio"];
+
+/**
+ * Every category each fdealz product belongs in, by product slug. A product
+ * already in a category keeps that link; the others are added.
+ */
+const RELATED_CATEGORIES: Record<string, string[][]> = {
+  // Audio cables: connectors and cables
+  "fdealz-6-35mm-stereo-to-dual-6-35mm-mono-y-splitter-cable-1-5m": [CONNECTORS, CABLES],
+  "fdealz-3-5mm-to-2-x-mono-6-35mm-splitter-cable-1-5m": [CONNECTORS, CABLES],
+  "fdealz-3-5mm-stereo-female-to-dual-6-35mm-mono-male-y-cable-1-5m": [CONNECTORS, CABLES],
+  "fdealz-usb-to-xlr-female-microphone-cable": [CONNECTORS, CABLES],
+  "fdealz-usb-to-xlr-microphone-cable-3m": [CONNECTORS, CABLES],
+  // Plugs and sockets: connectors and sockets & plugs
+  "fdealz-xlr-3-pin-female-panel-mount-socket-pack-of-4": [CONNECTORS, SOCKETS_PLUGS],
+  "fdealz-6-35mm-trs-stereo-male-solder-plug-pack-of-5": [CONNECTORS, SOCKETS_PLUGS],
+  "fdealz-banana-audio-connector-plug-1-pair-black-red": [CONNECTORS, SOCKETS_PLUGS],
+  // Computer and network cables: cables and electronics
+  "fdealz-db9-rs232-serial-cable-male-to-male-pack-of-2": [CABLES, ELECTRONICS],
+  "fdealz-db9-male-to-male-rs232-serial-cable-2m-pack-of-2": [CABLES, ELECTRONICS],
+  "fdealz-30cm-90-degree-rj45-male-to-female-panel-mount-extension-cable": [CABLES, ELECTRONICS],
+};
+
+const DONE_KEY = "related_categories_v1";
+
+/**
+ * Links each product above to its related categories, once per product: the
+ * slugs done are remembered, so a link later removed in the admin panel is not
+ * added back. A product that does not exist yet is tried again next time.
+ */
+export async function linkRelatedCategories(prisma: PrismaClient): Promise<number> {
+  const setting = await prisma.storeSetting.findUnique({ where: { key: DONE_KEY } });
+  const done = new Set<string>(Array.isArray(setting?.value) ? (setting.value as string[]) : []);
+
+  const pending = Object.keys(RELATED_CATEGORIES).filter((slug) => !done.has(slug));
+  if (pending.length === 0) return 0;
+
+  const categories = await prisma.category.findMany({ select: { id: true, slug: true } });
+  const categoryIdBySlug = new Map(categories.map((c) => [c.slug, c.id]));
+  const firstExisting = (slugs: string[]) =>
+    slugs.map((s) => categoryIdBySlug.get(s)).find((id): id is string => Boolean(id));
+
+  let linksAdded = 0;
+  for (const slug of pending) {
+    const product = await prisma.product.findUnique({
+      where: { slug },
+      select: { id: true, categories: { select: { categoryId: true } } },
+    });
+    if (!product) continue;
+
+    const linked = new Set(product.categories.map((c) => c.categoryId));
+    const hasPrimary = product.categories.length > 0;
+    const toAdd: Prisma.ProductCategoryCreateManyInput[] = [];
+    for (const candidates of RELATED_CATEGORIES[slug]) {
+      const categoryId = firstExisting(candidates);
+      if (!categoryId || linked.has(categoryId)) continue;
+      linked.add(categoryId);
+      toAdd.push({
+        productId: product.id,
+        categoryId,
+        isPrimary: !hasPrimary && toAdd.length === 0,
+        sortOrder: linked.size,
+      });
+    }
+    if (toAdd.length > 0) {
+      const result = await prisma.productCategory.createMany({ data: toAdd, skipDuplicates: true });
+      linksAdded += result.count;
+    }
+    done.add(slug);
+  }
+
+  await prisma.storeSetting.upsert({
+    where: { key: DONE_KEY },
+    update: { value: [...done] },
+    create: {
+      key: DONE_KEY,
+      value: [...done],
+      group: "system",
+      description: "fdealz products already linked to their related categories",
+    },
+  });
+  return linksAdded;
+}

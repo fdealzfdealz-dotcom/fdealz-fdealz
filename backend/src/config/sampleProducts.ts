@@ -35,7 +35,10 @@ export interface SeedProduct {
   metaTitle: string;
   metaDescription: string;
   metaKeywords: string;
-  image: { url: string; altText: string };
+  /** Main picture; leave out only for a draft that gets its photos in the admin panel */
+  image?: { url: string; altText: string };
+  /** Defaults to ACTIVE. DRAFT keeps the product hidden from shoppers until published */
+  status?: ProductStatus;
   /** More pictures shown after the main image, in this order */
   gallery?: Array<{ url: string; altText: string }>;
   specs: Array<{ label: string; value: string; groupName: string; unit?: string }>;
@@ -69,8 +72,8 @@ export async function createProductOnce(
       compareAtPrice: p.compareAtPrice,
       discountPercent: p.discountPercent,
       taxRate: "18.00",
-      status: ProductStatus.ACTIVE,
-      isFeatured: p.isFeatured ?? true,
+      status: p.status ?? ProductStatus.ACTIVE,
+      isFeatured: p.status === ProductStatus.DRAFT ? false : (p.isFeatured ?? true),
       weightKg: p.weightKg,
       metaTitle: p.metaTitle,
       metaDescription: p.metaDescription,
@@ -78,8 +81,12 @@ export async function createProductOnce(
       categories: { create: { categoryId, isPrimary: true, sortOrder: 1 } },
       images: {
         create: [
-          { ...p.image, isPrimary: true, sortOrder: 1 },
-          ...(p.gallery ?? []).map((img, i) => ({ ...img, isPrimary: false, sortOrder: i + 2 })),
+          ...(p.image ? [{ ...p.image, isPrimary: true, sortOrder: 1 }] : []),
+          ...(p.gallery ?? []).map((img, i) => ({
+            ...img,
+            isPrimary: !p.image && i === 0,
+            sortOrder: i + 2,
+          })),
         ],
       },
       specifications: {
@@ -579,6 +586,55 @@ export const trsStereoSolderPlug5pk: SeedProduct = {
   ],
   styles: [
     { sku: "FDZ-635-TRS-SOLDER-5PK-STD", name: "6.35MM Stereo [ 5 Pieces ]", price: "469.00", mrp: "950.00", stock: 50, isDefault: true },
+  ],
+};
+
+// fdealz 30 cm 90 degree RJ45 male to female panel mount extension cable.
+// Added as a DRAFT: no product photos yet; upload them in the admin panel, then publish.
+export const rj45RightAnglePanelExtension30cm: SeedProduct = {
+  slug: "fdealz-30cm-90-degree-rj45-male-to-female-panel-mount-extension-cable",
+  name: "[ 30 CM ] 90 Degree RJ45 Ethernet Extension Cable, RJ45 Male to Female Ethernet Network Connector Screw Panel Mount Extension Cable, 8P8C Network Extension for Router, Set Top Box",
+  sku: "FDZ-RJ45-90-MF-PNL-30CM",
+  modelNumber: "FDZ-RJ45-90-MF",
+  status: ProductStatus.DRAFT,
+  shortDescription:
+    "30 cm RJ45 Ethernet extension cable with a 90 degree shielded male plug and a shielded female screw panel mount socket, gold-plated contacts, hot swap and no driver needed, for routers, PCs, switches and set top boxes.",
+  description: [
+    "RJ45 Ethernet extender. Connector 1: 90 degree (bend) RJ45 shielded male plug. Connector 2: RJ45 female shielded screw panel mounting hole plug. Works with any Ethernet cable extension, so you can surf the Internet, watch videos and download files fast.",
+    "RJ45 Ethernet extender with gold-plated contacts to ensure high-speed and efficient signal transmission. The up-sloping compact design and compact shape save space. Panel mount cables have mounting heads and screws for use with equipment or wiring, and protect computer network ports from constant plugging and unplugging.",
+    "The 90-degree Ethernet adapter makes it more convenient to use the RJ45 port to connect network devices. The 90 degree elbow design can be used in narrow spaces like behind furniture or behind a TV. It avoids continuous plugging and unplugging of the network port, preventing the network cable from being bent and damaged. A wired RJ45 Ethernet connection gives stable signal transmission and is faster than WiFi.",
+    "Easy to install: supports hot swap, no driver required. Black colour, length about 30 CM. Used for computer servers, PCs, routers, printers, switches, network media players and other equipment.",
+    "Package Contents: 1 x 90 Degree RJ45 Ethernet Extension Cable [ 30 CM ]",
+  ],
+  highlights: [
+    "90 degree shielded RJ45 male plug to shielded RJ45 female panel mount socket",
+    "Gold-plated contacts for high-speed signal transmission",
+    "Screw panel mount protects network ports from wear",
+    "Hot swap, no driver required",
+    "Black, about 30 cm",
+  ],
+  basePrice: "359.00",
+  compareAtPrice: "749.00",
+  discountPercent: "52.00",
+  weightKg: "0.050",
+  metaTitle: "fdealz 30cm 90 Degree RJ45 Male to Female Panel Mount Extension Cable",
+  metaDescription:
+    "Buy fdealz 30 cm 90 degree RJ45 (8P8C) male to female Ethernet extension cable with screw panel mount socket for routers, set top boxes and network panels.",
+  metaKeywords:
+    "rj45 panel mount extension, rj45 male to female cable, 90 degree ethernet cable, 8p8c extension, panel mount ethernet, fdealz",
+  specs: [
+    { label: "Connector A", value: "RJ45 (8P8C) Shielded Male Plug, 90 Degree (Bend)", groupName: "Connectivity" },
+    { label: "Connector B", value: "RJ45 (8P8C) Shielded Female Socket, Screw Panel Mount", groupName: "Connectivity" },
+    { label: "Cable Type", value: "Ethernet Network Extension", groupName: "Connectivity" },
+    { label: "Contacts", value: "Gold-Plated", groupName: "Construction" },
+    { label: "Installation", value: "Hot Swap, No Driver Required", groupName: "Compatibility" },
+    { label: "Cable Length", value: "30", unit: "cm", groupName: "General" },
+    { label: "Colour", value: "Black", groupName: "General" },
+    { label: "Compatibility", value: "Computer Servers, PCs, Routers, Printers, Switches, Network Media Players, Set Top Boxes", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x 90 Degree RJ45 Ethernet Extension Cable [ 30 CM ]", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-RJ45-90-MF-PNL-30CM-STD", name: "30 CM", price: "359.00", mrp: "749.00", stock: 30, isDefault: true },
   ],
 };
 
