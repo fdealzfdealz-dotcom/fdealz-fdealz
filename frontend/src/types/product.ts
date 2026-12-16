@@ -38,6 +38,9 @@ export interface ProductDetail {
   shortDescription: string | null;
   description: string | null;
   highlights: string[] | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  metaKeywords?: string | null;
   basePrice: string;
   compareAtPrice: string | null;
   discountPercent: string | null;
@@ -133,6 +136,7 @@ export interface CreateProductPayload {
   manufacturerImages?: ManufacturerImage[];
   metaTitle?: string | null;
   metaDescription?: string | null;
+  metaKeywords?: string | null;
   variants: Array<{
     id?: string;
     /** Leave out: the server gives the next "-V" number. */

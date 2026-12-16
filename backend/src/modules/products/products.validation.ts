@@ -136,6 +136,20 @@ export const compareProductsSchema = z.object({
   }),
 });
 
+export const aiGenerateListingSchema = z.object({
+  body: z
+    .object({
+      name: z.string().trim().max(300).optional(),
+      notes: z.string().trim().max(8000).optional(),
+      brand: z.string().trim().max(100).optional(),
+      category: z.string().trim().max(200).optional(),
+      imageUrls: z.array(z.string().trim().min(1).max(2000)).max(10).optional(),
+    })
+    .refine((b) => Boolean(b.name || b.notes || b.imageUrls?.length), {
+      message: "Give a product name, some notes or a photo first.",
+    }),
+});
+
 export const productIdParamSchema = z.object({
   params: z.object({
     id: z.string().uuid("Invalid product ID format"),

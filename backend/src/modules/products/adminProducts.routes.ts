@@ -10,6 +10,7 @@ import {
 import { validate } from "../../middlewares/validate";
 import { productController } from "./products.controller";
 import {
+  aiGenerateListingSchema,
   bulkImportProductsSchema,
   createProductSchema,
   deleteImageParamsSchema,
@@ -57,6 +58,13 @@ adminProductsRouter.post(
   requirePermission("catalog:write"),
   validate(bulkImportProductsSchema),
   productController.bulkImport
+);
+
+adminProductsRouter.post(
+  "/ai-generate",
+  requirePermission("catalog:write"),
+  validate(aiGenerateListingSchema),
+  productController.aiGenerate
 );
 
 adminProductsRouter.post(

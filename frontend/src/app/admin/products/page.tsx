@@ -13,6 +13,7 @@ import {
 import { Pager } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ListPage } from "@/components/admin/useAdminList";
+import { AiListingPanel, type AiListingPart } from "@/components/admin/AiListingPanel";
 import { ManufacturerImagesField } from "@/components/admin/ManufacturerImagesField";
 import { ProductVideosField } from "@/components/admin/ProductVideosField";
 import { RelatedProductsField } from "@/components/admin/RelatedProductsField";
@@ -31,6 +32,7 @@ import {
   brandService,
   categoryService,
   productService,
+  type AiListing,
 } from "@/services";
 import type {
   Brand,
@@ -115,6 +117,11 @@ export default function AdminProductsPage() {
   const [isTrending, setIsTrending] = useState(false);
   const [isNewArrival, setIsNewArrival] = useState(false);
   const [shortDescription, setShortDescription] = useState("");
+  /** Key features, one per line */
+  const [highlightsText, setHighlightsText] = useState("");
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [metaKeywords, setMetaKeywords] = useState("");
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
   const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
@@ -239,6 +246,10 @@ export default function AdminProductsPage() {
     setIsTrending(false);
     setIsNewArrival(false);
     setShortDescription("");
+    setHighlightsText("");
+    setMetaTitle("");
+    setMetaDescription("");
+    setMetaKeywords("");
     setDescriptionPoints([""]);
     setSpecifications([]);
     setVariants([createEmptyVariantDraft(1)]);
@@ -298,6 +309,10 @@ export default function AdminProductsPage() {
     setIsTrending(Boolean(product.isTrending));
     setIsNewArrival(Boolean(product.isNewArrival));
     setShortDescription(product.shortDescription ?? "");
+    setHighlightsText((product.highlights ?? []).join("\n"));
+    setMetaTitle(product.metaTitle ?? "");
+    setMetaDescription(product.metaDescription ?? "");
+    setMetaKeywords(product.metaKeywords ?? "");
     const parsedPoints = (product.description ?? "")
       .split(/\r?\n/)
       .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
@@ -362,6 +377,49 @@ export default function AdminProductsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  /** Copies the AI's text into the form; the admin checks it and saves. */
+  function applyAiListing(listing: AiListing, parts: Set<AiListingPart>) {
+    if (parts.has("name") && listing.name) {
+      setName(listing.name);
+      // A live product keeps its address; a new one follows the title
+      if (!editingProduct) {
+        setSlug(
+          listing.name
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 180)
+            .replace(/-+$/g, "")
+        );
+      }
+    }
+    if (parts.has("bulletPoints") && listing.bulletPoints.length) {
+      setDescriptionPoints(listing.bulletPoints);
+    }
+    if (parts.has("shortDescription") && listing.shortDescription) {
+      setShortDescription(listing.shortDescription);
+    }
+    if (parts.has("highlights") && listing.highlights.length) {
+      setHighlightsText(listing.highlights.join("\n"));
+    }
+    if (parts.has("specifications") && listing.specifications.length) {
+      setSpecifications(
+        listing.specifications.map((s) => ({
+          groupName: s.groupName || "General",
+          label: s.label,
+          value: s.value,
+          unit: s.unit ?? "",
+        }))
+      );
+    }
+    if (parts.has("seo")) {
+      if (listing.metaTitle) setMetaTitle(listing.metaTitle);
+      if (listing.metaDescription) setMetaDescription(listing.metaDescription);
+      if (listing.metaKeywords) setMetaKeywords(listing.metaKeywords);
+    }
+  }
+
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -419,6 +477,10 @@ export default function AdminProductsPage() {
       cleanedPoints.length > 0
         ? cleanedPoints.map((p) => `• ${p}`).join("\n")
         : null;
+    const cleanedHighlights = highlightsText
+      .split(/\r?\n/)
+      .map((h) => h.replace(/^[•\-*]\s*/, "").trim())
+      .filter(Boolean);
 
     // Blank variant SKUs are left out: the server gives the next free
     // "-V" number of the product SKU (FDZ-013-V1, -V2...)
@@ -517,6 +579,10 @@ export default function AdminProductsPage() {
           hsnCode: hsnCode.trim() || null,
           shortDescription: shortDescription.trim() || null,
           description: serializedDescription,
+          highlights: cleanedHighlights,
+          metaTitle: metaTitle.trim() || null,
+          metaDescription: metaDescription.trim() || null,
+          metaKeywords: metaKeywords.trim() || null,
           images: cleanedImages,
           manufacturerImages: cleanedManufacturerImages,
           videos: cleanedVideos,
@@ -550,6 +616,10 @@ export default function AdminProductsPage() {
         hsnCode: hsnCode.trim() || null,
         shortDescription: shortDescription.trim() || null,
         description: serializedDescription,
+        ...(cleanedHighlights.length > 0 ? { highlights: cleanedHighlights } : {}),
+        metaTitle: metaTitle.trim() || null,
+        metaDescription: metaDescription.trim() || null,
+        metaKeywords: metaKeywords.trim() || null,
         status: "ACTIVE",
         variants:
           cleanedVariants.length > 0
@@ -674,6 +744,17 @@ export default function AdminProductsPage() {
                 Close
               </button>
             </div>
+            <AiListingPanel
+              key={editingProduct?.id ?? "new"}
+              name={name}
+              brand={brands.find((b) => b.id === brandId)?.name}
+              category={categories
+                .filter((c) => selectedCategoryIds.includes(c.id))
+                .map((c) => c.label.replace(/^(— )+/, ""))
+                .join(", ")}
+              imageUrls={imageUrls}
+              onApply={applyAiListing}
+            />
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className={adminFormLabelClass}>Product Name *</label>
@@ -1247,6 +1328,49 @@ export default function AdminProductsPage() {
                 placeholder="e.g. Dual 6.35mm stereo TRS male plug to 2x female socket Y-splitter (Pack of 2)..."
                 value={shortDescription}
                 onChange={(e) => setShortDescription(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+
+            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <label className={`${adminFormLabelClass} mb-0`}>
+                Key Features (Optional — one per line)
+              </label>
+              <textarea
+                rows={4}
+                placeholder={"24K gold-plated brass\nOpen screw type, no soldering\nTakes 8 - 20 AWG speaker wire"}
+                value={highlightsText}
+                onChange={(e) => setHighlightsText(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
+              <label className={`${adminFormLabelClass} mb-0`}>
+                Google Search (SEO) — Optional
+              </label>
+              <input
+                type="text"
+                maxLength={160}
+                placeholder="Google title (about 60–70 characters)"
+                value={metaTitle}
+                onChange={(e) => setMetaTitle(e.target.value)}
+                className={adminInputClass}
+              />
+              <textarea
+                rows={2}
+                maxLength={320}
+                placeholder="Google description (about 150–160 characters)"
+                value={metaDescription}
+                onChange={(e) => setMetaDescription(e.target.value)}
+                className={adminInputClass}
+              />
+              <input
+                type="text"
+                maxLength={320}
+                placeholder="Keywords, comma separated"
+                value={metaKeywords}
+                onChange={(e) => setMetaKeywords(e.target.value)}
                 className={adminInputClass}
               />
             </div>
