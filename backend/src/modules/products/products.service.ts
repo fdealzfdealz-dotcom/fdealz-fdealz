@@ -592,6 +592,9 @@ export const productService = {
               data: {
                 sku: v.sku?.trim() || undefined,
                 name: v.name,
+                ...(v.options !== undefined && {
+                  options: v.options as Prisma.InputJsonValue,
+                }),
                 price: String(v.price),
                 compareAtPrice: compareVal,
                 isDefault: v.isDefault ?? idx === 0,
@@ -613,6 +616,9 @@ export const productService = {
                 productId: id,
                 sku: variantSku(v.sku),
                 name: v.name,
+                ...(v.options !== undefined && {
+                  options: v.options as Prisma.InputJsonValue,
+                }),
                 price: String(v.price),
                 compareAtPrice: compareVal,
                 isDefault: v.isDefault ?? idx === 0,

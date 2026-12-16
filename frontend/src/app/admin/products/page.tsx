@@ -41,6 +41,8 @@ import type {
 
 interface VariantDraft {
   id?: string;
+  /** Values for the product's option names (Length, Pack...), same order */
+  optionValues: string[];
   name: string;
   sku: string;
   price: string;
@@ -55,8 +57,9 @@ interface SpecDraft {
   unit: string;
 }
 
-function createEmptyVariantDraft(index = 1): VariantDraft {
+function createEmptyVariantDraft(index = 1, optionCount = 0): VariantDraft {
   return {
+    optionValues: Array.from({ length: optionCount }, () => ""),
     name: index === 1 ? "Standard" : "",
     sku: "",
     price: "499",
@@ -114,6 +117,8 @@ export default function AdminProductsPage() {
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
   const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
+  /** What customers choose by, e.g. ["Length", "Pack"]; empty = one list of style names */
+  const [optionNames, setOptionNames] = useState<string[]>([]);
   /** Style SKU problems by style index, checked as you type ("already exists"). */
   const [variantSkuIssues, setVariantSkuIssues] = useState<Record<number, string>>({});
 
@@ -234,6 +239,7 @@ export default function AdminProductsPage() {
     setDescriptionPoints([""]);
     setSpecifications([]);
     setVariants([createEmptyVariantDraft(1)]);
+    setOptionNames([]);
     setImageUrls([""]);
     setVideoUrls([""]);
     setWarrantyMonths("");
@@ -301,9 +307,21 @@ export default function AdminProductsPage() {
         unit: s.unit ?? "",
       }))
     );
+    // Option names used by the styles (the old single "style" key is just the name)
+    const loadedOptionNames = Array.from(
+      new Set(
+        product.variants.flatMap((v) =>
+          Object.keys(v.options ?? {}).filter((k) => k !== "style")
+        )
+      )
+    ).slice(0, 3);
+    setOptionNames(loadedOptionNames);
     setVariants(
       product.variants.length > 0
         ? product.variants.map((v) => ({
+            optionValues: loadedOptionNames.map((k) =>
+              v.options?.[k] !== undefined ? String(v.options[k]) : ""
+            ),
             id: v.id,
             name: v.name,
             sku: v.sku,
@@ -394,11 +412,38 @@ export default function AdminProductsPage() {
 
     // Blank variant SKUs are left out: the server gives the next free
     // "-V" number of the product SKU (FDZ-013-V1, -V2...)
+    const activeOptionNames = optionNames.map((n) => n.trim()).filter(Boolean);
+    const optionsFor = (v: VariantDraft) =>
+      Object.fromEntries(
+        optionNames
+          .map((n, i) => [n.trim(), (v.optionValues[i] ?? "").trim()] as const)
+          .filter(([n]) => n)
+      );
+    if (activeOptionNames.length > 0) {
+      const missing = variants.findIndex((v) =>
+        Object.values(optionsFor(v)).some((value) => !value)
+      );
+      if (missing >= 0) {
+        setError(`Variant ${missing + 1}: fill in ${activeOptionNames.join(" and ")}.`);
+        return;
+      }
+      const combos = variants.map((v) => JSON.stringify(optionsFor(v)).toLowerCase());
+      if (new Set(combos).size !== combos.length) {
+        setError(`Two variants have the same ${activeOptionNames.join(" / ")}. Each combination must be different.`);
+        return;
+      }
+    }
     const cleanedVariants = variants
       .map((v, idx) => ({
         ...(v.id ? { id: v.id } : {}),
         ...(v.sku.trim() ? { sku: v.sku.trim() } : {}),
-        name: v.name.trim() || `Option ${idx + 1}`,
+        ...(activeOptionNames.length > 0 ? { options: optionsFor(v) } : {}),
+        name:
+          v.name.trim() ||
+          (activeOptionNames.length > 0
+            ? Object.values(optionsFor(v)).join(" / ")
+            : "") ||
+          `Option ${idx + 1}`,
         price: Number(v.price) || Number(basePrice) || 0,
         compareAtPrice: v.compareAtPrice.trim()
           ? Number(v.compareAtPrice)
@@ -762,7 +807,7 @@ export default function AdminProductsPage() {
                   onClick={() =>
                     setVariants((prev) => [
                       ...prev,
-                      createEmptyVariantDraft(prev.length + 1),
+                      createEmptyVariantDraft(prev.length + 1, optionNames.length),
                     ])
                   }
                   className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
@@ -770,18 +815,113 @@ export default function AdminProductsPage() {
                   + Add Variant
                 </button>
               </div>
+              {/* What customers choose by: Length, Pack, Colour... */}
+              <div className="rounded-lg border border-dashed border-teal-200 bg-white p-2.5">
+                <p className="text-[11px] font-semibold text-slate-700">
+                  Customers choose by (optional)
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Add options like Length or Pack. Each variant then gets a value for
+                  each (1 m, 2 m... / 1 piece, 2 pieces...) and the product page shows a
+                  separate button row per option. Leave empty for one list of style names.
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {optionNames.map((optName, oi) => (
+                    <span key={oi} className="inline-flex items-center gap-1">
+                      <input
+                        type="text"
+                        placeholder={["e.g. Length", "e.g. Pack", "e.g. Colour"][oi] ?? "Option"}
+                        value={optName}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setOptionNames((prev) => prev.map((n, i) => (i === oi ? val : n)));
+                        }}
+                        className={`${adminInputClass} w-36`}
+                      />
+                      <button
+                        type="button"
+                        aria-label={`Remove option ${optName || oi + 1}`}
+                        onClick={() => {
+                          setOptionNames((prev) => prev.filter((_, i) => i !== oi));
+                          setVariants((prev) =>
+                            prev.map((item) => ({
+                              ...item,
+                              optionValues: item.optionValues.filter((_, i) => i !== oi),
+                            }))
+                          );
+                        }}
+                        className="rounded-md border border-red-200 px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  ))}
+                  {optionNames.length < 3 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOptionNames((prev) => [...prev, ""]);
+                        setVariants((prev) =>
+                          prev.map((item) => ({ ...item, optionValues: [...item.optionValues, ""] }))
+                        );
+                      }}
+                      className="rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                    >
+                      + Add option
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="space-y-2">
                 {variants.map((v, idx) => (
                   <div
                     key={idx}
                     className="grid items-end gap-2 rounded-lg border border-slate-200 bg-white p-2.5 sm:grid-cols-12"
                   >
+                    {optionNames.length > 0 && (
+                      <div className="flex flex-wrap gap-2 sm:col-span-12">
+                        {optionNames.map((optName, oi) => (
+                          <div key={oi}>
+                            <label className={adminFormLabelClass}>
+                              {optName.trim() || `Option ${oi + 1}`} *
+                            </label>
+                            <input
+                              type="text"
+                              placeholder={["e.g. 1 m", "e.g. 2 Pieces", "e.g. Black"][oi] ?? ""}
+                              value={v.optionValues[oi] ?? ""}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setVariants((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx
+                                      ? {
+                                          ...item,
+                                          optionValues: optionNames.map((_, j) =>
+                                            j === oi ? val : item.optionValues[j] ?? ""
+                                          ),
+                                        }
+                                      : item
+                                  )
+                                );
+                              }}
+                              className={`${adminInputClass} w-36`}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     <div className="sm:col-span-4">
-                      <label className={adminFormLabelClass}>Style / Variant Name *</label>
+                      <label className={adminFormLabelClass}>
+                        Style / Variant Name {optionNames.length > 0 ? "" : "*"}
+                      </label>
                       <input
                         type="text"
-                        required
-                        placeholder="e.g. 1 Pair / 2 Pieces"
+                        required={optionNames.length === 0}
+                        placeholder={
+                          optionNames.length > 0
+                            ? "Auto from options if empty"
+                            : "e.g. 1 Pair / 2 Pieces"
+                        }
                         value={v.name}
                         onChange={(e) => {
                           const val = e.target.value;

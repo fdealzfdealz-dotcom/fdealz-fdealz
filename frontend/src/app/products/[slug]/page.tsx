@@ -10,6 +10,10 @@ import { SiteHeader } from "@/components/navigation/SiteHeader";
 import { ProductCard } from "@/components/products/ProductCard";
 import { flyToCart } from "@/components/products/flyToCart";
 import {
+  ProductImageLightbox,
+  ZoomableProductImage,
+} from "@/components/products/ProductImageZoom";
+import {
   ProductVideoPlayer,
   ProductVideoThumb,
 } from "@/components/products/ProductVideo";
@@ -34,6 +38,7 @@ export default function ProductDetailPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [addedBanner, setAddedBanner] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -91,6 +96,50 @@ export default function ProductDetailPage() {
   );
   const isAvailable = stockQty > 0;
   const activePrice = Number(activeVariant?.price ?? product?.basePrice ?? 0);
+
+  // Options customers choose by (Length, Pack...), when every variant has them;
+  // otherwise the variants show as one list of style names
+  const optionNames = Array.from(
+    new Set(
+      (product?.variants ?? []).flatMap((v) =>
+        Object.keys(v.options ?? {}).filter((k) => k !== "style")
+      )
+    )
+  );
+  const optionGroups =
+    optionNames.length > 0 &&
+    (product?.variants ?? []).every((v) =>
+      optionNames.every((n) => String(v.options?.[n] ?? "").trim() !== "")
+    )
+      ? optionNames.map((name) => ({
+          name,
+          values: Array.from(
+            new Set((product?.variants ?? []).map((v) => String(v.options?.[name])))
+          ),
+        }))
+      : [];
+  /** Whether a value fits the other options already chosen */
+  const matchesOthers = (optName: string, value: string) =>
+    (product?.variants ?? []).some(
+      (v) =>
+        String(v.options?.[optName]) === value &&
+        optionNames.every(
+          (n) => n === optName || String(v.options?.[n]) === String(activeVariant?.options?.[n])
+        )
+    );
+  /** The variant for a chosen value: keep the other choices if possible */
+  const pickVariant = (optName: string, value: string) => {
+    const withValue = (product?.variants ?? []).filter(
+      (v) => String(v.options?.[optName]) === value
+    );
+    return (
+      withValue.find((v) =>
+        optionNames.every(
+          (n) => n === optName || String(v.options?.[n]) === String(activeVariant?.options?.[n])
+        )
+      ) ?? withValue[0]
+    );
+  };
   const mrpPrice = product?.compareAtPrice ? Number(product.compareAtPrice) : 0;
   const discountPct =
     mrpPrice > activePrice
@@ -220,9 +269,10 @@ export default function ProductDetailPage() {
                             className="h-64 w-full bg-black object-contain sm:h-[440px]"
                           />
                         ) : (
-                          <img
-                            src={activeImage.url}
-                            alt={activeImage.altText ?? product.name}
+                          <ZoomableProductImage
+                            image={activeImage}
+                            fallbackAlt={product.name}
+                            onOpen={() => setLightboxOpen(true)}
                             className="h-64 w-full object-contain p-3 mix-blend-multiply sm:h-[440px] sm:p-5"
                           />
                         )}
@@ -358,7 +408,52 @@ export default function ProductDetailPage() {
                       : "Out of Stock"}
                   </p>
 
-                  {product.variants.length > 0 && (
+                  {optionGroups.length > 0 && (
+                    <div className="space-y-3 pt-1">
+                      {optionGroups.map(({ name: optName, values }) => {
+                        const current = String(activeVariant?.options?.[optName] ?? "");
+                        return (
+                          <div key={optName} className="space-y-1.5">
+                            <p className="text-xs text-slate-600">
+                              {optName}: <strong className="text-slate-900">{current}</strong>
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {values.map((value) => {
+                                const match = pickVariant(optName, value);
+                                const selected = value === current;
+                                const reachable = matchesOthers(optName, value);
+                                return (
+                                  <button
+                                    key={value}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => {
+                                      if (!match) return;
+                                      setSelectedVariantId(match.id);
+                                      setQuantity(1);
+                                      setAddError(null);
+                                    }}
+                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                                      selected
+                                        ? "border-teal-700 bg-teal-50 text-teal-900 ring-2 ring-teal-200"
+                                        : reachable
+                                          ? "border-slate-300 bg-white text-slate-800 hover:border-teal-500"
+                                          : "border-dashed border-slate-300 bg-white text-slate-400 hover:border-teal-400"
+                                    }`}
+                                    title={reachable ? undefined : "Changes the other options too"}
+                                  >
+                                    {value}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {optionGroups.length === 0 && product.variants.length > 0 && (
                     <div className="space-y-2 pt-1">
                       <p className="text-xs text-slate-600">
                         Option:{" "}
@@ -534,6 +629,15 @@ export default function ProductDetailPage() {
           </div>
         )}
       </Container>
+      {lightboxOpen && product && product.images.length > 0 && (
+        <ProductImageLightbox
+          images={product.images}
+          index={Math.min(activeMediaIdx, product.images.length - 1)}
+          fallbackAlt={product.name}
+          onClose={() => setLightboxOpen(false)}
+          onIndexChange={setActiveMediaIdx}
+        />
+      )}
       <SiteFooter />
     </div>
   );

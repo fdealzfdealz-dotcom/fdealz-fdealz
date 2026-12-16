@@ -160,6 +160,44 @@ export async function bootstrapNewProducts(): Promise<void> {
     console.log(`[bootstrap] ${label}: ${result}`);
   }
   await bootstrapLatePhotos();
+  await bootstrapHdmiOptions();
+}
+
+/**
+ * Once: gives the short HDMI cable's styles separate options (Length, Cable,
+ * Pack) parsed from their names, e.g. "50 CM / FLAT [ 2 Pieces ]", so the
+ * product page shows a button row per option. Only the options change.
+ */
+async function bootstrapHdmiOptions(): Promise<void> {
+  const marker = "sample_product_short_hdmi_cable_options_added";
+  if (await prisma.storeSetting.findUnique({ where: { key: marker } })) return;
+  const product = await prisma.product.findUnique({
+    where: { slug: shortHdmiCable.slug },
+    select: { variants: { select: { id: true, name: true } } },
+  });
+  if (!product) return; // added later with its options
+  for (const v of product.variants) {
+    const m = /^(\d+)\s*CM\s*\/\s*(FLAT|ROUND)\s*\[\s*(\d+)\s*Piece/i.exec(v.name);
+    if (!m) continue;
+    await prisma.productVariant.update({
+      where: { id: v.id },
+      data: {
+        options: {
+          Length: `${m[1]} CM`,
+          Cable: m[2].toUpperCase() === "FLAT" ? "Flat" : "Round",
+          Pack: m[3] === "1" ? "1 Piece" : `${m[3]} Pieces`,
+        },
+      },
+    });
+  }
+  await prisma.storeSetting.create({
+    data: {
+      key: marker,
+      value: true,
+      group: "system",
+      description: "Short HDMI cable styles given Length / Cable / Pack options",
+    },
+  });
 }
 
 /**
