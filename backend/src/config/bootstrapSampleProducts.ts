@@ -22,6 +22,7 @@ import {
   usb3AngleAdapterUpDown2pc,
   bindingPost4mmBananaSocket4pc,
   bananaPlug4mmGold20pc,
+  usb3AuxFlushMountCable1m,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -182,6 +183,12 @@ const NEW_PRODUCTS = [
     marker: "sample_product_banana_plug_4mm_20pc_added",
     label: "4mm gold plated banana plugs (20 pieces)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: usb3AuxFlushMountCable1m,
+    marker: "sample_product_usb3_aux_flush_mount_1m_added",
+    label: "1m USB 3.0 + 3.5mm AUX flush mount cable",
+    categorySlugs: CABLES_CATEGORY_SLUGS,
   },
 ];
 

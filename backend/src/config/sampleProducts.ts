@@ -1336,6 +1336,68 @@ export const bananaPlug4mmGold20pc: SeedProduct = {
   ],
 };
 
+// fdealz 1 m USB 3.0 + 3.5mm AUX flush mount dash panel extension cable (round)
+const FLUSH_USB_AUX_IMAGES = "/images/products/usb3-aux-flush-mount-cable-1m";
+
+export const usb3AuxFlushMountCable1m: SeedProduct = {
+  slug: "fdealz-usb-3-0-and-3-5mm-aux-flush-mount-cable-1-meter",
+  name: "[ 1 Meter ] USB 3.0 Flush Mount Cable - USB 3.0 and 3.5mm Aux Extention Mount, Flush, Dash, Panel Mount Cable 1/8 AUX for Car Bike Boat Motorcycle Radio Stereo Android Wince GPS",
+  sku: "FDZ-USB3-AUX-FLUSH-1M",
+  modelNumber: "FDZ-USB3-AUX-FLUSH",
+  shortDescription:
+    "1 m USB 3.0 and 3.5mm AUX male to female flush mount extension cable with a round panel socket, dust cover and mounting bracket, to bring your car stereo's USB and AUX inputs to the dashboard of a car, bike, boat or motorcycle.",
+  description: [
+    "USB 3.0 & 3.5mm male to USB 3.0 & 3.5mm AUX female flush mount dash panel extension cable with mounting bracket, designed for cars, boats, motorcycles, bikes, trailers, etc. The USB mount cable gives high data transmission efficiency and fast charging, and the 3.5mm AUX carries audio.",
+    "USB 3.0 & 3.5mm AUX: USB 3.0 (high-speed) port, compatible with standard USB devices up to USB 3.0, and also works with USB 2.0 and USB 1.1. The USB male to female socket gives high speed data transfer, power and fast charging. The USB mount replaces the car cigarette lighter, or drill a 28mm - 30mm hole to install this cable.",
+    "1 meter extension of the stereo 3.5mm AUX input from the back of the car stereo to the front dashboard. Universal fit for any car stereo, Android or WinCE head unit and DVD / CD media player with 3.5mm AUX and USB inputs. Play music in the car from your phone, MP3 player or iPod with high sound quality.",
+    "A USB extension cable and a 3.5mm AUX extension cable combined in one USB mount. Flush mount installation takes up no space: use an existing hole or drill a hole in your dashboard and clip in the socket to flush mount it to your vehicle's dash.",
+    "Package: 1 x USB 3.0 & 3.5mm AUX Extension Flush Mount Cable",
+  ],
+  highlights: [
+    "USB 3.0 + 3.5mm AUX male to female, 1 meter",
+    "Round flush mount socket with dust cover",
+    "Mounting bracket, lock nuts and screws included",
+    "Fits a 28 - 30 mm hole or the cigarette lighter socket",
+    "For cars, bikes, boats, motorcycles and head units",
+  ],
+  basePrice: "1399.00",
+  compareAtPrice: "2450.00",
+  discountPercent: "43.00",
+  weightKg: "0.150",
+  metaTitle: "fdealz 1m USB 3.0 + 3.5mm AUX Flush Mount Dash Panel Cable for Car, Bike, Boat",
+  metaDescription:
+    "Buy fdealz 1 meter USB 3.0 and 3.5mm AUX flush mount extension cable with round dash socket, dust cover and bracket, for car stereos, bikes, boats and motorcycles.",
+  metaKeywords:
+    "usb flush mount cable, usb aux dash mount, car usb aux extension, usb 3.0 panel mount, 3.5mm aux flush mount, fdealz",
+  image: {
+    url: `${FLUSH_USB_AUX_IMAGES}/1.png`,
+    altText: "fdealz 1m USB 3.0 and 3.5mm AUX flush mount cable with bracket, cover, nuts and screws",
+  },
+  gallery: [
+    { url: `${FLUSH_USB_AUX_IMAGES}/2.png`, altText: "USB 3.0 and AUX flush mount cable, coiled" },
+    { url: `${FLUSH_USB_AUX_IMAGES}/3.png`, altText: "Round flush mount socket with USB 3.0 port and 3.5mm AUX jack" },
+    { url: `${FLUSH_USB_AUX_IMAGES}/4.png`, altText: "USB 3.0 and 3.5mm male plugs of the flush mount cable" },
+    { url: `${FLUSH_USB_AUX_IMAGES}/5.png`, altText: "Mounting bracket, dust cover, lock nuts and screws" },
+    { url: `${FLUSH_USB_AUX_IMAGES}/6.png`, altText: "Flush mount socket and USB 3.0 and AUX plugs" },
+    { url: `${FLUSH_USB_AUX_IMAGES}/7.png`, altText: "Everything in the box: cable, bracket, cover, nuts and screws" },
+    { url: `${FLUSH_USB_AUX_IMAGES}/8.png`, altText: "Flush mount socket size: 1.26 inch wide, 1.75 inch tall" },
+  ],
+  specs: [
+    { label: "Connector A", value: "USB 3.0 Type-A Male + 3.5mm Stereo Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "USB 3.0 Type-A Female + 3.5mm AUX Female (flush mount)", groupName: "Connectivity" },
+    { label: "USB Standard", value: "USB 3.0, backward compatible with USB 2.0 / 1.1", groupName: "Performance" },
+    { label: "Cable Length", value: "1", unit: "m", groupName: "General" },
+    { label: "Socket Size", value: "32 mm wide x 44.5 mm tall (1.26 x 1.75 inch)", groupName: "General" },
+    { label: "Mounting Hole", value: "28 - 30 mm, or the cigarette lighter socket", groupName: "Installation" },
+    { label: "Included", value: "Mounting bracket, dust cover, 2 lock nuts, 4 screws", groupName: "Installation" },
+    { label: "Compatibility", value: "Cars, Bikes, Boats, Motorcycles, Car Stereos, Android / WinCE Head Units, GPS", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x USB 3.0 & 3.5mm AUX Extension Flush Mount Cable", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-USB3-AUX-FLUSH-1M-STD", name: "USB 3.0 + 3.5 Aux [ 1 Meter ] Round", price: "1399.00", mrp: "2450.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

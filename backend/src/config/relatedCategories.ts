@@ -30,6 +30,7 @@ const RELATED_CATEGORIES: Record<string, string[][]> = {
   "fdealz-xlr-3-pin-female-to-female-adapter-1-piece": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-speaker-terminal-binding-post-4mm-banana-socket-4-pieces": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-4mm-gold-plated-banana-plug-speaker-connector-20-pieces": [CONNECTORS, SOCKETS_PLUGS],
+  "fdealz-usb-3-0-and-3-5mm-aux-flush-mount-cable-1-meter": [CABLES, CONNECTORS],
   // Computer adapters: connectors and electronics
   "fdealz-usb-3-0-90-degree-male-to-female-up-down-adapter-2-pieces": [CONNECTORS, ELECTRONICS],
   // Computer and network cables: cables and electronics
