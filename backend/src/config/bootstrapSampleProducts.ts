@@ -163,6 +163,61 @@ export async function bootstrapNewProducts(): Promise<void> {
   await bootstrapLatePhotos();
   await bootstrapHdmiOptions();
   await bootstrapPriceSync();
+  await bootstrapManufacturerImages();
+}
+
+const Y_SPLITTER_APLUS = "/images/products/stereo-635-y-splitter-2pc-aplus";
+
+/**
+ * "From the manufacturer" pictures for products added in the admin panel,
+ * found by a piece of their name. Each is set once, and only when the
+ * product has none yet, so pictures changed in the admin panel stay.
+ */
+const MANUFACTURER_IMAGES: Array<{
+  marker: string;
+  nameContains: string;
+  images: Array<{ url: string; altText: string }>;
+}> = [
+  {
+    marker: "manufacturer_images_635_y_splitter_2pc_added",
+    nameContains: "6.35mm Stereo Jack Plug to 2 x Twin 6.35mm Stereo Jack Socket",
+    images: [
+      { url: `${Y_SPLITTER_APLUS}/1.jpg`, altText: "6.35 mm stereo Y splitter, pack of 2: one plug in, two sockets out" },
+      { url: `${Y_SPLITTER_APLUS}/2.jpg`, altText: "One 6.35 mm stereo male plug and two 6.35 mm stereo female sockets, TRS stereo" },
+      { url: `${Y_SPLITTER_APLUS}/3.jpg`, altText: "How to connect: plug it in, connect two plugs, check your setup" },
+      { url: `${Y_SPLITTER_APLUS}/4.jpg`, altText: "Frequently asked questions about the 6.35 mm stereo Y splitter" },
+      { url: `${Y_SPLITTER_APLUS}/5.jpg`, altText: "Pack of two splitters: spare at hand, different setups, compact build" },
+      { url: `${Y_SPLITTER_APLUS}/6.jpg`, altText: "A simple passive splitter: what it works with and what it does not do" },
+      { url: `${Y_SPLITTER_APLUS}/7.jpg`, altText: "Full specifications of the 6.35 mm stereo Y splitter, 2 pieces in the box" },
+    ],
+  },
+];
+
+async function bootstrapManufacturerImages(): Promise<void> {
+  for (const { marker, nameContains, images } of MANUFACTURER_IMAGES) {
+    if (await prisma.storeSetting.findUnique({ where: { key: marker } })) continue;
+    const product = await prisma.product.findFirst({
+      where: { name: { contains: nameContains } },
+      select: { id: true, manufacturerImages: true },
+    });
+    if (!product) continue; // not added yet: try again at the next start
+    const current = product.manufacturerImages;
+    if (!Array.isArray(current) || current.length === 0) {
+      await prisma.product.update({
+        where: { id: product.id },
+        data: { manufacturerImages: images },
+      });
+    }
+    await prisma.storeSetting.create({
+      data: {
+        key: marker,
+        value: true,
+        group: "system",
+        description: "\"From the manufacturer\" pictures added once; edit them in the admin panel",
+      },
+    });
+    console.log(`[bootstrap] manufacturer pictures added: ${nameContains}`);
+  }
 }
 
 /**
