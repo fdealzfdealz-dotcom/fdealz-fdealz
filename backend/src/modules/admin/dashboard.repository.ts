@@ -163,6 +163,8 @@ export const dashboardRepository = {
     return {
       totalRevenue: Number(revenueAgg._sum.grandTotal ?? 0).toFixed(2),
       averageOrderValue: Number(revenueAgg._avg.grandTotal ?? 0).toFixed(2),
+      /** Paid (captured) orders that Total Revenue and Average Order Value are based on */
+      paidOrders: revenueAgg._count.id,
       dailySales: {
         amount: Number(dailyAgg._sum.grandTotal ?? 0).toFixed(2),
         orders: dailyAgg._count.id,

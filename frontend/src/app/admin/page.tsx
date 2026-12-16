@@ -9,6 +9,7 @@ import type { ApiResponse } from "@/types";
 interface DashboardMetrics {
   totalRevenue: string;
   averageOrderValue: string;
+  paidOrders?: number;
   dailySales: { amount: string; orders: number };
   monthlySales: { amount: string; orders: number };
   totalOrders: number;
@@ -43,6 +44,18 @@ interface DashboardMetrics {
     reorderLevel: number;
   }>;
 }
+
+const inrFormatter = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** "1067.9" -> "₹1,067.90" */
+function formatINR(value: string | number): string {
+  return `₹${inrFormatter.format(Number(value) || 0)}`;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function AdminDashboardPage() {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
@@ -94,7 +107,10 @@ export default function AdminDashboardPage() {
                   Total Revenue
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
-                  ₹{metrics.totalRevenue}
+                  {formatINR(metrics.totalRevenue)}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  All time · {plural(metrics.paidOrders ?? 0, "paid order")}
                 </p>
               </Link>
               <Link
@@ -105,10 +121,11 @@ export default function AdminDashboardPage() {
                   Daily Sales
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
-                  ₹{metrics.dailySales.amount}
+                  {formatINR(metrics.dailySales.amount)}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {metrics.dailySales.orders} order(s)
+                  Today ({new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })}) ·{" "}
+                  {plural(metrics.dailySales.orders, "paid order")}
                 </p>
               </Link>
               <Link
@@ -119,10 +136,11 @@ export default function AdminDashboardPage() {
                   Monthly Sales
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
-                  ₹{metrics.monthlySales.amount}
+                  {formatINR(metrics.monthlySales.amount)}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {metrics.monthlySales.orders} order(s)
+                  {new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" })} ·{" "}
+                  {plural(metrics.monthlySales.orders, "paid order")}
                 </p>
               </Link>
               <Link
@@ -133,8 +151,9 @@ export default function AdminDashboardPage() {
                   Average Order Value
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
-                  ₹{metrics.averageOrderValue}
+                  {formatINR(metrics.averageOrderValue)}
                 </p>
+                <p className="mt-1 text-xs text-slate-500">Per paid order</p>
               </Link>
               <Link
                 href="/admin/orders"
@@ -145,6 +164,9 @@ export default function AdminDashboardPage() {
                 </p>
                 <p className="mt-2 text-2xl font-bold text-slate-900">
                   {metrics.totalOrders}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Revenue counts paid orders only
                 </p>
               </Link>
               <Link
@@ -256,7 +278,7 @@ export default function AdminDashboardPage() {
                             className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
                           >
                             <span className="font-mono text-[10px] font-semibold text-slate-600">
-                              ₹{bar.value.toFixed(0)}
+                              ₹{Math.round(bar.value).toLocaleString("en-IN")}
                             </span>
                             <div
                               className="w-full max-w-[40px] rounded-t-lg transition-all duration-500"
@@ -265,7 +287,7 @@ export default function AdminDashboardPage() {
                                 backgroundColor: bar.color,
                                 opacity: bar.value === 0 ? 0.35 : 1,
                               }}
-                              title={`${bar.label}: ₹${bar.value.toFixed(2)}`}
+                              title={`${bar.label}: ${formatINR(bar.value)}`}
                             />
                           </div>
                         );
