@@ -11,8 +11,9 @@ import {
 } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CategoryFormModal } from "@/components/categories/CategoryFormModal";
-import { ApiClientError, categoryService } from "@/services";
-import type { CategoryTreeNode } from "@/types";
+import { ApiClientError, categoryService, productService } from "@/services";
+import type { CategoryTreeNode, ProductDetail } from "@/types";
+import { formatINR } from "@/utils";
 
 interface FlatSubcategory {
   node: CategoryTreeNode;
@@ -329,6 +330,10 @@ export default function AdminCategoriesPage() {
                 {viewingCategory.node.description || "—"}
               </p>
             </div>
+            <CategoryProductList
+              categorySlug={viewingCategory.node.slug}
+              hasSubcategories={viewingCategory.node.children.length > 0}
+            />
           </div>
         )}
 
@@ -594,5 +599,146 @@ export default function AdminCategoriesPage() {
         )}
       </div>
     </AdminShell>
+  );
+}
+
+const STATUS_STYLES: Record<string, string> = {
+  ACTIVE: "bg-emerald-50 text-emerald-700",
+  DRAFT: "bg-amber-50 text-amber-700",
+  ARCHIVED: "bg-slate-100 text-slate-600",
+};
+
+/** The products in a category and its subcategories, shown in its details panel. */
+function CategoryProductList({
+  categorySlug,
+  hasSubcategories,
+}: {
+  categorySlug: string;
+  hasSubcategories: boolean;
+}) {
+  const [products, setProducts] = useState<ProductDetail[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    productService
+      .listAdmin({ categorySlug, limit: 100 })
+      .then((res) => {
+        if (cancelled) return;
+        setProducts(res.data?.items ?? []);
+        setTotal(res.data?.pagination.total ?? 0);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof ApiClientError ? err.message : "Could not load products");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [categorySlug]);
+
+  return (
+    <div className="mt-3 rounded-lg border border-slate-100 text-xs">
+      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-2.5 py-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Products {loading ? "" : `(${total})`}
+          {hasSubcategories && (
+            <span className="ml-1 normal-case tracking-normal text-slate-400">
+              · including subcategories
+            </span>
+          )}
+        </p>
+      </div>
+      {loading ? (
+        <p className="px-2.5 py-3 text-slate-500">Loading products…</p>
+      ) : error ? (
+        <p className="px-2.5 py-3 text-red-600">{error}</p>
+      ) : products.length === 0 ? (
+        <p className="px-2.5 py-3 text-slate-500">No products in this category yet.</p>
+      ) : (
+        <div className="max-h-96 overflow-y-auto">
+          <table className="w-full text-left">
+            <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="px-2.5 py-2 font-semibold">Product</th>
+                <th className="px-2.5 py-2 font-semibold">SKU</th>
+                <th className="px-2.5 py-2 text-right font-semibold">Price</th>
+                <th className="px-2.5 py-2 font-semibold">Stock</th>
+                <th className="px-2.5 py-2 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {products.map((p) => {
+                const image = p.images.find((i) => i.isPrimary) ?? p.images[0];
+                const stock = p.variants.reduce(
+                  (sum, v) => sum + (v.inventory?.quantityOnHand ?? 0),
+                  0
+                );
+                return (
+                  <tr key={p.id} className="hover:bg-slate-50/70">
+                    <td className="px-2.5 py-2">
+                      <div className="flex items-center gap-2">
+                        {image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={image.url}
+                            alt={image.altText ?? p.name}
+                            className="h-8 w-8 shrink-0 rounded object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-slate-100 text-[10px] text-slate-400">
+                            —
+                          </div>
+                        )}
+                        {p.status === "ACTIVE" ? (
+                          <Link
+                            href={`/products/${p.slug}`}
+                            target="_blank"
+                            className="line-clamp-2 font-medium text-slate-900 hover:text-teal-700 hover:underline"
+                            title={p.name}
+                          >
+                            {p.name}
+                          </Link>
+                        ) : (
+                          <span className="line-clamp-2 font-medium text-slate-900" title={p.name}>
+                            {p.name}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-2.5 py-2 font-mono text-slate-600">{p.sku}</td>
+                    <td className="whitespace-nowrap px-2.5 py-2 text-right font-semibold text-slate-900">
+                      {formatINR(p.basePrice)}
+                    </td>
+                    <td className="whitespace-nowrap px-2.5 py-2 text-slate-700">{stock}</td>
+                    <td className="px-2.5 py-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          STATUS_STYLES[p.status] ?? "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {p.status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {total > products.length && (
+            <p className="border-t border-slate-100 px-2.5 py-2 text-slate-500">
+              Showing the first {products.length} of {total} products.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

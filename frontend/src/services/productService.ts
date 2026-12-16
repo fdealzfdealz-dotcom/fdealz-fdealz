@@ -141,6 +141,8 @@ export const productService = {
   listAdmin(params?: {
     search?: string;
     status?: ProductStatus;
+    /** Products in this category or any of its subcategories */
+    categorySlug?: string;
     page?: number;
     limit?: number;
   }) {
@@ -150,6 +152,7 @@ export const productService = {
     });
     if (params?.search) query.set("search", params.search);
     if (params?.status) query.set("status", params.status);
+    if (params?.categorySlug) query.set("categorySlug", params.categorySlug);
     const qs = query.toString();
     return apiRequest<
       ApiResponse<{
