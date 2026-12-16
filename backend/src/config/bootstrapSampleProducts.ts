@@ -19,6 +19,7 @@ import {
   xlrMaleToRcaMaleAdapter,
   xlrMaleToMaleAdapter,
   xlrFemaleToFemaleAdapter,
+  usb3AngleAdapterUpDown2pc,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -160,6 +161,12 @@ const NEW_PRODUCTS = [
     product: xlrFemaleToFemaleAdapter,
     marker: "sample_product_xlr_female_to_female_adapter_added",
     label: "XLR 3 pin female to female adapter (1 piece)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: usb3AngleAdapterUpDown2pc,
+    marker: "sample_product_usb3_90_degree_up_down_2pc_added",
+    label: "USB 3.0 90 degree up and down adapters (2 pieces)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

@@ -20,6 +20,7 @@ import {
   xlrMaleToRcaMaleAdapter,
   xlrMaleToMaleAdapter,
   xlrFemaleToFemaleAdapter,
+  usb3AngleAdapterUpDown2pc,
   stereo635ToDualMonoYCable,
   stereoToMonoYCable,
   trsStereoSolderPlug5pk,
@@ -878,6 +879,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, xlrMaleToRcaMaleAdapter, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, xlrMaleToMaleAdapter, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, xlrFemaleToFemaleAdapter, fdealzBrand.id, audioCablesCat.id);
+  await createProductOnce(prisma, usb3AngleAdapterUpDown2pc, fdealzBrand.id, audioCablesCat.id);
   await linkRelatedCategories(prisma);
   await linkProductsByCategoryRules(prisma);
 }

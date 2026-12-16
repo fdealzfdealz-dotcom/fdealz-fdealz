@@ -1156,6 +1156,65 @@ export const xlrFemaleToFemaleAdapter: SeedProduct = {
   ],
 };
 
+// fdealz USB 3.0 90 degree male to female adapters, one up and one down angle, 2 pieces
+const USB3_ANGLE_IMAGES = "/images/products/usb3-90-degree-up-down-adapter-2pc";
+
+export const usb3AngleAdapterUpDown2pc: SeedProduct = {
+  slug: "fdealz-usb-3-0-90-degree-male-to-female-up-down-adapter-2-pieces",
+  name: "[ 2 Pieces ] USB 3.0 Adapter 90 Degree Male to Female Combo Vertical Up and Down Angle Coupler Connector",
+  sku: "FDZ-USB3-90-UPDN-2PC",
+  modelNumber: "FDZ-USB3-90-UPDN",
+  shortDescription:
+    "Pair of USB 3.0 male to female 90 degree angle adapters, one up and one down, so cables and pen drives sit flat against laptops, desktops, TVs and wall-mounted devices. Supports 5 Gbps SuperSpeed.",
+  description: [
+    "Avoid Damage to USB Cables: these adapters keep your cables tight to your laptop or computer so they don't stick out and get damaged or broken.",
+    "Save Space: these adapters let you keep using your USB ports without worrying about them being too close to the side of your desk or wall.",
+    "Good Quality and Affordable: made of plastic, alloy and brass, with a copper plug, membrane, copper foil and outer mould, so the signal is not disturbed or weakened by the adapter.",
+    "USB 3.0 High Speed: SuperSpeed USB 3.0, supports data transfer rates of up to 5 Gbps.",
+    "Angle Design, Easy to Extend: the 90-degree elbow design suits places close to corners and small spaces, such as wall-mounted TVs and computer cabinets.",
+    "Package Contents: 1 x USB 3.0 Up 90 Angle Adapter Plug Converter and 1 x USB 3.0 Down 90 Angle Adapter Plug Converter",
+  ],
+  highlights: [
+    "USB 3.0 male to female, 90 degree angle",
+    "2 pieces: one up angle and one down angle",
+    "SuperSpeed data transfer up to 5 Gbps",
+    "Keeps cables flat, saves space near walls and desks",
+    "For laptops, desktops, smart TVs, set top boxes and hard drives",
+  ],
+  basePrice: "499.00",
+  compareAtPrice: "900.00",
+  discountPercent: "45.00",
+  weightKg: "0.030",
+  metaTitle: "fdealz USB 3.0 90 Degree Male to Female Adapter, Up and Down Angle, 2 Pieces",
+  metaDescription:
+    "Buy fdealz pack of 2 USB 3.0 90 degree male to female angle adapters (up and down), 5 Gbps, for laptops, desktops, smart TVs and wall-mounted devices.",
+  metaKeywords:
+    "usb 3.0 90 degree adapter, usb right angle adapter, usb up angle, usb down angle, usb male to female elbow, fdealz",
+  image: {
+    url: `${USB3_ANGLE_IMAGES}/1.png`,
+    altText: "fdealz USB 3.0 90 degree male to female adapters, up and down angle, 2 pieces",
+  },
+  gallery: [
+    { url: `${USB3_ANGLE_IMAGES}/2.png`, altText: "Two USB 3.0 90 degree adapters showing the female ports" },
+    { url: `${USB3_ANGLE_IMAGES}/3.png`, altText: "USB 3.0 90 degree adapter plugged into a laptop port" },
+    { url: `${USB3_ANGLE_IMAGES}/4.png`, altText: "USB 3.0 90 degree angle design: up and down versions" },
+    { url: `${USB3_ANGLE_IMAGES}/5.png`, altText: "Angle design for corners and small spaces such as wall-mounted TVs and computer cabinets" },
+    { url: `${USB3_ANGLE_IMAGES}/6.png`, altText: "Works with USB chargers, smart TVs, desktops, laptops, set top boxes, hard drives and DVD players" },
+  ],
+  specs: [
+    { label: "Connector A", value: "USB 3.0 Type-A Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "USB 3.0 Type-A Female", groupName: "Connectivity" },
+    { label: "Angle", value: "90 degree: 1 x up, 1 x down", groupName: "Connectivity" },
+    { label: "Data Rate", value: "Up to 5 Gbps (USB 3.0 SuperSpeed)", groupName: "Performance" },
+    { label: "Material", value: "Plastic, alloy and brass; copper plug and copper foil shielding", groupName: "Construction" },
+    { label: "Compatibility", value: "Desktops, Laptops, Servers, Smart TVs, Set Top Boxes, Hard Drives, USB Chargers, DVD Players", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x USB 3.0 Up 90 Degree Adapter + 1 x USB 3.0 Down 90 Degree Adapter", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-USB3-90-UPDN-2PC-STD", name: "[ 2 Pieces ] USB 3.0 M / F Coupler 90°", price: "499.00", mrp: "900.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

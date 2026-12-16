@@ -28,6 +28,8 @@ const RELATED_CATEGORIES: Record<string, string[][]> = {
   "fdealz-xlr-male-to-rca-male-adapter-1-piece": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-xlr-3-pin-male-to-male-adapter-1-piece": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-xlr-3-pin-female-to-female-adapter-1-piece": [CONNECTORS, SOCKETS_PLUGS],
+  // Computer adapters: connectors and electronics
+  "fdealz-usb-3-0-90-degree-male-to-female-up-down-adapter-2-pieces": [CONNECTORS, ELECTRONICS],
   // Computer and network cables: cables and electronics
   "fdealz-db9-rs232-serial-cable-male-to-male-pack-of-2": [CABLES, ELECTRONICS],
   "fdealz-db9-male-to-male-rs232-serial-cable-2m-pack-of-2": [CABLES, ELECTRONICS],
