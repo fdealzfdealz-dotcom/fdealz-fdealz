@@ -689,7 +689,8 @@ export default function ProductDetailPage() {
                       alt={img.altText || `${product.name} – picture ${idx + 1}`}
                       loading="lazy"
                       {...protectedImageProps}
-                      className="protected-img block h-auto w-full"
+                      // Never wider than the picture itself, so small ones stay sharp
+                      className="protected-img mx-auto block h-auto max-w-full"
                     />
                   ))}
                 </div>

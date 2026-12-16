@@ -198,6 +198,16 @@ const MANUFACTURER_IMAGES: Array<{
       { url: `${Y_SPLITTER_APLUS}/7.jpg`, altText: "Full specifications of the 6.35 mm stereo Y splitter, 2 pieces in the box" },
     ],
   },
+  {
+    marker: "manufacturer_images_635_female_coupler_added",
+    nameContains: "6.35mm (1/4in) Female to Female 6.35mm",
+    images: [
+      {
+        url: "/images/products/635-female-to-female-coupler-aplus/1.jpg",
+        altText: "6.35mm female to female coupler: join two 1/4 inch cables, a socket at each end, TRS or TS, for studio, stage and home",
+      },
+    ],
+  },
 ];
 
 async function bootstrapManufacturerImages(): Promise<void> {
