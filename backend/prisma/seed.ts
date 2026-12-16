@@ -7,6 +7,7 @@ import {
 
 import {
   createProductOnce,
+  db9MaleToMale2mCable,
   db9SerialCable,
   mono35ToDual635SplitterCable,
   stereo635ToDualMonoYCable,
@@ -849,6 +850,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, usbToXlrMicCable, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, stereo635ToDualMonoYCable, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, mono35ToDual635SplitterCable, fdealzBrand.id, audioCablesCat.id);
+  await createProductOnce(prisma, db9MaleToMale2mCable, fdealzBrand.id, categories.cablesCat.id);
 }
 
 async function seedCmsPages() {

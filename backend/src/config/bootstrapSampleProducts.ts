@@ -2,6 +2,9 @@ import { prisma } from "./prisma";
 import {
   addProductWithNextSku,
   addSampleProducts,
+  AUDIO_CATEGORY_SLUGS,
+  CABLES_CATEGORY_SLUGS,
+  db9MaleToMale2mCable,
   mono35ToDual635SplitterCable,
   stereo635ToDualMonoYCable,
 } from "./sampleProducts";
@@ -41,18 +44,25 @@ export async function bootstrapSampleProducts(): Promise<void> {
   );
 }
 
-
 /** Products added after the first sample set, each with its own run-once marker */
 const NEW_PRODUCTS = [
   {
     product: stereo635ToDualMonoYCable,
     marker: "sample_product_635_stereo_y_cable_added",
     label: "6.35mm stereo Y splitter cable",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
   {
     product: mono35ToDual635SplitterCable,
     marker: "sample_product_35mm_mono_splitter_cable_added",
     label: "3.5mm to 2 x mono 6.35mm splitter cable",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: db9MaleToMale2mCable,
+    marker: "sample_product_db9_male_to_male_2m_added",
+    label: "DB9 male to male 2 m serial cable (pack of 2)",
+    categorySlugs: CABLES_CATEGORY_SLUGS,
   },
 ];
 
@@ -62,12 +72,12 @@ const NEW_PRODUCTS = [
  * after it is deleted in the admin panel.
  */
 export async function bootstrapNewProducts(): Promise<void> {
-  for (const { product, marker, label } of NEW_PRODUCTS) {
+  for (const { product, marker, label, categorySlugs } of NEW_PRODUCTS) {
     if (await prisma.storeSetting.findUnique({ where: { key: marker } })) continue;
 
-    const result = await addProductWithNextSku(prisma, product);
+    const result = await addProductWithNextSku(prisma, product, categorySlugs);
     if (result === "no-category") {
-      console.warn(`[bootstrap] ${label} not added; no audio category found`);
+      console.warn(`[bootstrap] ${label} not added; its category was not found`);
       continue;
     }
     await prisma.storeSetting.create({

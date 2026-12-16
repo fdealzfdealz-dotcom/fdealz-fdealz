@@ -336,18 +336,97 @@ export const mono35ToDual635SplitterCable: SeedProduct = {
   ],
 };
 
+const DB9_2M_IMAGES = "/images/products/db9-male-to-male-serial-cable-2m";
+
+// fdealz DB9 RS232 serial cable, male to male, 2 m, pack of 2
+export const db9MaleToMale2mCable: SeedProduct = {
+  slug: "fdealz-db9-male-to-male-rs232-serial-cable-2m-pack-of-2",
+  name: "[2 Pieces] DB9 Male to Male RS232 Serial Cable, 9-Pin D-Sub Straight-Through Extension Cable, 2 Meter Male to Male Data Cable for Computer, Industrial Controllers, Networking Devices and Compatible",
+  sku: "FDZ-DB9-MM-2M-2PK",
+  modelNumber: "FDZ-DB9-MM-2M",
+  shortDescription:
+    "Pack of 2 DB9 (9-pin D-Sub) male to male RS232 serial cables, 2 m each, fully shielded with gold-plated pins and thumbscrews, for computers, CNC machines, POS terminals, PLCs and other serial devices.",
+  description: [
+    "The DB9 serial cable uses high-quality nickel-plated connectors and plugs and a high-quality PVC injection housing, with wear-resistant, durable, smooth transmission and other functions. The DB9 serial cable allows you to flexibly expand computer peripherals where needed; each extension cable is fully shielded to prevent unnecessary EMI/RFI interference, and connector thumbscrews provide quick and easy connection every time.",
+    "Suitable for connection and signal transmission of computers and tax control machines, CNC machine tools, PDAs, set-top boxes and other serial devices. The DB9 serial cable is perfect for connecting 9-pin serial devices to laptops, computers and expansion/interface cards that have a 9-pin serial port. This male to male serial cable is solidly constructed.",
+    "DB9 serial cable RS232 male to male 9-pin data extension cable is used for two computers to access each other: two devices communicate without data transmission conflict, sending and receiving signals to ensure correct data transmission.",
+    "High quality RS-232 serial cable features a PVC hood and foil shields, while the contacts are gold-plated for maximum connectivity and signal transfer. The pins on these cables are gold-plated to avoid erosion and provide a reliable signal between devices.",
+    "Package Contents: 2 x DB9 Male to Male Cable",
+  ],
+  highlights: [
+    "Pack of 2 DB9 (9-pin) male to male RS232 cables",
+    "2 metre length each",
+    "Fully shielded against EMI/RFI interference",
+    "Gold-plated pins, nickel-plated connectors, thumbscrews",
+    "For PCs, CNC machines, POS terminals, PLCs and networking devices",
+  ],
+  basePrice: "499.00",
+  compareAtPrice: "900.00",
+  discountPercent: "45.00",
+  weightKg: "0.250",
+  metaTitle: "fdealz DB9 Male to Male RS232 Serial Cable 2m (Pack of 2)",
+  metaDescription:
+    "Buy fdealz pack of 2 DB9 male to male RS232 serial cables, 2 metre, 9-pin D-Sub, shielded with gold-plated pins for computers, industrial controllers and networking devices.",
+  metaKeywords:
+    "db9 male to male cable, rs232 serial cable, 9 pin serial cable 2m, d-sub serial extension cable, db9 cable pack of 2, fdealz",
+  image: {
+    url: `${DB9_2M_IMAGES}/1.png`,
+    altText: "fdealz pack of 2 DB9 male to male RS232 serial cables, 2 metre",
+  },
+  gallery: [
+    {
+      url: `${DB9_2M_IMAGES}/2.png`,
+      altText: "DB9 male to male serial cable with thumbscrew connectors, coiled",
+    },
+    {
+      url: `${DB9_2M_IMAGES}/3.png`,
+      altText: "DB9 9-pin male connectors on both ends of the 2 metre serial cable",
+    },
+    {
+      url: `${DB9_2M_IMAGES}/4.png`,
+      altText: "Full length DB9 male to male RS232 serial cable",
+    },
+    {
+      url: `${DB9_2M_IMAGES}/5.png`,
+      altText: "Connects computers, POS terminals, label printers, barcode scanners, card machines and routers",
+    },
+  ],
+  specs: [
+    { label: "Connector A", value: "DB9 (9-Pin D-Sub) Male with Thumbscrews", groupName: "Connectivity" },
+    { label: "Connector B", value: "DB9 (9-Pin D-Sub) Male with Thumbscrews", groupName: "Connectivity" },
+    { label: "Interface", value: "RS232 Serial", groupName: "Connectivity" },
+    { label: "Wiring", value: "Straight-Through Extension", groupName: "Connectivity" },
+    { label: "Cable Length", value: "2", unit: "m", groupName: "General" },
+    { label: "Pins", value: "Gold-Plated", groupName: "Construction" },
+    { label: "Shielding", value: "Foil Shielded, EMI/RFI Protection", groupName: "Construction" },
+    { label: "Housing", value: "PVC Injection Moulded Hood, Nickel-Plated Shell", groupName: "Construction" },
+    { label: "Colour", value: "Grey / White", groupName: "General" },
+    { label: "Compatibility", value: "Computers, CNC Machines, POS / Tax Control Machines, PLCs, Set-Top Boxes, Networking Devices", groupName: "Compatibility" },
+    { label: "Package Contents", value: "2 x DB9 Male to Male Cable", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-DB9-MM-2M-2PK-STD", name: "Male to Male (2 Meter)", price: "499.00", mrp: "900.00", stock: 40, isDefault: true },
+  ],
+};
+
+/** Category slugs tried in order: the live store's first, then the seed's */
+export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
+export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
+
 /**
- * Adds a product once, in the audio category, with the next SKU in the
- * store's FDZ series (e.g. FDZ-007, style FDZ-007-V1). Skipped when a product
- * with its slug already exists or no audio category exists.
+ * Adds a product once, in the first of the given categories that exists,
+ * with the next SKU in the store's FDZ series (e.g. FDZ-007, style
+ * FDZ-007-V1). Skipped when a product with its slug already exists or none of
+ * the categories exists.
  */
 export async function addProductWithNextSku(
   prisma: PrismaClient,
-  product: SeedProduct
+  product: SeedProduct,
+  categorySlugs: string[] = AUDIO_CATEGORY_SLUGS
 ): Promise<"added" | "exists" | "no-category"> {
   if (await prisma.product.findUnique({ where: { slug: product.slug } })) return "exists";
 
-  const category = await findCategoryBySlugs(prisma, ["connectors", "audio-cables", "audio-connectors"]);
+  const category = await findCategoryBySlugs(prisma, categorySlugs);
   if (!category) return "no-category";
 
   const brand = await prisma.brand.upsert({
