@@ -26,6 +26,38 @@ export function ManufacturerImagesField({
   onError,
 }: ManufacturerImagesFieldProps) {
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+  /** "3 / 7" while several pictures upload at once */
+  const [bulkProgress, setBulkProgress] = useState<string | null>(null);
+  const busy = uploadingIdx !== null || bulkProgress !== null;
+
+  /** Uploads the chosen pictures one by one, in order, after the current ones. */
+  async function uploadMany(files: File[]) {
+    const room = MAX_MANUFACTURER_IMAGES - urls.filter((u) => u.trim()).length;
+    const picked = files.slice(0, Math.max(0, room));
+    if (picked.length === 0) {
+      onError(`At most ${MAX_MANUFACTURER_IMAGES} pictures.`);
+      return;
+    }
+    onError(
+      picked.length < files.length
+        ? `Only ${picked.length} added: at most ${MAX_MANUFACTURER_IMAGES} pictures.`
+        : null
+    );
+    // Empty rows are dropped, so new pictures follow the filled ones
+    onChange((prev) => prev.filter((u) => u.trim()));
+    for (let i = 0; i < picked.length; i++) {
+      setBulkProgress(`${i + 1} / ${picked.length}`);
+      try {
+        const uploaded = await productService.uploadImage(picked[i]);
+        onChange((prev) => [...prev, uploaded.url]);
+      } catch (err) {
+        onError(
+          `${picked[i].name}: ${err instanceof ApiClientError ? err.message : "upload failed"}`
+        );
+      }
+    }
+    setBulkProgress(null);
+  }
 
   const setAt = (idx: number, value: string) =>
     onChange((prev) => prev.map((item, i) => (i === idx ? value : item)));
@@ -48,18 +80,46 @@ export function ManufacturerImagesField({
         <label className={adminFormLabelClass}>
           From the manufacturer (pictures at the bottom of the product page)
         </label>
-        <button
-          type="button"
-          disabled={urls.length >= MAX_MANUFACTURER_IMAGES}
-          onClick={() => onChange((prev) => [...prev, ""])}
-          className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100 disabled:opacity-50"
-        >
-          + Add Picture
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <label
+            className={`rounded-lg border border-teal-700 bg-teal-700 px-3 py-1 text-xs font-semibold text-white transition hover:bg-teal-800 ${
+              busy || urls.length >= MAX_MANUFACTURER_IMAGES
+                ? "pointer-events-none opacity-50"
+                : "cursor-pointer"
+            }`}
+          >
+            {bulkProgress ? `Uploading ${bulkProgress}...` : "Upload Pictures"}
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              disabled={busy}
+              onChange={(e) => {
+                // Keep the order the files are named in (1.jpg, 2.jpg, ...)
+                const files = Array.from(e.target.files ?? []).sort((a, b) =>
+                  a.name.localeCompare(b.name, undefined, { numeric: true })
+                );
+                e.target.value = "";
+                if (files.length > 0) void uploadMany(files);
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            disabled={busy || urls.length >= MAX_MANUFACTURER_IMAGES}
+            onClick={() => onChange((prev) => [...prev, ""])}
+            className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100 disabled:opacity-50"
+          >
+            + Add by URL
+          </button>
+        </div>
       </div>
       <p className="mb-2 text-[11px] text-slate-500">
-        Wide pictures work best (about 970 px wide), shown in this order, one
-        under another. The FDealz watermark is added automatically.
+        Select several pictures at once with Upload Pictures; they are added in
+        file-name order (1, 2, 3...). Wide pictures work best (about 1464 px
+        wide), shown in this order, one under another. The FDealz watermark is
+        added automatically.
       </p>
       <div className="space-y-2">
         {urls.length === 0 && (
@@ -95,7 +155,7 @@ export function ManufacturerImagesField({
                 type="file"
                 accept="image/*"
                 className="hidden"
-                disabled={uploadingIdx !== null}
+                disabled={busy}
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
