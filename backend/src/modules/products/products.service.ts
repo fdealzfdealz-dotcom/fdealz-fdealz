@@ -8,7 +8,12 @@ import {
 import { withTransaction } from "../../utils/transaction";
 import { attributeService } from "../attributes/attributes.service";
 import { categoryRepository } from "../categories/categories.repository";
-import { formatSequenceNumber, nextSequenceNumber } from "../../utils/sequence";
+import {
+  assertSkusAvailable,
+  findSkuOwner,
+  nextFreeProductSku,
+  previewNextFreeProductSku,
+} from "../../utils/productSku";
 import { prisma } from "../../config/prisma";
 import { productRepository } from "./products.repository";
 import type {
@@ -287,15 +292,15 @@ export const productService = {
 
   /** Preview of the SKU the next new product will get, e.g. FDZ-013. */
   async getNextSkus() {
-    const counter = await prisma.numberSequence.findUnique({
-      where: { name: "product" },
-    });
-    return [
-      {
-        prefix: "FDZ",
-        sku: formatSequenceNumber("product", (counter?.value ?? 0) + 1),
-      },
-    ];
+    return [{ prefix: "FDZ", sku: await previewNextFreeProductSku(prisma) }];
+  },
+
+  /** Whether a SKU is free; for the admin form's check as you type. */
+  async checkSku(sku: string, productId?: string) {
+    const owner = await findSkuOwner(prisma, sku, productId);
+    return owner
+      ? { available: false, usedBy: { id: owner.productId, name: owner.productName, kind: owner.kind } }
+      : { available: true };
   },
 
   async getById(id: string) {
@@ -337,12 +342,14 @@ export const productService = {
     }
 
     return withTransaction(async (tx) => {
-      // The next FDZ-001 number, taken inside this transaction so a failed
-      // save gives it back and two saves can never get the same one
-      const sku = dto.sku?.trim() || (await nextSequenceNumber("product", tx));
-      await assertUniqueProductIdentifiers(tx, {
-        slug: dto.slug,
-        sku,
+      // The next free FDZ-001 number, taken inside this transaction so a
+      // failed save gives it back and two saves can never get the same one
+      const sku = dto.sku?.trim() || (await nextFreeProductSku(tx));
+      await assertUniqueProductIdentifiers(tx, { slug: dto.slug });
+      // The product SKU and every style SKU must be new to the whole store
+      await assertSkusAvailable(tx, {
+        productSku: sku,
+        variantSkus: dto.variants.map((v) => v.sku),
       });
       const variantSku = variantSkuPicker(
         sku,
@@ -539,9 +546,11 @@ export const productService = {
     }
 
     return withTransaction(async (tx) => {
-      await assertUniqueProductIdentifiers(
+      await assertUniqueProductIdentifiers(tx, { slug: dto.slug }, id);
+      // SKUs may stay on this product, but not clash with any other product
+      await assertSkusAvailable(
         tx,
-        { slug: dto.slug, sku: dto.sku },
+        { productSku: dto.sku, variantSkus: dto.variants?.map((v) => v.sku) },
         id
       );
 
@@ -572,7 +581,7 @@ export const productService = {
             await tx.productVariant.update({
               where: { id: v.id, productId: id },
               data: {
-                sku: v.sku,
+                sku: v.sku?.trim() || undefined,
                 name: v.name,
                 price: String(v.price),
                 compareAtPrice: compareVal,
@@ -615,7 +624,7 @@ export const productService = {
         {
           ...(dto.name !== undefined && { name: dto.name }),
           ...(dto.slug !== undefined && { slug: dto.slug }),
-          ...(dto.sku !== undefined && { sku: dto.sku }),
+          ...(dto.sku?.trim() && { sku: dto.sku.trim() }),
           ...(dto.modelNumber !== undefined && { modelNumber: dto.modelNumber }),
           ...(dto.partNumber !== undefined && { partNumber: dto.partNumber }),
           ...(dto.shortDescription !== undefined && {

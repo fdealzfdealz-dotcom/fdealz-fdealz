@@ -114,6 +114,47 @@ export default function AdminProductsPage() {
   const [descriptionPoints, setDescriptionPoints] = useState<string[]>([""]);
   const [specifications, setSpecifications] = useState<SpecDraft[]>([]);
   const [variants, setVariants] = useState<VariantDraft[]>([createEmptyVariantDraft(1)]);
+  /** Style SKU problems by style index, checked as you type ("already exists"). */
+  const [variantSkuIssues, setVariantSkuIssues] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const issues: Record<number, string> = {};
+      const seen = new Map<string, number>();
+      const ownProductSku = (editingProduct?.sku ?? "").trim().toUpperCase();
+      for (let i = 0; i < variants.length; i++) {
+        const value = variants[i].sku.trim();
+        if (!value) continue;
+        const key = value.toUpperCase();
+        if (seen.has(key)) {
+          issues[i] = `"${value}" is already used by style ${(seen.get(key) ?? 0) + 1} of this product.`;
+          continue;
+        }
+        seen.set(key, i);
+        if (key === ownProductSku) {
+          issues[i] = `"${value}" is this product's own SKU; give the style its own SKU.`;
+          continue;
+        }
+        try {
+          const res = await productService.checkSku(value, editingProduct?.id);
+          const owner = res.data?.usedBy;
+          if (res.data && !res.data.available && owner) {
+            issues[i] = `"${value}" already exists (${
+              owner.kind === "style" ? "a style of" : "product"
+            } "${owner.name.length > 50 ? owner.name.slice(0, 47) + "..." : owner.name}").`;
+          }
+        } catch {
+          // Could not check now; the server checks again on save
+        }
+      }
+      if (!cancelled) setVariantSkuIssues(issues);
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [variants, editingProduct]);
   const [imageUrls, setImageUrls] = useState<string[]>([""]);
   const [videoUrls, setVideoUrls] = useState<string[]>([""]);
   const [uploadingVideo, setUploadingVideo] = useState(false);
@@ -290,6 +331,11 @@ export default function AdminProductsPage() {
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const skuProblem = Object.values(variantSkuIssues).find(Boolean);
+    if (skuProblem) {
+      setError(skuProblem);
+      return;
+    }
 
     const cleanedImages = imageUrls
       .map((u) => u.trim())
@@ -727,8 +773,16 @@ export default function AdminProductsPage() {
                             )
                           );
                         }}
-                        className={`${adminInputClass} font-mono`}
+                        aria-invalid={Boolean(variantSkuIssues[idx])}
+                        className={`${adminInputClass} font-mono ${
+                          variantSkuIssues[idx] ? "border-red-400 bg-red-50/60" : ""
+                        }`}
                       />
+                      {variantSkuIssues[idx] && (
+                        <p className="mt-1 text-[11px] font-medium text-red-600" role="alert">
+                          {variantSkuIssues[idx]}
+                        </p>
+                      )}
                     </div>
                     <div className="sm:col-span-2">
                       <label className={adminFormLabelClass}>Price (₹) *</label>

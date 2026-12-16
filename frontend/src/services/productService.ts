@@ -176,6 +176,18 @@ export const productService = {
     });
   },
 
+  /** Whether a SKU is free; productId leaves out that product's own SKUs. */
+  checkSku(sku: string, productId?: string) {
+    const query = new URLSearchParams({ sku });
+    if (productId) query.set("productId", productId);
+    return apiRequest<
+      ApiResponse<{
+        available: boolean;
+        usedBy?: { id: string; name: string; kind: "product" | "style" };
+      }>
+    >(`/admin/products/sku-check?${query.toString()}`);
+  },
+
   /** The next free SKU for each prefix, e.g. LED -> LED-008. */
   getNextSkus() {
     return apiRequest<ApiResponse<Array<{ prefix: string; sku: string }>>>(

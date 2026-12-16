@@ -24,6 +24,20 @@ export const productController = {
     }
   },
 
+  async checkSku(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const sku = String(req.query.sku ?? "").trim();
+      const productId = req.query.productId ? String(req.query.productId) : undefined;
+      if (!sku) {
+        sendSuccess(res, { available: true }, "SKU checked");
+        return;
+      }
+      sendSuccess(res, await productService.checkSku(sku, productId), "SKU checked");
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async getNextSkus(
     _req: Request,
     res: Response,

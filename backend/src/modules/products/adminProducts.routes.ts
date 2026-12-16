@@ -41,6 +41,12 @@ adminProductsRouter.get(
 );
 
 adminProductsRouter.get(
+  "/sku-check",
+  requirePermission("catalog:read"),
+  productController.checkSku
+);
+
+adminProductsRouter.get(
   "/bulk-export",
   requirePermission("catalog:read"),
   productController.bulkExport

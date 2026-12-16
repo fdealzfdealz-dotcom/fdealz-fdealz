@@ -3,7 +3,7 @@ import {
   ProductStatus,
   type PrismaClient,
 } from "@prisma/client";
-import { nextSequenceNumber } from "../utils/sequence";
+import { nextFreeProductSku } from "../utils/productSku";
 
 /**
  * fdealz sample products. Used by prisma/seed.ts, prisma/add-sample-products.ts
@@ -957,7 +957,7 @@ export async function addProductWithNextSku(
     },
   });
 
-  const sku = await prisma.$transaction((tx) => nextSequenceNumber("product", tx));
+  const sku = await prisma.$transaction((tx) => nextFreeProductSku(tx));
   await createProductOnce(
     prisma,
     {
