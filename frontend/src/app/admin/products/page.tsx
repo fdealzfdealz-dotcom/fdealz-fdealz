@@ -744,17 +744,6 @@ export default function AdminProductsPage() {
                 Close
               </button>
             </div>
-            <AiListingPanel
-              key={editingProduct?.id ?? "new"}
-              name={name}
-              brand={brands.find((b) => b.id === brandId)?.name}
-              category={categories
-                .filter((c) => selectedCategoryIds.includes(c.id))
-                .map((c) => c.label.replace(/^(— )+/, ""))
-                .join(", ")}
-              imageUrls={imageUrls}
-              onApply={applyAiListing}
-            />
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label className={adminFormLabelClass}>Product Name *</label>
@@ -1253,6 +1242,18 @@ export default function AdminProductsPage() {
                 ))}
               </div>
             </div>
+
+            <AiListingPanel
+              key={editingProduct?.id ?? "new"}
+              name={name}
+              brand={brands.find((b) => b.id === brandId)?.name}
+              category={categories
+                .filter((c) => selectedCategoryIds.includes(c.id))
+                .map((c) => c.label.replace(/^(— )+/, ""))
+                .join(", ")}
+              imageUrls={imageUrls}
+              onApply={applyAiListing}
+            />
 
             <ManufacturerImagesField
               urls={manufacturerUrls}

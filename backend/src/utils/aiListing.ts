@@ -21,7 +21,9 @@ export interface AiListing {
   metaKeywords: string;
 }
 
-const MAX_IMAGES = 4;
+const MAX_IMAGES = 6;
+/** How many "About this item" points and key features to write */
+const POINT_COUNT = 10;
 const FALLBACK_MODEL = "gemini-flash-latest";
 
 async function callGemini(model: string, request: unknown): Promise<Response> {
@@ -45,14 +47,16 @@ const SYSTEM_PROMPT = `You write product listings for FDealz (fdealz.in), an Ind
 Write in clear, simple English for Indian shoppers, in the style of a good Amazon.in listing.
 
 Rules:
-- Use only facts found in the seller's notes, the product name and the photos. Never invent a length, size, wire gauge, wattage, voltage, speed, material, plating, piece count or compatibility claim.
+- Use only facts found in the product title, the seller's notes (if any) and the photos. Often only the title and photos are given: then read the title carefully and look closely at the photos (connector types, colours, materials you can see, piece count, accessories in the box, printed text, size charts and infographics).
+- Never invent a length, size, wire gauge, wattage, voltage, speed, material, plating, piece count or compatibility claim that is not in the title, notes or photos.
+- To reach the number of points asked for, cover different angles: what it is, what it connects, build and finish you can see, uses and devices it suits, ease of use, installation, what is in the box. Do not repeat the same fact twice.
 - If a fact is not given, leave it out. Do not guess. Do not write "N/A" or placeholders.
 - No prices, discounts, offers, delivery promises or warranty claims unless the notes state them.
 - No medical, safety-certification or "best in India" style claims.
 - name: an Amazon-style title, at most 190 characters, starting with the piece count or length in square brackets when known, e.g. "[ 2 Pieces ] ...".
 - shortDescription: one or two sentences, at most 300 characters.
-- bulletPoints: 5 "About this item" points, each one or two sentences, at most 250 characters. The last point lists the package contents when known.
-- highlights: 4 to 6 short key features, each at most 70 characters.
+- bulletPoints: exactly ${POINT_COUNT} "About this item" points, each one or two sentences, at most 250 characters, each starting with a short capitalised lead phrase and a colon (e.g. "Dual Stereo Output: ..."). The last point lists the package contents when known.
+- highlights: exactly ${POINT_COUNT} short key features, each at most 70 characters.
 - specifications: up to 12 rows of facts only. groupName is one of General, Connectivity, Performance, Construction, Installation, Compatibility. Put a unit (e.g. m, mm, AWG) in unit only when value is a bare number; otherwise leave unit empty.
 - metaTitle: at most 70 characters, starting with "fdealz".
 - metaDescription: at most 160 characters.
@@ -127,8 +131,8 @@ function tidy(raw: Record<string, unknown>): AiListing {
   return {
     name: clip(raw.name, 191),
     shortDescription: clip(raw.shortDescription, 500),
-    bulletPoints: clipList(raw.bulletPoints, 600, 8),
-    highlights: clipList(raw.highlights, 120, 8),
+    bulletPoints: clipList(raw.bulletPoints, 600, POINT_COUNT),
+    highlights: clipList(raw.highlights, 120, POINT_COUNT),
     specifications: specs
       .map((s) => {
         const row = (s ?? {}) as Record<string, unknown>;
@@ -174,7 +178,7 @@ export async function generateListing(input: AiListingInput): Promise<AiListing>
       text:
         `${facts}\n\n` +
         (photos.length
-          ? `${photos.length} product photo(s) follow. Use them only to confirm what the product looks like and what is in the box.`
+          ? `${photos.length} product photo(s) follow. Study them for facts: what the product is, connectors, colours, visible materials, accessories and piece count, and any text or diagrams printed on them.`
           : "No photos were given."),
     },
     ...photos,

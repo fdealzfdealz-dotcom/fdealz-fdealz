@@ -46,7 +46,7 @@ export function AiListingPanel({ name, brand, category, imageUrls, onApply }: Ai
   const [parts, setParts] = useState<Set<AiListingPart>>(new Set(ALL_PARTS));
   const [applied, setApplied] = useState(false);
 
-  const photos = imageUrls.map((u) => u.trim()).filter(Boolean).slice(0, 4);
+  const photos = imageUrls.map((u) => u.trim()).filter(Boolean).slice(0, 6);
 
   async function generate() {
     if (!name.trim() && !notes.trim() && !(usePhotos && photos.length)) {
@@ -65,7 +65,8 @@ export function AiListingPanel({ name, brand, category, imageUrls, onApply }: Ai
         imageUrls: usePhotos && photos.length ? photos : undefined,
       });
       setResult(res.data ?? null);
-      setParts(new Set(ALL_PARTS));
+      // A title the admin typed is kept unless they tick the AI's one
+      setParts(new Set(name.trim() ? ALL_PARTS.filter((p) => p !== "name") : ALL_PARTS));
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "AI could not write the listing. Try again.");
     } finally {
@@ -89,7 +90,7 @@ export function AiListingPanel({ name, brand, category, imageUrls, onApply }: Ai
         onClick={() => setOpen(true)}
         className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-4 py-2.5 text-sm font-semibold text-violet-800 transition hover:from-violet-100 hover:to-indigo-100"
       >
-        ✨ Generate listing with AI (Gemini)
+        ✨ Generate 10 points &amp; 10 key features with AI (from title + photos)
       </button>
     );
   }
@@ -100,8 +101,9 @@ export function AiListingPanel({ name, brand, category, imageUrls, onApply }: Ai
         <div>
           <p className="text-sm font-bold text-violet-900">✨ Generate listing with AI</p>
           <p className="text-[11px] text-slate-600">
-            Paste the details you have (Amazon &quot;About this item&quot;, specifications, length,
-            pieces, connectors). AI only uses the facts you give it.
+            Type the product title and upload the photos, then press Generate: AI writes 10
+            description points and 10 key features from them. Extra details below are optional but
+            make it more accurate.
           </p>
         </div>
         <button
@@ -117,7 +119,7 @@ export function AiListingPanel({ name, brand, category, imageUrls, onApply }: Ai
         rows={5}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        placeholder={"e.g. 6.35mm stereo male to 2 x 6.35mm stereo female Y splitter\n2 pieces in the pack\nnickel plated, black plastic body\nfor mixers, amplifiers, headphones"}
+        placeholder={"Optional extra details, e.g.\n6.35mm stereo male to 2 x 6.35mm stereo female Y splitter\n2 pieces in the pack\nnickel plated, black plastic body\nfor mixers, amplifiers, headphones"}
         className={`${adminInputClass} font-normal`}
       />
 
