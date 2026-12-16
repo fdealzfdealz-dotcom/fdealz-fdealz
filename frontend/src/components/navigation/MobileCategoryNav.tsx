@@ -11,6 +11,7 @@ import { toWhatsAppDigits } from "@/components/WhatsAppButton";
 import { useAuth } from "@/hooks";
 import { useStorefront } from "@/store";
 import type { CategoryTreeNode } from "@/types";
+import { SearchSuggestions } from "./SearchSuggestions";
 
 type NavLink = { label: string; href: string };
 
@@ -425,6 +426,14 @@ export function MobileCategoryNav({
                 className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
             </label>
+            <SearchSuggestions
+              query={query}
+              onSelect={() => {
+                setQuery("");
+                setOpen(false);
+              }}
+              className="mt-2"
+            />
           </form>
 
           <nav aria-label="Mobile navigation" className="mt-5">

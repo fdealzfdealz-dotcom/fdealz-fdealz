@@ -12,6 +12,7 @@ import type { Brand, CategoryTreeNode } from "@/types";
 import { env } from "@/utils";
 import { DesktopMegaMenu } from "./DesktopMegaMenu";
 import { MobileCategoryNav } from "./MobileCategoryNav";
+import { SearchSuggestions } from "./SearchSuggestions";
 
 const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -227,7 +228,8 @@ export function SiteHeader() {
             {searchOpen && (
               <form
                 onSubmit={handleSearch}
-                className="order-3 w-full lg:order-none lg:w-60 xl:w-72"
+                role="search"
+                className="relative order-3 w-full lg:order-none lg:w-60 xl:w-72"
               >
                 <div className="flex w-full items-center overflow-hidden rounded-full border border-teal-700 bg-white px-2.5 ring-2 ring-teal-100 transition">
                   <input
@@ -286,6 +288,14 @@ export function SiteHeader() {
                     </svg>
                   </button>
                 </div>
+                <SearchSuggestions
+                  query={searchQuery}
+                  onSelect={() => {
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                  }}
+                  className="absolute left-0 right-0 top-full mt-2 lg:left-auto lg:w-96"
+                />
               </form>
             )}
 
