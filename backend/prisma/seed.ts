@@ -13,6 +13,7 @@ import {
   stereo635ToDualMonoYCable,
   stereoToMonoYCable,
   usbToXlrMicCable,
+  xlrFemalePanelSocket4pk,
 } from "../src/config/sampleProducts";
 
 const prisma = new PrismaClient();
@@ -851,6 +852,7 @@ async function seedSampleCatalog(categories: {
   await createProductOnce(prisma, stereo635ToDualMonoYCable, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, mono35ToDual635SplitterCable, fdealzBrand.id, audioCablesCat.id);
   await createProductOnce(prisma, db9MaleToMale2mCable, fdealzBrand.id, categories.cablesCat.id);
+  await createProductOnce(prisma, xlrFemalePanelSocket4pk, fdealzBrand.id, audioCablesCat.id);
 }
 
 async function seedCmsPages() {

@@ -409,6 +409,65 @@ export const db9MaleToMale2mCable: SeedProduct = {
   ],
 };
 
+const XLR_PANEL_IMAGES = "/images/products/xlr-3-pin-female-panel-mount-socket";
+
+// fdealz XLR 3-pin female panel mount socket, pack of 4
+export const xlrFemalePanelSocket4pk: SeedProduct = {
+  slug: "fdealz-xlr-3-pin-female-panel-mount-socket-pack-of-4",
+  name: "[ 4 Pieces ] XLR 3-Pin Female Jack Socket Audio Speaker Panel Mount Connector Adapter for Microphone",
+  sku: "FDZ-XLR3F-PNL-4PK",
+  modelNumber: "FDZ-XLR3F-PNL",
+  shortDescription:
+    "Pack of 4 XLR 3-pin female panel mount sockets with heavy-duty metal housing, precision machined solder contacts and a separate ground contact, 35.5 x 26 mm flange, for microphones, amplifiers and audio panels.",
+  description: [
+    "Heavy duty metal construction; precision machined contacts are durable and easy to solder.",
+    "Separate ground contact to the mating connector shell and front panel.",
+    "Size: 35.5 x 26 mm. Easy to install.",
+    "Suitable for audio equipment. Can be used for microphone connections, audio electronics, amplifiers and cabling applications.",
+    "Package Contents: 4 x XLR 3-Pin Female Socket Audio Adapter Connector",
+  ],
+  highlights: [
+    "Pack of 4 XLR 3-pin female panel mount sockets",
+    "Heavy-duty metal housing",
+    "Precision machined solder contacts",
+    "Separate ground contact to shell and panel",
+    "35.5 x 26 mm mounting flange",
+  ],
+  basePrice: "499.00",
+  compareAtPrice: "950.00",
+  discountPercent: "47.00",
+  weightKg: "0.080",
+  metaTitle: "fdealz XLR 3-Pin Female Panel Mount Socket (Pack of 4)",
+  metaDescription:
+    "Buy fdealz pack of 4 XLR 3-pin female panel mount sockets with metal housing and solder contacts, 35.5 x 26 mm, for microphones, amplifiers, speakers and audio panels.",
+  metaKeywords:
+    "xlr female panel mount, xlr 3 pin female socket, xlr chassis connector, microphone socket, xlr jack panel, fdealz",
+  image: {
+    url: `${XLR_PANEL_IMAGES}/1.png`,
+    altText: "fdealz XLR 3-pin female panel mount socket, 35.5 x 26 mm flange",
+  },
+  gallery: [
+    {
+      url: `${XLR_PANEL_IMAGES}/2.png`,
+      altText: "Rear view of XLR female panel socket showing 3 solder contacts and ground tab",
+    },
+  ],
+  specs: [
+    { label: "Connector Type", value: "XLR 3-Pin Female Socket", groupName: "Connectivity" },
+    { label: "Mounting", value: "Panel / Chassis Mount, 2 Screw Holes", groupName: "Connectivity" },
+    { label: "Termination", value: "Solder Contacts, Separate Ground Contact", groupName: "Connectivity" },
+    { label: "Flange Size", value: "35.5 x 26", unit: "mm", groupName: "General" },
+    { label: "Housing", value: "Heavy-Duty Metal", groupName: "Construction" },
+    { label: "Contacts", value: "Precision Machined", groupName: "Construction" },
+    { label: "Colour", value: "Silver", groupName: "General" },
+    { label: "Compatibility", value: "Microphones, Audio Electronics, Amplifiers, Speakers, Cabling", groupName: "Compatibility" },
+    { label: "Package Contents", value: "4 x XLR 3-Pin Female Socket Audio Adapter Connector", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-XLR3F-PNL-4PK-STD", name: "XLR 3-Pin Female Socket (Pack of 4)", price: "499.00", mrp: "950.00", stock: 40, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

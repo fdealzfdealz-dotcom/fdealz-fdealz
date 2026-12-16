@@ -7,6 +7,7 @@ import {
   db9MaleToMale2mCable,
   mono35ToDual635SplitterCable,
   stereo635ToDualMonoYCable,
+  xlrFemalePanelSocket4pk,
 } from "./sampleProducts";
 
 const MARKER_KEY = "sample_products_v1_added";
@@ -63,6 +64,12 @@ const NEW_PRODUCTS = [
     marker: "sample_product_db9_male_to_male_2m_added",
     label: "DB9 male to male 2 m serial cable (pack of 2)",
     categorySlugs: CABLES_CATEGORY_SLUGS,
+  },
+  {
+    product: xlrFemalePanelSocket4pk,
+    marker: "sample_product_xlr_female_panel_socket_4pk_added",
+    label: "XLR 3-pin female panel mount socket (pack of 4)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];
 
