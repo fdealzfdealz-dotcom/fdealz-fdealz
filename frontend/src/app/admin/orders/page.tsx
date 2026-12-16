@@ -135,7 +135,7 @@ export default function AdminOrdersPage() {
       title="Order Management"
       searchValue={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search by order number or customer email..."
+      searchPlaceholder="Search by order number, customer name, email or phone..."
       headerFilter={
         <select
           aria-label="Filter by status"

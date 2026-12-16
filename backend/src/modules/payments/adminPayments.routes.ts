@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { prisma } from "../../config/prisma";
+import { orderSearchFilter } from "../orders/orderSearch";
 import { authenticate } from "../../middlewares/authenticate";
 import { authorize } from "../../middlewares/authorize";
 import { requirePermission } from "../../middlewares/requirePermission";
@@ -26,7 +27,7 @@ adminPaymentsRouter.get(
       const search =
         typeof req.query.search === "string" ? req.query.search.trim() : "";
       const where: Prisma.PaymentWhereInput = search
-        ? { order: { orderNumber: { contains: search } } }
+        ? { order: orderSearchFilter(search) }
         : {};
       const [items, total] = await Promise.all([
         prisma.payment.findMany({

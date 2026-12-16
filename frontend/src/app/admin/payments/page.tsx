@@ -40,7 +40,7 @@ export default function AdminPaymentsPage() {
       title="Payments"
       searchValue={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search by order number..."
+      searchPlaceholder="Search by order number, customer name, email or phone..."
     >
       <div className="space-y-5">
         <AdminNotice error={list.error} notice={list.notice} />

@@ -1,3 +1,4 @@
+import { orderSearchFilter } from "./orderSearch";
 import {
   OrderStatus,
   PaymentProvider,
@@ -57,14 +58,7 @@ export const orderService = {
     const term = query.search?.trim();
 
     const searchFilter: Prisma.OrderWhereInput | undefined = term
-      ? {
-          OR: [
-            { orderNumber: { contains: term } },
-            { guestEmail: { contains: term } },
-            { guestPhone: { contains: term } },
-            { user: { email: { contains: term } } },
-          ],
-        }
+      ? orderSearchFilter(term)
       : undefined;
 
     const where = buildWhereFilters(
