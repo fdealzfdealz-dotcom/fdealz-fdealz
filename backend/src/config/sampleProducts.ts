@@ -1040,6 +1040,65 @@ export const xlrMaleToRcaMaleAdapter: SeedProduct = {
   ],
 };
 
+// fdealz 3-pin XLR male to 3-pin XLR male adapter (gender changer), 1 piece.
+// The Amazon title says "Male to Female"; the style, bullets and photos are male to male.
+const XLR_MM_IMAGES = "/images/products/xlr-male-to-male-adapter";
+
+export const xlrMaleToMaleAdapter: SeedProduct = {
+  slug: "fdealz-xlr-3-pin-male-to-male-adapter-1-piece",
+  name: "[1 Piece] XLR 3 Pin Male to XLR 3 Pin Male Microphone Adapter, Metal Straight Gender Changer Coupler Connector, Silver XLR Audio Cable Extension Joint Adapter for Microphones, Mixers, Speakers, Professional Audio",
+  sku: "FDZ-XLRM-XLRM-ADPT",
+  modelNumber: "FDZ-XLRM-XLRM",
+  shortDescription:
+    "3-pin XLR male to 3-pin XLR male gender changer with an all-metal zinc alloy die-cast nickel-plated housing, to change an XLR input into an XLR output for mixers, microphones, amplifiers, equalizers and speakers.",
+  description: [
+    "The international standard of audio connectors, reliable transmission of audio frequencies; all-metal construction ensures loss-less signal transmission. Protective shielding for RF and EMI noise elimination.",
+    "Great for mixers, microphones, amplifiers, EQ, rack gear, keyboards, guitars, electric pianos, electric drums, etc. The 3-pin XLR male-to-male adapter suits a variety of consoles, amplifiers, equalizers, studio harmonizers, speaker systems, crossovers and other specialized devices that need XLR connections.",
+    "High quality, robust and durable all-metal die-cast housing: stable, durable and flexible, works perfectly.",
+    "The XLR connector is a high quality metal shielded type with positive locking. The housing is high strength zinc alloy die-cast with nickel plating, and the adapter parts are secured with screws to make it more solid and reliable.",
+    "The XLR male-to-male adapter is designed to change an XLR input into an XLR output. It has two connectors: Connection A: 3-pin XLR male; Connection B: 3-pin XLR male.",
+    "Packing Contents: 1 x XLR Male to Male Connector",
+  ],
+  highlights: [
+    "3-pin XLR male to 3-pin XLR male gender changer",
+    "Changes an XLR input into an XLR output",
+    "Zinc alloy die-cast housing, nickel plated, screw secured",
+    "Shielded against RF and EMI noise",
+    "Pin 1 ground, pin 2 hot, pin 3 cold, wired straight through",
+  ],
+  basePrice: "399.00",
+  compareAtPrice: "900.00",
+  discountPercent: "56.00",
+  weightKg: "0.040",
+  metaTitle: "fdealz XLR 3 Pin Male to Male Adapter, Metal Gender Changer, 1 Piece",
+  metaDescription:
+    "Buy fdealz 3-pin XLR male to male adapter with zinc alloy die-cast housing, a gender changer for microphones, mixers, amplifiers, equalizers and speakers.",
+  metaKeywords:
+    "xlr male to male, xlr gender changer, xlr coupler, 3 pin xlr adapter, xlr male adapter, fdealz",
+  image: {
+    url: `${XLR_MM_IMAGES}/1.png`,
+    altText: "fdealz 3-pin XLR male to male adapter",
+  },
+  gallery: [
+    { url: `${XLR_MM_IMAGES}/2.png`, altText: "3-pin XLR male end of the metal gender changer" },
+    { url: `${XLR_MM_IMAGES}/3.png`, altText: "XLR male to male adapter for amplifiers, speakers, equalizers, mixing consoles, decoders and CD players" },
+    { url: `${XLR_MM_IMAGES}/4.png`, altText: "XLR male to male adapter from three angles" },
+    { url: `${XLR_MM_IMAGES}/5.png`, altText: "Wiring of the 3-pin XLR male to male adapter: pin 1 ground, pin 2 hot, pin 3 cold" },
+  ],
+  specs: [
+    { label: "Connector A", value: "3-Pin XLR Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "3-Pin XLR Male", groupName: "Connectivity" },
+    { label: "Wiring", value: "Straight through: pin 1 ground, pin 2 hot, pin 3 cold", groupName: "Connectivity" },
+    { label: "Housing", value: "Zinc alloy die-cast, nickel plated, screw secured", groupName: "Construction" },
+    { label: "Shielding", value: "Metal shielded against RF and EMI noise", groupName: "Construction" },
+    { label: "Compatibility", value: "Microphones, Mixers, Amplifiers, Equalizers, Speakers, Rack Gear, Keyboards, Electric Pianos and Drums", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x XLR Male to Male Connector", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-XLRM-XLRM-ADPT-STD", name: "XLR Male - Male [1 Piece]", price: "399.00", mrp: "900.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

@@ -17,6 +17,7 @@ import {
   bncToDualBananaAdapterSet4pc,
   female635ToFemale635Coupler,
   xlrMaleToRcaMaleAdapter,
+  xlrMaleToMaleAdapter,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -146,6 +147,12 @@ const NEW_PRODUCTS = [
     product: xlrMaleToRcaMaleAdapter,
     marker: "sample_product_xlr_male_to_rca_male_adapter_added",
     label: "XLR male to RCA male adapter (1 piece)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: xlrMaleToMaleAdapter,
+    marker: "sample_product_xlr_male_to_male_adapter_added",
+    label: "XLR 3 pin male to male adapter (1 piece)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];
