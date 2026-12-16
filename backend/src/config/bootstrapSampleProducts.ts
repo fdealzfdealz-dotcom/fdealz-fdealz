@@ -24,6 +24,7 @@ import {
   bananaPlug4mmGold20pc,
   usb3AuxFlushMountCable1m,
   dualUsb3FlushMountCable1m,
+  dualUsb3FlushMountCable2m,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -195,6 +196,12 @@ const NEW_PRODUCTS = [
     product: dualUsb3FlushMountCable1m,
     marker: "sample_product_dual_usb3_flush_mount_1m_added",
     label: "1m dual USB 3.0 flush mount cable",
+    categorySlugs: CABLES_CATEGORY_SLUGS,
+  },
+  {
+    product: dualUsb3FlushMountCable2m,
+    marker: "sample_product_dual_usb3_flush_mount_2m_added",
+    label: "2m dual USB 3.0 flush mount cable",
     categorySlugs: CABLES_CATEGORY_SLUGS,
   },
 ];

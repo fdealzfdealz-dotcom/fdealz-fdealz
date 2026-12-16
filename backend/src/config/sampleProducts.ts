@@ -1458,6 +1458,64 @@ export const dualUsb3FlushMountCable1m: SeedProduct = {
   ],
 };
 
+const FLUSH_DUAL_USB_2M_IMAGES = "/images/products/dual-usb3-flush-mount-cable-2m";
+
+export const dualUsb3FlushMountCable2m: SeedProduct = {
+  slug: "fdealz-dual-usb-3-0-flush-mount-cable-2-meter",
+  name: "[ 2 Meter USB Panel Flush Mount Cable,Dual USB 3.0 Extension USB Mount, Dash Mount, Flush Mount, Panel Mount Cable, For Car, Motorcycle ; Dual U S B 2 Meters",
+  sku: "FDZ-DUSB3-FLUSH-2M",
+  modelNumber: "FDZ-DUSB3-FLUSH",
+  shortDescription:
+    "2 m (6 ft) dual USB 3.0 male to dual USB 3.0 female flush mount extension cable with a round panel socket, dust cover and mounting bracket, for cars, motorcycles, boats and other vehicles.",
+  description: [
+    "Flush Mount USB Dock Adapter Dashboard Panel 3.0 Port Male to Female Cable ( 6 Feet / 2 Meters ).",
+    "Used in car instrument embedded installation USB socket input extension, with bracket.",
+    "It can be used in any car device with this appearance. The audio is equipped with USB input.",
+    "High Speed USB3.0 extension cable with USB Input for vehicle, marine, bike, motocycle & etc.",
+    "Dash Ports Flush Mount Dual USB Extension ; Package Contents: 1 x USB 3.0 Mount Cable ( Dual USB / 2 Meters ).",
+  ],
+  highlights: [
+    "Dual USB 3.0 male to dual USB 3.0 female, 2 meters (6 ft)",
+    "High speed USB 3.0",
+    "Round flush mount socket with dust cover",
+    "Mounting bracket, lock nuts and screws included",
+    "For cars, motorcycles, boats and bikes",
+  ],
+  basePrice: "1499.00",
+  compareAtPrice: "2450.00",
+  discountPercent: "39.00",
+  weightKg: "0.200",
+  metaTitle: "fdealz 2m Dual USB 3.0 Flush Mount Dash Panel Cable for Car, Motorcycle, Boat",
+  metaDescription:
+    "Buy fdealz 2 meter dual USB 3.0 flush mount extension cable with round dash socket, dust cover and bracket, for cars, motorcycles, boats and bikes.",
+  metaKeywords:
+    "dual usb flush mount cable 2m, usb 3.0 dash mount, car usb extension, usb panel mount cable, 2 port usb flush mount, fdealz",
+  image: {
+    url: `${FLUSH_DUAL_USB_2M_IMAGES}/1.png`,
+    altText: "fdealz 2m dual USB 3.0 flush mount cable with bracket, cover, nuts and screws",
+  },
+  gallery: [
+    { url: `${FLUSH_DUAL_USB_2M_IMAGES}/2.png`, altText: "Round flush mount socket with two USB 3.0 ports and two USB 3.0 plugs" },
+    { url: `${FLUSH_DUAL_USB_2M_IMAGES}/3.png`, altText: "Everything in the box: cable, bracket, cover, nuts and screws" },
+    { url: `${FLUSH_DUAL_USB_2M_IMAGES}/4.png`, altText: "Dual USB 3.0 flush mount cable, coiled" },
+    { url: `${FLUSH_DUAL_USB_2M_IMAGES}/5.png`, altText: "Flush mount socket and two USB 3.0 male plugs" },
+  ],
+  specs: [
+    { label: "Brand", value: "fdealz", groupName: "General" },
+    { label: "Connector A", value: "2 x USB 3.0 Type-A Male", groupName: "Connectivity" },
+    { label: "Connector B", value: "2 x USB 3.0 Type-A Female (round flush mount)", groupName: "Connectivity" },
+    { label: "Cable Type", value: "USB", groupName: "Connectivity" },
+    { label: "Special Feature", value: "High Speed", groupName: "Performance" },
+    { label: "Cable Length", value: "2", unit: "m", groupName: "General" },
+    { label: "Included", value: "Mounting bracket, dust cover, 2 lock nuts, 4 screws", groupName: "Installation" },
+    { label: "Compatible Devices", value: "Car, Motorcycle, Boat, Bike", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x USB 3.0 Mount Cable ( Dual USB / 2 Meters )", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-DUSB3-FLUSH-2M-STD", name: "Dual USB 3.0 [ 2 Meter ] Round", price: "1499.00", mrp: "2450.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];
