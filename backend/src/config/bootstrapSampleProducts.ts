@@ -15,6 +15,7 @@ import {
   stereo35MaleToXlrMaleAdapter,
   shortHdmiCable,
   bncToDualBananaAdapterSet4pc,
+  female635ToFemale635Coupler,
   stereo635ToDualMonoYCable,
   trsStereoSolderPlug5pk,
   usbToXlrMicCable3mBoost,
@@ -132,6 +133,12 @@ const NEW_PRODUCTS = [
     product: bncToDualBananaAdapterSet4pc,
     marker: "sample_product_bnc_to_dual_banana_set_4pc_added",
     label: "BNC male to dual 4mm banana adapter set (4 pieces)",
+    categorySlugs: AUDIO_CATEGORY_SLUGS,
+  },
+  {
+    product: female635ToFemale635Coupler,
+    marker: "sample_product_635_female_to_female_coupler_added",
+    label: "6.35mm female to female jack coupler (1 piece)",
     categorySlugs: AUDIO_CATEGORY_SLUGS,
   },
 ];

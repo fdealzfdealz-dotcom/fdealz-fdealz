@@ -926,6 +926,63 @@ export const bncToDualBananaAdapterSet4pc: SeedProduct = {
   ],
 };
 
+// fdealz 6.35mm (1/4 inch) female to female TRS / TS jack coupler, 1 piece
+const COUPLER_635_IMAGES = "/images/products/635-female-to-female-coupler";
+
+export const female635ToFemale635Coupler: SeedProduct = {
+  slug: "fdealz-6-35mm-female-to-female-trs-jack-coupler-1-piece",
+  name: "[ 1 Piece ] 6.35mm (1/4in) Female to Female 6.35mm (1/4\") TRS Stereo and Mono Jack Adapter Joiner, 6.35 MM to 6.35 MM Female Connector",
+  sku: "FDZ-635F-635F-CPLR",
+  modelNumber: "FDZ-635F-635F",
+  shortDescription:
+    "6.35mm (1/4 inch) female to female jack coupler that joins two 1/4 inch cables into one longer cable. Works with TRS stereo and TS mono plugs, for guitar, amplifier, speaker and sound box cables.",
+  description: [
+    "Extend Cable Length: quickly and easily extend the length of 1/4 inch cables. Simply connect this coupler between two cables to create one convenient longer cable.",
+    "Plug and Play: easy to use, designed to plug in easily, with a long service life.",
+    "High Quality: this 1/4 inch TRS/TS coupler uses quality conductors and components for convenience, maximum power and clean signal transfer.",
+    "Small and Compact: small and light, easy to carry and store. Great for amplifiers, speakers, guitars, sound boxes and more.",
+    "Compatible with mono or stereo audio plugs: a 6.35mm (1/4 inch) socket to socket coupler, used to join 2 x 6.35mm jack plugs together or as a gender changer.",
+    "Package Contents: 1 x 6.35mm Female to Female Audio Connector",
+  ],
+  highlights: [
+    "6.35mm (1/4 inch) female to 6.35mm female",
+    "Joins two 1/4 inch cables into one longer cable",
+    "Works with TRS stereo and TS mono plugs",
+    "Small, light and ribbed for grip",
+    "1 piece",
+  ],
+  basePrice: "345.00",
+  compareAtPrice: "400.00",
+  discountPercent: "14.00",
+  weightKg: "0.030",
+  metaTitle: "fdealz 6.35mm (1/4 inch) Female to Female Jack Coupler, TRS / TS, 1 Piece",
+  metaDescription:
+    "Buy fdealz 6.35mm (1/4 inch) female to female jack coupler to join two 1/4 inch TRS stereo or TS mono cables, for guitars, amplifiers and speakers.",
+  metaKeywords:
+    "6.35mm female to female, 1/4 inch coupler, jack joiner, 6.35mm coupler, trs coupler, guitar cable extender, fdealz",
+  image: {
+    url: `${COUPLER_635_IMAGES}/1.png`,
+    altText: "fdealz 6.35mm (1/4 inch) female to female jack coupler",
+  },
+  gallery: [
+    { url: `${COUPLER_635_IMAGES}/2.png`, altText: "6.35mm coupler joining two 1/4 inch mono jack cables" },
+    { url: `${COUPLER_635_IMAGES}/3.png`, altText: "6.35mm female socket at the end of the coupler" },
+    { url: `${COUPLER_635_IMAGES}/4.png`, altText: "Ribbed grip body of the 6.35mm female to female coupler" },
+    { url: `${COUPLER_635_IMAGES}/5.png`, altText: "6.35mm female to female coupler, standing upright" },
+  ],
+  specs: [
+    { label: "Connector A", value: "6.35mm (1/4 inch) Female Jack", groupName: "Connectivity" },
+    { label: "Connector B", value: "6.35mm (1/4 inch) Female Jack", groupName: "Connectivity" },
+    { label: "Connector Type", value: "6.35mm (1/4 inch) TRS Jack, works with TRS stereo and TS mono plugs", groupName: "Connectivity" },
+    { label: "Design", value: "Straight inline coupler / joiner, ribbed grip body", groupName: "General" },
+    { label: "Compatibility", value: "Guitars, Amplifiers, Speakers, Sound Boxes, Mixers, Headphones", groupName: "Compatibility" },
+    { label: "Package Contents", value: "1 x 6.35mm Female to Female Audio Connector", groupName: "General" },
+  ],
+  styles: [
+    { sku: "FDZ-635F-635F-CPLR-STD", name: "6.35mm To 6.35mm F/F", price: "345.00", mrp: "400.00", stock: 30, isDefault: true },
+  ],
+};
+
 /** Category slugs tried in order: the live store's first, then the seed's */
 export const AUDIO_CATEGORY_SLUGS = ["connectors", "audio-cables", "audio-connectors"];
 export const CABLES_CATEGORY_SLUGS = ["wires-cables", "cables", "wires-and-cables"];

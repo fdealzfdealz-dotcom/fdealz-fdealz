@@ -24,6 +24,7 @@ const RELATED_CATEGORIES: Record<string, string[][]> = {
   "fdealz-6-35mm-trs-stereo-male-solder-plug-pack-of-5": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-banana-audio-connector-plug-1-pair-black-red": [CONNECTORS, SOCKETS_PLUGS],
   "fdealz-3-5mm-stereo-trs-male-to-xlr-male-adapter-1-piece": [CONNECTORS, SOCKETS_PLUGS],
+  "fdealz-6-35mm-female-to-female-trs-jack-coupler-1-piece": [CONNECTORS, SOCKETS_PLUGS],
   // Computer and network cables: cables and electronics
   "fdealz-db9-rs232-serial-cable-male-to-male-pack-of-2": [CABLES, ELECTRONICS],
   "fdealz-db9-male-to-male-rs232-serial-cable-2m-pack-of-2": [CABLES, ELECTRONICS],
