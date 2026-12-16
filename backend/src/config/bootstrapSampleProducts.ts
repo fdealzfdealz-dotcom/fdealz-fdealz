@@ -1,4 +1,4 @@
-import { ProductStatus } from "@prisma/client";
+import { Prisma, ProductStatus } from "@prisma/client";
 import { prisma } from "./prisma";
 import { syncAllProductPrices } from "../utils/productPrice";
 import { linkProductsByCategoryRules, linkRelatedCategories } from "./relatedCategories";
@@ -234,6 +234,101 @@ export async function bootstrapNewProducts(): Promise<void> {
   await bootstrapHdmiOptions();
   await bootstrapPriceSync();
   await bootstrapManufacturerImages();
+  await bootstrapContentFill();
+}
+
+type SpecFill = { groupName: string; label: string; value: string; unit?: string };
+
+/** Products added from the admin panel with some fields left empty */
+const CONTENT_FILL: {
+  marker: string;
+  nameContains: string;
+  shortDescription?: string;
+  highlights?: string[];
+  specs?: SpecFill[];
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+}[] = [
+  {
+    marker: "content_fill_635_y_splitter_2pc_v1",
+    nameContains: "6.35mm Stereo Jack Plug to 2 x Twin 6.35mm Stereo Jack Socket",
+    shortDescription:
+      "Pack of 2 6.35mm (1/4 inch) stereo jack plug to 2 x 6.35mm stereo jack socket Y splitter adapters: split one stereo output into two, or join two stereo devices to one input.",
+    highlights: [
+      "6.35mm (1/4\") stereo male to 2 x 6.35mm stereo female",
+      "Splits one stereo output into two",
+      "Also joins two stereo devices to one input",
+      "Corrosion resistant, minimal signal loss",
+      "Pack of 2 Y splitter adapters",
+    ],
+    specs: [
+      { groupName: "Connectivity", label: "Connector A", value: "1 x 6.35mm (1/4\") Stereo TRS Male" },
+      { groupName: "Connectivity", label: "Connector B", value: "2 x 6.35mm (1/4\") Stereo TRS Female" },
+      { groupName: "General", label: "Type", value: "Y Splitter Adapter" },
+      { groupName: "Compatibility", label: "Use With", value: "Amplifiers, mixers, headphones, guitars and other audio devices with 6.35mm jacks" },
+      { groupName: "General", label: "Package Contents", value: "2 x 6.35mm Y Splitter" },
+    ],
+    metaTitle: "fdealz 6.35mm Stereo Y Splitter Adapter, 1/4 Male to 2 x 1/4 Female (2 Pieces)",
+    metaDescription:
+      "Buy fdealz 6.35mm (1/4 inch) stereo jack plug to dual 6.35mm stereo socket Y splitter adapters, pack of 2, to split one stereo output into two.",
+    metaKeywords: "6.35mm y splitter, 1/4 inch stereo splitter adapter, 6.35 male to 2 female, jack splitter, fdealz",
+  },
+  {
+    marker: "content_fill_banana_plug_pair_v1",
+    nameContains: "1 Pair (2 Pieces: 1 Black + 1 Red) Banana Audio Connector",
+    highlights: [
+      "24K gold-plated brass, corrosion resistant",
+      "Open screw type, no soldering needed",
+      "Red / black rings for correct polarity",
+      "Takes 8 - 20 AWG speaker wire",
+      "1 pair: 1 black + 1 red",
+    ],
+  },
+];
+
+/** Once per entry: fills only the fields that are still empty */
+async function bootstrapContentFill(): Promise<void> {
+  for (const entry of CONTENT_FILL) {
+    if (await prisma.storeSetting.findUnique({ where: { key: entry.marker } })) continue;
+    const product = await prisma.product.findFirst({
+      where: { name: { contains: entry.nameContains } },
+      select: {
+        id: true,
+        shortDescription: true,
+        highlights: true,
+        metaTitle: true,
+        metaDescription: true,
+        metaKeywords: true,
+        _count: { select: { specifications: true } },
+      },
+    });
+    if (!product) continue; // not added yet: try again at the next start
+    const data: Prisma.ProductUpdateInput = {};
+    if (entry.shortDescription && !product.shortDescription) data.shortDescription = entry.shortDescription;
+    const hl = product.highlights;
+    if (entry.highlights && (!Array.isArray(hl) || hl.length === 0)) data.highlights = entry.highlights;
+    if (entry.metaTitle && !product.metaTitle) data.metaTitle = entry.metaTitle;
+    if (entry.metaDescription && !product.metaDescription) data.metaDescription = entry.metaDescription;
+    if (entry.metaKeywords && !product.metaKeywords) data.metaKeywords = entry.metaKeywords;
+    if (entry.specs && product._count.specifications === 0) {
+      data.specifications = {
+        create: entry.specs.map((s, i) => ({ ...s, sortOrder: i + 1 })),
+      };
+    }
+    if (Object.keys(data).length) {
+      await prisma.product.update({ where: { id: product.id }, data });
+    }
+    await prisma.storeSetting.create({
+      data: {
+        key: entry.marker,
+        value: true,
+        group: "system",
+        description: "Empty product fields filled once; edit them in the admin panel",
+      },
+    });
+    console.log(`[bootstrap] content filled: ${entry.nameContains}`);
+  }
 }
 
 const Y_SPLITTER_APLUS = "/images/products/stereo-635-y-splitter-2pc-aplus";
