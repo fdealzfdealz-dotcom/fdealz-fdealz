@@ -94,15 +94,15 @@ export async function payForOrder(order: OrderDetail): Promise<PaymentResult> {
               razorpayPaymentId: paid.razorpay_payment_id,
               razorpaySignature: paid.razorpay_signature,
             });
-            trackPurchase(order);
-            resolve({
-              order: {
-                ...current,
-                status: data?.order.status ?? "CONFIRMED",
-                paymentStatus: data?.order.paymentStatus ?? "CAPTURED",
-              },
-              error: null,
-            });
+            // Paid: the order now has its real ORD number
+            const paidOrder = {
+              ...current,
+              orderNumber: data?.order.orderNumber ?? current.orderNumber,
+              status: data?.order.status ?? "CONFIRMED",
+              paymentStatus: data?.order.paymentStatus ?? "CAPTURED",
+            };
+            trackPurchase(paidOrder);
+            resolve({ order: paidOrder, error: null });
           } catch {
             resolve({
               order: current,

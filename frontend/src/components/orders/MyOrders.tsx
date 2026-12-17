@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CustomerOrder } from "@/services/customerService";
 import { formatINR } from "@/utils";
 import { formatDate } from "@/utils/format";
-import { needsPayment, paymentSummary } from "@/utils/order";
+import { needsPayment, orderNumberLabel, paymentSummary } from "@/utils/order";
 import { ItemImage } from "./OrderReceipt";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
@@ -37,7 +37,7 @@ export function MyOrders({ orders }: { orders: CustomerOrder[] }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="break-all font-mono text-sm font-bold text-slate-900">
-                  {order.orderNumber}
+                  {orderNumberLabel(order)}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {formatDate(order.placedAt)} · {paymentSummary(order)}

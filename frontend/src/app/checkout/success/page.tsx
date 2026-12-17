@@ -12,7 +12,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PanelSkeleton } from "@/components/ui/Skeletons";
 import { useAuth } from "@/hooks";
 import type { OrderDetail } from "@/types/order";
-import { needsPayment, readLastOrder, saveLastOrder } from "@/utils/order";
+import {
+  hasTemporaryNumber,
+  needsPayment,
+  readLastOrder,
+  saveLastOrder,
+} from "@/utils/order";
 
 export default function OrderPlacedPage() {
   const { isAuthenticated } = useAuth();
@@ -33,6 +38,8 @@ export default function OrderPlacedPage() {
   }
 
   const unpaid = order ? needsPayment(order) : false;
+  /** Online order not paid yet: it is not placed and has no order number */
+  const notPlaced = order ? unpaid && hasTemporaryNumber(order) : false;
   const email = order?.shippingAddressSnapshot.email;
 
   return (
@@ -63,16 +70,25 @@ export default function OrderPlacedPage() {
                     {unpaid ? "!" : "✓"}
                   </span>
                   <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
-                    {unpaid
-                      ? "Your order is saved"
-                      : "Thank you, your order is placed"}
+                    {notPlaced
+                      ? "Payment not completed"
+                      : unpaid
+                        ? "Your order is saved"
+                        : "Thank you, your order is placed"}
                   </h1>
-                  <p className="mt-2 text-sm text-slate-600">
-                    Order number{" "}
-                    <strong className="font-mono text-base text-slate-900">
-                      {order.orderNumber}
-                    </strong>
-                  </p>
+                  {notPlaced ? (
+                    <p className="mt-2 text-sm text-slate-600">
+                      Your order is not placed yet. Complete the payment below to
+                      place it; you get your order number once it is paid.
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-sm text-slate-600">
+                      Order number{" "}
+                      <strong className="font-mono text-base text-slate-900">
+                        {order.orderNumber}
+                      </strong>
+                    </p>
+                  )}
                   {!unpaid && email && (
                     <p className="mt-1 break-words text-sm text-slate-600">
                       We will send order updates to {email}
@@ -83,7 +99,7 @@ export default function OrderPlacedPage() {
                       Continue Shopping
                     </Link>
                   </div>
-                  {!isAuthenticated && (
+                  {!isAuthenticated && !notPlaced && (
                     <p className="mt-4 text-xs text-slate-500">
                       Please note your order number. You will need it to ask us
                       about this order.

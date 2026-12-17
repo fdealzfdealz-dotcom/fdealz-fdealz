@@ -16,7 +16,7 @@ import { useAuth } from "@/hooks";
 import { ApiClientError, customerService } from "@/services";
 import type { OrderDetail } from "@/types/order";
 import { formatDate } from "@/utils/format";
-import { needsPayment } from "@/utils/order";
+import { hasTemporaryNumber, needsPayment } from "@/utils/order";
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -72,7 +72,9 @@ export default function OrderDetailPage() {
                 </Link>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <h1 className="break-all text-2xl font-extrabold tracking-tight text-slate-900">
-                    Order {order.orderNumber}
+                    {hasTemporaryNumber(order)
+                      ? "Order not placed yet"
+                      : `Order ${order.orderNumber}`}
                   </h1>
                   <OrderStatusBadge order={order} />
                 </div>

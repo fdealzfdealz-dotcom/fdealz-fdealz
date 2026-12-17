@@ -6,7 +6,7 @@ import {
   type Prisma,
 } from "@prisma/client";
 import { AppError } from "../../utils/AppError";
-import { nextSequenceNumber } from "../../utils/sequence";
+import { nextSequenceNumber, temporaryOrderReference } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { discountedUnitPrice, quantityDiscountPercent } from "../../utils/quantityDiscount";
 import { notificationService } from "../notifications/notification.service";
@@ -228,7 +228,13 @@ export const checkoutService = {
 
     const grandTotal = discountedSubtotal + taxTotal + shipping.shippingFee;
     const createdOrder = await withTransaction(async (tx) => {
-      const orderNumber = await nextSequenceNumber("order", tx);
+      // Online payments get their ORD number only once paid (see
+      // paymentRepository.updateOrderPaymentCaptured); cash on delivery is a
+      // placed order straight away
+      const payOnline = dto.paymentMethod === "RAZORPAY";
+      const orderNumber = payOnline
+        ? temporaryOrderReference()
+        : await nextSequenceNumber("order", tx);
       // Reserve stock for every line item
       for (const line of lineItems) {
         await checkoutRepository.reserveInventory(
@@ -306,6 +312,9 @@ export const checkoutService = {
 
       return order;
     });
+
+    // An online order is confirmed by email once it is paid
+    if (dto.paymentMethod === "RAZORPAY") return createdOrder;
 
     notificationService
       .sendOrderConfirmation({

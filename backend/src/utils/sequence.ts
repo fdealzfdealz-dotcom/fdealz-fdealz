@@ -11,6 +11,23 @@ export const SEQUENCES = {
 
 export type SequenceName = keyof typeof SEQUENCES;
 
+/**
+ * Online orders waiting for payment carry a temporary reference like
+ * "PAY-LZ3K9Q-7F2A"; the real ORD number is given only once the payment
+ * succeeds, so unpaid checkouts never use up order numbers.
+ */
+export const UNPAID_ORDER_PREFIX = "PAY-";
+
+export function temporaryOrderReference(): string {
+  const time = Date.now().toString(36).toUpperCase();
+  const random = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "0");
+  return `${UNPAID_ORDER_PREFIX}${time}-${random}`;
+}
+
+export function isTemporaryOrderReference(orderNumber: string): boolean {
+  return orderNumber.startsWith(UNPAID_ORDER_PREFIX);
+}
+
 /** 1 -> "ORD-001", 1000 -> "ORD-1000" */
 export function formatSequenceNumber(name: SequenceName, value: number): string {
   return `${SEQUENCES[name]}-${String(value).padStart(3, "0")}`;

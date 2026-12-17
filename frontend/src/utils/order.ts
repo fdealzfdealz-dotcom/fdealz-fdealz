@@ -28,6 +28,16 @@ export function needsPayment(order: OrderState): boolean {
   );
 }
 
+/** True for an unpaid online order: it has no ORD number until it is paid. */
+export function hasTemporaryNumber(order: { orderNumber: string }): boolean {
+  return order.orderNumber.startsWith("PAY-");
+}
+
+/** "ORD-004", or a plain label while the order is not paid yet. */
+export function orderNumberLabel(order: { orderNumber: string }): string {
+  return hasTemporaryNumber(order) ? "Awaiting payment" : order.orderNumber;
+}
+
 export type StatusTone = "good" | "waiting" | "bad" | "neutral";
 
 export function orderStatus(order: OrderState): {

@@ -160,31 +160,44 @@ export const paymentService = {
         tx
       );
 
+      // Paid: the order gets its real ORD number here
+      const confirmed = await paymentRepository.updateOrderPaymentCaptured(
+        order.id,
+        `Razorpay payment ${dto.razorpayPaymentId} verified and captured`,
+        tx
+      );
+
       for (const item of order.items) {
         if (item.variant?.inventory) {
           await paymentRepository.commitReservedInventoryToSale(
             item.variant.inventory.id,
             item.quantity,
-            order.orderNumber,
+            confirmed.orderNumber,
             tx
           );
         }
       }
 
-      return paymentRepository.updateOrderPaymentCaptured(
-        order.id,
-        `Razorpay payment ${dto.razorpayPaymentId} verified and captured`,
-        tx
-      );
+      return confirmed;
     });
 
     const contact = extractOrderContact(order);
+    notificationService
+      .sendOrderConfirmation({
+        userId: order.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: updatedOrder.orderNumber,
+        totalAmount: Number(order.grandTotal),
+        paymentMethod: "RAZORPAY",
+      })
+      .catch(() => {});
     notificationService
       .sendPaymentSuccess({
         userId: order.userId,
         email: contact.email,
         customerName: contact.customerName,
-        orderNumber: order.orderNumber,
+        orderNumber: updatedOrder.orderNumber,
         amount: Number(order.grandTotal),
         paymentId: dto.razorpayPaymentId,
       })

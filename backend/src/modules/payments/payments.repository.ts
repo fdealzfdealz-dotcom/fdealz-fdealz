@@ -1,5 +1,6 @@
 import type { PaymentStatus, Prisma, RefundStatus } from "@prisma/client";
 import { prisma } from "../../config/prisma";
+import { isTemporaryOrderReference, nextSequenceNumber } from "../../utils/sequence";
 import { inventoryRepository } from "../inventory/inventory.repository";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -48,14 +49,27 @@ export const paymentRepository = {
     return db.payment.create({ data });
   },
 
-  updateOrderPaymentCaptured(
+  /**
+   * Marks the order paid and, for an online order, gives it its real ORD
+   * number. Call inside a transaction so the number is taken only if the
+   * payment is saved.
+   */
+  async updateOrderPaymentCaptured(
     orderId: string,
     comment: string,
-    db: DbClient = prisma
+    db: Prisma.TransactionClient
   ) {
+    const current = await db.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { orderNumber: true },
+    });
+    const orderNumber = isTemporaryOrderReference(current.orderNumber)
+      ? await nextSequenceNumber("order", db)
+      : undefined;
     return db.order.update({
       where: { id: orderId },
       data: {
+        ...(orderNumber ? { orderNumber, placedAt: new Date() } : {}),
         status: "CONFIRMED",
         paymentStatus: "CAPTURED",
         statusHistory: {
