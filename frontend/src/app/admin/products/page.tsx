@@ -106,6 +106,8 @@ export default function AdminProductsPage() {
   const [partNumber, setPartNumber] = useState("");
   const [brandId, setBrandId] = useState("");
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
+  const [primaryCategoryId, setPrimaryCategoryId] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [attributeValues, setAttributeValues] = useState<Record<string, unknown>>({});
   const [basePrice, setBasePrice] = useState("499");
   const [compareAtPrice, setCompareAtPrice] = useState("699");
@@ -235,6 +237,8 @@ export default function AdminProductsPage() {
     setPartNumber("");
     setBrandId("");
     setSelectedCategoryIds([]);
+    setPrimaryCategoryId("");
+    setCategoryFilter("");
     setAttributeValues({});
     setBasePrice("499");
     setCompareAtPrice("699");
@@ -287,6 +291,12 @@ export default function AdminProductsPage() {
     setPartNumber(product.partNumber ?? "");
     setBrandId(product.brand?.id ?? "");
     setSelectedCategoryIds(product.categories.map((c) => c.category.id));
+    setPrimaryCategoryId(
+      product.categories.find((c) => c.isPrimary)?.category.id ??
+        product.categories[0]?.category.id ??
+        ""
+    );
+    setCategoryFilter("");
     setAttributeValues(
       Object.fromEntries(
         product.attributeValues.map((v) => [
@@ -528,6 +538,7 @@ export default function AdminProductsPage() {
           partNumber: partNumber.trim() || null,
           brandId: brandId || null,
           categoryIds: selectedCategoryIds,
+          primaryCategoryId: primaryCategoryId || selectedCategoryIds[0],
           basePrice: Number(basePrice),
           compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
           taxRate: Number(taxRate) || 0,
@@ -565,6 +576,7 @@ export default function AdminProductsPage() {
         partNumber: partNumber.trim() || null,
         brandId: brandId || null,
         categoryIds: selectedCategoryIds,
+        primaryCategoryId: primaryCategoryId || selectedCategoryIds[0],
         basePrice: Number(basePrice),
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
         taxRate: Number(taxRate) || 0,
@@ -1464,28 +1476,91 @@ export default function AdminProductsPage() {
               </div>
             </div>
 
-            <div>
-              <p className={adminFormLabelClass}>
-                Categories (Multi-select)
-              </p>
-              <div className="grid max-h-36 gap-1.5 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50/50 p-3 sm:grid-cols-3">
-                {categories.map((cat) => (
-                  <label key={cat.id} className="flex items-center gap-2 text-xs text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategoryIds.includes(cat.id)}
-                      onChange={(e) => {
-                        setSelectedCategoryIds((prev) =>
-                          e.target.checked
-                            ? [...prev, cat.id]
-                            : prev.filter((id) => id !== cat.id)
-                        );
-                      }}
-                    />
-                    {cat.label}
-                  </label>
-                ))}
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className={`${adminFormLabelClass} mb-0`}>
+                    Categories (Primary + Cross-Category Navigation)
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Assign one primary category below and tick any extra
+                    categories where customers might also look for this product.
+                  </p>
+                </div>
+                <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                  {selectedCategoryIds.length} selected
+                </span>
               </div>
+
+              <input
+                type="search"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                placeholder="Search categories or subcategories..."
+                className={adminInputClass}
+              />
+
+              <div className="grid max-h-44 gap-1.5 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 sm:grid-cols-3">
+                {categories
+                  .filter((cat) =>
+                    !categoryFilter.trim()
+                      ? true
+                      : cat.label
+                          .toLowerCase()
+                          .includes(categoryFilter.trim().toLowerCase())
+                  )
+                  .map((cat) => (
+                    <label
+                      key={cat.id}
+                      className="flex cursor-pointer items-center gap-2 text-xs text-slate-700"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedCategoryIds.includes(cat.id)}
+                        onChange={(e) => {
+                          const nextIds = e.target.checked
+                            ? [...selectedCategoryIds, cat.id]
+                            : selectedCategoryIds.filter((id) => id !== cat.id);
+                          setSelectedCategoryIds(nextIds);
+                          if (e.target.checked && !primaryCategoryId) {
+                            setPrimaryCategoryId(cat.id);
+                          } else if (
+                            !e.target.checked &&
+                            primaryCategoryId === cat.id
+                          ) {
+                            setPrimaryCategoryId(nextIds[0] ?? "");
+                          }
+                        }}
+                      />
+                      <span className="truncate">{cat.label}</span>
+                    </label>
+                  ))}
+              </div>
+
+              {selectedCategoryIds.length > 0 && (
+                <div>
+                  <label
+                    htmlFor="product-primary-category"
+                    className={adminFormLabelClass}
+                  >
+                    Primary Category *
+                  </label>
+                  <select
+                    id="product-primary-category"
+                    value={primaryCategoryId || selectedCategoryIds[0]}
+                    onChange={(e) => setPrimaryCategoryId(e.target.value)}
+                    className={adminSelectClass}
+                  >
+                    {categories
+                      .filter((cat) => selectedCategoryIds.includes(cat.id))
+                      .map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             <fieldset className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">

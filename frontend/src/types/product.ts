@@ -122,6 +122,7 @@ export interface CreateProductPayload {
   highlights?: string[];
   brandId?: string | null;
   categoryIds: string[];
+  primaryCategoryId?: string;
   basePrice: number;
   compareAtPrice?: number | null;
   discountPercent?: number | null;
