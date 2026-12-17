@@ -61,13 +61,20 @@ export const orderService = {
       ? orderSearchFilter(term)
       : undefined;
 
-    const where = buildWhereFilters(
+    const baseWhere = buildWhereFilters(
       {
         status: query.status,
         paymentStatus: query.paymentStatus,
       },
       searchFilter as Record<string, unknown> | undefined
     ) as Prisma.OrderWhereInput;
+
+    const where: Prisma.OrderWhereInput = {
+      AND: [
+        baseWhere,
+        { orderNumber: { not: { startsWith: "CHK-" } } },
+      ],
+    };
 
     const [items, total] = await orderRepository.findMany(where, skip, limit);
     return {

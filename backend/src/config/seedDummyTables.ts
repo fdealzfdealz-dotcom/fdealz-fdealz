@@ -1,6 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import { nextSequenceNumber } from "../utils/sequence";
-import { ensureCustomerAccount } from "../modules/customer/ensureCustomerAccount";
+import {
+  ensureCustomerAccount,
+  GUEST_PASSWORD_MARKER,
+} from "../modules/customer/ensureCustomerAccount";
 import { logger } from "./logger";
 import { prisma } from "./prisma";
 import {
@@ -1262,11 +1265,44 @@ async function ensureDummyAdminActivityLogs(): Promise<void> {
   logger.info("Seeded sample admin activity logs into database");
 }
 
+async function cleanupUnpaidOrd003(): Promise<void> {
+  const unpaid = await prisma.order.findFirst({
+    where: {
+      orderNumber: "ORD-003",
+      status: "CANCELLED",
+      paymentStatus: "PENDING",
+    },
+    select: { id: true, userId: true },
+  });
+  if (unpaid) {
+    await prisma.order.delete({ where: { id: unpaid.id } });
+    logger.info("Removed unpaid/abandoned order ORD-003");
+  }
+
+  const guestUser = await prisma.user.findUnique({
+    where: { email: "kameswarip98@gmail.com" },
+    select: {
+      id: true,
+      passwordHash: true,
+      _count: { select: { orders: true } },
+    },
+  });
+  if (
+    guestUser &&
+    guestUser.passwordHash === GUEST_PASSWORD_MARKER &&
+    guestUser._count.orders === 0
+  ) {
+    await prisma.user.delete({ where: { id: guestUser.id } });
+    logger.info("Removed auto-created guest customer for unpaid ORD-003");
+  }
+}
+
 async function syncGuestOrdersToCustomers(): Promise<void> {
   const guestOrders = await prisma.order.findMany({
     where: {
       userId: null,
       guestEmail: { not: null },
+      NOT: { status: "CANCELLED", paymentStatus: "PENDING" },
     },
     select: {
       id: true,
@@ -1323,6 +1359,7 @@ async function ensureSuperAdminName(): Promise<void> {
 export async function seedDummyTablesIfEmpty(): Promise<void> {
   const tasks: Array<[string, () => Promise<void>]> = [
     ["super_admin_name", ensureSuperAdminName],
+    ["cleanup_unpaid_ord003", cleanupUnpaidOrd003],
     ["guest_orders_to_customers", syncGuestOrdersToCustomers],
     ["computer_hardware_categories", ensureComputerHardwareCategories],
     ["computer_hardware_product_links", linkProductsToComputerHardwareCategories],

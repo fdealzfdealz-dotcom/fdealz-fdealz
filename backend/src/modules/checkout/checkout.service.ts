@@ -249,7 +249,7 @@ export const checkoutService = {
 
       const orderUserId =
         actor.userId ??
-        (dto.address.email
+        (!payOnline && dto.address.email
           ? await ensureCustomerAccount(
               {
                 email: dto.address.email,
