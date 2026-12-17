@@ -6,6 +6,7 @@ import { prisma } from "./prisma";
 import {
   ensureComputerHardwareCategories,
   ensureRecommendedProductAttributes,
+  linkProductsToComputerHardwareCategories,
 } from "./seedComputerHardwareCategories";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -1324,6 +1325,7 @@ export async function seedDummyTablesIfEmpty(): Promise<void> {
     ["super_admin_name", ensureSuperAdminName],
     ["guest_orders_to_customers", syncGuestOrdersToCustomers],
     ["computer_hardware_categories", ensureComputerHardwareCategories],
+    ["computer_hardware_product_links", linkProductsToComputerHardwareCategories],
     ["recommended_product_attributes", ensureRecommendedProductAttributes],
     ["customer_profiles", ensureDummyCustomerProfile],
     ["addresses", ensureDummyAddresses],

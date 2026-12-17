@@ -1547,3 +1547,188 @@ export async function ensureRecommendedProductAttributes(): Promise<void> {
     }
   }
 }
+
+const PRODUCT_TO_NEW_CATEGORY_RULES: Array<{
+  match: RegExp;
+  slugs: string[];
+}> = [
+  {
+    match: /\b3\.5\s*mm\b|\baux\b/i,
+    slugs: ["cables-and-connectors", "audio-cables-and-connectors", "3-5mm-connectors"],
+  },
+  {
+    match: /\b6\.35\s*mm\b|\b1\/4\b/i,
+    slugs: ["cables-and-connectors", "audio-cables-and-connectors", "6-35mm-connectors"],
+  },
+  {
+    match: /\bxlr\b/i,
+    slugs: ["cables-and-connectors", "audio-cables-and-connectors", "xlr-connectors", "audio-and-video-hardware"],
+  },
+  {
+    match: /\brca\b/i,
+    slugs: ["cables-and-connectors", "audio-cables-and-connectors", "rca-connectors"],
+  },
+  {
+    match: /\bbanana\b|\bspeaker\b|\bbinding post\b/i,
+    slugs: [
+      "cables-and-connectors",
+      "audio-cables-and-connectors",
+      "banana-connectors",
+      "speaker-connectors",
+    ],
+  },
+  {
+    match: /\bbnc\b|\bcoaxial\b/i,
+    slugs: ["cables-and-connectors", "coaxial-cables-and-connectors"],
+  },
+  {
+    match: /\busb\b/i,
+    slugs: [
+      "cables-and-connectors",
+      "usb-cables-and-connectors",
+      "usb-3-x",
+      "usb-type-a",
+      "computer-accessories",
+      "usb-accessories",
+    ],
+  },
+  {
+    match: /\bhdmi\b/i,
+    slugs: ["cables-and-connectors", "video-cables-and-connectors", "hdmi"],
+  },
+  {
+    match: /\brj45\b|\bethernet\b|\bcat[5678]\b/i,
+    slugs: [
+      "cables-and-connectors",
+      "ethernet-cables-and-connectors",
+      "rj45-plugs",
+      "networking-hardware",
+    ],
+  },
+  {
+    match: /\bdb9\b|\brs232\b|\bserial\b/i,
+    slugs: [
+      "cables-and-connectors",
+      "computer-communication-and-interface-hardware",
+      "serial-interfaces",
+      "rs232-adapters",
+    ],
+  },
+  {
+    match: /\bsplitter\b/i,
+    slugs: ["cable-splitters"],
+  },
+  {
+    match: /\bcoupler\b/i,
+    slugs: ["cable-couplers"],
+  },
+  {
+    match: /\badapt(?:e|o)r\b/i,
+    slugs: ["cable-adapters"],
+  },
+  {
+    match: /\bmicrophone\b|\bmic\b/i,
+    slugs: ["audio-and-video-hardware", "audio-devices", "microphones"],
+  },
+  {
+    match: /\bcapacitor\b/i,
+    slugs: ["computer-electronic-components", "passive-components", "electrolytic-capacitors"],
+  },
+  {
+    match: /\bled\b|\bbulb\b|\btube ?light\b/i,
+    slugs: ["computer-electronic-components", "discrete-components", "leds"],
+  },
+  {
+    match: /\bswitch\b|\bsocket\b/i,
+    slugs: ["computer-electronic-components", "switching-and-protection"],
+  },
+  {
+    match: /\bextension board\b|\bpower strip\b|\bsurge\b/i,
+    slugs: ["power-supply-and-electrical-components", "power-protection", "surge-protectors"],
+  },
+  {
+    match: /\bmultimeter\b|\btester\b|\bpliers?\b|\bscrewdriver\b|\bsoldering\b/i,
+    slugs: ["computer-testing-repair-and-maintenance", "testing-equipment", "repair-tools"],
+  },
+];
+
+const CH_MAPPING_DONE_KEY = "computer_hardware_product_mapping_v1";
+
+/**
+ * Links existing products into matching newly-seeded Computer Hardware
+ * categories/subcategories (once per product) without removing existing links.
+ */
+export async function linkProductsToComputerHardwareCategories(): Promise<void> {
+  const setting = await prisma.storeSetting.findUnique({
+    where: { key: CH_MAPPING_DONE_KEY },
+  });
+  const done = new Set<string>(
+    Array.isArray(setting?.value) ? (setting.value as string[]) : []
+  );
+
+  const products = await prisma.product.findMany({
+    select: {
+      id: true,
+      name: true,
+      categories: { select: { categoryId: true, isPrimary: true } },
+    },
+  });
+  const pending = products.filter((p) => !done.has(p.id));
+  if (pending.length === 0) return;
+
+  const categories = await prisma.category.findMany({
+    select: { id: true, slug: true },
+  });
+  const categoryIdBySlug = new Map(categories.map((c) => [c.slug, c.id]));
+
+  const toAdd: Array<{
+    productId: string;
+    categoryId: string;
+    isPrimary: boolean;
+    sortOrder: number;
+  }> = [];
+
+  for (const product of pending) {
+    const linked = new Set(product.categories.map((c) => c.categoryId));
+    let hasPrimary = product.categories.some((c) => c.isPrimary);
+
+    for (const rule of PRODUCT_TO_NEW_CATEGORY_RULES) {
+      if (!rule.match.test(product.name)) continue;
+      for (const slug of rule.slugs) {
+        const categoryId = categoryIdBySlug.get(slug);
+        if (!categoryId || linked.has(categoryId)) continue;
+        linked.add(categoryId);
+        toAdd.push({
+          productId: product.id,
+          categoryId,
+          isPrimary: !hasPrimary,
+          sortOrder: linked.size,
+        });
+        hasPrimary = true;
+      }
+    }
+    done.add(product.id);
+  }
+
+  if (toAdd.length > 0) {
+    const result = await prisma.productCategory.createMany({
+      data: toAdd,
+      skipDuplicates: true,
+    });
+    logger.info(
+      { linksAdded: result.count },
+      "Linked existing products to matching Computer Hardware categories"
+    );
+  }
+
+  await prisma.storeSetting.upsert({
+    where: { key: CH_MAPPING_DONE_KEY },
+    update: { value: [...done] },
+    create: {
+      key: CH_MAPPING_DONE_KEY,
+      value: [...done],
+      group: "system",
+      description: "Products mapped into Computer Hardware categories",
+    },
+  });
+}
