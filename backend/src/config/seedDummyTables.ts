@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { nextSequenceNumber } from "../utils/sequence";
+import { ensureCustomerAccount } from "../modules/customer/ensureCustomerAccount";
 import { logger } from "./logger";
 import { prisma } from "./prisma";
 
@@ -1256,6 +1257,44 @@ async function ensureDummyAdminActivityLogs(): Promise<void> {
   logger.info("Seeded sample admin activity logs into database");
 }
 
+async function syncGuestOrdersToCustomers(): Promise<void> {
+  const guestOrders = await prisma.order.findMany({
+    where: {
+      userId: null,
+      guestEmail: { not: null },
+    },
+    select: {
+      id: true,
+      orderNumber: true,
+      guestEmail: true,
+      guestPhone: true,
+      shippingAddressSnapshot: true,
+    },
+  });
+  if (guestOrders.length === 0) return;
+
+  for (const order of guestOrders) {
+    if (!order.guestEmail) continue;
+    const snap = order.shippingAddressSnapshot as {
+      fullName?: string;
+      mobile?: string;
+    } | null;
+    const userId = await ensureCustomerAccount({
+      email: order.guestEmail,
+      fullName: snap?.fullName ?? null,
+      phone: order.guestPhone ?? snap?.mobile ?? null,
+    });
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { userId },
+    });
+    logger.info(
+      { orderNumber: order.orderNumber, email: order.guestEmail },
+      "Linked guest order to customer account"
+    );
+  }
+}
+
 async function ensureSuperAdminName(): Promise<void> {
   const admin = await prisma.user.findUnique({
     where: { email: "fdealzfdealz@gmail.com" },
@@ -1279,6 +1318,7 @@ async function ensureSuperAdminName(): Promise<void> {
 export async function seedDummyTablesIfEmpty(): Promise<void> {
   const tasks: Array<[string, () => Promise<void>]> = [
     ["super_admin_name", ensureSuperAdminName],
+    ["guest_orders_to_customers", syncGuestOrdersToCustomers],
     ["customer_profiles", ensureDummyCustomerProfile],
     ["addresses", ensureDummyAddresses],
     ["product_details", ensureDummyProductDetails],

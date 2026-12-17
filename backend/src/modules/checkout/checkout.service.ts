@@ -10,6 +10,7 @@ import { nextSequenceNumber, temporaryOrderReference } from "../../utils/sequenc
 import { withTransaction } from "../../utils/transaction";
 import { discountedUnitPrice, quantityDiscountPercent } from "../../utils/quantityDiscount";
 import { notificationService } from "../notifications/notification.service";
+import { ensureCustomerAccount } from "../customer/ensureCustomerAccount";
 import { cartRepository } from "../cart/cart.repository";
 import type { CartActor } from "../cart/cart.types";
 import { checkoutRepository } from "./checkout.repository";
@@ -246,13 +247,24 @@ export const checkoutService = {
         );
       }
 
+      const orderUserId =
+        actor.userId ??
+        (dto.address.email
+          ? await ensureCustomerAccount(
+              {
+                email: dto.address.email,
+                fullName: dto.address.fullName,
+                phone: dto.address.mobile,
+              },
+              tx
+            )
+          : undefined);
+
       const order = await checkoutRepository.createOrder(
         {
           orderNumber,
           idempotencyKey: dto.idempotencyKey,
-          ...(actor.userId
-            ? { user: { connect: { id: actor.userId } } }
-            : {}),
+          ...(orderUserId ? { user: { connect: { id: orderUserId } } } : {}),
           guestEmail: actor.userId ? null : dto.address.email,
           guestPhone: actor.userId ? null : dto.address.mobile,
           status: OrderStatus.PENDING,

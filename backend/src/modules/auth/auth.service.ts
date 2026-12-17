@@ -12,6 +12,7 @@ import { hashPassword, verifyPassword } from "../../utils/password";
 import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { notificationService } from "../notifications/notification.service";
+import { GUEST_PASSWORD_MARKER } from "../customer/ensureCustomerAccount";
 import { authRepository } from "./auth.repository";
 import {
   ADMIN_ROLES,
@@ -58,7 +59,7 @@ function sanitizeUser(user: UserWithRbac) {
 export const authService = {
   async registerCustomer(dto: RegisterDTO, meta: RequestMeta) {
     const existing = await authRepository.findUserByEmailWithRbac(dto.email);
-    if (existing) {
+    if (existing && existing.passwordHash !== GUEST_PASSWORD_MARKER) {
       throw new AppError("An account with this email already exists.", 409, [
         { field: "email", message: "Email already registered", code: "EMAIL_EXISTS" },
       ]);
@@ -67,25 +68,49 @@ export const authService = {
     const passwordHash = await hashPassword(dto.password);
 
     const result = await withTransaction(async (tx) => {
-      let customerRole = await authRepository.findRoleByName("CUSTOMER", tx);
-      if (!customerRole) {
-        customerRole = await tx.role.create({
-          data: { name: "CUSTOMER", description: "Standard customer", isSystem: true },
-        });
-      }
+      const user = existing
+        ? await tx.user.update({
+            where: { id: existing.id },
+            data: {
+              passwordHash,
+              firstName: dto.firstName,
+              lastName: dto.lastName,
+              phone: dto.phone,
+            },
+            include: {
+              customerProfile: true,
+              roles: {
+                include: {
+                  role: {
+                    include: {
+                      permissions: { include: { permission: true } },
+                    },
+                  },
+                },
+              },
+            },
+          })
+        : await (async () => {
+            let customerRole = await authRepository.findRoleByName("CUSTOMER", tx);
+            if (!customerRole) {
+              customerRole = await tx.role.create({
+                data: { name: "CUSTOMER", description: "Standard customer", isSystem: true },
+              });
+            }
 
-      const user = await authRepository.createCustomerUser(
-        {
-          email: dto.email,
-          passwordHash,
-          firstName: dto.firstName,
-          lastName: dto.lastName,
-          phone: dto.phone,
-          customerRoleId: customerRole.id,
-          customerNumber: await nextSequenceNumber("customer", tx),
-        },
-        tx
-      );
+            return authRepository.createCustomerUser(
+              {
+                email: dto.email,
+                passwordHash,
+                firstName: dto.firstName,
+                lastName: dto.lastName,
+                phone: dto.phone,
+                customerRoleId: customerRole.id,
+                customerNumber: await nextSequenceNumber("customer", tx),
+              },
+              tx
+            );
+          })();
 
       const { roles, permissions } = extractRbac(user);
       const accessToken = signAccessToken({
