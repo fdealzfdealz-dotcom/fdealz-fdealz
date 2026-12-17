@@ -9,7 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { wishlistService } from "@/services/wishlistService";
 import type { ProductDetail } from "@/types";
+import { AuthContext } from "./authStore";
 
 export interface CartLineItem {
   productId: string;
@@ -67,6 +69,11 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<StorefrontProductSummary[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<StorefrontProductSummary[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  // The wishlist belongs to an account: guests have none and cannot add
+  const auth = useContext(AuthContext);
+  const signedIn = Boolean(auth?.isAuthenticated);
+  const authLoading = auth?.isLoading ?? true;
+  const userId = auth?.user?.id ?? null;
 
   useEffect(() => {
     try {
@@ -128,20 +135,73 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const toggleWishlist = useCallback((product: StorefrontProductSummary) => {
-    setWishlist((prev) => {
-      const exists = prev.some((p) => p.id === product.id);
+  const toggleWishlist = useCallback(
+    (product: StorefrontProductSummary) => {
+      if (!signedIn) return; // the heart sends guests to sign in
+      const exists = wishlist.some((p) => p.id === product.id);
       const next = exists
-        ? prev.filter((p) => p.id !== product.id)
-        : [product, ...prev];
-      localStorage.setItem(WISHLIST_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+        ? wishlist.filter((p) => p.id !== product.id)
+        : [product, ...wishlist];
+      setWishlist(next);
+      try {
+        localStorage.setItem(WISHLIST_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      // Keep the account's wishlist on the server in step
+      const sync = exists
+        ? wishlistService.getWishlist().then((res) => {
+            const item = res.data?.items.find((i) => i.productId === product.id);
+            return item ? wishlistService.removeItem(item.id) : undefined;
+          })
+        : wishlistService.addItem(product.id);
+      sync.catch(() => {});
+    },
+    [signedIn, wishlist]
+  );
+
+  // Signed in: show the account's wishlist; signed out: none
+  useEffect(() => {
+    if (authLoading) return;
+    if (!signedIn) {
+      setWishlist([]);
+      try {
+        localStorage.removeItem(WISHLIST_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+    let cancelled = false;
+    wishlistService
+      .getWishlist()
+      .then((res) => {
+        if (cancelled || !res.data) return;
+        const items = res.data.items.map((item) => ({
+          id: item.product.id,
+          name: item.product.name,
+          slug: item.product.slug,
+          basePrice: item.product.basePrice,
+          compareAtPrice: null,
+          imageUrl: item.product.images[0]?.url ?? null,
+          brandName: item.product.brand?.name ?? null,
+        }));
+        setWishlist(items);
+        try {
+          localStorage.setItem(WISHLIST_KEY, JSON.stringify(items));
+        } catch {
+          // Ignore storage errors
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, signedIn, userId]);
 
   const isInWishlist = useCallback(
-    (productId: string) => wishlist.some((p) => p.id === productId),
-    [wishlist]
+    (productId: string) => signedIn && wishlist.some((p) => p.id === productId),
+    [signedIn, wishlist]
   );
 
   const recordRecentlyViewed = useCallback((product: ProductDetail) => {
@@ -195,10 +255,10 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const value = useMemo<StorefrontContextValue>(
     () => ({
       cart,
-      wishlist,
+      wishlist: signedIn ? wishlist : [],
       recentlyViewed,
       cartCount: cart.reduce((acc, item) => acc + item.quantity, 0),
-      wishlistCount: wishlist.length,
+      wishlistCount: signedIn ? wishlist.length : 0,
       compareIds,
       addToCart,
       removeFromCart,
@@ -214,6 +274,7 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     }),
     [
       cart,
+      signedIn,
       wishlist,
       recentlyViewed,
       compareIds,

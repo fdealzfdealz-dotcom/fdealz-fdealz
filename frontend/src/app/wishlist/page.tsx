@@ -152,7 +152,14 @@ export default function WishlistPage() {
             </div>
           )}
 
-          {showLoading ? (
+          {!authLoading && !isAuthenticated ? (
+            <EmptyState
+              title="Sign in to see your wishlist"
+              description="Sign in or create an account to save products to your wishlist."
+              actionLabel="Sign In"
+              actionHref="/login?redirect=%2Fwishlist"
+            />
+          ) : showLoading ? (
             <CardGridSkeleton
               count={4}
               className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5"

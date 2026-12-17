@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { trackAnalyticsEvent } from "@/components/analytics/GoogleAnalytics";
+import { useAuth } from "@/hooks";
 import { ApiClientError, cartService } from "@/services";
 import { useStorefront } from "@/store";
 import { formatINR, productImageUrl, protectedImageProps } from "@/utils";
@@ -46,6 +48,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     updateCartQuantity,
     removeFromCart,
   } = useStorefront();
+  const router = useRouter();
+  const { isAuthenticated } = useAuth();
   const inWishlist = isInWishlist(product.id);
   const [cartBusy, setCartBusy] = useState(false);
   const imageBoxRef = useRef<HTMLDivElement>(null);
@@ -189,6 +193,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <button
             type="button"
             onClick={() => {
+              // The wishlist is for signed-in customers only
+              if (!isAuthenticated) {
+                const back = `${window.location.pathname}${window.location.search}`;
+                router.push(`/login?redirect=${encodeURIComponent(back)}`);
+                return;
+              }
               if (!inWishlist) setHeartBurst((n) => n + 1);
               toggleWishlist({
                 id: product.id,
