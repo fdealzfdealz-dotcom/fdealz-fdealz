@@ -94,7 +94,11 @@ export const adminManagementRepository = {
               taxId: true,
             },
           },
-          _count: { select: { orders: true } },
+          _count: {
+            select: {
+              orders: { where: { status: { not: "CANCELLED" } } },
+            },
+          },
         },
       }),
       prisma.user.count({ where }),
