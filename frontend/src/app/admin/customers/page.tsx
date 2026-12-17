@@ -7,7 +7,7 @@ import {
   PowerIcon,
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
-import { AdminNotice, Pager } from "@/components/admin/AdminList";
+import { AdminNotice, Pager, StatusPill } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
@@ -19,6 +19,31 @@ import {
 } from "@/components/admin/formStyles";
 import { useAdminList } from "@/components/admin/useAdminList";
 import { apiRequest } from "@/services";
+import { formatINR } from "@/utils";
+import { formatDate } from "@/utils/format";
+
+interface CustomerAddressRow {
+  id: string;
+  label: string | null;
+  fullName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  isDefault: boolean;
+}
+
+interface CustomerOrderSummary {
+  id: string;
+  orderNumber: string;
+  grandTotal: string;
+  status: string;
+  paymentStatus: string;
+  placedAt: string;
+}
 
 interface CustomerRow {
   id: string;
@@ -27,12 +52,16 @@ interface CustomerRow {
   lastName: string | null;
   phone: string | null;
   isActive: boolean;
+  emailVerified?: boolean;
+  lastLoginAt?: string | null;
   createdAt?: string;
   customerProfile?: {
     customerNumber: string | null;
     companyName: string | null;
     taxId: string | null;
   } | null;
+  addresses?: CustomerAddressRow[];
+  orders?: CustomerOrderSummary[];
   _count: { orders: number };
 }
 
@@ -234,16 +263,25 @@ export default function AdminCustomersPage() {
                   {viewingCustomer.email}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setViewingCustomer(null)}
-                className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
-              >
-                Close
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => openEdit(viewingCustomer)}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewingCustomer(null)}
+                  className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                >
+                  Close
+                </button>
+              </div>
             </div>
-            <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
-              <div>
+            <div className="mt-4 grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Mobile Number
                 </p>
@@ -251,7 +289,7 @@ export default function AdminCustomersPage() {
                   {viewingCustomer.phone || "—"}
                 </p>
               </div>
-              <div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Company Name
                 </p>
@@ -259,7 +297,7 @@ export default function AdminCustomersPage() {
                   {viewingCustomer.customerProfile?.companyName || "—"}
                 </p>
               </div>
-              <div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   GSTIN / Tax ID
                 </p>
@@ -267,11 +305,153 @@ export default function AdminCustomersPage() {
                   {viewingCustomer.customerProfile?.taxId || "—"}
                 </p>
               </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Account Status
+                </p>
+                <p className="mt-0.5">
+                  <StatusPill
+                    status={viewingCustomer.isActive ? "ACTIVE" : "INACTIVE"}
+                    label={viewingCustomer.isActive ? "Active" : "Disabled"}
+                  />
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Email Verified
+                </p>
+                <p className="mt-0.5 font-medium text-slate-800">
+                  {viewingCustomer.emailVerified ? "Verified" : "Not verified"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Joined Date
+                </p>
+                <p className="mt-0.5 font-medium text-slate-800">
+                  {viewingCustomer.createdAt
+                    ? formatDate(viewingCustomer.createdAt)
+                    : "—"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Last Sign-In
+                </p>
+                <p className="mt-0.5 font-medium text-slate-800">
+                  {viewingCustomer.lastLoginAt
+                    ? formatDate(viewingCustomer.lastLoginAt)
+                    : "Never"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Total Orders
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewingCustomer._count.orders}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                Saved Addresses ({viewingCustomer.addresses?.length ?? 0})
+              </p>
+              {!viewingCustomer.addresses ||
+              viewingCustomer.addresses.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">
+                  No saved addresses yet.
+                </p>
+              ) : (
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  {viewingCustomer.addresses.map((addr) => (
+                    <div
+                      key={addr.id}
+                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900">
+                          {addr.fullName}
+                        </span>
+                        <div className="flex gap-1.5">
+                          {addr.label && (
+                            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                              {addr.label}
+                            </span>
+                          )}
+                          {addr.isDefault && (
+                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
+                              Default
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-1 text-slate-700">
+                        {addr.addressLine1}
+                        {addr.addressLine2 ? `, ${addr.addressLine2}` : ""}
+                      </p>
+                      <p className="text-slate-700">
+                        {addr.city}, {addr.state} -{" "}
+                        <span className="font-mono">{addr.postalCode}</span> (
+                        {addr.country})
+                      </p>
+                      <p className="mt-1 text-slate-500">
+                        Phone: <span className="font-medium text-slate-700">{addr.phone}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                Recent Orders ({viewingCustomer.orders?.length ?? 0})
+              </p>
+              {!viewingCustomer.orders || viewingCustomer.orders.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">No orders yet.</p>
+              ) : (
+                <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th className="p-2.5">Order #</th>
+                        <th className="p-2.5">Date</th>
+                        <th className="p-2.5">Amount</th>
+                        <th className="p-2.5">Status</th>
+                        <th className="p-2.5">Payment</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {viewingCustomer.orders.map((ord) => (
+                        <tr key={ord.id}>
+                          <td className="p-2.5 font-mono font-semibold text-slate-900">
+                            {ord.orderNumber}
+                          </td>
+                          <td className="p-2.5 text-slate-600">
+                            {formatDate(ord.placedAt)}
+                          </td>
+                          <td className="p-2.5 font-semibold text-slate-900">
+                            {formatINR(ord.grandTotal)}
+                          </td>
+                          <td className="p-2.5">
+                            <StatusPill status={ord.status} />
+                          </td>
+                          <td className="p-2.5">
+                            <StatusPill status={ord.paymentStatus} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}
 
-        {!editingCustomer && (
+        {!editingCustomer && !viewingCustomer && (
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">

@@ -86,12 +86,43 @@ export const adminManagementRepository = {
           lastName: true,
           phone: true,
           isActive: true,
+          emailVerified: true,
+          lastLoginAt: true,
           createdAt: true,
           customerProfile: {
             select: {
               customerNumber: true,
               companyName: true,
               taxId: true,
+            },
+          },
+          addresses: {
+            orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+            select: {
+              id: true,
+              label: true,
+              fullName: true,
+              phone: true,
+              addressLine1: true,
+              addressLine2: true,
+              city: true,
+              state: true,
+              postalCode: true,
+              country: true,
+              isDefault: true,
+            },
+          },
+          orders: {
+            where: { status: { not: "CANCELLED" } },
+            orderBy: { placedAt: "desc" },
+            take: 5,
+            select: {
+              id: true,
+              orderNumber: true,
+              grandTotal: true,
+              status: true,
+              paymentStatus: true,
+              placedAt: true,
             },
           },
           _count: {
