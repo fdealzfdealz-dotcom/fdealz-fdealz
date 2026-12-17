@@ -65,6 +65,63 @@ interface CustomerRow {
   _count: { orders: number };
 }
 
+function SavedAddressesList({
+  addresses,
+}: {
+  addresses?: CustomerAddressRow[];
+}) {
+  return (
+    <div className="border-t border-slate-100 pt-4">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+        Saved Addresses ({addresses?.length ?? 0})
+      </p>
+      {!addresses || addresses.length === 0 ? (
+        <p className="mt-2 text-xs text-slate-500">No saved addresses yet.</p>
+      ) : (
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          {addresses.map((addr) => (
+            <div
+              key={addr.id}
+              className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-900">
+                  {addr.fullName}
+                </span>
+                <div className="flex gap-1.5">
+                  {addr.label && (
+                    <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                      {addr.label}
+                    </span>
+                  )}
+                  {addr.isDefault && (
+                    <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
+                      Default
+                    </span>
+                  )}
+                </div>
+              </div>
+              <p className="mt-1 text-slate-700">
+                {addr.addressLine1}
+                {addr.addressLine2 ? `, ${addr.addressLine2}` : ""}
+              </p>
+              <p className="text-slate-700">
+                {addr.city}, {addr.state} -{" "}
+                <span className="font-mono">{addr.postalCode}</span> (
+                {addr.country})
+              </p>
+              <p className="mt-1 text-slate-500">
+                Phone:{" "}
+                <span className="font-medium text-slate-700">{addr.phone}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminCustomersPage() {
   const [viewingCustomer, setViewingCustomer] = useState<CustomerRow | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<CustomerRow | null>(null);
@@ -227,6 +284,7 @@ export default function AdminCustomersPage() {
                 </label>
               </div>
             </div>
+            <SavedAddressesList addresses={editingCustomer.addresses} />
             <div className="flex gap-2">
               <button type="submit" className={adminPrimaryButtonClass}>
                 Save Customer
@@ -354,55 +412,8 @@ export default function AdminCustomersPage() {
               </div>
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                Saved Addresses ({viewingCustomer.addresses?.length ?? 0})
-              </p>
-              {!viewingCustomer.addresses ||
-              viewingCustomer.addresses.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">
-                  No saved addresses yet.
-                </p>
-              ) : (
-                <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                  {viewingCustomer.addresses.map((addr) => (
-                    <div
-                      key={addr.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-slate-900">
-                          {addr.fullName}
-                        </span>
-                        <div className="flex gap-1.5">
-                          {addr.label && (
-                            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                              {addr.label}
-                            </span>
-                          )}
-                          {addr.isDefault && (
-                            <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
-                              Default
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <p className="mt-1 text-slate-700">
-                        {addr.addressLine1}
-                        {addr.addressLine2 ? `, ${addr.addressLine2}` : ""}
-                      </p>
-                      <p className="text-slate-700">
-                        {addr.city}, {addr.state} -{" "}
-                        <span className="font-mono">{addr.postalCode}</span> (
-                        {addr.country})
-                      </p>
-                      <p className="mt-1 text-slate-500">
-                        Phone: <span className="font-medium text-slate-700">{addr.phone}</span>
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
+            <div className="mt-5">
+              <SavedAddressesList addresses={viewingCustomer.addresses} />
             </div>
 
             <div className="mt-5 border-t border-slate-100 pt-4">
@@ -460,6 +471,7 @@ export default function AdminCustomersPage() {
                   <th className="p-3">Customer</th>
                   <th className="p-3">Email</th>
                   <th className="p-3">Mobile</th>
+                  <th className="p-3">Address</th>
                   <th className="p-3">Company / GSTIN</th>
                   <th className="p-3">Orders</th>
                   <th className="p-3">Status</th>
@@ -469,12 +481,16 @@ export default function AdminCustomersPage() {
               <tbody className="divide-y divide-slate-100">
                 {customers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-5 text-slate-500">
+                    <td colSpan={9} className="p-5 text-slate-500">
                       {list.loading ? "Loading..." : "No customers found."}
                     </td>
                   </tr>
                 ) : (
-                  customers.map((c) => (
+                  customers.map((c) => {
+                    const primaryAddress =
+                      c.addresses?.find((a) => a.isDefault) || c.addresses?.[0];
+                    const extraAddresses = (c.addresses?.length ?? 0) - 1;
+                    return (
                     <tr key={c.id} className="hover:bg-slate-50/70">
                       <td className="whitespace-nowrap p-3 font-mono text-xs font-semibold text-slate-900">
                         {c.customerProfile?.customerNumber || "—"}
@@ -485,6 +501,21 @@ export default function AdminCustomersPage() {
                       <td className="p-3 text-xs text-slate-700">{c.email}</td>
                       <td className="p-3 text-xs text-slate-700">
                         {c.phone || "—"}
+                      </td>
+                      <td className="max-w-[220px] p-3 text-xs text-slate-600">
+                        {primaryAddress ? (
+                          <div>
+                            <p className="truncate font-medium text-slate-800">
+                              {primaryAddress.addressLine1}
+                            </p>
+                            <p className="truncate text-[11px] text-slate-500">
+                              {primaryAddress.city} - {primaryAddress.postalCode}
+                              {extraAddresses > 0 ? ` (+${extraAddresses} more)` : ""}
+                            </p>
+                          </div>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                       <td className="p-3 text-xs text-slate-600">
                         {c.customerProfile?.companyName || c.customerProfile?.taxId
@@ -551,7 +582,8 @@ export default function AdminCustomersPage() {
                         </div>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
