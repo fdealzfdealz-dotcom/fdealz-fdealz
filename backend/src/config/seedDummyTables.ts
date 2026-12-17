@@ -3,7 +3,10 @@ import { nextSequenceNumber } from "../utils/sequence";
 import { ensureCustomerAccount } from "../modules/customer/ensureCustomerAccount";
 import { logger } from "./logger";
 import { prisma } from "./prisma";
-import { ensureComputerHardwareCategories } from "./seedComputerHardwareCategories";
+import {
+  ensureComputerHardwareCategories,
+  ensureRecommendedProductAttributes,
+} from "./seedComputerHardwareCategories";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY_MS);
@@ -1321,6 +1324,7 @@ export async function seedDummyTablesIfEmpty(): Promise<void> {
     ["super_admin_name", ensureSuperAdminName],
     ["guest_orders_to_customers", syncGuestOrdersToCustomers],
     ["computer_hardware_categories", ensureComputerHardwareCategories],
+    ["recommended_product_attributes", ensureRecommendedProductAttributes],
     ["customer_profiles", ensureDummyCustomerProfile],
     ["addresses", ensureDummyAddresses],
     ["product_details", ensureDummyProductDetails],

@@ -1387,3 +1387,133 @@ export async function ensureComputerHardwareCategories(): Promise<void> {
     "Seeded Computer Hardware 4-level category hierarchy"
   );
 }
+
+const RECOMMENDED_ATTRIBUTES: Array<{
+  code: string;
+  name: string;
+  inputType: "TEXT" | "SELECT";
+  unit?: string;
+  options?: string[];
+}> = [
+  { code: "connector_size", name: "Connector Size", inputType: "TEXT" },
+  {
+    code: "connector_gender",
+    name: "Connector Gender",
+    inputType: "SELECT",
+    options: ["Male", "Female", "Male to Male", "Male to Female", "Female to Female"],
+  },
+  {
+    code: "material_and_plating",
+    name: "Material and Plating",
+    inputType: "SELECT",
+    options: [
+      "24K Gold-Plated Brass",
+      "Nickel-Plated",
+      "Copper",
+      "Tin-Plated",
+      "PVC / ABS",
+    ],
+  },
+  {
+    code: "colour",
+    name: "Colour",
+    inputType: "SELECT",
+    options: ["Black", "White", "Silver", "Gold", "Red", "Blue", "Grey"],
+  },
+  { code: "number_of_pins", name: "Number of Pins", inputType: "TEXT" },
+  {
+    code: "interface_type",
+    name: "Interface Type",
+    inputType: "SELECT",
+    options: [
+      "USB Type-A",
+      "USB Type-C",
+      "Micro USB",
+      "HDMI",
+      "DisplayPort",
+      "VGA",
+      "RJ45",
+      "SATA",
+      "PCIe",
+      "XLR",
+      "RCA",
+      "3.5mm TRS",
+      "6.35mm TRS",
+      "RS232",
+    ],
+  },
+  { code: "cable_length", name: "Cable Length", inputType: "TEXT", unit: "m" },
+  { code: "compatibility", name: "Compatibility", inputType: "TEXT" },
+  { code: "attribute_brand", name: "Brand", inputType: "TEXT" },
+  {
+    code: "pack_quantity",
+    name: "Pack Quantity",
+    inputType: "SELECT",
+    options: ["1 Piece", "2 Pieces (1 Pair)", "4 Pieces", "5 Pieces", "10 Pieces"],
+  },
+];
+
+/**
+ * Seeds the 10 recommended product variation attributes and links them to
+ * Computer Hardware and Cables & Connectors categories.
+ */
+export async function ensureRecommendedProductAttributes(): Promise<void> {
+  const targetCategories = await prisma.category.findMany({
+    where: {
+      slug: { in: ["computer-hardware", "cables-and-connectors"] },
+    },
+    select: { id: true },
+  });
+
+  for (let idx = 0; idx < RECOMMENDED_ATTRIBUTES.length; idx++) {
+    const def = RECOMMENDED_ATTRIBUTES[idx];
+    const existing = await prisma.categoryAttribute.findUnique({
+      where: { code: def.code },
+      select: { id: true },
+    });
+
+    const attrId =
+      existing?.id ??
+      (
+        await prisma.categoryAttribute.create({
+          data: {
+            code: def.code,
+            name: def.name,
+            inputType: def.inputType,
+            unit: def.unit ?? null,
+            isFilterable: true,
+            isComparable: true,
+            sortOrder: idx,
+            ...(def.options && def.options.length > 0
+              ? {
+                  options: {
+                    create: def.options.map((opt, optIdx) => ({
+                      label: opt,
+                      value: opt.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
+                      sortOrder: optIdx,
+                    })),
+                  },
+                }
+              : {}),
+          },
+          select: { id: true },
+        })
+      ).id;
+
+    for (const cat of targetCategories) {
+      await prisma.categoryAttributeCategory.upsert({
+        where: {
+          attributeId_categoryId: {
+            attributeId: attrId,
+            categoryId: cat.id,
+          },
+        },
+        update: {},
+        create: {
+          attributeId: attrId,
+          categoryId: cat.id,
+        },
+      });
+    }
+  }
+}
