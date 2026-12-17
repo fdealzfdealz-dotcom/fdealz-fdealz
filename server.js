@@ -53,6 +53,9 @@ function initBackend() {
           const { bootstrapProductSkus } = require(
             path.join(backendDir, "dist", "config", "bootstrapProductSkus")
           );
+          const { seedDummyTablesIfEmpty } = require(
+            path.join(backendDir, "dist", "config", "seedDummyTables")
+          );
           bootstrapAdminUser()
             .then(() => bootstrapInitialCatalog())
             // Runs once (a marker setting remembers it), after the categories exist
@@ -63,6 +66,8 @@ function initBackend() {
             .then(() => bootstrapNewProducts())
             // Every product also listed in its other related categories
             .then(() => bootstrapRelatedCategories())
+            // Seed 30 Computer Hardware categories, 10 attributes, dummy table data & customer sync
+            .then(() => seedDummyTablesIfEmpty())
             .catch((err) => console.warn("[server] startup bootstrap failed:", err?.message || err));
         } catch {
           // ignore if not built
