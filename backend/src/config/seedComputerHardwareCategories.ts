@@ -1304,88 +1304,111 @@ function claimUniqueSlug(base: string, used: Set<string>, prefix?: string): stri
 }
 
 /**
- * Seeds the 4-level Computer Hardware category hierarchy under root
- * "Computer Hardware" once (skipped if "computer-hardware" already exists).
+ * Seeds the 30 main categories (Computer Systems ... Miscellaneous Computer Hardware)
+ * with their subgroup headings and product-type subcategories. Idempotent:
+ * promotes any legacy "computer-hardware" wrapper children to top-level and
+ * creates only missing groups/subgroups/items.
  */
 export async function ensureComputerHardwareCategories(): Promise<void> {
-  const existingRoot = await prisma.category.findUnique({
+  // If an earlier run created a single "computer-hardware" wrapper, promote its
+  // 30 groups to top-level Main Categories so all 30 points are directly visible.
+  const legacyRoot = await prisma.category.findUnique({
     where: { slug: "computer-hardware" },
     select: { id: true },
   });
-  if (existingRoot) return;
+  if (legacyRoot) {
+    await prisma.category.updateMany({
+      where: { parentId: legacyRoot.id },
+      data: { parentId: null },
+    });
+    await prisma.category.delete({ where: { id: legacyRoot.id } });
+  }
 
-  const existingSlugs = new Set(
-    (await prisma.category.findMany({ select: { slug: true } })).map((c) => c.slug)
-  );
-  existingSlugs.add("computer-hardware");
-
-  const root = await prisma.category.create({
-    data: {
-      name: "Computer Hardware",
-      slug: "computer-hardware",
-      description:
-        "Complete Computer Hardware catalogue across systems, internal components, peripherals, cabling, networking, and repair tools.",
-      isActive: true,
-      sortOrder: 100,
-    },
-    select: { id: true },
+  const existingCategories = await prisma.category.findMany({
+    select: { id: true, name: true, slug: true, parentId: true },
   });
+  const existingSlugs = new Set(existingCategories.map((c) => c.slug));
+  const byParentAndName = new Map<string, { id: string; slug: string }>();
+  for (const c of existingCategories) {
+    byParentAndName.set(`${c.parentId ?? "ROOT"}::${c.name.toLowerCase()}`, {
+      id: c.id,
+      slug: c.slug,
+    });
+  }
 
-  let createdCount = 1;
+  let createdCount = 0;
 
   for (let gIdx = 0; gIdx < COMPUTER_HARDWARE_TREE.length; gIdx++) {
     const group = COMPUTER_HARDWARE_TREE[gIdx];
-    const groupSlug = claimUniqueSlug(slugify(group.name), existingSlugs, "ch");
-    const groupRow = await prisma.category.create({
-      data: {
-        name: group.name,
-        slug: groupSlug,
-        parentId: root.id,
-        isActive: true,
-        sortOrder: gIdx,
-      },
-      select: { id: true },
-    });
-    createdCount += 1;
+    const groupKey = `ROOT::${group.name.toLowerCase()}`;
+    let groupEntry = byParentAndName.get(groupKey);
+    if (!groupEntry) {
+      const groupSlug = claimUniqueSlug(slugify(group.name), existingSlugs, "ch");
+      const created = await prisma.category.create({
+        data: {
+          name: group.name,
+          slug: groupSlug,
+          parentId: null,
+          isActive: true,
+          sortOrder: 10 + gIdx,
+        },
+        select: { id: true, slug: true },
+      });
+      groupEntry = created;
+      byParentAndName.set(groupKey, created);
+      createdCount += 1;
+    }
 
     for (let sIdx = 0; sIdx < group.subgroups.length; sIdx++) {
       const subgroup = group.subgroups[sIdx];
-      const subgroupSlug = claimUniqueSlug(
-        slugify(subgroup.name),
-        existingSlugs,
-        groupSlug
-      );
-      const subgroupRow = await prisma.category.create({
-        data: {
-          name: subgroup.name,
-          slug: subgroupSlug,
-          parentId: groupRow.id,
-          isActive: true,
-          sortOrder: sIdx,
-        },
-        select: { id: true },
-      });
-      createdCount += 1;
+      const subKey = `${groupEntry.id}::${subgroup.name.toLowerCase()}`;
+      let subEntry = byParentAndName.get(subKey);
+      if (!subEntry) {
+        const subSlug = claimUniqueSlug(
+          slugify(subgroup.name),
+          existingSlugs,
+          groupEntry.slug
+        );
+        const created = await prisma.category.create({
+          data: {
+            name: subgroup.name,
+            slug: subSlug,
+            parentId: groupEntry.id,
+            isActive: true,
+            sortOrder: sIdx,
+          },
+          select: { id: true, slug: true },
+        });
+        subEntry = created;
+        byParentAndName.set(subKey, created);
+        createdCount += 1;
+      }
 
-      if (subgroup.items.length > 0) {
+      const missingItems = subgroup.items.filter(
+        (itemName) =>
+          !byParentAndName.has(`${subEntry.id}::${itemName.toLowerCase()}`)
+      );
+      if (missingItems.length > 0) {
         await prisma.category.createMany({
-          data: subgroup.items.map((itemName, iIdx) => ({
+          data: missingItems.map((itemName, iIdx) => ({
             name: itemName,
-            slug: claimUniqueSlug(slugify(itemName), existingSlugs, subgroupSlug),
-            parentId: subgroupRow.id,
+            slug: claimUniqueSlug(slugify(itemName), existingSlugs, subEntry.slug),
+            parentId: subEntry.id,
             isActive: true,
             sortOrder: iIdx,
           })),
         });
-        createdCount += subgroup.items.length;
+        createdCount += missingItems.length;
       }
     }
   }
 
-  logger.info(
-    { totalCreated: createdCount },
-    "Seeded Computer Hardware 4-level category hierarchy"
-  );
+  if (createdCount > 0) {
+    logger.info(
+      { totalCreated: createdCount },
+      "Seeded 30 Computer Hardware main categories and subcategories"
+    );
+  }
 }
 
 const RECOMMENDED_ATTRIBUTES: Array<{
@@ -1460,7 +1483,14 @@ const RECOMMENDED_ATTRIBUTES: Array<{
 export async function ensureRecommendedProductAttributes(): Promise<void> {
   const targetCategories = await prisma.category.findMany({
     where: {
-      slug: { in: ["computer-hardware", "cables-and-connectors"] },
+      slug: {
+        in: [
+          "cables-and-connectors",
+          "computer-systems",
+          "computer-electronic-components",
+          "electronics",
+        ],
+      },
     },
     select: { id: true },
   });
