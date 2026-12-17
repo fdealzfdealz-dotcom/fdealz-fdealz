@@ -31,10 +31,16 @@ function toWishlistSummaries(
 
 export default function WishlistPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { wishlist, toggleWishlist, setWishlistItems, setCartItems } =
-    useStorefront();
+  const {
+    wishlist,
+    toggleWishlist,
+    setWishlistItems,
+    setCartItems,
+    addToCart,
+  } = useStorefront();
   const [items, setItems] = useState<BackendWishlistItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [movingKey, setMovingKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadBackendWishlist = useCallback(async () => {
@@ -88,6 +94,7 @@ export default function WishlistPage() {
 
   async function handleMoveToCart(itemId: string) {
     setError(null);
+    setMovingKey(itemId);
     try {
       await wishlistService.moveToCart(itemId);
       const next = items.filter((i) => i.id !== itemId);
@@ -100,6 +107,8 @@ export default function WishlistPage() {
       setError(
         err instanceof ApiClientError ? err.message : "Move to cart failed"
       );
+    } finally {
+      setMovingKey(null);
     }
   }
 
@@ -132,7 +141,20 @@ export default function WishlistPage() {
         slug: item.slug,
         price: item.basePrice,
         imageUrl: item.imageUrl,
-        onMoveToCart: undefined,
+        onMoveToCart: () => {
+          addToCart({
+            productId: item.id,
+            variantId: item.id,
+            sku: item.slug,
+            name: item.name,
+            variantName: "Standard",
+            slug: item.slug,
+            price: Number(item.basePrice) || 0,
+            imageUrl: item.imageUrl,
+            quantity: 1,
+          });
+          toggleWishlist(item);
+        },
         onRemove: () => toggleWishlist(item),
       }));
 
@@ -208,22 +230,14 @@ export default function WishlistPage() {
                   </div>
 
                   <div className="mt-4 flex items-center gap-3">
-                    {entry.onMoveToCart ? (
-                      <button
-                        type="button"
-                        onClick={entry.onMoveToCart}
-                        className="btn-primary flex-1"
-                      >
-                        Move to Cart
-                      </button>
-                    ) : (
-                      <Link
-                        href={`/products/${entry.slug}`}
-                        className="btn-primary flex-1"
-                      >
-                        View Product
-                      </Link>
-                    )}
+                    <button
+                      type="button"
+                      disabled={movingKey === entry.key}
+                      onClick={entry.onMoveToCart}
+                      className="btn-primary flex-1 disabled:opacity-60"
+                    >
+                      {movingKey === entry.key ? "Moving..." : "Move to Cart"}
+                    </button>
                     <button
                       type="button"
                       onClick={entry.onRemove}
