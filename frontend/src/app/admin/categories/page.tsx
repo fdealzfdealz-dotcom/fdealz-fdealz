@@ -220,7 +220,17 @@ export default function AdminCategoriesPage() {
           </div>
         )}
 
-        {viewingCategory && !modalOpen && (
+        {modalOpen ? (
+          <CategoryFormModal
+            isOpen={modalOpen}
+            mode={formMode}
+            editingCategory={editingCategory}
+            initialParentId={initialParentId}
+            tree={tree}
+            onClose={() => setModalOpen(false)}
+            onSaved={loadTree}
+          />
+        ) : viewingCategory ? (
           <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
@@ -276,7 +286,7 @@ export default function AdminCategoriesPage() {
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</p>
                 <p className="mt-0.5 font-semibold text-slate-900">
-                  {viewingCategory.node.isActive ? "Active" : "Disabled"}
+                  {viewingCategory.node.isActive ? "Active (Visible on Storefront)" : "Disabled (Hidden)"}
                 </p>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
@@ -304,26 +314,30 @@ export default function AdminCategoriesPage() {
                 </p>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Parent ID</p>
+                <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingCategory.node.parentId || "0 (Root Category)"}>
+                  {viewingCategory.node.parentId || "0 (Root Category)"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Title</p>
                 <p className="mt-0.5 text-slate-900">
                   {viewingCategory.node.metaTitle || "—"}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
+              <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 sm:col-span-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">SEO Description</p>
                 <p className="mt-0.5 text-slate-900">
                   {viewingCategory.node.metaDescription || "—"}
                 </p>
               </div>
             </div>
-            {viewingCategory.node.image && (
-              <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Image URL</p>
-                <p className="mt-0.5 break-all font-mono text-slate-700">
-                  {viewingCategory.node.image}
-                </p>
-              </div>
-            )}
+            <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Image URL</p>
+              <p className="mt-0.5 break-all font-mono text-slate-700">
+                {viewingCategory.node.image || "—"}
+              </p>
+            </div>
             <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 text-xs">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Description</p>
               <p className="mt-0.5 text-slate-700">
@@ -335,18 +349,6 @@ export default function AdminCategoriesPage() {
               hasSubcategories={viewingCategory.node.children.length > 0}
             />
           </div>
-        )}
-
-        {modalOpen ? (
-          <CategoryFormModal
-            isOpen={modalOpen}
-            mode={formMode}
-            editingCategory={editingCategory}
-            initialParentId={initialParentId}
-            tree={tree}
-            onClose={() => setModalOpen(false)}
-            onSaved={loadTree}
-          />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             {loading ? (
