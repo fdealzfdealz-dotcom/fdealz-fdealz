@@ -201,6 +201,22 @@ export function CategoryFormModal({
       )}
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3 text-xs">
+        {editingCategory && (
+          <div className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-2">
+            <div>
+              <span className={labelClass}>Category ID</span>
+              <p className="truncate font-mono text-xs font-semibold text-slate-700" title={editingCategory.id}>
+                {editingCategory.id}
+              </p>
+            </div>
+            <div>
+              <span className={labelClass}>Parent ID</span>
+              <p className="truncate font-mono text-xs font-semibold text-slate-700" title={parentId || "0 (Root Category)"}>
+                {parentId || "0 (Root Category)"}
+              </p>
+            </div>
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Category Name</label>
