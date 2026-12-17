@@ -63,6 +63,12 @@ export default function LoginPage() {
               Track your orders, download GST invoices, and shop genuine
               electrical &amp; audio gear faster.
             </p>
+            {query.includes("redirect=%2Fcheckout") && (
+              <p className="mt-3 max-w-lg rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-900">
+                Please sign in, or create an account, to continue to checkout.
+                Your cart items will be kept.
+              </p>
+            )}
 
             {/* Clean Customer Account Highlights Card */}
             <div className="mt-5 w-full max-w-xl rounded-2xl border border-slate-200/80 bg-white/85 p-4 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-sm">

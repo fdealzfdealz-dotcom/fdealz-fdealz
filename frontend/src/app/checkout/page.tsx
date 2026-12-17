@@ -113,8 +113,15 @@ export default function CheckoutPage() {
 
   // ---- Cart and coupon -----------------------------------------------------
 
+  // Signed-out (e.g. the session ran out): sign in first, then come back here
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || user) return;
+    const back = `${window.location.pathname}${window.location.search}`;
+    router.replace(`/login?redirect=${encodeURIComponent(back)}`);
+  }, [authLoading, user, router]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
     const code = new URLSearchParams(window.location.search).get("coupon");
     setHasLastOrder(readLastOrder() !== null);
     cartService
@@ -128,7 +135,7 @@ export default function CheckoutPage() {
       .catch((err) =>
         setCartError(errorText(err, "Your cart could not be loaded."))
       );
-  }, [authLoading]);
+  }, [authLoading, user]);
 
   async function changeCoupon(code: string | null): Promise<boolean> {
     setCouponError(null);

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authenticate } from "../../middlewares/authenticate";
 import { optionalAuthenticate } from "../../middlewares/optionalAuthenticate";
 import { validate } from "../../middlewares/validate";
 import { checkoutController } from "./checkout.controller";
@@ -23,9 +24,10 @@ checkoutRouter.post(
   checkoutController.preview
 );
 
+// Only signed-in customers can place an order
 checkoutRouter.post(
   "/confirm",
-  optionalAuthenticate,
+  authenticate,
   validate(checkoutConfirmSchema),
   checkoutController.confirm
 );
