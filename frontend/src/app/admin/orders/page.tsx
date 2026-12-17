@@ -204,8 +204,49 @@ export default function AdminOrdersPage() {
               <td className="p-3.5 text-xs text-slate-700">
                 {paymentSummary(order)}
               </td>
-              <td className="whitespace-nowrap p-3.5 text-xs font-semibold tabular-nums text-slate-900">
-                {formatINR(order.grandTotal)}
+              <td className="min-w-[200px] p-3.5 text-xs tabular-nums">
+                <div className="space-y-0.5 text-[11px] text-slate-600">
+                  <div className="flex items-center justify-between gap-3">
+                    <span>Amount</span>
+                    <span className="font-medium text-slate-800">
+                      {formatINR(order.subtotal)}
+                    </span>
+                  </div>
+                  {order.couponCode && (
+                    <div className="flex items-center justify-between gap-3">
+                      <span>Coupon</span>
+                      <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-800">
+                        {order.couponCode}
+                      </span>
+                    </div>
+                  )}
+                  {Number(order.discountTotal) > 0 && (
+                    <div className="flex items-center justify-between gap-3 text-emerald-700">
+                      <span>Discount</span>
+                      <span className="font-medium">
+                        −{formatINR(order.discountTotal)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-3">
+                    <span>Delivery</span>
+                    <span className="font-medium text-slate-800">
+                      {Number(order.shippingTotal) === 0
+                        ? "Free"
+                        : formatINR(order.shippingTotal)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span>GST</span>
+                    <span className="font-medium text-slate-800">
+                      {formatINR(order.taxTotal)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-1 text-xs font-bold text-slate-900">
+                    <span>Total</span>
+                    <span>{formatINR(order.grandTotal)}</span>
+                  </div>
+                </div>
               </td>
               <td className="p-3.5">
                 <StatusPill status={order.status} />

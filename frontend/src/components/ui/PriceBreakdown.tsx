@@ -6,6 +6,7 @@ interface PriceBreakdownProps {
   tax: string;
   shipping: string;
   total: string;
+  couponCode?: string | null;
   shippingLabel?: string;
 }
 
@@ -15,13 +16,15 @@ export function PriceBreakdown({
   tax,
   shipping,
   total,
-  shippingLabel = "Shipping",
+  couponCode,
+  shippingLabel = "Delivery Charges",
 }: PriceBreakdownProps) {
+  const discountLabel = couponCode ? `Discount (${couponCode})` : "Discount";
   const rows: Array<[string, string, string?]> = [
-    ["Subtotal", formatINR(subtotal)],
+    ["Amount (Subtotal)", formatINR(subtotal)],
     ...(Number(discount) > 0
       ? [
-          ["Discount", `−${formatINR(discount)}`, "text-emerald-700"] as [
+          [discountLabel, `−${formatINR(discount)}`, "text-emerald-700"] as [
             string,
             string,
             string,

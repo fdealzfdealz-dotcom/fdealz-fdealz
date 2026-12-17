@@ -76,6 +76,7 @@ export function OrderReceipt({
             tax={order.taxTotal}
             shipping={order.shippingTotal}
             total={order.grandTotal}
+            couponCode={order.couponCode}
           />
         </section>
       </div>
