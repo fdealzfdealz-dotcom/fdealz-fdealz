@@ -1,6 +1,7 @@
 import { Prisma, ProductStatus } from "@prisma/client";
 import { prisma } from "./prisma";
 import { syncAllProductPrices } from "../utils/productPrice";
+import { orderService } from "../modules/orders/orders.service";
 import { linkProductsByCategoryRules, linkRelatedCategories } from "./relatedCategories";
 import {
   addProductWithNextSku,
@@ -235,6 +236,44 @@ export async function bootstrapNewProducts(): Promise<void> {
   await bootstrapPriceSync();
   await bootstrapManufacturerImages();
   await bootstrapContentFill();
+  await bootstrapCancelUnpaidOrders();
+}
+
+/** Unpaid online orders the store owner asked to cancel, once each */
+const ORDERS_TO_CANCEL = [{ marker: "cancel_unpaid_ord_003_v1", orderNumber: "ORD-003" }];
+
+async function bootstrapCancelUnpaidOrders(): Promise<void> {
+  for (const { marker, orderNumber } of ORDERS_TO_CANCEL) {
+    if (await prisma.storeSetting.findUnique({ where: { key: marker } })) continue;
+    const order = await prisma.order.findUnique({
+      where: { orderNumber },
+      select: { id: true, status: true, paymentStatus: true },
+    });
+    // Only an order still waiting for payment; a paid one is left alone
+    if (
+      order &&
+      order.status === "PENDING" &&
+      (order.paymentStatus === "PENDING" || order.paymentStatus === "FAILED")
+    ) {
+      try {
+        await orderService.cancelOrder(order.id, "Payment was not completed");
+        console.log(`[bootstrap] ${orderNumber} cancelled (unpaid)`);
+      } catch (err) {
+        console.warn(`[bootstrap] could not cancel ${orderNumber}:`, err);
+        continue; // try again at the next start
+      }
+    } else {
+      console.log(`[bootstrap] ${orderNumber} not cancelled: ${order ? `${order.status}/${order.paymentStatus}` : "not found"}`);
+    }
+    await prisma.storeSetting.create({
+      data: {
+        key: marker,
+        value: true,
+        group: "system",
+        description: `${orderNumber}: unpaid order cancelled once at the owner's request`,
+      },
+    });
+  }
 }
 
 type SpecFill = { groupName: string; label: string; value: string; unit?: string };
