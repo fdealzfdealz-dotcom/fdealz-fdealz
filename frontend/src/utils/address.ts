@@ -94,15 +94,15 @@ export function fromSavedAddress(
   saved: CustomerAddress,
   email: string
 ): IndianAddressForm {
-  const [houseNumber, street] = splitAtFirstComma(saved.addressLine1);
-  const [area, landmark] = splitAtFirstComma(saved.addressLine2);
+  const [rawHouse, rawStreet] = splitAtFirstComma(saved.addressLine1);
+  const [rawArea, landmark] = splitAtFirstComma(saved.addressLine2);
   return {
     fullName: saved.fullName,
     mobile: toIndianMobile(saved.phone),
     email,
-    houseNumber,
-    street,
-    area,
+    houseNumber: rawHouse,
+    street: rawStreet || rawHouse,
+    area: rawArea || saved.city,
     landmark,
     city: saved.city,
     state: saved.state,
@@ -115,9 +115,7 @@ export function isCompleteAddress(form: IndianAddressForm): boolean {
   return (
     form.fullName.length >= 2 &&
     Boolean(form.mobile && form.email && form.houseNumber) &&
-    [form.street, form.area, form.city, form.state].every(
-      (part) => part.length >= 2
-    ) &&
+    [form.city, form.state].every((part) => part.length >= 2) &&
     isPinCode(form.pinCode)
   );
 }
