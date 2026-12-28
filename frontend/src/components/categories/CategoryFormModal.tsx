@@ -20,6 +20,21 @@ interface ParentOption {
   disabled: boolean;
 }
 
+export function buildCategoryCodeMap(
+  nodes: CategoryTreeNode[]
+): Map<string, string> {
+  const map = new Map<string, string>();
+  let seq = 1;
+  const walk = (items: CategoryTreeNode[]) => {
+    for (const item of items) {
+      map.set(item.id, `CAT-${String(seq++).padStart(3, "0")}`);
+      if (item.children.length > 0) walk(item.children);
+    }
+  };
+  walk(nodes);
+  return map;
+}
+
 function collectSubtreeIds(
   node: CategoryTreeNode,
   ids: Set<string> = new Set<string>()
@@ -201,22 +216,29 @@ export function CategoryFormModal({
       )}
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3 text-xs">
-        {editingCategory && (
+        {editingCategory && (() => {
+          const codeMap = buildCategoryCodeMap(tree);
+          const displayId = codeMap.get(editingCategory.id) ?? "CAT-001";
+          const displayParentId = parentId
+            ? codeMap.get(parentId) ?? parentId
+            : "0 (Root Category)";
+          return (
           <div className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-2">
             <div>
               <span className={labelClass}>Category ID</span>
-              <p className="truncate font-mono text-xs font-semibold text-slate-700" title={editingCategory.id}>
-                {editingCategory.id}
+              <p className="truncate font-mono text-xs font-semibold text-slate-900">
+                {displayId}
               </p>
             </div>
             <div>
               <span className={labelClass}>Parent ID</span>
-              <p className="truncate font-mono text-xs font-semibold text-slate-700" title={parentId || "0 (Root Category)"}>
-                {parentId || "0 (Root Category)"}
+              <p className="truncate font-mono text-xs font-semibold text-slate-700">
+                {displayParentId}
               </p>
             </div>
           </div>
-        )}
+          );
+        })()}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Category Name</label>

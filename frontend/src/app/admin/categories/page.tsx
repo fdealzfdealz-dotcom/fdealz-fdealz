@@ -10,7 +10,10 @@ import {
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { CategoryFormModal } from "@/components/categories/CategoryFormModal";
+import {
+  buildCategoryCodeMap,
+  CategoryFormModal,
+} from "@/components/categories/CategoryFormModal";
 import { ApiClientError, categoryService, productService } from "@/services";
 import type { CategoryTreeNode, ProductDetail } from "@/types";
 import { formatINR } from "@/utils";
@@ -309,14 +312,17 @@ export default function AdminCategoriesPage() {
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Category ID</p>
-                <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingCategory.node.id}>
-                  {viewingCategory.node.id}
+                <p className="mt-0.5 truncate font-mono font-semibold text-slate-900">
+                  {buildCategoryCodeMap(tree).get(viewingCategory.node.id) ?? "CAT-001"}
                 </p>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Parent ID</p>
-                <p className="mt-0.5 truncate font-mono text-slate-700" title={viewingCategory.node.parentId || "0 (Root Category)"}>
-                  {viewingCategory.node.parentId || "0 (Root Category)"}
+                <p className="mt-0.5 truncate font-mono text-slate-700">
+                  {viewingCategory.node.parentId
+                    ? buildCategoryCodeMap(tree).get(viewingCategory.node.parentId) ??
+                      viewingCategory.node.parentId
+                    : "0 (Root Category)"}
                 </p>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
