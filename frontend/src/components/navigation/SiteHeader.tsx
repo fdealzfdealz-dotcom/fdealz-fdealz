@@ -21,9 +21,6 @@ const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/categories" },
   { label: "Shop", href: "/products" },
-  { label: "Brands", href: "/products?sort=featured" },
-  { label: "Deals", href: "/products?minDiscount=1" },
-  { label: "Track Order", href: "/dashboard" },
 ];
 
 const SHOP_TABS = [
