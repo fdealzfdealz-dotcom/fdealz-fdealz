@@ -468,7 +468,7 @@ export function SiteHeader() {
                             ) : (
                               <div className="grid max-h-[65vh] grid-cols-2 gap-x-5 gap-y-4 overflow-y-auto pr-1 sm:grid-cols-3">
                                 {tree.map((cat) => (
-                                  <div key={cat.id} className="space-y-1.5">
+                                  <div key={cat.id} className="min-w-0 space-y-1.5">
                                     <Link
                                       href={`/categories/${cat.fullPath}`}
                                       onClick={() => setOpenNavMenu(null)}
@@ -546,9 +546,9 @@ export function SiteHeader() {
                       </Link>
 
                       {openNavMenu === "products" && (
-                        <div className="absolute left-0 top-full z-50 w-[520px] max-w-[90vw] pt-2">
-                          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-                            <div className="grid gap-4 sm:grid-cols-[170px_1fr]">
+                        <div className="absolute left-0 top-full z-50 w-[560px] max-w-[92vw] pt-2">
+                          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl ring-1 ring-slate-900/5">
+                            <div className="grid gap-4 sm:grid-cols-[170px_minmax(0,1fr)]">
                               <div className="border-b border-slate-100 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
                                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-teal-700">
                                   Shop By
@@ -571,7 +571,7 @@ export function SiteHeader() {
                                 </ul>
                               </div>
 
-                              <div>
+                              <div className="min-w-0 overflow-hidden">
                                 <div className="mb-2 flex items-center justify-between">
                                   <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
                                     Popular Products
@@ -589,17 +589,17 @@ export function SiteHeader() {
                                     Browse our full catalog.
                                   </p>
                                 ) : (
-                                  <ul className="space-y-1.5">
+                                  <ul className="space-y-1.5 overflow-hidden">
                                     {navProducts.map((p) => {
                                       const thumb = productImageUrl(
                                         p.images?.[0]?.url
                                       );
                                       return (
-                                        <li key={p.id}>
+                                        <li key={p.id} className="min-w-0">
                                           <Link
                                             href={`/products/${p.slug}`}
                                             onClick={() => setOpenNavMenu(null)}
-                                            className="flex items-center gap-2.5 rounded-lg p-1.5 transition hover:bg-slate-50"
+                                            className="flex min-w-0 items-center gap-2.5 rounded-lg p-1.5 transition hover:bg-slate-50"
                                           >
                                             <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-100 bg-white">
                                               {thumb ? (
@@ -674,7 +674,7 @@ export function SiteHeader() {
                       {openNavMenu === "shop" && (
                         <div className="absolute left-1/2 top-full z-50 w-[640px] max-w-[92vw] -translate-x-1/2 pt-2">
                           <div className="overflow-hidden rounded-2xl border border-teal-200/80 bg-white/95 p-4 shadow-2xl ring-1 ring-slate-900/5 backdrop-blur-md">
-                            <div className="grid gap-4 sm:grid-cols-[210px_1fr]">
+                            <div className="grid gap-4 sm:grid-cols-[210px_minmax(0,1fr)]">
                               {/* Left Collection Selector */}
                               <div className="space-y-1.5 border-b border-slate-100 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
                                 <p className="mb-2 px-2 text-[11px] font-bold uppercase tracking-wider text-teal-700">
@@ -728,7 +728,7 @@ export function SiteHeader() {
                               </div>
 
                               {/* Right Product Grid with Hover Effect */}
-                              <div>
+                              <div className="min-w-0 overflow-hidden">
                                 <div className="mb-2.5 flex items-center justify-between">
                                   <div>
                                     <p className="text-xs font-bold text-slate-900">
