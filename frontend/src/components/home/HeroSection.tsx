@@ -152,7 +152,7 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
                 <span className="text-brand-mint">Audio Systems</span>
               </>
             }
-            text="Cables, switchgear, lighting, tools and audio connectors for your home, studio or job site."
+            text="Cables, switchgear, tools, computer hardware and audio connectors for your home, studio or job site."
           >
             <Link href="/categories" className="hero-cta-primary">
               Browse Categories{" "}

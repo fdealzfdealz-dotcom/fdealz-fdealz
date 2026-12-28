@@ -30,12 +30,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     match: /audio|connector/i,
   },
   {
-    label: "LED Lighting",
-    src: "/images/hero/led-lighting.webp",
-    search: "led",
-    match: /light|led\b/i,
-  },
-  {
     label: "Extension Boards",
     src: "/images/hero/extension-board.webp",
     search: "extension",
