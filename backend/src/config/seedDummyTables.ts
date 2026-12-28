@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v5";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v6";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1690,6 +1690,81 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "FINGERS",
     slug: "fingers",
     description: "Monitors, PC accessories, webcams, and audio peripherals.",
+  },
+  {
+    name: "Logitech",
+    slug: "logitech",
+    description: "Logitech & Logitech G keyboards, mice, webcams, and headsets.",
+  },
+  {
+    name: "iBall",
+    slug: "iball",
+    description: "Keyboards, mice, speakers, UPS, and computer peripherals.",
+  },
+  {
+    name: "Foxin",
+    slug: "foxin",
+    description: "Keyboards, mice, monitors, SMPS, and IT accessories.",
+  },
+  {
+    name: "Lapcare",
+    slug: "lapcare",
+    description: "Laptop batteries, adapters, keyboards, mice, and peripherals.",
+  },
+  {
+    name: "Cosmic Byte",
+    slug: "cosmic-byte",
+    description: "Mechanical gaming keyboards, mice, headsets, and controllers.",
+  },
+  {
+    name: "Redragon",
+    slug: "redragon",
+    description: "Mechanical gaming keyboards, RGB mice, and gaming audio.",
+  },
+  {
+    name: "Kreo",
+    slug: "kreo",
+    description: "Gaming keyboards, lightweight mice, capture cards, and mics.",
+  },
+  {
+    name: "AULA",
+    slug: "aula",
+    description: "Wireless mechanical keyboards, gaming mice, and peripherals.",
+  },
+  {
+    name: "Razer",
+    slug: "razer",
+    description: "BlackWidow/Huntsman keyboards, DeathAdder/Viper mice, and gear.",
+  },
+  {
+    name: "HyperX",
+    slug: "hyperx",
+    description: "Alloy gaming keyboards, Pulsefire mice, Cloud headsets, and mics.",
+  },
+  {
+    name: "SteelSeries",
+    slug: "steelseries",
+    description: "Apex mechanical keyboards, Rival/Aerox mice, and Arctis audio.",
+  },
+  {
+    name: "Keychron",
+    slug: "keychron",
+    description: "Custom QMK/VIA wireless mechanical keyboards and switches.",
+  },
+  {
+    name: "Royal Kludge (RK)",
+    slug: "royal-kludge",
+    description: "Hot-swappable compact wireless mechanical keyboards.",
+  },
+  {
+    name: "Wacom",
+    slug: "wacom",
+    description: "Intuos, One, and Cintiq pen tablets and interactive displays.",
+  },
+  {
+    name: "XP-Pen",
+    slug: "xp-pen",
+    description: "Deco and Artist series drawing tablets and pen displays.",
   },
 ];
 
