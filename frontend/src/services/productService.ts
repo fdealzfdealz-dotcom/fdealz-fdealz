@@ -144,6 +144,10 @@ export const productService = {
     status?: ProductStatus;
     /** Products in this category or any of its subcategories */
     categorySlug?: string;
+    isFeatured?: boolean;
+    isTrending?: boolean;
+    isNewArrival?: boolean;
+    sort?: "newest" | "featured" | "price_asc" | "price_desc";
     page?: number;
     limit?: number;
   }) {
@@ -154,6 +158,16 @@ export const productService = {
     if (params?.search) query.set("search", params.search);
     if (params?.status) query.set("status", params.status);
     if (params?.categorySlug) query.set("categorySlug", params.categorySlug);
+    if (params?.isFeatured !== undefined) {
+      query.set("isFeatured", String(params.isFeatured));
+    }
+    if (params?.isTrending !== undefined) {
+      query.set("isTrending", String(params.isTrending));
+    }
+    if (params?.isNewArrival !== undefined) {
+      query.set("isNewArrival", String(params.isNewArrival));
+    }
+    if (params?.sort) query.set("sort", params.sort);
     const qs = query.toString();
     return apiRequest<
       ApiResponse<{

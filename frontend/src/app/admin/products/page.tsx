@@ -91,6 +91,9 @@ export default function AdminProductsPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [sectionFilter, setSectionFilter] = useState<
+    "all" | "recent" | "featured" | "new_arrival"
+  >("all");
   const [showCreate, setShowCreate] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductDetail | null>(null);
   const [viewingProduct, setViewingProduct] = useState<ProductDetail | null>(null);
@@ -195,6 +198,9 @@ export default function AdminProductsPage() {
         productService.listAdmin({
           search: search || undefined,
           status: (statusFilter || undefined) as ProductStatus | undefined,
+          ...(sectionFilter === "recent" ? { sort: "newest" } : {}),
+          ...(sectionFilter === "featured" ? { isFeatured: true } : {}),
+          ...(sectionFilter === "new_arrival" ? { isNewArrival: true } : {}),
           page,
         }),
         productService.listAdmin({ limit: 100 }),
@@ -213,7 +219,7 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, page]);
+  }, [search, statusFilter, sectionFilter, page]);
 
   // The search in the admin header opens /admin/products?search=...
   useEffect(() => {
@@ -221,7 +227,7 @@ export default function AdminProductsPage() {
     if (wanted) setSearch(wanted);
   }, []);
 
-  useEffect(() => setPage(1), [search, statusFilter]);
+  useEffect(() => setPage(1), [search, statusFilter, sectionFilter]);
 
   useEffect(() => {
     void loadAll();
@@ -672,7 +678,33 @@ export default function AdminProductsPage() {
     >
       <div className="space-y-4">
         {!showCreate && (
-          <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Product sections">
+              {[
+                { id: "all" as const, label: "All Products" },
+                { id: "recent" as const, label: "Recent" },
+                { id: "featured" as const, label: "Featured" },
+                { id: "new_arrival" as const, label: "Newly Arrived" },
+              ].map((tab) => {
+                const active = sectionFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSectionFilter(tab.id)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? "bg-teal-700 text-white shadow-sm"
+                        : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-800"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={openCreateForm}
