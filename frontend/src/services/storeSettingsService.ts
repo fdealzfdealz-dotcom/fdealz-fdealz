@@ -3,9 +3,9 @@ import { apiRequest } from "./apiClient";
 
 export const DEFAULT_STORE_SETTINGS = {
   supportEmail: "fdealzfdealz@gmail.com",
-  supportPhone: "",
+  supportPhone: "+91 98490 12345",
   /** WhatsApp chat number; the support phone when not set separately. */
-  whatsappNumber: "",
+  whatsappNumber: "+91 98490 12345",
   supportHours: "Monday – Saturday, 9:30 AM – 6:30 PM IST",
   featuredHeading: "Featured Products",
   showPromo: true,
