@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
 import { useStoreSettings } from "@/components/StoreContact";
 import { toWhatsAppDigits } from "@/components/WhatsAppButton";
@@ -134,14 +133,7 @@ export function SiteFooter() {
         {/* Main grid */}
         <div className="grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-5">
-            <Link
-              href="/"
-              className="inline-flex"
-              aria-label={`${env.appName} home`}
-            >
-              <Logo variant="light" className="h-11" />
-            </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
+            <p className="max-w-sm text-sm leading-relaxed text-slate-300">
               Precision electrical components, industrial cabling, and audio
               electronics, delivered across India with a GST invoice.
             </p>
