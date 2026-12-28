@@ -53,9 +53,9 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
   "return-policy": {
     slug: "return-policy",
     title: "Returns & Refunds Policy",
-    excerpt: "Hassle-free returns for damaged, defective, or incorrect items.",
+    excerpt: "Hassle-free 7-day returns and refunds for damaged, defective, or incorrect items.",
     content:
-      "We offer a straightforward return window for unused items in original packaging with all accessories intact.\n\nIf you receive a damaged, defective, or wrong item, please initiate a return request from your Account Dashboard or contact fdealzfdealz@gmail.com within 7 days of delivery.\n\nApproved refunds are processed back to your original payment method within 5 – 7 business days.",
+      "1. 7-Day Return Eligibility\nWe offer a straightforward 7-day return window from the date of delivery for items that arrive damaged, defective, dead-on-arrival (DOA), or different from what you ordered.\n\n2. Condition Requirements\nReturned products must be unused, uninstalled, and in their original manufacturer packaging with all accessories, manuals, cables, tags, and the GST invoice intact.\n\n3. Non-Returnable Items\n• Items physically damaged due to improper installation, wrong voltage, or misuse\n• Cut-to-length wires, cables, or custom-configured orders\n• Opened consumables (thermal paste, solder wire, flux, batteries) unless defective on arrival\n\n4. How to Initiate a Return\nLog in to your Account Dashboard -> Orders -> Select the delivered order and submit a Return Request with a brief reason (and photos for damaged/wrong items), or email fdealzfdealz@gmail.com with your Order Number.\n\n5. Pickup, Inspection & Replacement\nOnce approved, we arrange a reverse pickup (or share return instructions). After our warehouse team inspects the returned item, we process a replacement or refund.\n\n6. Refund Timeline\n• Online Payments (UPI, Cards, NetBanking, Wallets): Refunded to the original payment source via Razorpay within 5 – 7 business days after inspection.\n• Cash on Delivery (COD) Orders: Refunded via bank transfer (NEFT/IMPS/UPI) after verifying your account details.\n\n7. Need Help?\nFor return or refund questions, write to fdealzfdealz@gmail.com (Monday – Saturday, 9:30 AM – 6:30 PM IST).",
   },
   faq: {
     slug: "faq",
@@ -70,35 +70,47 @@ const DEFAULT_PAGES: Record<string, Omit<CmsPageData, "id">> = {
     title: "Privacy Policy",
     excerpt: "How FDealz collects, uses, and protects your personal and payment information.",
     content:
-      "1. Information We Collect\nWe collect only the information needed to fulfill your orders and support your account — including your name, email address, phone number, shipping/billing addresses, GSTIN (when provided for B2B invoices), and order history.\n\n2. How We Use Your Information\n• Processing, packing, and delivering orders across India\n• Generating GST-compliant tax invoices and order receipts\n• Sending order confirmations, dispatch updates, and customer support replies\n• Preventing fraud and maintaining platform security\n\n3. Payment Security\nAll online payments (UPI, Credit/Debit Cards, NetBanking, and Wallets) are processed securely through Razorpay's encrypted payment gateway. FDealz never stores your card numbers, CVV, or UPI PINs on our servers.\n\n4. Data Sharing\nWe share only the minimum required delivery details with our courier and logistics partners to complete shipment. We never sell, rent, or trade your personal information to third-party marketers.\n\n5. Cookies & Session Storage\nEssential cookies and local storage are used to keep your shopping cart, wishlist, and signed-in session active.\n\n6. Your Rights & Contact\nYou may update your profile and saved addresses anytime from your Account Dashboard, or write to fdealzfdealz@gmail.com for account or data inquiries.",
+      "1. Information We Collect\nWe collect only the information needed to fulfill your orders and support your account — including your name, email address, phone number, shipping and billing addresses, GSTIN (when provided for B2B tax invoices), and order/return history.\n\n2. How We Use Your Information\n• Processing, packing, and delivering orders across India\n• Generating GST-compliant tax invoices and order receipts\n• Sending order confirmations, AWB tracking updates, and support responses\n• Preventing fraud and maintaining platform security\n\n3. Payment Security\nAll online payments (UPI, Credit/Debit Cards, NetBanking, and Wallets) are processed securely through Razorpay's encrypted PCI-DSS compliant gateway. FDealz never stores your card numbers, CVV, or UPI PINs on our servers.\n\n4. Data Sharing & Courier Partners\nWe share only the minimum required delivery details (name, shipping address, phone number) with our courier and logistics partners to complete shipment. We never sell, rent, or trade your personal information to third-party marketers.\n\n5. Cookies & Session Storage\nEssential cookies and browser storage are used strictly to keep your shopping cart, wishlist, product comparison, and signed-in session active.\n\n6. Data Retention & Security\nWe retain order and tax-invoice records as required by Indian GST and accounting regulations, and apply industry-standard encryption and access controls to protect your account data.\n\n7. Your Rights & Contact\nYou may view, update, or remove your saved profile details and addresses anytime from your Account Dashboard, or contact fdealzfdealz@gmail.com for any privacy or data requests.",
   },
   terms: {
     slug: "terms",
     title: "Terms & Conditions",
-    excerpt: "Terms governing use of the FDealz storefront, orders, pricing, and warranties.",
+    excerpt: "Terms governing use of the FDealz storefront, orders, pricing, GST invoices, and warranties.",
     content:
-      "1. Acceptance of Terms\nBy accessing or placing an order on FDealz (fdealz.in), you agree to these Terms & Conditions and our Shipping, Returns, and Privacy policies.\n\n2. Account & Order Accuracy\nYou agree to provide accurate contact, shipping, and billing details (including GSTIN for business tax invoices). FDealz is not liable for delivery delays caused by incorrect addresses or unreachable phone numbers.\n\n3. Product Specifications & Pricing\nAll prices are listed in Indian Rupees (INR). Product descriptions, technical specifications, and images are kept accurate; in rare cases of typographical pricing errors or sudden stock unavailability, our team will notify you before dispatch with the option to confirm or cancel for a full refund.\n\n4. Payments & GST Invoices\nOrders may be paid online via Razorpay (UPI, Cards, NetBanking, Wallets) or Cash on Delivery where eligible. A GST-compliant tax invoice is issued for every fulfilled order.\n\n5. Shipping & Delivery\nOrders are dispatched from our fulfillment center across India. Delivery timelines are estimates and may vary due to courier or regional conditions.\n\n6. Returns, Replacements & Warranty\nUnused items in original packaging are eligible for return within the stated return window if damaged, defective, or incorrect. Manufacturer warranties apply as specified on each product page.\n\n7. Limitation of Liability & Contact\nElectrical components and audio accessories should be installed and used within their rated voltage and current specifications. For assistance, contact fdealzfdealz@gmail.com.",
+      "1. Acceptance of Terms\nBy accessing or placing an order on FDealz (fdealz.in), you agree to be bound by these Terms & Conditions along with our Shipping, Returns & Refunds, and Privacy policies.\n\n2. Account & Order Accuracy\nYou agree to provide accurate contact, shipping, and billing information (including valid GSTIN details if requesting a B2B tax invoice). FDealz is not responsible for delivery delays or failed deliveries caused by incorrect addresses or unreachable phone numbers.\n\n3. Product Specifications, Stock & Pricing\nAll prices are listed in Indian Rupees (INR) inclusive/exclusive of applicable GST as shown at checkout. While we strive to keep technical specifications, images, and pricing accurate, in rare cases of typographical errors or sudden stock unavailability, our team will notify you before dispatch so you may confirm or cancel for a full refund.\n\n4. Payments & GST Invoices\nOrders may be paid online via Razorpay (UPI, Credit/Debit Cards, NetBanking, Wallets) or Cash on Delivery where eligible. A GST-compliant tax invoice is generated for every fulfilled order.\n\n5. Shipping, Delivery & Risk of Loss\nOrders are dispatched from our fulfillment center across India via trusted courier partners. Delivery timelines are estimates and may vary due to regional, weather, or courier conditions.\n\n6. Returns, Replacements & Warranties\nUnused items in original packaging are eligible for return within 7 days of delivery if damaged, defective, or incorrect, subject to our Returns & Refunds Policy. Manufacturer warranties apply as stated on the respective product page.\n\n7. Electrical Safety & Limitation of Liability\nComputer hardware, electrical components, power supplies, and audio accessories must be installed and operated within their rated voltage, current, and thermal limits by qualified personnel. FDealz is not liable for indirect or consequential damages arising from improper installation or misuse.\n\n8. Governing Law & Contact\nThese Terms are governed by the laws of India. For any questions or support, please email fdealzfdealz@gmail.com.",
   },
 };
 
+const SLUG_ALIASES: Record<string, string> = {
+  "privacy-policy": "privacy",
+  "terms-and-conditions": "terms",
+  returns: "return-policy",
+};
+
 async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
+  const normalizedSlug = SLUG_ALIASES[slug] ?? slug;
+  const fallback = DEFAULT_PAGES[normalizedSlug];
+
   try {
-    const res = await fetch(`${API_BASE}/cms/${encodeURIComponent(slug)}`, {
+    const res = await fetch(`${API_BASE}/cms/${encodeURIComponent(normalizedSlug)}`, {
       cache: "no-store",
     });
     if (res.ok) {
       const json = await res.json();
       if (json?.data) {
-        return json.data as CmsPageData;
+        const cms = json.data as CmsPageData;
+        if (!cms.content?.trim() && fallback) {
+          return { ...cms, content: fallback.content, excerpt: cms.excerpt || fallback.excerpt };
+        }
+        return cms;
       }
     }
   } catch {
     // Fall back to built-in storefront pages below
   }
 
-  const fallback = DEFAULT_PAGES[slug === "privacy-policy" ? "privacy" : slug];
   if (!fallback) return null;
-  return { id: `default-${slug}`, ...fallback };
+  return { id: `default-${normalizedSlug}`, ...fallback };
 }
 
 export async function generateMetadata({
