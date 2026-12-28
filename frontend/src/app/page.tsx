@@ -40,9 +40,25 @@ function flattenPopularCategories(
   return result.slice(0, 6);
 }
 
+function indexCategoryTree(
+  nodes: CategoryTreeNode[],
+  map = new Map<string, CategoryTreeNode>()
+): Map<string, CategoryTreeNode> {
+  for (const node of nodes) {
+    map.set(node.id, node);
+    if (node.children.length > 0) indexCategoryTree(node.children, map);
+  }
+  return map;
+}
+
 export default function HomePage() {
   const { recentlyViewed } = useStorefront();
-  const { featuredHeading, showPromo } = useStoreSettings();
+  const {
+    featuredHeading,
+    showPromo,
+    featuredCategoryIds,
+    trendyCategoryIds,
+  } = useStoreSettings();
 
   const [heroBanners, setHeroBanners] = useState<StoreBanner[]>([]);
   const [promoBanners, setPromoBanners] = useState<StoreBanner[]>([]);
@@ -111,7 +127,21 @@ export default function HomePage() {
       .catch(() => setTrending([]));
   }, []);
 
-  const popularCategories = flattenPopularCategories(categories);
+  const categoryMap = indexCategoryTree(categories);
+  const pickedFeatured = featuredCategoryIds
+    .map((id) => categoryMap.get(id))
+    .filter((c): c is CategoryTreeNode => Boolean(c));
+  const displayedCategories =
+    pickedFeatured.length > 0 ? pickedFeatured : categories;
+
+  const pickedTrendy = trendyCategoryIds
+    .map((id) => categoryMap.get(id))
+    .filter((c): c is CategoryTreeNode => Boolean(c));
+  const popularCategories =
+    pickedTrendy.length > 0
+      ? pickedTrendy
+      : flattenPopularCategories(categories);
+  const hasTrendyPicks = pickedTrendy.length > 0;
   // Admin picks are shown as chosen; the automatic list skips products
   // already shown under "Featured Products"
   const trendingProducts = (
@@ -163,7 +193,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="-mx-3 mt-2 grid scroll-px-3 snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto px-3 pb-2 pt-2 no-scrollbar sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
-                {categories.map((cat, idx) => (
+                {displayedCategories.map((cat, idx) => (
                   <CategoryCard
                     key={cat.id}
                     href={`/categories/${cat.fullPath}`}
@@ -242,7 +272,7 @@ export default function HomePage() {
                     Quick Access
                   </p>
                   <h2 className="mt-1 text-xl font-bold text-slate-900">
-                    Popular Subcategories
+                    {hasTrendyPicks ? "Trendy Categories" : "Popular Subcategories"}
                   </h2>
                 </div>
               </div>

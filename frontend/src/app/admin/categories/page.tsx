@@ -15,6 +15,7 @@ import {
   CategoryFormModal,
 } from "@/components/categories/CategoryFormModal";
 import { ApiClientError, categoryService, productService } from "@/services";
+import { storeSettingsService } from "@/services/storeSettingsService";
 import type { CategoryTreeNode, ProductDetail } from "@/types";
 import { formatINR } from "@/utils";
 
@@ -54,13 +55,20 @@ export default function AdminCategoriesPage() {
     parentName?: string;
   } | null>(null);
   const [initialParentId, setInitialParentId] = useState<string | null>(null);
+  const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [trendyIds, setTrendyIds] = useState<string[]>([]);
 
   const loadTree = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await categoryService.getAdminTree();
+      const [res, settings] = await Promise.all([
+        categoryService.getAdminTree(),
+        storeSettingsService.getPublic(),
+      ]);
       setTree(res.data ?? []);
+      setFeaturedIds(settings.featuredCategoryIds ?? []);
+      setTrendyIds(settings.trendyCategoryIds ?? []);
     } catch (err) {
       setError(
         err instanceof ApiClientError
@@ -71,6 +79,35 @@ export default function AdminCategoriesPage() {
       setLoading(false);
     }
   }, []);
+
+  async function saveCategoryFlags(
+    categoryId: string,
+    nextFeatured: boolean,
+    nextTrendy: boolean
+  ) {
+    const nextFeaturedList = nextFeatured
+      ? Array.from(new Set([...featuredIds, categoryId]))
+      : featuredIds.filter((id) => id !== categoryId);
+    const nextTrendyList = nextTrendy
+      ? Array.from(new Set([...trendyIds, categoryId]))
+      : trendyIds.filter((id) => id !== categoryId);
+
+    setFeaturedIds(nextFeaturedList);
+    setTrendyIds(nextTrendyList);
+
+    await Promise.all([
+      storeSettingsService.save(
+        "homepage_featured_category_ids",
+        JSON.stringify(nextFeaturedList),
+        "homepage"
+      ),
+      storeSettingsService.save(
+        "homepage_trendy_category_ids",
+        JSON.stringify(nextTrendyList),
+        "homepage"
+      ),
+    ]);
+  }
 
   useEffect(() => {
     void loadTree();
@@ -230,6 +267,13 @@ export default function AdminCategoriesPage() {
             editingCategory={editingCategory}
             initialParentId={initialParentId}
             tree={tree}
+            isFeatured={
+              editingCategory ? featuredIds.includes(editingCategory.id) : false
+            }
+            isTrendy={
+              editingCategory ? trendyIds.includes(editingCategory.id) : false
+            }
+            onSaveFlags={saveCategoryFlags}
             onClose={() => setModalOpen(false)}
             onSaved={loadTree}
           />
@@ -419,15 +463,53 @@ export default function AdminCategoriesPage() {
                           <ProductCountBadge node={cat} />
                         </td>
                         <td className="p-3.5">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              cat.isActive
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-amber-50 text-amber-700"
-                            }`}
-                          >
-                            {cat.isActive ? "Active" : "Disabled"}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                cat.isActive
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {cat.isActive ? "Active" : "Disabled"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void saveCategoryFlags(
+                                  cat.id,
+                                  !featuredIds.includes(cat.id),
+                                  trendyIds.includes(cat.id)
+                                )
+                              }
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                                featuredIds.includes(cat.id)
+                                  ? "bg-teal-700 text-white"
+                                  : "border border-slate-200 bg-white text-slate-500 hover:border-teal-300 hover:text-teal-700"
+                              }`}
+                              title="Toggle Featured Category on Homepage"
+                            >
+                              {featuredIds.includes(cat.id) ? "★ Featured" : "+ Featured"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void saveCategoryFlags(
+                                  cat.id,
+                                  featuredIds.includes(cat.id),
+                                  !trendyIds.includes(cat.id)
+                                )
+                              }
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                                trendyIds.includes(cat.id)
+                                  ? "bg-amber-600 text-white"
+                                  : "border border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700"
+                              }`}
+                              title="Toggle Trendy Category on Homepage"
+                            >
+                              {trendyIds.includes(cat.id) ? "⚡ Trendy" : "+ Trendy"}
+                            </button>
+                          </div>
                         </td>
                         <td className="p-3.5">
                           <div className="flex items-center justify-end gap-1.5">
@@ -549,15 +631,53 @@ export default function AdminCategoriesPage() {
                         <ProductCountBadge node={sub} />
                       </td>
                       <td className="p-3.5">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            sub.isActive
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-amber-50 text-amber-700"
-                          }`}
-                        >
-                          {sub.isActive ? "Active" : "Disabled"}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              sub.isActive
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {sub.isActive ? "Active" : "Disabled"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void saveCategoryFlags(
+                                sub.id,
+                                !featuredIds.includes(sub.id),
+                                trendyIds.includes(sub.id)
+                              )
+                            }
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                              featuredIds.includes(sub.id)
+                                ? "bg-teal-700 text-white"
+                                : "border border-slate-200 bg-white text-slate-500 hover:border-teal-300 hover:text-teal-700"
+                            }`}
+                            title="Toggle Featured Category on Homepage"
+                          >
+                            {featuredIds.includes(sub.id) ? "★ Featured" : "+ Featured"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void saveCategoryFlags(
+                                sub.id,
+                                featuredIds.includes(sub.id),
+                                !trendyIds.includes(sub.id)
+                              )
+                            }
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                              trendyIds.includes(sub.id)
+                                ? "bg-amber-600 text-white"
+                                : "border border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700"
+                            }`}
+                            title="Toggle Trendy Category on Homepage"
+                          >
+                            {trendyIds.includes(sub.id) ? "⚡ Trendy" : "+ Trendy"}
+                          </button>
+                        </div>
                       </td>
                       <td className="p-3.5">
                         <div className="flex items-center justify-end gap-1.5">

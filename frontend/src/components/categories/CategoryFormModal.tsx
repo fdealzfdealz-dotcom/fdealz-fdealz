@@ -10,6 +10,13 @@ interface CategoryFormModalProps {
   editingCategory: CategoryTreeNode | null;
   initialParentId: string | null;
   tree: CategoryTreeNode[];
+  isFeatured?: boolean;
+  isTrendy?: boolean;
+  onSaveFlags?: (
+    categoryId: string,
+    featured: boolean,
+    trendy: boolean
+  ) => Promise<void>;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
@@ -80,6 +87,9 @@ export function CategoryFormModal({
   editingCategory,
   initialParentId,
   tree,
+  isFeatured = false,
+  isTrendy = false,
+  onSaveFlags,
   onClose,
   onSaved,
 }: CategoryFormModalProps) {
@@ -89,6 +99,8 @@ export function CategoryFormModal({
   const [image, setImage] = useState("");
   const [parentId, setParentId] = useState<string>("");
   const [isActive, setIsActive] = useState(true);
+  const [featured, setFeatured] = useState(false);
+  const [trendy, setTrendy] = useState(false);
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -105,6 +117,8 @@ export function CategoryFormModal({
       setImage(editingCategory.image ?? "");
       setParentId(editingCategory.parentId ?? "");
       setIsActive(editingCategory.isActive);
+      setFeatured(isFeatured);
+      setTrendy(isTrendy);
       setMetaTitle(editingCategory.metaTitle ?? "");
       setMetaDescription(editingCategory.metaDescription ?? "");
     } else {
@@ -118,10 +132,12 @@ export function CategoryFormModal({
           : initialParentId ?? tree[0]?.id ?? ""
       );
       setIsActive(true);
+      setFeatured(false);
+      setTrendy(false);
       setMetaTitle("");
       setMetaDescription("");
     }
-  }, [isOpen, mode, editingCategory, initialParentId, tree]);
+  }, [isOpen, mode, editingCategory, initialParentId, tree, isFeatured, isTrendy]);
 
   const parentOptions = useMemo(() => {
     const excluded = editingCategory
@@ -167,10 +183,12 @@ export function CategoryFormModal({
     };
 
     try {
-      if (editingCategory) {
-        await categoryService.update(editingCategory.id, payload);
-      } else {
-        await categoryService.create(payload);
+      const saved = editingCategory
+        ? await categoryService.update(editingCategory.id, payload)
+        : await categoryService.create(payload);
+      const savedId = editingCategory?.id ?? saved.data?.id;
+      if (savedId && onSaveFlags) {
+        await onSaveFlags(savedId, featured, trendy);
       }
       await onSaved();
       onClose();
@@ -340,13 +358,31 @@ export function CategoryFormModal({
           </div>
         </div>
 
-        <div>
+        <div className="grid gap-2 sm:grid-cols-3">
           <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300">
             <span>Visible on Storefront (Active)</span>
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+            />
+          </label>
+          <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300">
+            <span>Featured Category (Homepage)</span>
+            <input
+              type="checkbox"
+              checked={featured}
+              onChange={(e) => setFeatured(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+            />
+          </label>
+          <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300">
+            <span>Trendy Category (Homepage)</span>
+            <input
+              type="checkbox"
+              checked={trendy}
+              onChange={(e) => setTrendy(e.target.checked)}
               className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
             />
           </label>

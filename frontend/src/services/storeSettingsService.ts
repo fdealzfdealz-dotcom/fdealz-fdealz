@@ -9,6 +9,8 @@ export const DEFAULT_STORE_SETTINGS = {
   supportHours: "Monday – Saturday, 9:30 AM – 6:30 PM IST",
   featuredHeading: "Featured Products",
   showPromo: true,
+  featuredCategoryIds: [] as string[],
+  trendyCategoryIds: [] as string[],
   /** Footer social links; blank ones are not shown. */
   social: {
     instagram: "",
@@ -37,6 +39,19 @@ export function settingText(value: unknown): string {
   return "";
 }
 
+function parseIdList(value: unknown): string[] {
+  const raw = settingText(value);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string" && x.length > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 let cached: Promise<StoreSettings> | null = null;
 
 export const storeSettingsService = {
@@ -60,6 +75,8 @@ export const storeSettingsService = {
           settingText(data?.homepage_featured_heading) ||
           DEFAULT_STORE_SETTINGS.featuredHeading,
         showPromo: data?.homepage_show_promo !== false,
+        featuredCategoryIds: parseIdList(data?.homepage_featured_category_ids),
+        trendyCategoryIds: parseIdList(data?.homepage_trendy_category_ids),
         social: {
           instagram: webUrl(data?.social_instagram),
           facebook: webUrl(data?.social_facebook),
