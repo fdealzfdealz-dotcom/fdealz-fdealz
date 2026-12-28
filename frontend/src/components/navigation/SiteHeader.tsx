@@ -6,10 +6,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
 import { useAuth } from "@/hooks";
-import { brandService, categoryService } from "@/services";
+import { brandService, categoryService, productService } from "@/services";
 import { useStorefront } from "@/store";
-import type { Brand, CategoryTreeNode } from "@/types";
-import { env } from "@/utils";
+import type { Brand, CategoryTreeNode, ProductDetail } from "@/types";
+import { env, formatINR } from "@/utils";
+import { productImageUrl } from "@/utils/productImage";
 import { DesktopMegaMenu } from "./DesktopMegaMenu";
 import { MobileCategoryNav } from "./MobileCategoryNav";
 import { SearchSuggestions } from "./SearchSuggestions";
@@ -17,10 +18,18 @@ import { SearchSuggestions } from "./SearchSuggestions";
 const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/categories" },
-  { label: "Shop", href: "/products" },
+  { label: "Products", href: "/products" },
   { label: "New Arrivals", href: "/products?sort=newest" },
   { label: "About Us", href: "/pages/about" },
   { label: "Contact", href: "/pages/contact" },
+];
+
+const PRODUCT_QUICK_LINKS = [
+  { label: "All Products", href: "/products" },
+  { label: "Featured Deals", href: "/products?sort=featured" },
+  { label: "New Arrivals", href: "/products?sort=newest" },
+  { label: "Best Selling", href: "/products?sort=best_selling" },
+  { label: "Top Rated", href: "/products?sort=rating" },
 ];
 
 export function SiteHeader() {
@@ -30,11 +39,18 @@ export function SiteHeader() {
   const { cartCount, wishlistCount, compareIds } = useStorefront();
 
   const [tree, setTree] = useState<CategoryTreeNode[]>([]);
+  const [navProducts, setNavProducts] = useState<ProductDetail[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [openNavMenu, setOpenNavMenu] = useState<"categories" | "products" | null>(null);
   const [brandsOpen, setBrandsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setOpenNavMenu(null);
+    setBrandsOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -47,6 +63,11 @@ export function SiteHeader() {
       .getCustomerTree()
       .then((res) => setTree(res.data ?? []))
       .catch(() => setTree([]));
+
+    productService
+      .listPublic({ limit: 6 })
+      .then((res) => setNavProducts(res.data?.items ?? []))
+      .catch(() => setNavProducts([]));
 
     brandService
       .listPublic(10)
@@ -208,6 +229,209 @@ export function SiteHeader() {
                   baseHref === "/"
                     ? pathname === "/"
                     : pathname.startsWith(baseHref) && !item.href.includes("?");
+
+                if (item.label === "Categories") {
+                  return (
+                    <div
+                      key={item.href}
+                      className="relative"
+                      onMouseEnter={() => setOpenNavMenu("categories")}
+                      onMouseLeave={() => setOpenNavMenu(null)}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpenNavMenu(null)}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                          isActive
+                            ? "bg-teal-700 text-white shadow-sm"
+                            : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
+                        }`}
+                      >
+                        {item.label}
+                        <span className="text-[10px] opacity-75">▾</span>
+                      </Link>
+
+                      {openNavMenu === "categories" && (
+                        <div className="absolute left-0 top-full z-50 w-[560px] max-w-[90vw] pt-2">
+                          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+                            <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                Browse Categories
+                              </span>
+                              <Link
+                                href="/categories"
+                                onClick={() => setOpenNavMenu(null)}
+                                className="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                              >
+                                View All →
+                              </Link>
+                            </div>
+                            {tree.length === 0 ? (
+                              <p className="py-3 text-xs text-slate-500">
+                                No categories available.
+                              </p>
+                            ) : (
+                              <div className="grid max-h-[65vh] grid-cols-2 gap-3 overflow-y-auto pr-1">
+                                {tree.map((cat) => (
+                                  <div
+                                    key={cat.id}
+                                    className="rounded-xl border border-slate-100 bg-slate-50/60 p-2.5"
+                                  >
+                                    <Link
+                                      href={`/categories/${cat.fullPath}`}
+                                      onClick={() => setOpenNavMenu(null)}
+                                      className="block text-xs font-bold text-slate-900 hover:text-teal-700"
+                                    >
+                                      {cat.name}
+                                    </Link>
+                                    {cat.children.length > 0 && (
+                                      <ul className="mt-1.5 space-y-1">
+                                        {cat.children.slice(0, 4).map((sub) => (
+                                          <li key={sub.id}>
+                                            <Link
+                                              href={`/categories/${sub.fullPath}`}
+                                              onClick={() => setOpenNavMenu(null)}
+                                              className="block truncate text-[11px] text-slate-600 hover:text-teal-700"
+                                            >
+                                              {sub.name}
+                                            </Link>
+                                          </li>
+                                        ))}
+                                        {cat.children.length > 4 && (
+                                          <li>
+                                            <Link
+                                              href={`/categories/${cat.fullPath}`}
+                                              onClick={() => setOpenNavMenu(null)}
+                                              className="block text-[11px] font-semibold text-teal-700 hover:text-teal-900"
+                                            >
+                                              +{cat.children.length - 4} more
+                                            </Link>
+                                          </li>
+                                        )}
+                                      </ul>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (item.label === "Products") {
+                  return (
+                    <div
+                      key={item.href}
+                      className="relative"
+                      onMouseEnter={() => setOpenNavMenu("products")}
+                      onMouseLeave={() => setOpenNavMenu(null)}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpenNavMenu(null)}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                          isActive
+                            ? "bg-teal-700 text-white shadow-sm"
+                            : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
+                        }`}
+                      >
+                        {item.label}
+                        <span className="text-[10px] opacity-75">▾</span>
+                      </Link>
+
+                      {openNavMenu === "products" && (
+                        <div className="absolute left-0 top-full z-50 w-[520px] max-w-[90vw] pt-2">
+                          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+                            <div className="grid gap-4 sm:grid-cols-[170px_1fr]">
+                              <div className="border-b border-slate-100 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
+                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                  Shop By
+                                </p>
+                                <ul className="space-y-1">
+                                  {PRODUCT_QUICK_LINKS.map((qLink) => (
+                                    <li key={qLink.href}>
+                                      <Link
+                                        href={qLink.href}
+                                        onClick={() => setOpenNavMenu(null)}
+                                        className="block rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
+                                      >
+                                        {qLink.label}
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              <div>
+                                <div className="mb-2 flex items-center justify-between">
+                                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                    Popular Products
+                                  </p>
+                                  <Link
+                                    href="/products"
+                                    onClick={() => setOpenNavMenu(null)}
+                                    className="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                                  >
+                                    View All →
+                                  </Link>
+                                </div>
+                                {navProducts.length === 0 ? (
+                                  <p className="py-3 text-xs text-slate-500">
+                                    Browse our full catalog.
+                                  </p>
+                                ) : (
+                                  <ul className="space-y-1.5">
+                                    {navProducts.map((p) => {
+                                      const thumb = productImageUrl(
+                                        p.images?.[0]?.url
+                                      );
+                                      return (
+                                        <li key={p.id}>
+                                          <Link
+                                            href={`/products/${p.slug}`}
+                                            onClick={() => setOpenNavMenu(null)}
+                                            className="flex items-center gap-2.5 rounded-lg p-1.5 transition hover:bg-slate-50"
+                                          >
+                                            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-100 bg-white">
+                                              {thumb ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                  src={thumb}
+                                                  alt=""
+                                                  className="h-full w-full object-contain"
+                                                />
+                                              ) : (
+                                                <span className="text-[10px] text-slate-300">
+                                                  •
+                                                </span>
+                                              )}
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                              <span className="block truncate text-xs font-semibold text-slate-800">
+                                                {p.name}
+                                              </span>
+                                              <span className="block text-[11px] font-bold text-teal-700">
+                                                {formatINR(p.basePrice)}
+                                              </span>
+                                            </span>
+                                          </Link>
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={item.href}
