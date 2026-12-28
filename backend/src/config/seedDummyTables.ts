@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v1";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v2";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1480,6 +1480,51 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Xiaomi",
     slug: "xiaomi",
     description: "Xiaomi Notebook, RedmiBook laptops, and computing accessories.",
+  },
+  {
+    name: "Intel",
+    slug: "intel",
+    description: "Core processors, Xeon server CPUs, Arc GPUs, and NUC mini PCs.",
+  },
+  {
+    name: "AMD",
+    slug: "amd",
+    description: "Ryzen processors, EPYC server CPUs, and Radeon graphics.",
+  },
+  {
+    name: "NVIDIA",
+    slug: "nvidia",
+    description: "GeForce RTX graphics cards, workstation GPUs, and AI hardware.",
+  },
+  {
+    name: "Zotac",
+    slug: "zotac",
+    description: "GeForce graphics cards, ZBOX mini PCs, and cooling hardware.",
+  },
+  {
+    name: "ASRock",
+    slug: "asrock",
+    description: "Motherboards, Radeon/Arc graphics cards, and mini PCs.",
+  },
+  {
+    name: "Sapphire",
+    slug: "sapphire",
+    description: "Pulse and Nitro+ AMD Radeon graphics cards.",
+  },
+  {
+    name: "PowerColor",
+    slug: "powercolor",
+    description: "Red Devil, Hellhound, and Fighter AMD Radeon graphics cards.",
+  },
+  {
+    name: "Inno3D",
+    slug: "inno3d",
+    description: "GeForce RTX iChill and Twin X2 graphics cards.",
+  },
+  {
+    name: "Galax",
+    slug: "galax",
+    description: "GeForce RTX graphics cards, gaming memory, and SSDs.",
   },
 ];
 
