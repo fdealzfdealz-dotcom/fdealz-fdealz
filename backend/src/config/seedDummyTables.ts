@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v7";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v8";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1820,6 +1820,46 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Poly (HP)",
     slug: "poly",
     description: "Plantronics/Poly enterprise headsets, webcams, and conference audio.",
+  },
+  {
+    name: "SanDisk",
+    slug: "sandisk",
+    description: "Extreme portable SSDs, Ultra/Extreme SD cards, and USB flash drives.",
+  },
+  {
+    name: "Transcend",
+    slug: "transcend",
+    description: "External rugged HDDs, SSDs, memory cards, and card readers.",
+  },
+  {
+    name: "Anker",
+    slug: "anker",
+    description: "USB-C hubs, GaN chargers, docking stations, and cables.",
+  },
+  {
+    name: "Belkin",
+    slug: "belkin",
+    description: "Thunderbolt/USB-C docks, surge protectors, and braided cables.",
+  },
+  {
+    name: "Targus",
+    slug: "targus",
+    description: "Universal USB-C docking stations, laptop bags, and stands.",
+  },
+  {
+    name: "UGREEN",
+    slug: "ugreen",
+    description: "USB-C hubs, NVMe enclosures, Ethernet adapters, and HDMI cables.",
+  },
+  {
+    name: "Portronics",
+    slug: "portronics",
+    description: "USB hubs, laptop stands, power banks, and desktop accessories.",
+  },
+  {
+    name: "Honeywell",
+    slug: "honeywell",
+    description: "USB hubs, HDMI/LAN cables, barcode scanners, and surge protectors.",
   },
 ];
 
