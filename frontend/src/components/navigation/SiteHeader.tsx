@@ -19,8 +19,7 @@ import { SearchSuggestions } from "./SearchSuggestions";
 const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/categories" },
-  { label: "Products", href: "/products" },
-  { label: "Shop", href: "/products?sort=best_selling" },
+  { label: "Shop", href: "/products" },
 ];
 
 const SHOP_TABS = [
@@ -662,7 +661,7 @@ export function SiteHeader() {
                         href={item.href}
                         onClick={() => setOpenNavMenu(null)}
                         className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                          openNavMenu === "shop"
+                          isActive || openNavMenu === "shop"
                             ? "bg-teal-700 text-white shadow-sm"
                             : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
                         }`}
