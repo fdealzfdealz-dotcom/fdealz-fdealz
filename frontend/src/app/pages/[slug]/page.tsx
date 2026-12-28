@@ -552,11 +552,11 @@ export default async function CmsPolicyPage({
             description={page.excerpt}
             crumbs={[{ label: page.title }]}
           />
-          <div className="mx-auto max-w-4xl px-4 py-10">
+          <Container className="max-w-7xl py-10">
             <article className="card whitespace-pre-line p-6 text-[15px] leading-7 text-slate-700 sm:p-10">
               {page.content}
             </article>
-          </div>
+          </Container>
         </main>
       )}
       <SiteFooter />
