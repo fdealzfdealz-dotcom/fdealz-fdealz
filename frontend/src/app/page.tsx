@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
+import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
 import { useStoreSettings } from "@/components/StoreContact";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
@@ -358,30 +359,23 @@ export default function HomePage() {
                   </h2>
                 </div>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
                 {brands.map((brand) => (
                   <Link
                     key={brand.id}
                     href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
                     data-reveal
-                    className="card-glow group flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm hover:-translate-y-1 hover:border-teal-600"
+                    className="card-glow group flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-3 text-center shadow-sm hover:-translate-y-0.5 hover:border-teal-600"
                   >
-                    {brand.logoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={brand.logoUrl}
-                        alt=""
-                        className="h-11 max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                      />
-                    ) : (
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-200 transition duration-300 group-hover:scale-110 group-hover:bg-teal-700 group-hover:text-white">
-                        {brand.name.slice(0, 2).toUpperCase()}
-                      </span>
-                    )}
-                    <span className="mt-2.5 text-sm font-semibold text-slate-900 group-hover:text-teal-700">
+                    <BrandLogoMark
+                      slug={brand.slug}
+                      name={brand.name}
+                      logoUrl={brand.logoUrl}
+                    />
+                    <span className="mt-2 line-clamp-1 text-xs font-semibold text-slate-900 group-hover:text-teal-700">
                       {brand.name}
                     </span>
-                    <span className="mt-0.5 text-[11px] text-slate-500">
+                    <span className="mt-0.5 text-[10px] text-slate-500">
                       Shop Brand →
                     </span>
                   </Link>
