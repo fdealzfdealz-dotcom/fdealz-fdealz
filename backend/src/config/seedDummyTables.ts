@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v2";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v3";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1525,6 +1525,101 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Galax",
     slug: "galax",
     description: "GeForce RTX graphics cards, gaming memory, and SSDs.",
+  },
+  {
+    name: "Corsair",
+    slug: "corsair",
+    description: "Vengeance/Dominator RAM, PSUs, AIO coolers, and PC cases.",
+  },
+  {
+    name: "G.Skill",
+    slug: "g-skill",
+    description: "Trident Z, Ripjaws, and Flare X high-performance DDR4/DDR5 RAM.",
+  },
+  {
+    name: "Kingston",
+    slug: "kingston",
+    description: "FURY RAM, NVMe/SATA SSDs, USB flash drives, and memory cards.",
+  },
+  {
+    name: "Crucial",
+    slug: "crucial",
+    description: "Micron consumer DDR4/DDR5 RAM modules and NVMe/SATA SSDs.",
+  },
+  {
+    name: "ADATA (XPG)",
+    slug: "adata",
+    description: "ADATA & XPG gaming RAM, NVMe SSDs, and external storage.",
+  },
+  {
+    name: "Western Digital (WD)",
+    slug: "western-digital",
+    description: "WD Black, Blue, Red, Purple HDDs, and NVMe SSDs.",
+  },
+  {
+    name: "Seagate",
+    slug: "seagate",
+    description: "Barracuda, IronWolf NAS, SkyHawk surveillance, and FireCuda drives.",
+  },
+  {
+    name: "Cooler Master",
+    slug: "cooler-master",
+    description: "PC cabinets, power supplies, CPU air/liquid coolers, and fans.",
+  },
+  {
+    name: "DeepCool",
+    slug: "deepcool",
+    description: "AK/AG CPU coolers, AIO liquid coolers, PSUs, and PC cases.",
+  },
+  {
+    name: "Antec",
+    slug: "antec",
+    description: "Power supply units (PSUs), PC chassis, and cooling fans.",
+  },
+  {
+    name: "NZXT",
+    slug: "nzxt",
+    description: "H-Series PC cases, Kraken liquid coolers, and modular PSUs.",
+  },
+  {
+    name: "Lian Li",
+    slug: "lian-li",
+    description: "O11/Lancool PC cases, UNI FANs, Strimer cables, and coolers.",
+  },
+  {
+    name: "Phanteks",
+    slug: "phanteks",
+    description: "Enthoo/Eclipse PC cases, cooling fans, and PSU accessories.",
+  },
+  {
+    name: "Thermaltake",
+    slug: "thermaltake",
+    description: "PC cases, Toughpower PSUs, and air/liquid cooling components.",
+  },
+  {
+    name: "Ant Esports",
+    slug: "ant-esports",
+    description: "Gaming cabinets, PSUs, coolers, keyboards, and mice.",
+  },
+  {
+    name: "Zebronics",
+    slug: "zebronics",
+    description: "PC cabinets, power supplies, peripherals, and audio hardware.",
+  },
+  {
+    name: "Circle",
+    slug: "circle",
+    description: "PC cabinets, SMPS power supplies, and computer accessories.",
+  },
+  {
+    name: "Noctua",
+    slug: "noctua",
+    description: "Premium quiet CPU coolers, industrial/case fans, and thermal paste.",
+  },
+  {
+    name: "Arctic",
+    slug: "arctic",
+    description: "Liquid Freezer AIO coolers, P-series fans, and MX thermal paste.",
   },
 ];
 
