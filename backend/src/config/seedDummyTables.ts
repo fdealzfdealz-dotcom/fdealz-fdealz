@@ -1408,6 +1408,111 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v1";
+
+const COMPUTER_HARDWARE_BRANDS = [
+  {
+    name: "HP",
+    slug: "hp",
+    description: "Laptops, desktops, workstations, and business all-in-ones.",
+  },
+  {
+    name: "Lenovo",
+    slug: "lenovo",
+    description: "ThinkPad, IdeaPad, Legion laptops, desktops, and all-in-ones.",
+  },
+  {
+    name: "Dell",
+    slug: "dell",
+    description: "Inspiron, Latitude, XPS, OptiPlex, and Precision systems.",
+  },
+  {
+    name: "Acer",
+    slug: "acer",
+    description: "Aspire, Nitro, Predator, Swift laptops, and desktops.",
+  },
+  {
+    name: "ASUS",
+    slug: "asus",
+    description: "ROG, TUF, Zenbook, Vivobook laptops, and PC hardware.",
+  },
+  {
+    name: "Apple",
+    slug: "apple",
+    description: "MacBook Air, MacBook Pro, iMac, and Mac desktops.",
+  },
+  {
+    name: "MSI",
+    slug: "msi",
+    description: "Gaming laptops, creator PCs, motherboards, and desktops.",
+  },
+  {
+    name: "Samsung",
+    slug: "samsung",
+    description: "Galaxy Book laptops, monitors, SSDs, and memory.",
+  },
+  {
+    name: "LG",
+    slug: "lg",
+    description: "LG Gram laptops, UltraGear & IPS monitors, and all-in-ones.",
+  },
+  {
+    name: "Microsoft",
+    slug: "microsoft",
+    description: "Surface laptops, 2-in-1 tablets, and accessories.",
+  },
+  {
+    name: "Gigabyte",
+    slug: "gigabyte",
+    description: "AORUS & Aero laptops, motherboards, graphics cards, and PCs.",
+  },
+  {
+    name: "Infinix",
+    slug: "infinix",
+    description: "INBook series thin-and-light laptops and accessories.",
+  },
+  {
+    name: "Honor",
+    slug: "honor",
+    description: "MagicBook series laptops and smart computing devices.",
+  },
+  {
+    name: "Xiaomi",
+    slug: "xiaomi",
+    description: "Xiaomi Notebook, RedmiBook laptops, and computing accessories.",
+  },
+];
+
+async function ensureComputerHardwareBrands(): Promise<void> {
+  const marker = await prisma.storeSetting.findUnique({
+    where: { key: SEEDED_COMPUTER_BRANDS_MARKER },
+  });
+  if (marker) return;
+
+  for (const b of COMPUTER_HARDWARE_BRANDS) {
+    await prisma.brand.upsert({
+      where: { slug: b.slug },
+      update: {},
+      create: {
+        name: b.name,
+        slug: b.slug,
+        description: b.description,
+        isActive: true,
+      },
+    });
+  }
+
+  await prisma.storeSetting.upsert({
+    where: { key: SEEDED_COMPUTER_BRANDS_MARKER },
+    create: { key: SEEDED_COMPUTER_BRANDS_MARKER, value: "true" },
+    update: { value: "true" },
+  });
+  logger.info(
+    { count: COMPUTER_HARDWARE_BRANDS.length },
+    "Seeded computer hardware brands"
+  );
+}
+
 /**
  * Seeds sample rows on startup so both Admin and Customer views have realistic
  * data in every table and field to inspect and test CRUD. Each table is seeded
@@ -1419,6 +1524,7 @@ export async function seedDummyTablesIfEmpty(): Promise<void> {
     ["super_admin_name", ensureSuperAdminName],
     ["cleanup_unpaid_ord003", cleanupUnpaidOrd003],
     ["remove_bulbs_and_capacitors_categories", removeBulbsAndCapacitorsCategories],
+    ["computer_hardware_brands", ensureComputerHardwareBrands],
     ["guest_orders_to_customers", syncGuestOrdersToCustomers],
     ["computer_hardware_categories", ensureComputerHardwareCategories],
     ["computer_hardware_product_links", linkProductsToComputerHardwareCategories],
