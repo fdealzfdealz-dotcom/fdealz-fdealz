@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Container } from "@/components/Container";
 import { productService } from "@/services";
 import type { Brand, ProductDetail } from "@/types";
@@ -103,18 +103,43 @@ function BrandCircleInner({
 }
 
 export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
-  const defaultBrand =
-    brands.find((b) => b.slug.toLowerCase() === "fdealz") ?? brands[0];
+  // Prioritize brands like fdealz first so they appear in the visible cluster
+  const orderedBrands = useMemo(() => {
+    const fdealzIdx = brands.findIndex(
+      (b) => b.slug.toLowerCase() === "fdealz"
+    );
+    if (fdealzIdx <= 0) return brands;
+    const copy = [...brands];
+    const [fd] = copy.splice(fdealzIdx, 1);
+    return [fd, ...copy];
+  }, [brands]);
+
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    defaultBrand?.slug ?? ""
+    orderedBrands[0]?.slug ?? ""
   );
+  const [hovered, setHovered] = useState(false);
   const [productsByBrand, setProductsByBrand] = useState<
     Record<string, ProductDetail[]>
   >({});
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
 
   const activeBrand =
-    brands.find((b) => b.slug === selectedSlug) ?? defaultBrand ?? null;
+    orderedBrands.find((b) => b.slug === selectedSlug) ??
+    orderedBrands[0] ??
+    null;
+
+  // Auto-highlight cycle every 3.5s when user is not hovering
+  useEffect(() => {
+    if (hovered || orderedBrands.length < 2) return;
+    const pool = orderedBrands.slice(0, Math.min(12, orderedBrands.length));
+    const timer = setInterval(() => {
+      setSelectedSlug((prev) => {
+        const idx = pool.findIndex((b) => b.slug === prev);
+        return pool[(idx + 1) % pool.length].slug;
+      });
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [hovered, orderedBrands]);
 
   useEffect(() => {
     if (!activeBrand) return;
@@ -151,20 +176,23 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   const isLoading =
     loadingSlug === activeBrand.slug && !(activeBrand.slug in productsByBrand);
 
-  const third = Math.max(1, Math.ceil(brands.length / 3));
-  const rowOne = brands.slice(0, third);
+  const visibleBrands = orderedBrands.slice(0, 24);
+  const third = Math.max(1, Math.ceil(visibleBrands.length / 3));
+  const rowOne = visibleBrands.slice(0, third);
   const rowTwo =
-    brands.length > third ? brands.slice(third, third * 2) : brands;
-  const rowThree = brands.length > third * 2 ? brands.slice(third * 2) : rowOne;
+    visibleBrands.length > third
+      ? visibleBrands.slice(third, third * 2)
+      : visibleBrands;
+  const rowThree =
+    visibleBrands.length > third * 2 ? visibleBrands.slice(third * 2) : rowOne;
 
   const renderCircle = (brand: Brand, index: number, keyPrefix: string) => {
     const isSelected = brand.slug === activeBrand.slug;
     const style = CIRCLE_STYLES[brand.slug.toLowerCase()];
-    const bg =
-      brand.logoUrl
-        ? "#FFFFFF"
-        : (style?.circleBg ??
-          FALLBACK_PALETTES[index % FALLBACK_PALETTES.length].circleBg);
+    const bg = brand.logoUrl
+      ? "#FFFFFF"
+      : (style?.circleBg ??
+        FALLBACK_PALETTES[index % FALLBACK_PALETTES.length].circleBg);
 
     return (
       <button
@@ -175,9 +203,9 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
         aria-label={`Preview ${brand.name} products`}
         title={brand.name}
         style={{ backgroundColor: bg }}
-        className={`relative flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full shadow-lg transition-all duration-300 sm:h-20 sm:w-20 ${
+        className={`relative flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full shadow-lg transition-all duration-300 sm:h-[76px] sm:w-[76px] ${
           isSelected
-            ? "scale-110 ring-2 ring-teal-500 ring-offset-2"
+            ? "z-10 scale-115 ring-[3px] ring-teal-500 ring-offset-2 shadow-teal-900/20"
             : "ring-1 ring-black/5 hover:scale-105"
         }`}
       >
@@ -189,11 +217,15 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   return (
     <section>
       <Container className="max-w-7xl">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-teal-50/50 p-6 shadow-sm sm:p-8">
+        <div
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-teal-50/50 p-6 shadow-sm sm:p-8"
+        >
           {/* Stripe-style diagonal colorful corner ribbon accent */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-[520px] -rotate-12 bg-gradient-to-r from-teal-400/25 via-amber-300/25 to-rose-400/25 blur-2xl"
+            className="pointer-events-none absolute -bottom-20 -right-10 h-44 w-[560px] -rotate-[22deg] bg-gradient-to-r from-teal-400/25 via-amber-300/25 to-rose-400/25 blur-2xl"
           />
 
           <div className="relative grid items-center gap-8 lg:grid-cols-12">
@@ -208,7 +240,7 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
                 </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                   Hover or click any floating brand circle to preview its
-                  products right here.
+                  related products right here.
                 </p>
               </div>
 
@@ -219,7 +251,7 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
                       {activeBrand.name}
                     </span>
                     <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
-                      Selected
+                      Highlighted
                     </span>
                   </div>
                   <Link
@@ -286,22 +318,22 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
               </div>
             </div>
 
-            {/* Right Side: Diagonal Stripe-style Floating Colorful Brand Circles */}
-            <div className="brand-marquee-group relative h-[280px] overflow-hidden sm:h-[310px] lg:col-span-7">
-              <div className="-rotate-12 space-y-4 py-2">
+            {/* Right Side: Steeper Diagonal Stripe-style Floating Colorful Brand Circles */}
+            <div className="brand-marquee-group relative h-[300px] overflow-hidden sm:h-[330px] lg:col-span-7">
+              <div className="-rotate-[22deg] scale-110 space-y-4 py-4">
                 <div className="overflow-hidden py-1.5">
                   <div className="brand-marquee-track gap-5 pr-5">
                     {rowOne.map((b, i) => renderCircle(b, i, "r1a"))}
                     {rowOne.map((b, i) => renderCircle(b, i, "r1b"))}
                   </div>
                 </div>
-                <div className="overflow-hidden py-1.5 pl-10">
+                <div className="overflow-hidden py-1.5 pl-12">
                   <div className="brand-marquee-track-reverse gap-5 pr-5">
                     {rowTwo.map((b, i) => renderCircle(b, i + third, "r2a"))}
                     {rowTwo.map((b, i) => renderCircle(b, i + third, "r2b"))}
                   </div>
                 </div>
-                <div className="overflow-hidden py-1.5 pl-4">
+                <div className="overflow-hidden py-1.5 pl-6">
                   <div className="brand-marquee-track gap-5 pr-5">
                     {rowThree.map((b, i) =>
                       renderCircle(b, i + third * 2, "r3a")

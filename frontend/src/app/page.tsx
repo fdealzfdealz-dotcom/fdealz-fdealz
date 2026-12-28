@@ -73,7 +73,7 @@ export default function HomePage() {
       .finally(() => setCategoriesLoading(false));
 
     brandService
-      .listPublic(24)
+      .listPublic(100)
       .then((res) => setBrands(res.data?.items ?? []))
       .catch(() => setBrands([]));
 
