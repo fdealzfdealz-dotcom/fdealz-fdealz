@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { CategoryTreeNode } from "@/types";
 
-interface ShowcaseItem {
+export interface ShowcaseItem {
   label: string;
   src: string;
   search: string;
   /** Finds the matching store category, whatever the admin named it. */
   match: RegExp;
+  href?: string;
 }
 
 export const SHOWCASE_ITEMS: ShowcaseItem[] = [
@@ -65,6 +66,7 @@ export function showcaseHref(
   item: ShowcaseItem,
   categories: CategoryTreeNode[]
 ): string {
+  if (item.href) return item.href;
   const category = categories.find((c) => item.match.test(c.name));
   return category
     ? `/categories/${category.fullPath}`
@@ -72,8 +74,7 @@ export function showcaseHref(
 }
 
 /** Steps from the product in the centre, taking the shorter way round. */
-function offsetFrom(active: number, index: number): number {
-  const count = SHOWCASE_ITEMS.length;
+function offsetFrom(active: number, index: number, count: number): number {
   const steps = (index - active + count) % count;
   return steps > count / 2 ? steps - count : steps;
 }
@@ -87,6 +88,7 @@ function slideClass(offset: number): string {
 
 interface HeroShowcaseProps {
   active: number;
+  items?: ShowcaseItem[];
   categories: CategoryTreeNode[];
   onSelect: (index: number) => void;
 }
@@ -94,6 +96,7 @@ interface HeroShowcaseProps {
 /** One product in the spotlight, with its neighbours waiting on each side. */
 export function HeroShowcase({
   active,
+  items = SHOWCASE_ITEMS,
   categories,
   onSelect,
 }: HeroShowcaseProps) {
@@ -121,15 +124,15 @@ export function HeroShowcase({
         className="hero-podium pointer-events-none absolute bottom-[3%] left-1/2 h-[13%] w-[62%] -translate-x-1/2 rounded-[100%]"
       />
 
-      {SHOWCASE_ITEMS.map((item, index) => {
-        const offset = offsetFrom(active, index);
+      {items.map((item, index) => {
+        const offset = offsetFrom(active, index, items.length);
         const centred = offset === 0;
         // Always the same element, so the product glides instead of jumping.
         // The neighbours are a shortcut for mouse users; the dots below do the
         // same job for keyboards and screen readers.
         return (
           <Link
-            key={item.src}
+            key={`${item.src}-${index}`}
             href={showcaseHref(item, categories)}
             tabIndex={centred ? undefined : -1}
             aria-hidden={!centred}

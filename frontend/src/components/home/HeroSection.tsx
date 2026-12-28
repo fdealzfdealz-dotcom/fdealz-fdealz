@@ -5,10 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Container } from "@/components";
 import type { StoreBanner } from "@/services";
 import type { CategoryTreeNode } from "@/types";
-import { HeroShowcase, SHOWCASE_ITEMS, showcaseHref } from "./HeroShowcase";
+import {
+  HeroShowcase,
+  SHOWCASE_ITEMS,
+  showcaseHref,
+  type ShowcaseItem,
+} from "./HeroShowcase";
 
 const SLIDE_MS = 4500;
-const BANNER_MS = 6000;
 const SWIPE_DISTANCE = 40;
 
 const FACTS = [
@@ -98,13 +102,25 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ banners, categories }: HeroSectionProps) {
-  const hasBanners = banners.length > 0;
-  const count = hasBanners ? banners.length : SHOWCASE_ITEMS.length;
-  const slides = useSlides(count, hasBanners ? BANNER_MS : SLIDE_MS);
+  const adminItems: ShowcaseItem[] = banners.map((b) => ({
+    label: b.title,
+    src: b.imageUrl,
+    search: b.title,
+    match: new RegExp(b.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
+    href: b.linkUrl || `/products?search=${encodeURIComponent(b.title)}`,
+  }));
+  const heroItems =
+    adminItems.length >= 3
+      ? adminItems
+      : adminItems.length > 0
+        ? [...adminItems, ...SHOWCASE_ITEMS]
+        : SHOWCASE_ITEMS;
+
+  const count = heroItems.length;
+  const slides = useSlides(count, SLIDE_MS);
   const touchStart = useRef<number | null>(null);
 
-  const banner = hasBanners ? banners[slides.index] : null;
-  const item = SHOWCASE_ITEMS[hasBanners ? 0 : slides.index];
+  const item = heroItems[slides.index] ?? heroItems[0];
 
   function endSwipe(x: number) {
     if (touchStart.current === null) return;
@@ -121,45 +137,30 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
 
       <Container className="relative max-w-7xl pb-5 pt-6 sm:pb-7 sm:pt-8 md:pt-10 lg:pb-9">
         <div className="grid items-center gap-x-10 gap-y-3 sm:gap-y-6 lg:min-h-[440px] lg:grid-cols-2">
-          {banner ? (
-            <HeroCopy
-              key={banner.id}
-              title={banner.title}
-              text={banner.subtitle}
-            >
-              <Link
-                href={banner.linkUrl ?? "/products"}
-                className="hero-cta-primary"
-              >
-                Shop Now <span aria-hidden="true" className="max-[359px]:hidden">→</span>
-              </Link>
-              <Link href="/categories" className="hero-cta-secondary">
-                Browse Categories
-              </Link>
-            </HeroCopy>
-          ) : (
-            <HeroCopy
-              title={
-                <>
-                  Precision Electrical Components &amp;{" "}
-                  <span className="text-brand-mint">Audio Systems</span>
-                </>
-              }
-              text="Cables, switchgear, lighting, tools and audio connectors for your home, studio or job site."
-            >
-              <Link href="/categories" className="hero-cta-primary">
-                Browse Categories <span aria-hidden="true" className="max-[359px]:hidden">→</span>
-              </Link>
-              <Link href="/products" className="hero-cta-secondary">
-                View All Products
-              </Link>
-            </HeroCopy>
-          )}
+          <HeroCopy
+            title={
+              <>
+                Precision Electrical Components &amp;{" "}
+                <span className="text-brand-mint">Audio Systems</span>
+              </>
+            }
+            text="Cables, switchgear, lighting, tools and audio connectors for your home, studio or job site."
+          >
+            <Link href="/categories" className="hero-cta-primary">
+              Browse Categories{" "}
+              <span aria-hidden="true" className="max-[359px]:hidden">
+                →
+              </span>
+            </Link>
+            <Link href="/products" className="hero-cta-secondary">
+              View All Products
+            </Link>
+          </HeroCopy>
 
           <div
             role="group"
             aria-roledescription="carousel"
-            aria-label={hasBanners ? "Offers" : "What we sell"}
+            aria-label="Featured showcase"
             onMouseEnter={() => slides.hold(true)}
             onMouseLeave={() => slides.hold(false)}
             onFocus={() => slides.hold(true)}
@@ -170,60 +171,26 @@ export function HeroSection({ banners, categories }: HeroSectionProps) {
             onTouchEnd={(e) => endSwipe(e.changedTouches[0].clientX)}
             className="hero-enter-stage min-w-0"
           >
-            {banner ? (
-              <Link
-                href={banner.linkUrl ?? "/products"}
-                className="relative block aspect-[16/10] overflow-hidden rounded-3xl bg-brand-ink shadow-2xl shadow-black/40 ring-1 ring-white/15"
-              >
-                {banners.map((b, index) => (
-                  <picture
-                    key={b.id}
-                    className={`absolute inset-0 transition-opacity duration-700 ${
-                      index === slides.index ? "opacity-100" : "opacity-0"
-                    }`}
-                  >
-                    {b.mobileImageUrl && (
-                      <source
-                        media="(max-width: 640px)"
-                        srcSet={b.mobileImageUrl}
-                      />
-                    )}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={b.imageUrl}
-                      alt={index === slides.index ? b.title : ""}
-                      className={`h-full w-full object-cover ${
-                        index === slides.index ? "hero-banner-zoom" : ""
-                      }`}
-                    />
-                  </picture>
-                ))}
-              </Link>
-            ) : (
-              <HeroShowcase
-                active={slides.index}
-                categories={categories}
-                onSelect={slides.select}
-              />
-            )}
+            <HeroShowcase
+              active={slides.index}
+              items={heroItems}
+              categories={categories}
+              onSelect={slides.select}
+            />
 
             <div className="mt-1 flex min-h-11 flex-wrap items-center justify-center gap-x-5 gap-y-0 sm:mt-3 sm:gap-y-1">
-              {!banner && (
-                <Link
-                  key={item.label}
-                  href={showcaseHref(item, categories)}
-                  className="hero-caption inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold hover:text-brand-mint sm:w-56 sm:justify-end sm:text-base"
-                >
-                  {item.label} <span aria-hidden="true">→</span>
-                </Link>
-              )}
+              <Link
+                key={item.label}
+                href={showcaseHref(item, categories)}
+                className="hero-caption inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold hover:text-brand-mint sm:w-56 sm:justify-end sm:text-base"
+              >
+                {item.label} <span aria-hidden="true">→</span>
+              </Link>
               {count > 1 && (
                 <div className="flex items-center">
                   {Array.from({ length: count }, (_, index) => {
                     const current = index === slides.index;
-                    const label = hasBanners
-                      ? banners[index].title
-                      : SHOWCASE_ITEMS[index].label;
+                    const label = heroItems[index].label;
                     return (
                       <button
                         key={label + index}
