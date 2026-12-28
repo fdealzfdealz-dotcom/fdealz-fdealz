@@ -57,7 +57,6 @@ export default function HomePage() {
     featuredHeading,
     showPromo,
     featuredCategoryIds,
-    trendyCategoryIds,
   } = useStoreSettings();
 
   const [heroBanners, setHeroBanners] = useState<StoreBanner[]>([]);
@@ -134,14 +133,7 @@ export default function HomePage() {
   const displayedCategories =
     pickedFeatured.length > 0 ? pickedFeatured : categories;
 
-  const pickedTrendy = trendyCategoryIds
-    .map((id) => categoryMap.get(id))
-    .filter((c): c is CategoryTreeNode => Boolean(c));
-  const popularCategories =
-    pickedTrendy.length > 0
-      ? pickedTrendy
-      : flattenPopularCategories(categories);
-  const hasTrendyPicks = pickedTrendy.length > 0;
+  const popularCategories = flattenPopularCategories(categories);
   // Admin picks are shown as chosen; the automatic list skips products
   // already shown under "Featured Products"
   const trendingProducts = (
@@ -272,7 +264,7 @@ export default function HomePage() {
                     Quick Access
                   </p>
                   <h2 className="mt-1 text-xl font-bold text-slate-900">
-                    {hasTrendyPicks ? "Trendy Categories" : "Popular Subcategories"}
+                    Popular Subcategories
                   </h2>
                 </div>
               </div>

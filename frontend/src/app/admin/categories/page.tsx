@@ -56,7 +56,6 @@ export default function AdminCategoriesPage() {
   } | null>(null);
   const [initialParentId, setInitialParentId] = useState<string | null>(null);
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
-  const [trendyIds, setTrendyIds] = useState<string[]>([]);
 
   const loadTree = useCallback(async () => {
     setLoading(true);
@@ -68,7 +67,6 @@ export default function AdminCategoriesPage() {
       ]);
       setTree(res.data ?? []);
       setFeaturedIds(settings.featuredCategoryIds ?? []);
-      setTrendyIds(settings.trendyCategoryIds ?? []);
     } catch (err) {
       setError(
         err instanceof ApiClientError
@@ -80,33 +78,21 @@ export default function AdminCategoriesPage() {
     }
   }, []);
 
-  async function saveCategoryFlags(
+  async function saveFeaturedCategory(
     categoryId: string,
-    nextFeatured: boolean,
-    nextTrendy: boolean
+    nextFeatured: boolean
   ) {
     const nextFeaturedList = nextFeatured
       ? Array.from(new Set([...featuredIds, categoryId]))
       : featuredIds.filter((id) => id !== categoryId);
-    const nextTrendyList = nextTrendy
-      ? Array.from(new Set([...trendyIds, categoryId]))
-      : trendyIds.filter((id) => id !== categoryId);
 
     setFeaturedIds(nextFeaturedList);
-    setTrendyIds(nextTrendyList);
 
-    await Promise.all([
-      storeSettingsService.save(
-        "homepage_featured_category_ids",
-        JSON.stringify(nextFeaturedList),
-        "homepage"
-      ),
-      storeSettingsService.save(
-        "homepage_trendy_category_ids",
-        JSON.stringify(nextTrendyList),
-        "homepage"
-      ),
-    ]);
+    await storeSettingsService.save(
+      "homepage_featured_category_ids",
+      JSON.stringify(nextFeaturedList),
+      "homepage"
+    );
   }
 
   useEffect(() => {
@@ -270,10 +256,7 @@ export default function AdminCategoriesPage() {
             isFeatured={
               editingCategory ? featuredIds.includes(editingCategory.id) : false
             }
-            isTrendy={
-              editingCategory ? trendyIds.includes(editingCategory.id) : false
-            }
-            onSaveFlags={saveCategoryFlags}
+            onSaveFeatured={saveFeaturedCategory}
             onClose={() => setModalOpen(false)}
             onSaved={loadTree}
           />
@@ -476,10 +459,9 @@ export default function AdminCategoriesPage() {
                             <button
                               type="button"
                               onClick={() =>
-                                void saveCategoryFlags(
+                                void saveFeaturedCategory(
                                   cat.id,
-                                  !featuredIds.includes(cat.id),
-                                  trendyIds.includes(cat.id)
+                                  !featuredIds.includes(cat.id)
                                 )
                               }
                               className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
@@ -490,24 +472,6 @@ export default function AdminCategoriesPage() {
                               title="Toggle Featured Category on Homepage"
                             >
                               {featuredIds.includes(cat.id) ? "★ Featured" : "+ Featured"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void saveCategoryFlags(
-                                  cat.id,
-                                  featuredIds.includes(cat.id),
-                                  !trendyIds.includes(cat.id)
-                                )
-                              }
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
-                                trendyIds.includes(cat.id)
-                                  ? "bg-amber-600 text-white"
-                                  : "border border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700"
-                              }`}
-                              title="Toggle Trendy Category on Homepage"
-                            >
-                              {trendyIds.includes(cat.id) ? "⚡ Trendy" : "+ Trendy"}
                             </button>
                           </div>
                         </td>
@@ -644,10 +608,9 @@ export default function AdminCategoriesPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              void saveCategoryFlags(
+                              void saveFeaturedCategory(
                                 sub.id,
-                                !featuredIds.includes(sub.id),
-                                trendyIds.includes(sub.id)
+                                !featuredIds.includes(sub.id)
                               )
                             }
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
@@ -658,24 +621,6 @@ export default function AdminCategoriesPage() {
                             title="Toggle Featured Category on Homepage"
                           >
                             {featuredIds.includes(sub.id) ? "★ Featured" : "+ Featured"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void saveCategoryFlags(
-                                sub.id,
-                                featuredIds.includes(sub.id),
-                                !trendyIds.includes(sub.id)
-                              )
-                            }
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
-                              trendyIds.includes(sub.id)
-                                ? "bg-amber-600 text-white"
-                                : "border border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700"
-                            }`}
-                            title="Toggle Trendy Category on Homepage"
-                          >
-                            {trendyIds.includes(sub.id) ? "⚡ Trendy" : "+ Trendy"}
                           </button>
                         </div>
                       </td>

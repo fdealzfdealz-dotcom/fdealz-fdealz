@@ -11,12 +11,7 @@ interface CategoryFormModalProps {
   initialParentId: string | null;
   tree: CategoryTreeNode[];
   isFeatured?: boolean;
-  isTrendy?: boolean;
-  onSaveFlags?: (
-    categoryId: string,
-    featured: boolean,
-    trendy: boolean
-  ) => Promise<void>;
+  onSaveFeatured?: (categoryId: string, featured: boolean) => Promise<void>;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
@@ -88,8 +83,7 @@ export function CategoryFormModal({
   initialParentId,
   tree,
   isFeatured = false,
-  isTrendy = false,
-  onSaveFlags,
+  onSaveFeatured,
   onClose,
   onSaved,
 }: CategoryFormModalProps) {
@@ -100,7 +94,6 @@ export function CategoryFormModal({
   const [parentId, setParentId] = useState<string>("");
   const [isActive, setIsActive] = useState(true);
   const [featured, setFeatured] = useState(false);
-  const [trendy, setTrendy] = useState(false);
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -118,7 +111,6 @@ export function CategoryFormModal({
       setParentId(editingCategory.parentId ?? "");
       setIsActive(editingCategory.isActive);
       setFeatured(isFeatured);
-      setTrendy(isTrendy);
       setMetaTitle(editingCategory.metaTitle ?? "");
       setMetaDescription(editingCategory.metaDescription ?? "");
     } else {
@@ -133,11 +125,10 @@ export function CategoryFormModal({
       );
       setIsActive(true);
       setFeatured(false);
-      setTrendy(false);
       setMetaTitle("");
       setMetaDescription("");
     }
-  }, [isOpen, mode, editingCategory, initialParentId, tree, isFeatured, isTrendy]);
+  }, [isOpen, mode, editingCategory, initialParentId, tree, isFeatured]);
 
   const parentOptions = useMemo(() => {
     const excluded = editingCategory
@@ -187,8 +178,8 @@ export function CategoryFormModal({
         ? await categoryService.update(editingCategory.id, payload)
         : await categoryService.create(payload);
       const savedId = editingCategory?.id ?? saved.data?.id;
-      if (savedId && onSaveFlags) {
-        await onSaveFlags(savedId, featured, trendy);
+      if (savedId && onSaveFeatured) {
+        await onSaveFeatured(savedId, featured);
       }
       await onSaved();
       onClose();
@@ -358,7 +349,7 @@ export function CategoryFormModal({
           </div>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300">
             <span>Visible on Storefront (Active)</span>
             <input
@@ -374,15 +365,6 @@ export function CategoryFormModal({
               type="checkbox"
               checked={featured}
               onChange={(e) => setFeatured(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
-            />
-          </label>
-          <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300">
-            <span>Trendy Category (Homepage)</span>
-            <input
-              type="checkbox"
-              checked={trendy}
-              onChange={(e) => setTrendy(e.target.checked)}
               className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
             />
           </label>
