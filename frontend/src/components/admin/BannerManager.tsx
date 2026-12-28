@@ -35,8 +35,8 @@ const EMPTY_FORM = {
 };
 
 const PLACEMENTS: Record<string, string> = {
-  HOME_HERO: "Homepage top banner",
-  PROMO: "Homepage offer card",
+  HOME_HERO: "Hero Section (Top Carousel)",
+  PROMO: "Homepage Offer Card",
 };
 
 const PLACEMENT_DIMENSIONS: Record<
@@ -70,11 +70,11 @@ export function BannerManager() {
   const [deleting, setDeleting] = useState<AdminBanner | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  function openCreate() {
+  function openCreate(placement: "HOME_HERO" | "PROMO" = "HOME_HERO") {
     setEditingId(null);
     setViewing(null);
     setNotice(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, placement });
     setShowForm(true);
   }
 
@@ -170,20 +170,31 @@ export function BannerManager() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-slate-900">
-            Banners ({banners.length})
+            Hero Section &amp; Banners ({banners.length})
           </h2>
           <p className="text-xs text-slate-500">
-            Create, view, edit, toggle, or delete storefront hero and offer
-            banners.
+            Add, upload, view, edit, toggle, or delete Hero Section images and
+            homepage offer banners.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={showForm ? closeForm : openCreate}
-          className={showForm ? adminSecondaryButtonClass : adminPrimaryButtonClass}
-        >
-          {showForm ? "Close Form" : "+ Add Banner"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {!showForm && (
+            <button
+              type="button"
+              onClick={() => openCreate("HOME_HERO")}
+              className={adminPrimaryButtonClass}
+            >
+              + Add Hero Image
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => (showForm ? closeForm() : openCreate("PROMO"))}
+            className={adminSecondaryButtonClass}
+          >
+            {showForm ? "Close Form" : "+ Add Offer Banner"}
+          </button>
+        </div>
       </div>
 
       <AdminNotice error={error} notice={notice} />
