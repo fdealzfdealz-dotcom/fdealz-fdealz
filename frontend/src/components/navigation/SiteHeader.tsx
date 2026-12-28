@@ -20,8 +20,6 @@ const STORE_NAV_LINKS = [
   { label: "Categories", href: "/categories" },
   { label: "Products", href: "/products" },
   { label: "Shop", href: "/products?sort=best_selling" },
-  { label: "About Us", href: "/pages/about" },
-  { label: "Contact", href: "/pages/contact" },
 ];
 
 const SHOP_TABS = [
