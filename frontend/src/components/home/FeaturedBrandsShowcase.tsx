@@ -2,16 +2,111 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
 import { Container } from "@/components/Container";
 import { productService } from "@/services";
 import type { Brand, ProductDetail } from "@/types";
 import { formatINR } from "@/utils";
 import { productImageUrl } from "@/utils/productImage";
 
+interface CircleBrandStyle {
+  circleBg: string;
+  textColor: string;
+  simpleIcon?: string;
+  iconColor?: string;
+  shortLabel?: string;
+}
+
+const CIRCLE_STYLES: Record<string, CircleBrandStyle> = {
+  acer: { circleBg: "#FFFFFF", textColor: "#83B81A", simpleIcon: "acer", iconColor: "83B81A" },
+  adata: { circleBg: "#005BAC", textColor: "#FFFFFF", shortLabel: "ADATA" },
+  "amazon-basics": { circleBg: "#232F3E", textColor: "#FF9900", simpleIcon: "amazon", iconColor: "FF9900" },
+  amd: { circleBg: "#111827", textColor: "#FFFFFF", simpleIcon: "amd", iconColor: "FFFFFF" },
+  anker: { circleBg: "#00A9E0", textColor: "#FFFFFF", simpleIcon: "anker", iconColor: "FFFFFF" },
+  "ant-esports": { circleBg: "#18181B", textColor: "#EF4444", shortLabel: "ANT" },
+  antec: { circleBg: "#0F172A", textColor: "#38BDF8", shortLabel: "Antec" },
+  apc: { circleBg: "#D9232A", textColor: "#FFFFFF", simpleIcon: "schneiderelectric", iconColor: "FFFFFF" },
+  apple: { circleBg: "#111827", textColor: "#FFFFFF", simpleIcon: "apple", iconColor: "FFFFFF" },
+  asrock: { circleBg: "#FFFFFF", textColor: "#15803D", simpleIcon: "asrock", iconColor: "15803D" },
+  asus: { circleBg: "#00539B", textColor: "#FFFFFF", simpleIcon: "asus", iconColor: "FFFFFF" },
+  benq: { circleBg: "#4A1D96", textColor: "#FFFFFF", simpleIcon: "benq", iconColor: "FFFFFF" },
+  boat: { circleBg: "#EF4444", textColor: "#FFFFFF", shortLabel: "boAt" },
+  cisco: { circleBg: "#FFFFFF", textColor: "#049FD9", simpleIcon: "cisco", iconColor: "049FD9" },
+  corsair: { circleBg: "#111827", textColor: "#FACC15", simpleIcon: "corsair", iconColor: "FACC15" },
+  "d-link": { circleBg: "#FFFFFF", textColor: "#0072CE", simpleIcon: "dlink", iconColor: "0072CE" },
+  dell: { circleBg: "#007DB8", textColor: "#FFFFFF", simpleIcon: "dell", iconColor: "FFFFFF" },
+  epson: { circleBg: "#003399", textColor: "#FFFFFF", simpleIcon: "epson", iconColor: "FFFFFF" },
+  fdealz: { circleBg: "#0F766E", textColor: "#FFFFFF", shortLabel: "fDealz" },
+  gigabyte: { circleBg: "#EA580C", textColor: "#FFFFFF", simpleIcon: "gigabyte", iconColor: "FFFFFF" },
+  hp: { circleBg: "#0096D6", textColor: "#FFFFFF", simpleIcon: "hp", iconColor: "FFFFFF" },
+  intel: { circleBg: "#0068B5", textColor: "#FFFFFF", simpleIcon: "intel", iconColor: "FFFFFF" },
+  jbl: { circleBg: "#FF4500", textColor: "#FFFFFF", simpleIcon: "jbl", iconColor: "FFFFFF" },
+  lenovo: { circleBg: "#E2231A", textColor: "#FFFFFF", simpleIcon: "lenovo", iconColor: "FFFFFF" },
+  lg: { circleBg: "#A50034", textColor: "#FFFFFF", simpleIcon: "lg", iconColor: "FFFFFF" },
+  logitech: { circleBg: "#0F172A", textColor: "#00B8FC", simpleIcon: "logitech", iconColor: "00B8FC" },
+  msi: { circleBg: "#111827", textColor: "#EF4444", simpleIcon: "msi", iconColor: "EF4444" },
+  netgear: { circleBg: "#1E293B", textColor: "#38BDF8", simpleIcon: "netgear", iconColor: "38BDF8" },
+  nvidia: { circleBg: "#76B900", textColor: "#FFFFFF", simpleIcon: "nvidia", iconColor: "FFFFFF" },
+  razer: { circleBg: "#111827", textColor: "#44D62C", simpleIcon: "razer", iconColor: "44D62C" },
+  samsung: { circleBg: "#1428A0", textColor: "#FFFFFF", simpleIcon: "samsung", iconColor: "FFFFFF" },
+  seagate: { circleBg: "#16A34A", textColor: "#FFFFFF", simpleIcon: "seagate", iconColor: "FFFFFF" },
+  sony: { circleBg: "#111827", textColor: "#FFFFFF", simpleIcon: "sony", iconColor: "FFFFFF" },
+  "tp-link": { circleBg: "#00A0AF", textColor: "#FFFFFF", simpleIcon: "tplink", iconColor: "FFFFFF" },
+  xiaomi: { circleBg: "#FF6900", textColor: "#FFFFFF", simpleIcon: "xiaomi", iconColor: "FFFFFF" },
+};
+
+const FALLBACK_PALETTES = [
+  { circleBg: "#0F766E", textColor: "#FFFFFF" },
+  { circleBg: "#1E293B", textColor: "#38BDF8" },
+  { circleBg: "#4F46E5", textColor: "#FFFFFF" },
+  { circleBg: "#FFFFFF", textColor: "#0F172A" },
+  { circleBg: "#EA580C", textColor: "#FFFFFF" },
+  { circleBg: "#111827", textColor: "#3EE8C4" },
+];
+
+function BrandCircleInner({
+  brand,
+  index,
+}: {
+  brand: Brand;
+  index: number;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const style = CIRCLE_STYLES[brand.slug.toLowerCase()];
+  const palette = style ?? FALLBACK_PALETTES[index % FALLBACK_PALETTES.length];
+  const imgSrc =
+    brand.logoUrl ||
+    (style?.simpleIcon
+      ? `https://cdn.simpleicons.org/${style.simpleIcon}/${style.iconColor ?? "FFFFFF"}`
+      : null);
+
+  if (imgSrc && !imgFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={imgSrc}
+        alt={brand.name}
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+        className="h-8 w-8 object-contain sm:h-9 sm:w-9"
+      />
+    );
+  }
+
+  return (
+    <span
+      style={{ color: palette.textColor }}
+      className="px-1 text-center text-[11px] font-extrabold leading-tight tracking-tight"
+    >
+      {style?.shortLabel ?? brand.name.split(" ")[0]}
+    </span>
+  );
+}
+
 export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
+  const defaultBrand =
+    brands.find((b) => b.slug.toLowerCase() === "fdealz") ?? brands[0];
   const [selectedSlug, setSelectedSlug] = useState<string>(
-    brands[0]?.slug ?? ""
+    defaultBrand?.slug ?? ""
   );
   const [productsByBrand, setProductsByBrand] = useState<
     Record<string, ProductDetail[]>
@@ -19,7 +114,7 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
 
   const activeBrand =
-    brands.find((b) => b.slug === selectedSlug) ?? brands[0] ?? null;
+    brands.find((b) => b.slug === selectedSlug) ?? defaultBrand ?? null;
 
   useEffect(() => {
     if (!activeBrand) return;
@@ -56,12 +151,21 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   const isLoading =
     loadingSlug === activeBrand.slug && !(activeBrand.slug in productsByBrand);
 
-  const half = Math.ceil(brands.length / 2);
-  const rowOne = brands.slice(0, half);
-  const rowTwo = brands.length > 2 ? brands.slice(half) : brands;
+  const third = Math.max(1, Math.ceil(brands.length / 3));
+  const rowOne = brands.slice(0, third);
+  const rowTwo =
+    brands.length > third ? brands.slice(third, third * 2) : brands;
+  const rowThree = brands.length > third * 2 ? brands.slice(third * 2) : rowOne;
 
-  const renderCircle = (brand: Brand, keyPrefix: string) => {
+  const renderCircle = (brand: Brand, index: number, keyPrefix: string) => {
     const isSelected = brand.slug === activeBrand.slug;
+    const style = CIRCLE_STYLES[brand.slug.toLowerCase()];
+    const bg =
+      brand.logoUrl
+        ? "#FFFFFF"
+        : (style?.circleBg ??
+          FALLBACK_PALETTES[index % FALLBACK_PALETTES.length].circleBg);
+
     return (
       <button
         key={`${keyPrefix}-${brand.id}`}
@@ -70,17 +174,14 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
         onClick={() => setSelectedSlug(brand.slug)}
         aria-label={`Preview ${brand.name} products`}
         title={brand.name}
-        className={`group relative flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-white p-2 shadow-md transition-all duration-300 sm:h-20 sm:w-20 ${
+        style={{ backgroundColor: bg }}
+        className={`relative flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full shadow-lg transition-all duration-300 sm:h-20 sm:w-20 ${
           isSelected
-            ? "scale-110 ring-2 ring-teal-600 shadow-teal-900/15"
-            : "ring-1 ring-slate-200/90 hover:scale-105 hover:ring-teal-400"
+            ? "scale-110 ring-2 ring-teal-500 ring-offset-2"
+            : "ring-1 ring-black/5 hover:scale-105"
         }`}
       >
-        <BrandLogoMark
-          slug={brand.slug}
-          name={brand.name}
-          logoUrl={brand.logoUrl}
-        />
+        <BrandCircleInner brand={brand} index={index} />
       </button>
     );
   };
@@ -88,11 +189,11 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   return (
     <section>
       <Container className="max-w-7xl">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-teal-50/60 p-6 shadow-sm sm:p-8">
-          {/* Subtle decorative accent */}
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-teal-50/50 p-6 shadow-sm sm:p-8">
+          {/* Stripe-style diagonal colorful corner ribbon accent */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl"
+            className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-[520px] -rotate-12 bg-gradient-to-r from-teal-400/25 via-amber-300/25 to-rose-400/25 blur-2xl"
           />
 
           <div className="relative grid items-center gap-8 lg:grid-cols-12">
@@ -102,15 +203,16 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
                   Authorized Partners
                 </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Featured Brands
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  Move faster with FDealz brands
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Hover or select any brand logo to preview its products.
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  Hover or click any floating brand circle to preview its
+                  products right here.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-sm">
                 <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-slate-900">
@@ -184,18 +286,30 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
               </div>
             </div>
 
-            {/* Right Side: Drifting Circular Brand Logos */}
-            <div className="brand-marquee-group space-y-5 overflow-hidden py-3 lg:col-span-7">
-              <div className="overflow-hidden py-2">
-                <div className="brand-marquee-track gap-5 pr-5">
-                  {rowOne.map((b) => renderCircle(b, "r1a"))}
-                  {rowOne.map((b) => renderCircle(b, "r1b"))}
+            {/* Right Side: Diagonal Stripe-style Floating Colorful Brand Circles */}
+            <div className="brand-marquee-group relative h-[280px] overflow-hidden sm:h-[310px] lg:col-span-7">
+              <div className="-rotate-12 space-y-4 py-2">
+                <div className="overflow-hidden py-1.5">
+                  <div className="brand-marquee-track gap-5 pr-5">
+                    {rowOne.map((b, i) => renderCircle(b, i, "r1a"))}
+                    {rowOne.map((b, i) => renderCircle(b, i, "r1b"))}
+                  </div>
                 </div>
-              </div>
-              <div className="overflow-hidden py-2 pl-8">
-                <div className="brand-marquee-track-reverse gap-5 pr-5">
-                  {rowTwo.map((b) => renderCircle(b, "r2a"))}
-                  {rowTwo.map((b) => renderCircle(b, "r2b"))}
+                <div className="overflow-hidden py-1.5 pl-10">
+                  <div className="brand-marquee-track-reverse gap-5 pr-5">
+                    {rowTwo.map((b, i) => renderCircle(b, i + third, "r2a"))}
+                    {rowTwo.map((b, i) => renderCircle(b, i + third, "r2b"))}
+                  </div>
+                </div>
+                <div className="overflow-hidden py-1.5 pl-4">
+                  <div className="brand-marquee-track gap-5 pr-5">
+                    {rowThree.map((b, i) =>
+                      renderCircle(b, i + third * 2, "r3a")
+                    )}
+                    {rowThree.map((b, i) =>
+                      renderCircle(b, i + third * 2, "r3b")
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
