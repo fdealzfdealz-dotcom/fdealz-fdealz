@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Container } from "@/components";
 import type { StoreBanner } from "@/services";
 import type { CategoryTreeNode } from "@/types";
+import { env } from "@/utils";
 import {
   HeroShowcase,
   SHOWCASE_ITEMS,
@@ -102,13 +103,20 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ banners, categories }: HeroSectionProps) {
-  const adminItems: ShowcaseItem[] = banners.map((b) => ({
-    label: b.title,
-    src: b.imageUrl,
-    search: b.title,
-    match: new RegExp(b.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
-    href: b.linkUrl || `/products?search=${encodeURIComponent(b.title)}`,
-  }));
+  const adminItems: ShowcaseItem[] = banners.map((b) => {
+    const useCutout =
+      !b.imageUrl.startsWith("/images/hero/") &&
+      (b.imageUrl.startsWith("/") || b.imageUrl.startsWith("https://"));
+    return {
+      label: b.title,
+      src: useCutout
+        ? `${env.apiBaseUrl}/media/cutout?src=${encodeURIComponent(b.imageUrl)}&v=1`
+        : b.imageUrl,
+      search: b.title,
+      match: new RegExp(b.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
+      href: b.linkUrl || `/products?search=${encodeURIComponent(b.title)}`,
+    };
+  });
   const heroItems =
     adminItems.length >= 3
       ? adminItems

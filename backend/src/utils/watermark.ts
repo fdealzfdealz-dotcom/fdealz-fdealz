@@ -175,6 +175,159 @@ export async function watermark(input: Buffer): Promise<{ body: Buffer; type: st
   return { body, type: "image/webp" };
 }
 
+/**
+ * Removes a solid or soft-gradient studio background from a product photo
+ * using edge flood-fill so it floats cleanly inside the Hero Showcase ring.
+ */
+export async function removeSolidBackground(
+  input: Buffer
+): Promise<{ body: Buffer; type: string } | null> {
+  const sharp = getSharp();
+  if (!sharp) return null;
+
+  const { data, info } = await sharp(input, { failOn: "none" })
+    .rotate()
+    .resize({
+      width: 1000,
+      height: 1000,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const w = info.width;
+  const h = info.height;
+  const total = w * h;
+  if (w < 8 || h < 8) return null;
+
+  // Sample 4 corners to check if already transparent and estimate background RGB
+  const cornerCoords = [
+    [2, 2],
+    [w - 3, 2],
+    [2, h - 3],
+    [w - 3, h - 3],
+  ];
+  let alphaSum = 0;
+  let rSum = 0;
+  let gSum = 0;
+  let bSum = 0;
+  for (const [cx, cy] of cornerCoords) {
+    const idx = (cy * w + cx) * 4;
+    rSum += data[idx];
+    gSum += data[idx + 1];
+    bSum += data[idx + 2];
+    alphaSum += data[idx + 3];
+  }
+
+  // Already has transparent corners — keep existing transparency
+  if (alphaSum / 4 < 200) {
+    const body = await sharp(data, { raw: { width: w, height: h, channels: 4 } })
+      .webp({ quality: 94, alphaQuality: 100 })
+      .toBuffer();
+    return { body, type: "image/webp" };
+  }
+
+  const bgR = rSum / 4;
+  const bgG = gSum / 4;
+  const bgB = bSum / 4;
+
+  const colorDist = (idx: number, r: number, g: number, b: number) => {
+    const dr = data[idx] - r;
+    const dg = data[idx + 1] - g;
+    const db = data[idx + 2] - b;
+    return Math.sqrt(dr * dr + dg * dg + db * db);
+  };
+
+  // Flood-fill from all 4 image edges to remove connected background
+  const visited = new Uint8Array(total);
+  const bgMask = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+
+  const trySeed = (x: number, y: number) => {
+    const pos = y * w + x;
+    if (visited[pos]) return;
+    const idx = pos * 4;
+    if (colorDist(idx, bgR, bgG, bgB) <= 72) {
+      visited[pos] = 1;
+      bgMask[pos] = 1;
+      queue[tail++] = pos;
+    }
+  };
+
+  for (let x = 0; x < w; x++) {
+    trySeed(x, 0);
+    trySeed(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    trySeed(0, y);
+    trySeed(w - 1, y);
+  }
+
+  const dx = [1, -1, 0, 0];
+  const dy = [0, 0, 1, -1];
+
+  while (head < tail) {
+    const pos = queue[head++];
+    const x = pos % w;
+    const y = (pos - x) / w;
+    const pIdx = pos * 4;
+    const pr = data[pIdx];
+    const pg = data[pIdx + 1];
+    const pb = data[pIdx + 2];
+
+    for (let d = 0; d < 4; d++) {
+      const nx = x + dx[d];
+      const ny = y + dy[d];
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+      const nPos = ny * w + nx;
+      if (visited[nPos]) continue;
+      visited[nPos] = 1;
+      const nIdx = nPos * 4;
+      const globalD = colorDist(nIdx, bgR, bgG, bgB);
+      const stepD = colorDist(nIdx, pr, pg, pb);
+      if (globalD <= 62 || (globalD <= 88 && stepD <= 14)) {
+        bgMask[nPos] = 1;
+        queue[tail++] = nPos;
+      }
+    }
+  }
+
+  // Clear background alpha and softly feather 1px boundary pixels
+  const out = Buffer.from(data);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const pos = y * w + x;
+      const idx = pos * 4;
+      if (bgMask[pos]) {
+        out[idx + 3] = 0;
+      } else {
+        let bgNeighbors = 0;
+        for (let d = 0; d < 4; d++) {
+          const nx = x + dx[d];
+          const ny = y + dy[d];
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h && bgMask[ny * w + nx]) {
+            bgNeighbors++;
+          }
+        }
+        if (bgNeighbors >= 2) {
+          out[idx + 3] = Math.round(out[idx + 3] * 0.45);
+        } else if (bgNeighbors === 1) {
+          out[idx + 3] = Math.round(out[idx + 3] * 0.78);
+        }
+      }
+    }
+  }
+
+  const body = await sharp(out, { raw: { width: w, height: h, channels: 4 } })
+    .webp({ quality: 94, alphaQuality: 100 })
+    .toBuffer();
+  return { body, type: "image/webp" };
+}
+
 /** Recently made watermarked photos, so each is made once per server run. */
 const cache = new Map<string, { body: Buffer; type: string }>();
 const CACHE_MAX_BYTES = 80 * 1024 * 1024;

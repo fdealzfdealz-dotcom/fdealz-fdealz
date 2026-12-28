@@ -9,6 +9,7 @@ import {
   cacheSet,
   isWatermarkableSource,
   loadSourceImage,
+  removeSolidBackground,
   watermark,
 } from "../utils/watermark";
 
@@ -73,6 +74,52 @@ mediaRouter.get("/wm", async (req, res, next) => {
 
     res.set({
       "Content-Type": result.type === "application/octet-stream" ? "image/*" : result.type,
+      "Cache-Control": "public, max-age=604800",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+    });
+    res.send(result.body);
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Product photo with solid/studio background removed for the Hero Showcase:
+ * /media/cutout?src=...
+ */
+mediaRouter.get("/cutout", async (req, res, next) => {
+  try {
+    const src = typeof req.query.src === "string" ? req.query.src : "";
+    if (!src || src.length > 2000 || !isWatermarkableSource(src)) {
+      throw new AppError("Image not found.", 404);
+    }
+
+    const cacheKey = `cutout:${src}`;
+    let result = cacheGet(cacheKey);
+    if (!result) {
+      let job = inFlight.get(cacheKey);
+      if (!job) {
+        job = (async () => {
+          const original = await loadSourceImage(src);
+          if (!original) return null;
+          const cut = await removeSolidBackground(original).catch((err) => {
+            console.warn("[cutout] failed for", src, err?.message ?? err);
+            return null;
+          });
+          return cut ?? { body: original, type: "application/octet-stream" };
+        })();
+        inFlight.set(cacheKey, job);
+        job.finally(() => inFlight.delete(cacheKey)).catch(() => undefined);
+      }
+      const made = await job;
+      if (!made) throw new AppError("Image not found.", 404);
+      result = made;
+      if (made.type !== "application/octet-stream") cacheSet(cacheKey, made);
+    }
+
+    res.set({
+      "Content-Type":
+        result.type === "application/octet-stream" ? "image/*" : result.type,
       "Cache-Control": "public, max-age=604800",
       "Cross-Origin-Resource-Policy": "cross-origin",
     });
