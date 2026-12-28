@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v6";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v7";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1765,6 +1765,61 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "XP-Pen",
     slug: "xp-pen",
     description: "Deco and Artist series drawing tablets and pen displays.",
+  },
+  {
+    name: "JBL",
+    slug: "jbl",
+    description: "Desktop speakers, Quantum gaming headsets, and audio gear.",
+  },
+  {
+    name: "Sony",
+    slug: "sony",
+    description: "Headphones, headsets, microphones, and desktop audio systems.",
+  },
+  {
+    name: "Bose",
+    slug: "bose",
+    description: "Companion desktop speakers and noise-cancelling headphones.",
+  },
+  {
+    name: "Creative",
+    slug: "creative",
+    description: "Sound Blaster sound cards, Pebble speakers, and webcams.",
+  },
+  {
+    name: "Fifine",
+    slug: "fifine",
+    description: "USB/XLR streaming microphones, audio mixers, and boom arms.",
+  },
+  {
+    name: "Maono",
+    slug: "maono",
+    description: "Podcasting microphones, audio interfaces, and studio headsets.",
+  },
+  {
+    name: "Blue (Logitech)",
+    slug: "blue",
+    description: "Yeti and Snowball USB condenser microphones by Logitech.",
+  },
+  {
+    name: "Artis",
+    slug: "artis",
+    description: "PC speakers, UPS systems, laptop adapters, and accessories.",
+  },
+  {
+    name: "boAt",
+    slug: "boat",
+    description: "Headphones, soundbars, gaming headsets, and audio cables.",
+  },
+  {
+    name: "Jabra",
+    slug: "jabra",
+    description: "Evolve office headsets, speakerphones, and PanaCast webcams.",
+  },
+  {
+    name: "Poly (HP)",
+    slug: "poly",
+    description: "Plantronics/Poly enterprise headsets, webcams, and conference audio.",
   },
 ];
 
