@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components";
-import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
+import { FeaturedBrandsShowcase } from "@/components/home/FeaturedBrandsShowcase";
 import { useStoreSettings } from "@/components/StoreContact";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeReviewsSection } from "@/components/home/HomeReviewsSection";
@@ -345,45 +345,8 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* Featured Brands (Admin Brands) */}
-        {brands.length > 0 && (
-          <section>
-            <Container className="max-w-7xl">
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                    Authorized Partners
-                  </p>
-                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                    Featured Brands
-                  </h2>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-                {brands.map((brand) => (
-                  <Link
-                    key={brand.id}
-                    href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
-                    data-reveal
-                    className="card-glow group flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-3 text-center shadow-sm hover:-translate-y-0.5 hover:border-teal-600"
-                  >
-                    <BrandLogoMark
-                      slug={brand.slug}
-                      name={brand.name}
-                      logoUrl={brand.logoUrl}
-                    />
-                    <span className="mt-2 line-clamp-1 text-xs font-semibold text-slate-900 group-hover:text-teal-700">
-                      {brand.name}
-                    </span>
-                    <span className="mt-0.5 text-[10px] text-slate-500">
-                      Shop Brand →
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </Container>
-          </section>
-        )}
+        {/* Featured Brands (Stripe-style circular showcase + live related products) */}
+        {brands.length > 0 && <FeaturedBrandsShowcase brands={brands} />}
 
         {/* Trending Products */}
         {trendingProducts.length > 0 && (

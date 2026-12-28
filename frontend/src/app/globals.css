@@ -517,3 +517,33 @@ button {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
 }
+
+/* Featured Brands: smooth horizontal marquee drift (pauses on hover) */
+@keyframes brand-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes brand-drift-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.brand-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: brand-drift 28s linear infinite;
+}
+.brand-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: brand-drift-reverse 32s linear infinite;
+}
+.brand-marquee-group:hover .brand-marquee-track,
+.brand-marquee-group:hover .brand-marquee-track-reverse {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track,
+  .brand-marquee-track-reverse {
+    animation: none;
+  }
+}
