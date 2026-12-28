@@ -676,9 +676,6 @@ export default function ProductDetailPage() {
 
             {(product.manufacturerImages?.length ?? 0) > 0 && (
               <section className="card overflow-hidden p-0">
-                <h2 className="border-b border-slate-100 px-4 py-3 text-lg font-bold text-slate-900 sm:px-6">
-                  From the manufacturer
-                </h2>
                 {/* Full-width photos stacked like Amazon's A+ content */}
                 <div className="mx-auto flex max-w-[970px] flex-col">
                   {product.manufacturerImages!.map((img, idx) => (
