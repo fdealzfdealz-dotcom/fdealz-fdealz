@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
+import { useStoreSettings } from "@/components/StoreContact";
 import { useAuth } from "@/hooks";
 import { brandService, categoryService, productService } from "@/services";
 import { useStorefront } from "@/store";
@@ -62,6 +63,11 @@ export function SiteHeader() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { cartCount, wishlistCount, compareIds } = useStorefront();
+  const { supportPhone, whatsappNumber } = useStoreSettings();
+  const topPhone = (supportPhone || whatsappNumber || "").trim();
+  const topTelHref = topPhone
+    ? `tel:${topPhone.replace(/[^+\d]/g, "")}`
+    : "";
 
   const [tree, setTree] = useState<CategoryTreeNode[]>([]);
   const [navProducts, setNavProducts] = useState<ProductDetail[]>([]);
@@ -141,12 +147,16 @@ export function SiteHeader() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/35 via-slate-950/55 to-slate-950/35"
         />
-        <Container className="relative z-10 flex max-w-7xl items-center justify-center py-1.5">
+        <Container
+          className={`relative z-10 flex max-w-7xl flex-wrap items-center gap-2 py-1.5 ${
+            topPhone ? "justify-between" : "justify-center"
+          }`}
+        >
           <Link
             href="/products"
-            className="inline-flex items-center gap-1.5 truncate font-medium tracking-wide text-white/95 transition hover:text-teal-200"
+            className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium tracking-wide text-white/95 transition hover:text-teal-200"
           >
-            <span>
+            <span className="truncate">
               Pan-India Delivery · Genuine Electrical &amp; Audio Components ·
               GST Invoice Included
             </span>
@@ -154,6 +164,26 @@ export function SiteHeader() {
               ›
             </span>
           </Link>
+          {topPhone && (
+            <a
+              href={topTelHref}
+              className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 font-semibold tracking-wide text-teal-200 ring-1 ring-white/15 transition hover:bg-white/20 hover:text-white"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-3 w-3"
+                aria-hidden="true"
+              >
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" />
+              </svg>
+              <span>{topPhone}</span>
+            </a>
+          )}
         </Container>
       </div>
 
