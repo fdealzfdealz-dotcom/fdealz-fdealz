@@ -51,12 +51,129 @@ const SHOP_TABS = [
 ];
 
 const PRODUCT_QUICK_LINKS = [
-  { label: "All Products", href: "/products" },
-  { label: "Featured Deals", href: "/products?sort=featured" },
-  { label: "New Arrivals", href: "/products?sort=newest" },
-  { label: "Best Selling", href: "/products?sort=best_selling" },
-  { label: "Top Rated", href: "/products?sort=rating" },
-];
+  { label: "All Products", href: "/products", icon: "grid" },
+  { label: "Featured Deals", href: "/products?sort=featured", icon: "tag" },
+  { label: "New Arrivals", href: "/products?sort=newest", icon: "sparkle" },
+  { label: "Best Selling", href: "/products?sort=best_selling", icon: "flame" },
+  { label: "Top Rated", href: "/products?sort=rating", icon: "star" },
+] as const;
+
+function NavMiniIcon({ kind, className = "h-3.5 w-3.5" }: { kind: string; className?: string }) {
+  const k = kind.toLowerCase();
+  let path = (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </>
+  );
+
+  if (k === "flame" || k === "hot") {
+    path = (
+      <path d="M12 2.5c1.5 3.2 4.5 4.8 4.5 8.2a4.5 4.5 0 1 1-9 0c0-1.6.7-3.1 1.8-4.2.2 1.4 1 2.2 1.8 2.4-.5-2.1-.1-4.3.9-6.4Z" />
+    );
+  } else if (k === "trending") {
+    path = (
+      <>
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+        <polyline points="16 7 22 7 22 13" />
+      </>
+    );
+  } else if (k === "sparkle" || k === "new") {
+    path = (
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+    );
+  } else if (k === "tag") {
+    path = (
+      <>
+        <path d="M12 2H4a2 2 0 0 0-2 2v8l9.3 9.3a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8L12 2Z" />
+        <circle cx="7" cy="7" r="1.2" />
+      </>
+    );
+  } else if (k === "star") {
+    path = (
+      <polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5" />
+    );
+  } else if (/cable|wire|usb|hdmi|ethernet|connector|adapter/.test(k)) {
+    path = (
+      <>
+        <path d="M12 22v-5" />
+        <path d="M9 8V2" />
+        <path d="M15 8V2" />
+        <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+      </>
+    );
+  } else if (/power|battery|psu|ups|charger|electrical|switch|socket|mcb/.test(k)) {
+    path = <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" />;
+  } else if (/cpu|processor|motherboard|ram|memory|ic|chip|server|embedded/.test(k)) {
+    path = (
+      <>
+        <rect x="6" y="6" width="12" height="12" rx="2" />
+        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+      </>
+    );
+  } else if (/monitor|display|screen|laptop|desktop|computer|system|gaming/.test(k)) {
+    path = (
+      <>
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
+      </>
+    );
+  } else if (/network|wifi|router|security|surveillance/.test(k)) {
+    path = (
+      <>
+        <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+        <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+        <circle cx="12" cy="20" r="1" />
+      </>
+    );
+  } else if (/audio|sound|speaker|headphone|mic/.test(k)) {
+    path = (
+      <>
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
+        <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z" />
+      </>
+    );
+  } else if (/storage|disk|drive|ssd|hdd|optical/.test(k)) {
+    path = (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 13h18" />
+        <circle cx="8" cy="16.5" r="1" />
+      </>
+    );
+  } else if (/cool|fan|thermal|case|enclosure/.test(k)) {
+    path = (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="2.2" />
+        <path d="M12 3v6.8M19.8 16.5 13.9 13.1M4.2 16.5l5.9-3.4" />
+      </>
+    );
+  } else if (/tool|repair|test|print|office|peripheral|keyboard|mouse/.test(k)) {
+    path = (
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`flex-shrink-0 ${className}`}
+      aria-hidden="true"
+    >
+      {path}
+    </svg>
+  );
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -187,7 +304,7 @@ export function SiteHeader() {
         </Container>
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-teal-900/10 bg-white/95 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-teal-900/10 bg-white/95 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md">
         {/* Crisp brand-color top accent hairline */}
         <div
           aria-hidden="true"
@@ -282,7 +399,7 @@ export function SiteHeader() {
         </div>
 
         {/* Main single-line navbar */}
-        <Container className="relative z-10 max-w-7xl py-2.5">
+        <Container className="relative z-40 max-w-7xl py-2.5">
           <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
             {/* Logo + Mobile Menu */}
             <div className="flex items-center gap-3">
@@ -330,9 +447,9 @@ export function SiteHeader() {
                       </Link>
 
                       {openNavMenu === "categories" && (
-                        <div className="absolute left-0 top-full z-50 w-[560px] max-w-[90vw] pt-2">
-                          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-                            <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
+                        <div className="absolute left-0 top-full z-50 w-[680px] max-w-[92vw] pt-2">
+                          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl ring-1 ring-slate-900/5">
+                            <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
                               <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
                                 Browse Categories
                               </span>
@@ -349,29 +466,37 @@ export function SiteHeader() {
                                 No categories available.
                               </p>
                             ) : (
-                              <div className="grid max-h-[65vh] grid-cols-2 gap-3 overflow-y-auto pr-1">
+                              <div className="grid max-h-[65vh] grid-cols-2 gap-x-5 gap-y-4 overflow-y-auto pr-1 sm:grid-cols-3">
                                 {tree.map((cat) => (
-                                  <div
-                                    key={cat.id}
-                                    className="rounded-xl border border-slate-100 bg-slate-50/60 p-2.5"
-                                  >
+                                  <div key={cat.id} className="space-y-1.5">
                                     <Link
                                       href={`/categories/${cat.fullPath}`}
                                       onClick={() => setOpenNavMenu(null)}
-                                      className="block text-xs font-bold text-slate-900 hover:text-teal-700"
+                                      className="group flex items-center gap-2 rounded-lg px-1.5 py-1 text-xs font-bold text-slate-900 transition hover:bg-teal-50/70 hover:text-teal-700"
                                     >
-                                      {cat.name}
+                                      <span className="text-teal-700 transition-transform group-hover:scale-110">
+                                        <NavMiniIcon kind={cat.name} />
+                                      </span>
+                                      <span className="truncate">{cat.name}</span>
                                     </Link>
                                     {cat.children.length > 0 && (
-                                      <ul className="mt-1.5 space-y-1">
+                                      <ul className="space-y-0.5 pl-2">
                                         {cat.children.slice(0, 4).map((sub) => (
                                           <li key={sub.id}>
                                             <Link
                                               href={`/categories/${sub.fullPath}`}
                                               onClick={() => setOpenNavMenu(null)}
-                                              className="block truncate text-[11px] text-slate-600 hover:text-teal-700"
+                                              className="group flex items-center gap-2 rounded-md px-1.5 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50 hover:text-teal-700"
                                             >
-                                              {sub.name}
+                                              <span className="text-slate-400 transition-colors group-hover:text-teal-600">
+                                                <NavMiniIcon
+                                                  kind={sub.name}
+                                                  className="h-3 w-3"
+                                                />
+                                              </span>
+                                              <span className="truncate">
+                                                {sub.name}
+                                              </span>
                                             </Link>
                                           </li>
                                         ))}
@@ -380,7 +505,7 @@ export function SiteHeader() {
                                             <Link
                                               href={`/categories/${cat.fullPath}`}
                                               onClick={() => setOpenNavMenu(null)}
-                                              className="block text-[11px] font-semibold text-teal-700 hover:text-teal-900"
+                                              className="block px-1.5 py-0.5 text-[11px] font-semibold text-teal-700 hover:text-teal-900"
                                             >
                                               +{cat.children.length - 4} more
                                             </Link>
@@ -434,9 +559,12 @@ export function SiteHeader() {
                                       <Link
                                         href={qLink.href}
                                         onClick={() => setOpenNavMenu(null)}
-                                        className="block rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
+                                        className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-teal-50 hover:text-teal-700"
                                       >
-                                        {qLink.label}
+                                        <span className="text-slate-400 transition-colors group-hover:text-teal-700">
+                                          <NavMiniIcon kind={qLink.icon} />
+                                        </span>
+                                        <span>{qLink.label}</span>
                                       </Link>
                                     </li>
                                   ))}
@@ -568,13 +696,22 @@ export function SiteHeader() {
                                     >
                                       <div className="flex items-center justify-between gap-2">
                                         <span
-                                          className={`text-xs font-bold transition-colors ${
+                                          className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${
                                             selected
                                               ? "text-teal-800"
                                               : "text-slate-800 group-hover:text-teal-700"
                                           }`}
                                         >
-                                          {tab.label}
+                                          <span
+                                            className={
+                                              selected
+                                                ? "text-teal-700"
+                                                : "text-slate-400 group-hover:text-teal-700"
+                                            }
+                                          >
+                                            <NavMiniIcon kind={tab.id} />
+                                          </span>
+                                          <span>{tab.label}</span>
                                         </span>
                                         <span
                                           className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide ${tab.badgeClass}`}
