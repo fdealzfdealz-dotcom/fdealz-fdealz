@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v3";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v4";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1620,6 +1620,56 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Arctic",
     slug: "arctic",
     description: "Liquid Freezer AIO coolers, P-series fans, and MX thermal paste.",
+  },
+  {
+    name: "Epson",
+    slug: "epson",
+    description: "EcoTank ink tank printers, scanners, and thermal POS printers.",
+  },
+  {
+    name: "Canon",
+    slug: "canon",
+    description: "PIXMA, imageCLASS laser printers, and document scanners.",
+  },
+  {
+    name: "Brother",
+    slug: "brother",
+    description: "Mono/color laser printers, label printers, and MFC scanners.",
+  },
+  {
+    name: "TVS Electronics",
+    slug: "tvs-electronics",
+    description: "Thermal receipt printers, barcode scanners, and POS hardware.",
+  },
+  {
+    name: "Pantum",
+    slug: "pantum",
+    description: "Compact monochrome laser printers and multifunction devices.",
+  },
+  {
+    name: "Ricoh",
+    slug: "ricoh",
+    description: "Enterprise laser printers, MFPs, and office imaging systems.",
+  },
+  {
+    name: "Kyocera",
+    slug: "kyocera",
+    description: "ECOSYS and TASKalfa printers, copiers, and toner supplies.",
+  },
+  {
+    name: "Xerox",
+    slug: "xerox",
+    description: "VersaLink/WorkCentre laser printers and office imaging hardware.",
+  },
+  {
+    name: "Kodak",
+    slug: "kodak",
+    description: "Document scanners, photo printers, and imaging accessories.",
+  },
+  {
+    name: "Fujifilm",
+    slug: "fujifilm",
+    description: "Instax printers, imaging devices, and office printing hardware.",
   },
 ];
 
