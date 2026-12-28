@@ -141,7 +141,7 @@ async function fadedLogo(sharp: Sharp, logo: Buffer, width: number, opacity: num
 
 /**
  * Adds a faint FDealz logo watermark in the center.
- * Returns WebP, at most 1600 px wide.
+ * Returns high-quality WebP, at most 2400 px wide.
  */
 export async function watermark(input: Buffer): Promise<{ body: Buffer; type: string } | null> {
   const sharp = getSharp();
@@ -149,8 +149,8 @@ export async function watermark(input: Buffer): Promise<{ body: Buffer; type: st
   if (!sharp || !logo) return null;
 
   const base = sharp(input, { failOn: "none" }).rotate().resize({
-    width: 1600,
-    height: 1600,
+    width: 2400,
+    height: 2400,
     fit: "inside",
     withoutEnlargement: true,
   });
@@ -169,7 +169,8 @@ export async function watermark(input: Buffer): Promise<{ body: Buffer; type: st
         top: Math.max(0, Math.round((h - (centreMeta.height ?? 0)) / 2)),
       },
     ])
-    .webp({ quality: 84 })
+    .sharpen({ sigma: 0.55 })
+    .webp({ quality: 95, smartSubsample: false, effort: 4 })
     .toBuffer();
   return { body, type: "image/webp" };
 }
