@@ -189,13 +189,6 @@ const STARTER_CATEGORIES = [
     image: "/images/hero/mcb-breakers.webp",
   },
   {
-    name: "LED Bulbs & Tube Lights",
-    slug: "led-bulbs-tube-lights",
-    description:
-      "Energy-efficient LED bulbs, linear battens, and commercial fixtures.",
-    image: "/images/hero/led-lighting.webp",
-  },
-  {
     name: "Switches, Sockets & Plugs",
     slug: "switches-sockets-plugs",
     description: "Modular switches, universal power sockets, and 3-pin plugs.",

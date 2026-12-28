@@ -1350,6 +1350,64 @@ async function ensureSuperAdminName(): Promise<void> {
   }
 }
 
+const CLEANUP_BULBS_CAPACITORS_MARKER = "cleanup_removed_bulbs_capacitors_v1";
+
+/** One-time removal of Bulbs and Capacitors categories (and their subcategories). */
+async function removeBulbsAndCapacitorsCategories(): Promise<void> {
+  const existingMarker = await prisma.storeSetting.findUnique({
+    where: { key: CLEANUP_BULBS_CAPACITORS_MARKER },
+  });
+  if (existingMarker) return;
+
+  const targets = await prisma.category.findMany({
+    where: {
+      OR: [
+        { slug: { in: ["capacitors", "super-capacitors", "led-bulbs-tube-lights", "bulbs"] } },
+        { name: { in: ["Capacitors", "Super Capacitors", "LED Bulbs & Tube Lights", "Bulbs"] } },
+      ],
+    },
+    select: { id: true },
+  });
+
+  if (targets.length > 0) {
+    const idsToDelete = new Set<string>(targets.map((c) => c.id));
+    let frontier = [...idsToDelete];
+
+    while (frontier.length > 0) {
+      const children = await prisma.category.findMany({
+        where: { parentId: { in: frontier } },
+        select: { id: true },
+      });
+      frontier = [];
+      for (const child of children) {
+        if (!idsToDelete.has(child.id)) {
+          idsToDelete.add(child.id);
+          frontier.push(child.id);
+        }
+      }
+    }
+
+    const allIds = [...idsToDelete];
+    await prisma.productCategory.deleteMany({
+      where: { categoryId: { in: allIds } },
+    });
+    // Delete children before parents to avoid self-referencing FK constraint errors
+    await prisma.category.deleteMany({
+      where: { id: { in: allIds }, parentId: { not: null } },
+    });
+    await prisma.category.deleteMany({
+      where: { id: { in: allIds } },
+    });
+    logger.info({ count: allIds.length }, "Removed Bulbs and Capacitors categories");
+  }
+
+  await prisma.storeSetting.upsert({
+    where: { key: CLEANUP_BULBS_CAPACITORS_MARKER },
+    create: { key: CLEANUP_BULBS_CAPACITORS_MARKER, value: "true" },
+    update: { value: "true" },
+  });
+}
+
 /**
  * Seeds sample rows on startup so both Admin and Customer views have realistic
  * data in every table and field to inspect and test CRUD. Each table is seeded
@@ -1360,6 +1418,7 @@ export async function seedDummyTablesIfEmpty(): Promise<void> {
   const tasks: Array<[string, () => Promise<void>]> = [
     ["super_admin_name", ensureSuperAdminName],
     ["cleanup_unpaid_ord003", cleanupUnpaidOrd003],
+    ["remove_bulbs_and_capacitors_categories", removeBulbsAndCapacitorsCategories],
     ["guest_orders_to_customers", syncGuestOrdersToCustomers],
     ["computer_hardware_categories", ensureComputerHardwareCategories],
     ["computer_hardware_product_links", linkProductsToComputerHardwareCategories],
