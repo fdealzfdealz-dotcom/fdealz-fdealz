@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v9";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v10";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1900,6 +1900,41 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Tenda",
     slug: "tenda",
     description: "Wi-Fi routers, Nova mesh kits, switches, and USB Wi-Fi adapters.",
+  },
+  {
+    name: "APC (Schneider Electric)",
+    slug: "apc",
+    description: "Back-UPS, Smart-UPS, surge protectors, and rack power distribution.",
+  },
+  {
+    name: "Microtek",
+    slug: "microtek",
+    description: "UPS systems, inverters, voltage stabilizers, and power backup.",
+  },
+  {
+    name: "Luminous",
+    slug: "luminous",
+    description: "UPS systems, inverters, batteries, and power protection.",
+  },
+  {
+    name: "GM Modular",
+    slug: "gm-modular",
+    description: "Surge-protected extension boards, modular switches, and sockets.",
+  },
+  {
+    name: "Amazon Basics",
+    slug: "amazon-basics",
+    description: "HDMI, USB-C, Ethernet cables, adapters, and office accessories.",
+  },
+  {
+    name: "CableCreation",
+    slug: "cablecreation",
+    description: "USB-C, DisplayPort, HDMI, audio, and data extension cables.",
+  },
+  {
+    name: "Fedus",
+    slug: "fedus",
+    description: "Cat6/Cat6a LAN patch cords, fiber/HDMI cables, and CCTV wiring.",
   },
 ];
 
