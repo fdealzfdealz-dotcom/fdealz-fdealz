@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v4";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v5";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1670,6 +1670,26 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Fujifilm",
     slug: "fujifilm",
     description: "Instax printers, imaging devices, and office printing hardware.",
+  },
+  {
+    name: "BenQ",
+    slug: "benq",
+    description: "Designer, ZOWIE gaming, and Eye-Care IPS monitors and projectors.",
+  },
+  {
+    name: "ViewSonic",
+    slug: "viewsonic",
+    description: "ColorPro, Omni gaming, and commercial display monitors.",
+  },
+  {
+    name: "Frontech",
+    slug: "frontech",
+    description: "LED monitors, SMPS power supplies, and computer peripherals.",
+  },
+  {
+    name: "FINGERS",
+    slug: "fingers",
+    description: "Monitors, PC accessories, webcams, and audio peripherals.",
   },
 ];
 
