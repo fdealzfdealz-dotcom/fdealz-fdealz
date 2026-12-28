@@ -16,7 +16,7 @@ const WATERMARK_HOSTS = [
 ];
 
 /** Bump to make browsers fetch freshly watermarked copies. */
-const WATERMARK_VERSION = "1";
+const WATERMARK_VERSION = "2";
 
 function canWatermark(src: string): boolean {
   if (src.startsWith("/images/")) return true;

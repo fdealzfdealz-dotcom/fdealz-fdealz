@@ -158,8 +158,8 @@ export async function watermark(input: Buffer): Promise<{ body: Buffer; type: st
   const w = info.width;
   const h = info.height;
 
-  const centre = await fadedLogo(sharp, logo, Math.min(w * 0.5, h * 1.0), 0.16);
-  const corner = await fadedLogo(sharp, logo, Math.max(60, w * 0.18), 0.55);
+  const centre = await fadedLogo(sharp, logo, Math.min(w * 0.5, h * 1.0), 0.05);
+  const corner = await fadedLogo(sharp, logo, Math.max(60, w * 0.18), 0.18);
   const centreMeta = await sharp(centre).metadata();
   const cornerMeta = await sharp(corner).metadata();
   const margin = Math.round(Math.min(w, h) * 0.03);
