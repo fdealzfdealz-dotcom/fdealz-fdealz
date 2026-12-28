@@ -176,41 +176,59 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   const isLoading =
     loadingSlug === activeBrand.slug && !(activeBrand.slug in productsByBrand);
 
-  const visibleBrands = orderedBrands.slice(0, 24);
-  const third = Math.max(1, Math.ceil(visibleBrands.length / 3));
-  const rowOne = visibleBrands.slice(0, third);
-  const rowTwo =
-    visibleBrands.length > third
-      ? visibleBrands.slice(third, third * 2)
-      : visibleBrands;
-  const rowThree =
-    visibleBrands.length > third * 2 ? visibleBrands.slice(third * 2) : rowOne;
+  const visibleBrands = orderedBrands.slice(0, 12);
 
-  const renderCircle = (brand: Brand, index: number, keyPrefix: string) => {
+  // Organic diagonal arc positions (rising smoothly from bottom-left to top-right, like Stripe Partners)
+  const ARC_POSITIONS = [
+    { left: "6%", top: "68%" },
+    { left: "18%", top: "46%" },
+    { left: "24%", top: "70%" },
+    { left: "34%", top: "24%" },
+    { left: "40%", top: "52%" },
+    { left: "48%", top: "72%" },
+    { left: "53%", top: "10%" },
+    { left: "60%", top: "36%" },
+    { left: "66%", top: "60%" },
+    { left: "73%", top: "8%" },
+    { left: "79%", top: "32%" },
+    { left: "86%", top: "52%" },
+  ];
+
+  const renderCircle = (brand: Brand, index: number) => {
     const isSelected = brand.slug === activeBrand.slug;
     const style = CIRCLE_STYLES[brand.slug.toLowerCase()];
     const bg = brand.logoUrl
       ? "#FFFFFF"
       : (style?.circleBg ??
         FALLBACK_PALETTES[index % FALLBACK_PALETTES.length].circleBg);
+    const pos = ARC_POSITIONS[index % ARC_POSITIONS.length];
 
     return (
-      <button
-        key={`${keyPrefix}-${brand.id}`}
-        type="button"
-        onMouseEnter={() => setSelectedSlug(brand.slug)}
-        onClick={() => setSelectedSlug(brand.slug)}
-        aria-label={`Preview ${brand.name} products`}
-        title={brand.name}
-        style={{ backgroundColor: bg }}
-        className={`relative flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full shadow-lg transition-all duration-300 sm:h-[76px] sm:w-[76px] ${
-          isSelected
-            ? "z-10 scale-115 ring-[3px] ring-teal-500 ring-offset-2 shadow-teal-900/20"
-            : "ring-1 ring-black/5 hover:scale-105"
-        }`}
+      <div
+        key={brand.id}
+        style={{
+          left: pos.left,
+          top: pos.top,
+          animationDelay: `${(index % 5) * 0.65}s`,
+        }}
+        className="brand-float absolute"
       >
-        <BrandCircleInner brand={brand} index={index} />
-      </button>
+        <button
+          type="button"
+          onMouseEnter={() => setSelectedSlug(brand.slug)}
+          onClick={() => setSelectedSlug(brand.slug)}
+          aria-label={`Preview ${brand.name} products`}
+          title={brand.name}
+          style={{ backgroundColor: bg }}
+          className={`relative flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all duration-300 sm:h-[70px] sm:w-[70px] ${
+            isSelected
+              ? "z-20 scale-115 ring-[3px] ring-teal-500 ring-offset-2 shadow-teal-900/25"
+              : "z-10 ring-1 ring-black/5 hover:z-20 hover:scale-110"
+          }`}
+        >
+          <BrandCircleInner brand={brand} index={index} />
+        </button>
+      </div>
     );
   };
 
@@ -220,13 +238,28 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
         <div
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-teal-50/50 p-6 shadow-sm sm:p-8"
+          className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-teal-50/40 p-6 shadow-sm sm:p-8"
         >
-          {/* Stripe-style diagonal colorful corner ribbon accent */}
-          <div
+          {/* Curved Stripe-style diagonal gradient ribbon sweeping across the bottom */}
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 -right-10 h-44 w-[560px] -rotate-[22deg] bg-gradient-to-r from-teal-400/25 via-amber-300/25 to-rose-400/25 blur-2xl"
-          />
+            viewBox="0 0 1200 220"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 left-0 right-0 h-28 w-full sm:h-36"
+          >
+            <defs>
+              <linearGradient id="brand-ribbon" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#6366f1" stopOpacity="0.45" />
+                <stop offset="42%" stopColor="#14b8a6" stopOpacity="0.35" />
+                <stop offset="72%" stopColor="#fbbf24" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.45" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 220 C 320 190, 680 135, 1200 18 L 1200 220 Z"
+              fill="url(#brand-ribbon)"
+            />
+          </svg>
 
           <div className="relative grid items-center gap-8 lg:grid-cols-12">
             {/* Left Side: Heading + Active Brand Related Products */}
@@ -318,32 +351,9 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
               </div>
             </div>
 
-            {/* Right Side: Steeper Diagonal Stripe-style Floating Colorful Brand Circles */}
-            <div className="brand-marquee-group relative h-[300px] overflow-hidden sm:h-[330px] lg:col-span-7">
-              <div className="-rotate-[22deg] scale-110 space-y-4 py-4">
-                <div className="overflow-hidden py-1.5">
-                  <div className="brand-marquee-track gap-5 pr-5">
-                    {rowOne.map((b, i) => renderCircle(b, i, "r1a"))}
-                    {rowOne.map((b, i) => renderCircle(b, i, "r1b"))}
-                  </div>
-                </div>
-                <div className="overflow-hidden py-1.5 pl-12">
-                  <div className="brand-marquee-track-reverse gap-5 pr-5">
-                    {rowTwo.map((b, i) => renderCircle(b, i + third, "r2a"))}
-                    {rowTwo.map((b, i) => renderCircle(b, i + third, "r2b"))}
-                  </div>
-                </div>
-                <div className="overflow-hidden py-1.5 pl-6">
-                  <div className="brand-marquee-track gap-5 pr-5">
-                    {rowThree.map((b, i) =>
-                      renderCircle(b, i + third * 2, "r3a")
-                    )}
-                    {rowThree.map((b, i) =>
-                      renderCircle(b, i + third * 2, "r3b")
-                    )}
-                  </div>
-                </div>
-              </div>
+            {/* Right Side: Curved Organic Cluster of Floating Brand Circles */}
+            <div className="brand-marquee-group relative h-[300px] sm:h-[340px] lg:col-span-7">
+              {visibleBrands.map((b, i) => renderCircle(b, i))}
             </div>
           </div>
         </div>
