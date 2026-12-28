@@ -518,18 +518,40 @@ button {
   -webkit-touch-callout: none;
 }
 
-/* Featured Brands: smooth horizontal marquee drift (pauses on hover) */
+/* Featured Brands: smooth horizontal marquee drift + gentle float (pauses on hover) */
+@keyframes brand-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes brand-drift-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
 @keyframes brand-float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-7px); }
+  50% { transform: translateY(-6px); }
+}
+.brand-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: brand-drift 26s linear infinite;
+}
+.brand-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: brand-drift-reverse 30s linear infinite;
 }
 .brand-float {
-  animation: brand-float 4.5s ease-in-out infinite;
+  animation: brand-float 4s ease-in-out infinite;
 }
+.brand-marquee-group:hover .brand-marquee-track,
+.brand-marquee-group:hover .brand-marquee-track-reverse,
 .brand-marquee-group:hover .brand-float {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track,
+  .brand-marquee-track-reverse,
   .brand-float {
     animation: none;
   }

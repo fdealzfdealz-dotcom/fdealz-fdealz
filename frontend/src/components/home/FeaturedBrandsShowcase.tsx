@@ -176,42 +176,40 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
   const isLoading =
     loadingSlug === activeBrand.slug && !(activeBrand.slug in productsByBrand);
 
-  const visibleBrands = orderedBrands.slice(0, 12);
+  const visibleBrands = orderedBrands.slice(0, 21);
+  const third = Math.max(1, Math.ceil(visibleBrands.length / 3));
+  const rowOne = visibleBrands.slice(0, third);
+  const rowTwo =
+    visibleBrands.length > third
+      ? visibleBrands.slice(third, third * 2)
+      : visibleBrands;
+  const rowThree =
+    visibleBrands.length > third * 2 ? visibleBrands.slice(third * 2) : rowOne;
 
-  // Organic diagonal arc positions (rising smoothly from bottom-left to top-right, like Stripe Partners)
-  const ARC_POSITIONS = [
-    { left: "6%", top: "68%" },
-    { left: "18%", top: "46%" },
-    { left: "24%", top: "70%" },
-    { left: "34%", top: "24%" },
-    { left: "40%", top: "52%" },
-    { left: "48%", top: "72%" },
-    { left: "53%", top: "10%" },
-    { left: "60%", top: "36%" },
-    { left: "66%", top: "60%" },
-    { left: "73%", top: "8%" },
-    { left: "79%", top: "32%" },
-    { left: "86%", top: "52%" },
+  const WAVE_OFFSETS = [
+    "-translate-y-2",
+    "translate-y-2",
+    "-translate-y-1",
+    "translate-y-3",
+    "translate-y-0",
+    "-translate-y-3",
+    "translate-y-1",
   ];
 
-  const renderCircle = (brand: Brand, index: number) => {
+  const renderCircle = (brand: Brand, index: number, keyPrefix: string) => {
     const isSelected = brand.slug === activeBrand.slug;
     const style = CIRCLE_STYLES[brand.slug.toLowerCase()];
     const bg = brand.logoUrl
       ? "#FFFFFF"
       : (style?.circleBg ??
         FALLBACK_PALETTES[index % FALLBACK_PALETTES.length].circleBg);
-    const pos = ARC_POSITIONS[index % ARC_POSITIONS.length];
+    const waveClass = WAVE_OFFSETS[index % WAVE_OFFSETS.length];
 
     return (
       <div
-        key={brand.id}
-        style={{
-          left: pos.left,
-          top: pos.top,
-          animationDelay: `${(index % 5) * 0.65}s`,
-        }}
-        className="brand-float absolute"
+        key={`${keyPrefix}-${brand.id}`}
+        style={{ animationDelay: `${(index % 5) * 0.6}s` }}
+        className={`brand-float flex-shrink-0 ${waveClass}`}
       >
         <button
           type="button"
@@ -351,9 +349,32 @@ export function FeaturedBrandsShowcase({ brands }: { brands: Brand[] }) {
               </div>
             </div>
 
-            {/* Right Side: Curved Organic Cluster of Floating Brand Circles */}
-            <div className="brand-marquee-group relative h-[300px] sm:h-[340px] lg:col-span-7">
-              {visibleBrands.map((b, i) => renderCircle(b, i))}
+            {/* Right Side: Moving Sloped Organic Brand Circles */}
+            <div className="brand-marquee-group relative h-[300px] overflow-hidden sm:h-[340px] lg:col-span-7">
+              <div className="-rotate-[15deg] scale-105 space-y-5 py-3">
+                <div className="overflow-hidden py-2.5">
+                  <div className="brand-marquee-track gap-6 pr-6">
+                    {rowOne.map((b, i) => renderCircle(b, i, "r1a"))}
+                    {rowOne.map((b, i) => renderCircle(b, i, "r1b"))}
+                  </div>
+                </div>
+                <div className="overflow-hidden py-2.5 pl-10">
+                  <div className="brand-marquee-track-reverse gap-6 pr-6">
+                    {rowTwo.map((b, i) => renderCircle(b, i + third, "r2a"))}
+                    {rowTwo.map((b, i) => renderCircle(b, i + third, "r2b"))}
+                  </div>
+                </div>
+                <div className="overflow-hidden py-2.5 pl-4">
+                  <div className="brand-marquee-track gap-6 pr-6">
+                    {rowThree.map((b, i) =>
+                      renderCircle(b, i + third * 2, "r3a")
+                    )}
+                    {rowThree.map((b, i) =>
+                      renderCircle(b, i + third * 2, "r3b")
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
