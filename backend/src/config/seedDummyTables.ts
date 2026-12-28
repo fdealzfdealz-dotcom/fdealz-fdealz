@@ -1408,7 +1408,7 @@ async function removeBulbsAndCapacitorsCategories(): Promise<void> {
   });
 }
 
-const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v8";
+const SEEDED_COMPUTER_BRANDS_MARKER = "seeded_computer_hardware_brands_v9";
 
 const COMPUTER_HARDWARE_BRANDS = [
   {
@@ -1860,6 +1860,46 @@ const COMPUTER_HARDWARE_BRANDS = [
     name: "Honeywell",
     slug: "honeywell",
     description: "USB hubs, HDMI/LAN cables, barcode scanners, and surge protectors.",
+  },
+  {
+    name: "TP-Link",
+    slug: "tp-link",
+    description: "Archer/Deco Wi-Fi routers, mesh systems, switches, and adapters.",
+  },
+  {
+    name: "D-Link",
+    slug: "d-link",
+    description: "Routers, Gigabit/PoE switches, LAN cables, and Wi-Fi adapters.",
+  },
+  {
+    name: "Netgear",
+    slug: "netgear",
+    description: "Nighthawk/Orbi Wi-Fi routers, mesh systems, and managed switches.",
+  },
+  {
+    name: "Mercusys",
+    slug: "mercusys",
+    description: "Affordable Wi-Fi routers, Halo mesh systems, and range extenders.",
+  },
+  {
+    name: "Ubiquiti (UniFi)",
+    slug: "ubiquiti",
+    description: "UniFi access points, PoE switches, gateways, and enterprise networking.",
+  },
+  {
+    name: "Cisco",
+    slug: "cisco",
+    description: "Enterprise switches, routers, firewalls, and SFP modules.",
+  },
+  {
+    name: "Aruba",
+    slug: "aruba",
+    description: "Instant On access points, PoE switches, and campus networking.",
+  },
+  {
+    name: "Tenda",
+    slug: "tenda",
+    description: "Wi-Fi routers, Nova mesh kits, switches, and USB Wi-Fi adapters.",
   },
 ];
 
