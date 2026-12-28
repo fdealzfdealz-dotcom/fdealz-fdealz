@@ -140,8 +140,8 @@ async function fadedLogo(sharp: Sharp, logo: Buffer, width: number, opacity: num
 }
 
 /**
- * Adds the FDealz logo: large and faint in the middle, small and clearer in
- * the bottom-right corner. Returns WebP, at most 1600 px wide.
+ * Adds a faint FDealz logo watermark in the center.
+ * Returns WebP, at most 1600 px wide.
  */
 export async function watermark(input: Buffer): Promise<{ body: Buffer; type: string } | null> {
   const sharp = getSharp();
@@ -159,10 +159,7 @@ export async function watermark(input: Buffer): Promise<{ body: Buffer; type: st
   const h = info.height;
 
   const centre = await fadedLogo(sharp, logo, Math.min(w * 0.5, h * 1.0), 0.05);
-  const corner = await fadedLogo(sharp, logo, Math.max(60, w * 0.18), 0.18);
   const centreMeta = await sharp(centre).metadata();
-  const cornerMeta = await sharp(corner).metadata();
-  const margin = Math.round(Math.min(w, h) * 0.03);
 
   const body = await sharp(data)
     .composite([
@@ -170,11 +167,6 @@ export async function watermark(input: Buffer): Promise<{ body: Buffer; type: st
         input: centre,
         left: Math.max(0, Math.round((w - (centreMeta.width ?? 0)) / 2)),
         top: Math.max(0, Math.round((h - (centreMeta.height ?? 0)) / 2)),
-      },
-      {
-        input: corner,
-        left: Math.max(0, w - (cornerMeta.width ?? 0) - margin),
-        top: Math.max(0, h - (cornerMeta.height ?? 0) - margin),
       },
     ])
     .webp({ quality: 84 })
