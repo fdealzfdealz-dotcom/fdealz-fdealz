@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
 import { Logo } from "@/components/brand/Logo";
 import { Container } from "@/components/Container";
 import { useStoreSettings } from "@/components/StoreContact";
@@ -20,6 +21,9 @@ const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/categories" },
   { label: "Shop", href: "/products" },
+  { label: "Brands", href: "/products?sort=featured" },
+  { label: "Deals", href: "/products?minDiscount=1" },
+  { label: "Track Order", href: "/dashboard" },
 ];
 
 const SHOP_TABS = [
@@ -192,7 +196,7 @@ export function SiteHeader() {
   const [newlyListedProducts, setNewlyListedProducts] = useState<ProductDetail[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [openNavMenu, setOpenNavMenu] = useState<
-    "categories" | "products" | "shop" | null
+    "categories" | "products" | "shop" | "brands" | null
   >(null);
   const [activeShopTab, setActiveShopTab] = useState<"hot" | "trending" | "new">(
     "hot"
@@ -240,7 +244,7 @@ export function SiteHeader() {
       .catch(() => setNewlyListedProducts([]));
 
     brandService
-      .listPublic(10)
+      .listPublic(12)
       .then((res) => setBrands(res.data?.items ?? []))
       .catch(() => setBrands([]));
   }, []);
@@ -803,6 +807,74 @@ export function SiteHeader() {
                                 )}
                               </div>
                             </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (item.label === "Brands") {
+                  return (
+                    <div
+                      key={item.href}
+                      className="relative"
+                      onMouseEnter={() => setOpenNavMenu("brands")}
+                      onMouseLeave={() => setOpenNavMenu(null)}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpenNavMenu(null)}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                          openNavMenu === "brands"
+                            ? "bg-teal-700 text-white shadow-sm"
+                            : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
+                        }`}
+                      >
+                        {item.label}
+                        <span className="text-[10px] opacity-75">▾</span>
+                      </Link>
+
+                      {openNavMenu === "brands" && (
+                        <div className="absolute left-1/2 top-full z-50 w-[520px] max-w-[92vw] -translate-x-1/2 pt-2">
+                          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl ring-1 ring-slate-900/5 backdrop-blur-md">
+                            <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                Authorized Brands
+                              </span>
+                              <Link
+                                href="/products"
+                                onClick={() => setOpenNavMenu(null)}
+                                className="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                              >
+                                All Products →
+                              </Link>
+                            </div>
+                            {brands.length === 0 ? (
+                              <p className="py-3 text-xs text-slate-500">
+                                No brands available yet.
+                              </p>
+                            ) : (
+                              <div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                                {brands.map((brand) => (
+                                  <Link
+                                    key={brand.id}
+                                    href={`/products?brandSlug=${encodeURIComponent(brand.slug)}`}
+                                    onClick={() => setOpenNavMenu(null)}
+                                    className="group flex flex-col items-center justify-center rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 text-center transition hover:-translate-y-0.5 hover:border-teal-200 hover:bg-white hover:shadow-sm"
+                                  >
+                                    <BrandLogoMark
+                                      slug={brand.slug}
+                                      name={brand.name}
+                                      logoUrl={brand.logoUrl}
+                                    />
+                                    <span className="mt-1.5 line-clamp-1 text-[11px] font-semibold text-slate-800 group-hover:text-teal-700">
+                                      {brand.name}
+                                    </span>
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       )}
