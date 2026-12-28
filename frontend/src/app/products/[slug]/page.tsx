@@ -677,7 +677,7 @@ export default function ProductDetailPage() {
             {(product.manufacturerImages?.length ?? 0) > 0 && (
               <section className="card overflow-hidden p-0">
                 {/* Full-width photos stacked like Amazon's A+ content */}
-                <div className="mx-auto flex max-w-[970px] flex-col">
+                <div className="flex w-full flex-col">
                   {product.manufacturerImages!.map((img, idx) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -686,8 +686,7 @@ export default function ProductDetailPage() {
                       alt={img.altText || `${product.name} – picture ${idx + 1}`}
                       loading="lazy"
                       {...protectedImageProps}
-                      // Never wider than the picture itself, so small ones stay sharp
-                      className="protected-img mx-auto block h-auto max-w-full"
+                      className="protected-img block h-auto w-full"
                     />
                   ))}
                 </div>
