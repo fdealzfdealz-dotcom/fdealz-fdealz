@@ -19,9 +19,36 @@ const STORE_NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Categories", href: "/categories" },
   { label: "Products", href: "/products" },
-  { label: "New Arrivals", href: "/products?sort=newest" },
+  { label: "Shop", href: "/products?sort=best_selling" },
   { label: "About Us", href: "/pages/about" },
   { label: "Contact", href: "/pages/contact" },
+];
+
+const SHOP_TABS = [
+  {
+    id: "hot" as const,
+    label: "Hot Sales",
+    subtitle: "Top-selling & best-value deals",
+    href: "/products?sort=best_selling",
+    badge: "HOT",
+    badgeClass: "bg-rose-100 text-rose-700",
+  },
+  {
+    id: "trending" as const,
+    label: "Trending Products",
+    subtitle: "Most popular right now",
+    href: "/products?isTrending=true",
+    badge: "TRENDING",
+    badgeClass: "bg-amber-100 text-amber-800",
+  },
+  {
+    id: "new" as const,
+    label: "Newly Listed",
+    subtitle: "Fresh arrivals in stock",
+    href: "/products?sort=newest",
+    badge: "NEW",
+    badgeClass: "bg-teal-100 text-teal-800",
+  },
 ];
 
 const PRODUCT_QUICK_LINKS = [
@@ -40,8 +67,16 @@ export function SiteHeader() {
 
   const [tree, setTree] = useState<CategoryTreeNode[]>([]);
   const [navProducts, setNavProducts] = useState<ProductDetail[]>([]);
+  const [hotSalesProducts, setHotSalesProducts] = useState<ProductDetail[]>([]);
+  const [trendingProducts, setTrendingProducts] = useState<ProductDetail[]>([]);
+  const [newlyListedProducts, setNewlyListedProducts] = useState<ProductDetail[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [openNavMenu, setOpenNavMenu] = useState<"categories" | "products" | null>(null);
+  const [openNavMenu, setOpenNavMenu] = useState<
+    "categories" | "products" | "shop" | null
+  >(null);
+  const [activeShopTab, setActiveShopTab] = useState<"hot" | "trending" | "new">(
+    "hot"
+  );
   const [brandsOpen, setBrandsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -68,6 +103,21 @@ export function SiteHeader() {
       .listPublic({ limit: 6 })
       .then((res) => setNavProducts(res.data?.items ?? []))
       .catch(() => setNavProducts([]));
+
+    productService
+      .listPublic({ sort: "best_selling", limit: 4 })
+      .then((res) => setHotSalesProducts(res.data?.items ?? []))
+      .catch(() => setHotSalesProducts([]));
+
+    productService
+      .listPublic({ isTrending: true, limit: 4 })
+      .then((res) => setTrendingProducts(res.data?.items ?? []))
+      .catch(() => setTrendingProducts([]));
+
+    productService
+      .listPublic({ sort: "newest", limit: 4 })
+      .then((res) => setNewlyListedProducts(res.data?.items ?? []))
+      .catch(() => setNewlyListedProducts([]));
 
     brandService
       .listPublic(10)
@@ -422,6 +472,170 @@ export function SiteHeader() {
                                       );
                                     })}
                                   </ul>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (item.label === "Shop") {
+                  const activeTabMeta =
+                    SHOP_TABS.find((t) => t.id === activeShopTab) ?? SHOP_TABS[0];
+                  const rawCollection =
+                    activeShopTab === "hot"
+                      ? hotSalesProducts
+                      : activeShopTab === "trending"
+                        ? trendingProducts
+                        : newlyListedProducts;
+                  const shopItems = (
+                    rawCollection.length > 0 ? rawCollection : navProducts
+                  ).slice(0, 4);
+
+                  return (
+                    <div
+                      key={item.href}
+                      className="relative"
+                      onMouseEnter={() => setOpenNavMenu("shop")}
+                      onMouseLeave={() => setOpenNavMenu(null)}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpenNavMenu(null)}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                          openNavMenu === "shop"
+                            ? "bg-teal-700 text-white shadow-sm"
+                            : "text-slate-700 hover:bg-white hover:text-teal-700 hover:shadow-sm"
+                        }`}
+                      >
+                        {item.label}
+                        <span className="text-[10px] opacity-75">▾</span>
+                      </Link>
+
+                      {openNavMenu === "shop" && (
+                        <div className="absolute left-1/2 top-full z-50 w-[640px] max-w-[92vw] -translate-x-1/2 pt-2">
+                          <div className="overflow-hidden rounded-2xl border border-teal-200/80 bg-white/95 p-4 shadow-2xl ring-1 ring-slate-900/5 backdrop-blur-md">
+                            <div className="grid gap-4 sm:grid-cols-[210px_1fr]">
+                              {/* Left Collection Selector */}
+                              <div className="space-y-1.5 border-b border-slate-100 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
+                                <p className="mb-2 px-2 text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                  Curated Collections
+                                </p>
+                                {SHOP_TABS.map((tab) => {
+                                  const selected = activeShopTab === tab.id;
+                                  return (
+                                    <Link
+                                      key={tab.id}
+                                      href={tab.href}
+                                      onMouseEnter={() => setActiveShopTab(tab.id)}
+                                      onClick={() => setOpenNavMenu(null)}
+                                      className={`group block rounded-xl border px-3 py-2.5 transition-all duration-200 ${
+                                        selected
+                                          ? "border-teal-200 bg-gradient-to-r from-teal-50 to-emerald-50/60 shadow-sm"
+                                          : "border-transparent hover:border-slate-100 hover:bg-slate-50"
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span
+                                          className={`text-xs font-bold transition-colors ${
+                                            selected
+                                              ? "text-teal-800"
+                                              : "text-slate-800 group-hover:text-teal-700"
+                                          }`}
+                                        >
+                                          {tab.label}
+                                        </span>
+                                        <span
+                                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide ${tab.badgeClass}`}
+                                        >
+                                          {tab.badge}
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 text-[11px] text-slate-500">
+                                        {tab.subtitle}
+                                      </p>
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Right Product Grid with Hover Effect */}
+                              <div>
+                                <div className="mb-2.5 flex items-center justify-between">
+                                  <div>
+                                    <p className="text-xs font-bold text-slate-900">
+                                      {activeTabMeta.label}
+                                    </p>
+                                    <p className="text-[11px] text-slate-500">
+                                      {activeTabMeta.subtitle}
+                                    </p>
+                                  </div>
+                                  <Link
+                                    href={activeTabMeta.href}
+                                    onClick={() => setOpenNavMenu(null)}
+                                    className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800 transition hover:bg-teal-100"
+                                  >
+                                    View All →
+                                  </Link>
+                                </div>
+
+                                {shopItems.length === 0 ? (
+                                  <p className="py-6 text-center text-xs text-slate-500">
+                                    Explore our catalog for latest products.
+                                  </p>
+                                ) : (
+                                  <div className="grid grid-cols-2 gap-2.5">
+                                    {shopItems.map((p) => {
+                                      const thumb = productImageUrl(
+                                        p.images?.[0]?.url
+                                      );
+                                      const hasDiscount =
+                                        p.compareAtPrice &&
+                                        Number(p.compareAtPrice) >
+                                          Number(p.basePrice);
+                                      return (
+                                        <Link
+                                          key={p.id}
+                                          href={`/products/${p.slug}`}
+                                          onClick={() => setOpenNavMenu(null)}
+                                          className="group relative flex items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/50 p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:bg-white hover:shadow-md"
+                                        >
+                                          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-100 bg-white p-1 transition-transform duration-200 group-hover:scale-105">
+                                            {thumb ? (
+                                              // eslint-disable-next-line @next/next/no-img-element
+                                              <img
+                                                src={thumb}
+                                                alt=""
+                                                className="h-full w-full object-contain"
+                                              />
+                                            ) : (
+                                              <span className="text-[10px] text-slate-300">
+                                                •
+                                              </span>
+                                            )}
+                                          </span>
+                                          <span className="min-w-0 flex-1">
+                                            <span className="line-clamp-2 text-[11px] font-semibold leading-snug text-slate-800 transition-colors group-hover:text-teal-700">
+                                              {p.name}
+                                            </span>
+                                            <span className="mt-0.5 flex items-baseline gap-1.5">
+                                              <span className="text-xs font-extrabold text-teal-700">
+                                                {formatINR(p.basePrice)}
+                                              </span>
+                                              {hasDiscount && (
+                                                <span className="text-[10px] text-slate-400 line-through">
+                                                  {formatINR(p.compareAtPrice!)}
+                                                </span>
+                                              )}
+                                            </span>
+                                          </span>
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
                                 )}
                               </div>
                             </div>
