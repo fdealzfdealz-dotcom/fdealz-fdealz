@@ -681,39 +681,44 @@ export default function ProductDetailPage() {
                     </p>
                   )}
 
-                  {(product.highlights?.length ?? 0) > 0 && (
-                    <div className="border-t border-slate-100 pt-4">
-                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-teal-700">
-                        Key Highlights
-                      </p>
-                      <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
-                        {product.highlights!.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {product.description && (
-                    <ul className="list-disc space-y-1.5 border-t border-slate-100 pl-5 pt-4 text-sm leading-relaxed text-slate-600">
-                      {product.description
-                        .split(/\r?\n/)
-                        .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
-                        .filter(Boolean)
-                        .map((point, idx) => (
+                  {(() => {
+                    const descLines = product.description
+                      ? product.description
+                          .split(/\r?\n/)
+                          .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+                          .filter(Boolean)
+                      : [];
+                    const bullets =
+                      (product.highlights?.length ?? 0) > 0
+                        ? product.highlights!.slice(0, 5)
+                        : descLines.slice(0, 5);
+                    if (bullets.length === 0) return null;
+                    return (
+                      <ul className="mt-4 list-disc space-y-1.5 border-t border-slate-100 pl-5 pt-3 text-[13px] leading-relaxed text-slate-700">
+                        {bullets.map((point, idx) => (
                           <li key={idx}>{point}</li>
                         ))}
-                    </ul>
-                  )}
+                      </ul>
+                    );
+                  })()}
 
-                  {(product.manufacturerImages?.length ?? 0) > 0 && (
+                  {((product.manufacturerImages?.length ?? 0) > 0 ||
+                    product.specifications.length > 0) && (
                     <div className="mt-4 border-t border-slate-200 pt-3">
                       <a
-                        href="#a-plus-content"
+                        href={
+                          (product.manufacturerImages?.length ?? 0) > 0
+                            ? "#a-plus-content"
+                            : "#product-specs-section"
+                        }
                         onClick={(e) => {
                           e.preventDefault();
+                          const targetId =
+                            (product.manufacturerImages?.length ?? 0) > 0
+                              ? "a-plus-content"
+                              : "product-specs-section";
                           document
-                            .getElementById("a-plus-content")
+                            .getElementById(targetId)
                             ?.scrollIntoView({
                               behavior: "smooth",
                               block: "start",
@@ -845,15 +850,113 @@ export default function ProductDetailPage() {
                             </div>
                           ))}
                         </div>
+
+                        <div className="mt-4 border-t border-slate-200 pt-3">
+                          <a
+                            href="#reviews-section"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              document
+                                .getElementById("reviews-section")
+                                ?.scrollIntoView({
+                                  behavior: "smooth",
+                                  block: "start",
+                                });
+                            }}
+                            className="flex items-center justify-between text-sm font-medium text-slate-800 transition hover:text-teal-700"
+                          >
+                            <span>See all customer reviews</span>
+                            <span aria-hidden="true" className="text-slate-500">
+                              ›
+                            </span>
+                          </a>
+                        </div>
                       </div>
                     );
                   })()}
+
+                  {/* At a glance Card (Amazon-style right column summary) */}
+                  {(product.specifications.length > 0 ||
+                    (product.manufacturerImages?.length ?? 0) > 0) && (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                      <h2 className="text-base font-bold text-slate-900">
+                        At a glance
+                      </h2>
+                      {product.specifications.length >= 2 && (
+                        <div className="mt-3 grid grid-cols-2 gap-2.5">
+                          {product.specifications.slice(0, 2).map((spec) => (
+                            <div
+                              key={spec.id}
+                              className="rounded-lg bg-slate-100/80 px-3 py-2 text-center"
+                            >
+                              <p className="truncate text-xs font-bold text-slate-900">
+                                {spec.value}
+                                {spec.unit ? ` ${spec.unit}` : ""}
+                              </p>
+                              <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                                {spec.label}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {product.specifications.length > 2 && (
+                        <dl className="mt-3 space-y-2 text-xs">
+                          {product.specifications.slice(2, 5).map((spec) => (
+                            <div
+                              key={spec.id}
+                              className="grid grid-cols-[120px_1fr] gap-2"
+                            >
+                              <dt className="font-semibold text-slate-700">
+                                {spec.label}
+                              </dt>
+                              <dd className="text-slate-800 [overflow-wrap:anywhere]">
+                                {spec.value}
+                                {spec.unit ? ` ${spec.unit}` : ""}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      <div className="mt-4 border-t border-slate-200 pt-3">
+                        <a
+                          href={
+                            (product.manufacturerImages?.length ?? 0) > 0
+                              ? "#a-plus-content"
+                              : "#product-specs-section"
+                          }
+                          onClick={(e) => {
+                            e.preventDefault();
+                            const targetId =
+                              (product.manufacturerImages?.length ?? 0) > 0
+                                ? "a-plus-content"
+                                : "product-specs-section";
+                            document
+                              .getElementById(targetId)
+                              ?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "start",
+                              });
+                          }}
+                          className="flex items-center justify-between text-sm font-medium text-slate-800 transition hover:text-teal-700"
+                        >
+                          <span>See full product description</span>
+                          <span aria-hidden="true" className="text-slate-500">
+                            ›
+                          </span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
             {product.specifications.length > 0 && (
-              <section className="card p-4 sm:p-6">
+              <section
+                id="product-specs-section"
+                className="card scroll-mt-28 p-4 sm:p-6"
+              >
                 <h2 className="text-lg font-bold text-slate-900">
                   Technical Specifications
                 </h2>
