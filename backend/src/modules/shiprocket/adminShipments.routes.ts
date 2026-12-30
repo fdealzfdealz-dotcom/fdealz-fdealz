@@ -3,6 +3,8 @@ import { authenticate } from "../../middlewares/authenticate";
 import { authorize } from "../../middlewares/authorize";
 import { requirePermission } from "../../middlewares/requirePermission";
 import { validate } from "../../middlewares/validate";
+import { sendSuccess } from "../../utils/apiResponse";
+import { getShippingConfig, saveShippingConfig } from "../checkout/shipping.service";
 import { shiprocketController } from "./shiprocket.controller";
 import {
   assignAwbSchema,
@@ -29,6 +31,32 @@ adminShipmentsRouter.get(
   requirePermission("orders:read"),
   validate(serviceabilityQuerySchema),
   shiprocketController.checkServiceability
+);
+
+adminShipmentsRouter.get(
+  "/config",
+  requirePermission("orders:read"),
+  async (_req, res, next) => {
+    try {
+      const cfg = await getShippingConfig();
+      sendSuccess(res, cfg, "Shipping configuration fetched");
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+
+adminShipmentsRouter.put(
+  "/config",
+  requirePermission("orders:write"),
+  async (req, res, next) => {
+    try {
+      const cfg = await saveShippingConfig(req.body);
+      sendSuccess(res, cfg, "Shipping configuration saved");
+    } catch (error) {
+      next(error);
+    }
+  }
 );
 
 adminShipmentsRouter.post(
