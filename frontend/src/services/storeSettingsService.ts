@@ -8,6 +8,9 @@ export const DEFAULT_STORE_SETTINGS = {
   whatsappNumber: "+91 98490 12345",
   supportHours: "Monday – Saturday, 9:30 AM – 6:30 PM IST",
   featuredHeading: "Featured Products",
+  announcementText:
+    "Pan-India Delivery · Genuine Electrical & Audio Components · GST Invoice Included",
+  announcementLink: "/products",
   showPromo: true,
   featuredCategoryIds: [] as string[],
   trendyCategoryIds: [] as string[],
@@ -78,6 +81,12 @@ export const storeSettingsService = {
         featuredHeading:
           settingText(data?.homepage_featured_heading) ||
           DEFAULT_STORE_SETTINGS.featuredHeading,
+        announcementText:
+          settingText(data?.announcement_text) ||
+          DEFAULT_STORE_SETTINGS.announcementText,
+        announcementLink:
+          settingText(data?.announcement_link) ||
+          DEFAULT_STORE_SETTINGS.announcementLink,
         showPromo: data?.homepage_show_promo !== false,
         featuredCategoryIds: parseIdList(data?.homepage_featured_category_ids),
         trendyCategoryIds: parseIdList(data?.homepage_trendy_category_ids),

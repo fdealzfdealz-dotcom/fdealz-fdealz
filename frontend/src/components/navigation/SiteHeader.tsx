@@ -180,7 +180,8 @@ export function SiteHeader() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { cartCount, wishlistCount, compareIds } = useStorefront();
-  const { supportPhone, whatsappNumber } = useStoreSettings();
+  const { supportPhone, whatsappNumber, announcementText, announcementLink } =
+    useStoreSettings();
   const topPhone = (supportPhone || whatsappNumber || "").trim();
   const topTelHref = topPhone
     ? `tel:${topPhone.replace(/[^+\d]/g, "")}`
@@ -270,12 +271,11 @@ export function SiteHeader() {
           }`}
         >
           <Link
-            href="/products"
+            href={announcementLink || "/products"}
             className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium tracking-wide text-white/95 transition hover:text-teal-200"
           >
             <span className="truncate">
-              Pan-India Delivery · Genuine Electrical &amp; Audio Components ·
-              GST Invoice Included
+              {announcementText}
             </span>
             <span aria-hidden="true" className="text-teal-300">
               ›
