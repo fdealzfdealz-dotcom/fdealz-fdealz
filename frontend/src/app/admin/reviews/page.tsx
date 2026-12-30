@@ -22,20 +22,41 @@ import {
 import { useAdminList } from "@/components/admin/useAdminList";
 import { Stars } from "@/components/reviews/Stars";
 import { apiRequest, productService } from "@/services";
-import type { ProductDetail } from "@/types";
+import type { ApiResponse, ProductDetail } from "@/types";
+import { formatDate } from "@/utils/format";
 
 interface AdminReviewRow {
   id: string;
   rating: number;
   title: string | null;
   comment: string | null;
+  images?: string[] | null;
+  moderationNotes?: string | null;
+  adminReply?: string | null;
+  repliedAt?: string | null;
   isVerifiedPurchase: boolean;
   status: string;
+  createdAt?: string;
   product: { name: string; slug: string };
   user: { firstName: string | null; lastName: string | null };
 }
 
+interface ProductAnalyticsRow {
+  productId: string;
+  productName: string;
+  productSlug: string;
+  sku: string;
+  totalReviews: number;
+  approvedCount: number;
+  pendingCount: number;
+  rejectedCount: number;
+  verifiedCount: number;
+  averageRating: number;
+  stars: Record<number, number>;
+}
+
 export default function AdminReviewsPage() {
+  const [activeTab, setActiveTab] = useState<"reviews" | "analytics">("reviews");
   const [status, setStatus] = useState("");
   const [deleting, setDeleting] = useState<AdminReviewRow | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -49,6 +70,12 @@ export default function AdminReviewsPage() {
     "APPROVED"
   );
   const [isVerifiedPurchase, setIsVerifiedPurchase] = useState(true);
+
+  const [replyingTo, setReplyingTo] = useState<AdminReviewRow | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [analytics, setAnalytics] = useState<ProductAnalyticsRow[]>([]);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
   const list = useAdminList<AdminReviewRow>("/admin/reviews", { status });
 
   useEffect(() => {
@@ -57,6 +84,16 @@ export default function AdminReviewsPage() {
       .then((res) => setProducts(res.data?.items ?? []))
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (activeTab === "analytics") {
+      setAnalyticsLoading(true);
+      apiRequest<ApiResponse<ProductAnalyticsRow[]>>("/admin/reviews/analytics")
+        .then((res) => setAnalytics(res.data ?? []))
+        .catch(() => setAnalytics([]))
+        .finally(() => setAnalyticsLoading(false));
+    }
+  }, [activeTab, list.items]);
 
   function openAddForm() {
     setProductId(products[0]?.id ?? "");
@@ -91,17 +128,41 @@ export default function AdminReviewsPage() {
     if (saved) setShowAddForm(false);
   }
 
-  function moderate(id: string, next: "APPROVED" | "REJECTED") {
+  function moderate(
+    id: string,
+    next: "APPROVED" | "REJECTED",
+    moderationNotes?: string
+  ) {
     void list.act(
       () =>
         apiRequest(`/admin/reviews/${id}/moderate`, {
           method: "PATCH",
-          body: JSON.stringify({ status: next }),
+          body: JSON.stringify({ status: next, moderationNotes }),
         }),
-      next === "APPROVED"
-        ? "Review approved. It is now on the product page."
-        : "Review rejected. Customers can't see it."
+      moderationNotes
+        ? "Review marked as spam/inappropriate and hidden."
+        : next === "APPROVED"
+          ? "Review approved. It is now on the product page."
+          : "Review rejected. Customers can't see it."
     );
+  }
+
+  async function handleReplySubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!replyingTo || !replyText.trim()) return;
+    const target = replyingTo;
+    const ok = await list.act(
+      () =>
+        apiRequest(`/admin/reviews/${target.id}/reply`, {
+          method: "PATCH",
+          body: JSON.stringify({ reply: replyText.trim() }),
+        }),
+      "Store reply saved."
+    );
+    if (ok) {
+      setReplyingTo(null);
+      setReplyText("");
+    }
   }
 
   function handleDelete() {
@@ -116,7 +177,7 @@ export default function AdminReviewsPage() {
 
   return (
     <AdminShell
-      title="Reviews"
+      title="Ratings & Reviews"
       headerFilter={
         <div className="flex items-center gap-2">
           <select
@@ -128,7 +189,7 @@ export default function AdminReviewsPage() {
             <option value="">All Reviews</option>
             <option value="PENDING">Waiting for approval</option>
             <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
+            <option value="REJECTED">Rejected / Spam</option>
           </select>
           <button
             type="button"
@@ -141,9 +202,97 @@ export default function AdminReviewsPage() {
       }
     >
       <div className="space-y-5">
+        <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setActiveTab("reviews")}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === "reviews"
+                ? "bg-teal-700 text-white"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            Customer Reviews &amp; Moderation
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("analytics")}
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === "analytics"
+                ? "bg-teal-700 text-white"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            Product-Wise Rating Analytics
+          </button>
+        </div>
+
         <AdminNotice error={list.error} notice={list.notice} />
 
-        {showAddForm ? (
+        {activeTab === "analytics" ? (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+            {analyticsLoading ? (
+              <p className="p-5 text-sm text-slate-500">Loading rating analytics...</p>
+            ) : analytics.length === 0 ? (
+              <p className="p-5 text-sm text-slate-500">No product ratings yet.</p>
+            ) : (
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase text-slate-500">
+                  <tr>
+                    <th className="p-3.5">Product</th>
+                    <th className="p-3.5">Avg Rating</th>
+                    <th className="p-3.5">Total / Verified</th>
+                    <th className="p-3.5">Status Breakdown</th>
+                    <th className="p-3.5">Star Distribution (5★ → 1★)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analytics.map((a) => (
+                    <tr key={a.productId} className="hover:bg-slate-50/70">
+                      <td className="p-3.5">
+                        <Link
+                          href={`/products/${a.productSlug}`}
+                          target="_blank"
+                          className="font-semibold text-slate-900 hover:text-teal-700"
+                        >
+                          {a.productName}
+                        </Link>
+                        <span className="block font-mono text-[11px] text-slate-500">
+                          {a.sku}
+                        </span>
+                      </td>
+                      <td className="p-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-sm font-bold text-slate-900">
+                            {a.averageRating}
+                          </span>
+                          <Stars rating={Math.round(a.averageRating)} />
+                        </div>
+                      </td>
+                      <td className="p-3.5">
+                        <span className="font-semibold text-slate-900">
+                          {a.totalReviews} reviews
+                        </span>
+                        <span className="block text-[11px] text-emerald-700">
+                          {a.verifiedCount} verified
+                        </span>
+                      </td>
+                      <td className="p-3.5 text-[11px]">
+                        <span className="text-emerald-700">{a.approvedCount} approved</span> ·{" "}
+                        <span className="text-amber-700">{a.pendingCount} pending</span> ·{" "}
+                        <span className="text-red-600">{a.rejectedCount} rejected</span>
+                      </td>
+                      <td className="p-3.5 font-mono text-[11px] text-slate-600">
+                        5★:{a.stars[5] ?? 0} · 4★:{a.stars[4] ?? 0} · 3★:{a.stars[3] ?? 0} ·
+                        2★:{a.stars[2] ?? 0} · 1★:{a.stars[1] ?? 0}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        ) : showAddForm ? (
           <form
             onSubmit={handleCreateReview}
             className={`${adminFormCardClass} border-teal-200`}
@@ -160,9 +309,8 @@ export default function AdminReviewsPage() {
                 Cancel
               </button>
             </div>
-
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="sm:col-span-2">
+              <div>
                 <label htmlFor="review-product" className={adminFormLabelClass}>
                   Product *
                 </label>
@@ -173,67 +321,57 @@ export default function AdminReviewsPage() {
                   onChange={(e) => setProductId(e.target.value)}
                   className={adminSelectClass}
                 >
-                  <option value="">Select a product...</option>
+                  <option value="">Select product...</option>
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.sku} — {p.name}
+                      {p.name} ({p.sku})
                     </option>
                   ))}
                 </select>
               </div>
-
               <div>
-                <label htmlFor="review-customer" className={adminFormLabelClass}>
-                  Customer Name
+                <label htmlFor="review-name" className={adminFormLabelClass}>
+                  Reviewer Name
                 </label>
                 <input
-                  id="review-customer"
+                  id="review-name"
                   type="text"
                   value={reviewerName}
                   onChange={(e) => setReviewerName(e.target.value)}
-                  placeholder="e.g. Ramesh Kumar (default: Verified Customer)"
+                  placeholder="e.g. Rajesh K."
                   className={adminInputClass}
                 />
               </div>
-
               <div>
-                <span className={adminFormLabelClass}>Rating *</span>
-                <div className="flex h-9 items-center gap-1.5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
-                      className={`text-xl leading-none transition ${
-                        star <= rating
-                          ? "text-amber-500"
-                          : "text-slate-300 hover:text-amber-300"
-                      }`}
-                    >
-                      ★
-                    </button>
+                <label htmlFor="review-rating" className={adminFormLabelClass}>
+                  Rating *
+                </label>
+                <select
+                  id="review-rating"
+                  value={rating}
+                  onChange={(e) => setRating(Number(e.target.value))}
+                  className={adminSelectClass}
+                >
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {n} Star{n > 1 ? "s" : ""}
+                    </option>
                   ))}
-                  <span className="ml-2 text-xs font-semibold text-slate-600">
-                    {rating} / 5
-                  </span>
-                </div>
+                </select>
               </div>
-
               <div>
                 <label htmlFor="review-title" className={adminFormLabelClass}>
-                  Review Title
+                  Title
                 </label>
                 <input
                   id="review-title"
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Solid build & fast delivery"
+                  placeholder="e.g. Great build quality"
                   className={adminInputClass}
                 />
               </div>
-
               <div>
                 <label htmlFor="review-status" className={adminFormLabelClass}>
                   Status
@@ -246,11 +384,10 @@ export default function AdminReviewsPage() {
                   }
                   className={adminSelectClass}
                 >
-                  <option value="APPROVED">Approved (Show immediately)</option>
+                  <option value="APPROVED">Approved (Visible)</option>
                   <option value="PENDING">Pending Approval</option>
                 </select>
               </div>
-
               <div className="sm:col-span-2">
                 <label htmlFor="review-comment" className={adminFormLabelClass}>
                   Comment
@@ -264,7 +401,6 @@ export default function AdminReviewsPage() {
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
                 />
               </div>
-
               <div className="sm:col-span-2">
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
                   <input
@@ -273,11 +409,10 @@ export default function AdminReviewsPage() {
                     onChange={(e) => setIsVerifiedPurchase(e.target.checked)}
                     className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                   />
-                  <span>Mark as Verified Purchase (&ldquo;Bought this&rdquo;)</span>
+                  <span>Mark as Verified Purchase</span>
                 </label>
               </div>
             </div>
-
             <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
               <button
                 type="submit"
@@ -296,83 +431,185 @@ export default function AdminReviewsPage() {
             </div>
           </form>
         ) : (
-          <AdminTable
-          columns={["Product", "Customer", "Review", "Status", "Actions"]}
-          loading={list.loading}
-          isEmpty={list.items.length === 0}
-          emptyText="No reviews found. Customers can write one once their order is delivered."
-          pagination={list.pagination}
-          onPage={list.setPage}
-        >
-          {list.items.map((review) => (
-            <tr key={review.id} className="align-top hover:bg-slate-50/70">
-              <td className="max-w-[16rem] p-3.5">
-                <Link
-                  href={`/products/${review.product.slug}`}
-                  target="_blank"
-                  className="line-clamp-2 font-semibold text-slate-900 hover:text-teal-700"
-                >
-                  {review.product.name}
-                </Link>
-              </td>
-              <td className="p-3.5 text-xs text-slate-700">
-                {[review.user.firstName, review.user.lastName]
-                  .filter(Boolean)
-                  .join(" ") || "Customer"}
-                {review.isVerifiedPurchase && (
-                  <span className="block text-emerald-700">Bought this</span>
-                )}
-              </td>
-              <td className="max-w-md p-3.5 text-xs text-slate-700">
-                <Stars rating={review.rating} />
-                {review.title && (
-                  <p className="mt-1 font-semibold text-slate-900">{review.title}</p>
-                )}
-                {review.comment && (
-                  <p className="mt-1 whitespace-pre-line break-words">
-                    {review.comment}
-                  </p>
-                )}
-              </td>
-              <td className="p-3.5">
-                <StatusPill status={review.status} />
-              </td>
-              <td className="p-3.5">
-                <div className="flex justify-end gap-1.5">
-                  {review.status !== "APPROVED" && (
-                    <button
-                      type="button"
-                      disabled={list.busy}
-                      onClick={() => moderate(review.id, "APPROVED")}
-                      className="rounded-lg border border-emerald-200 px-2.5 py-1 text-xs text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
-                    >
-                      Approve
-                    </button>
-                  )}
-                  {review.status !== "REJECTED" && (
-                    <button
-                      type="button"
-                      disabled={list.busy}
-                      onClick={() => moderate(review.id, "REJECTED")}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                    >
-                      Reject
-                    </button>
-                  )}
+          <>
+            {replyingTo && (
+              <form
+                onSubmit={handleReplySubmit}
+                className="space-y-3 rounded-xl border border-teal-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Reply to {replyingTo.product.name} review
+                  </h3>
                   <button
                     type="button"
-                    title="Delete"
-                    aria-label="Delete review"
-                    onClick={() => setDeleting(review)}
-                    className={adminIconDangerButtonClass}
+                    onClick={() => setReplyingTo(null)}
+                    className={adminSecondaryButtonClass}
                   >
-                    <TrashIcon />
+                    Close
                   </button>
                 </div>
-              </td>
-            </tr>
-          ))}
-          </AdminTable>
+                <textarea
+                  rows={2}
+                  required
+                  placeholder="Write an official store reply..."
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  className={adminInputClass}
+                />
+                <button
+                  type="submit"
+                  disabled={list.busy}
+                  className={adminPrimaryButtonClass}
+                >
+                  Save Reply
+                </button>
+              </form>
+            )}
+
+            <AdminTable
+              columns={["Product", "Customer", "Review & Photos", "Status", "Actions"]}
+              loading={list.loading}
+              isEmpty={list.items.length === 0}
+              emptyText="No reviews found. Customers can write one once their order is delivered."
+              pagination={list.pagination}
+              onPage={list.setPage}
+            >
+              {list.items.map((review) => {
+                const imgs = Array.isArray(review.images) ? review.images : [];
+                return (
+                  <tr key={review.id} className="align-top hover:bg-slate-50/70">
+                    <td className="max-w-[14rem] p-3.5">
+                      <Link
+                        href={`/products/${review.product.slug}`}
+                        target="_blank"
+                        className="line-clamp-2 font-semibold text-slate-900 hover:text-teal-700"
+                      >
+                        {review.product.name}
+                      </Link>
+                    </td>
+                    <td className="p-3.5 text-xs text-slate-700">
+                      {[review.user.firstName, review.user.lastName]
+                        .filter(Boolean)
+                        .join(" ") || "Customer"}
+                      {review.isVerifiedPurchase && (
+                        <span className="mt-0.5 block text-[11px] font-semibold text-emerald-700">
+                          ✓ Verified Purchase
+                        </span>
+                      )}
+                    </td>
+                    <td className="max-w-md p-3.5 text-xs text-slate-700">
+                      <Stars rating={review.rating} />
+                      {review.title && (
+                        <p className="mt-1 font-semibold text-slate-900">
+                          {review.title}
+                        </p>
+                      )}
+                      {review.comment && (
+                        <p className="mt-1 whitespace-pre-line break-words">
+                          {review.comment}
+                        </p>
+                      )}
+                      {imgs.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {imgs.map((url, idx) => (
+                            <a
+                              key={idx}
+                              href={url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block overflow-hidden rounded border border-slate-200"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={url}
+                                alt={`Review photo ${idx + 1}`}
+                                className="h-10 w-10 object-cover"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                      {review.adminReply && (
+                        <div className="mt-2 rounded-lg border border-teal-100 bg-teal-50/70 p-2 text-[11px] text-teal-900">
+                          <strong>Store Reply:</strong> {review.adminReply}
+                          {review.repliedAt && (
+                            <span className="ml-2 text-slate-500">
+                              ({formatDate(review.repliedAt)})
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {review.moderationNotes && (
+                        <p className="mt-1 text-[11px] text-red-600">
+                          Moderation: {review.moderationNotes}
+                        </p>
+                      )}
+                    </td>
+                    <td className="p-3.5">
+                      <StatusPill status={review.status} />
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {review.status !== "APPROVED" && (
+                          <button
+                            type="button"
+                            disabled={list.busy}
+                            onClick={() => moderate(review.id, "APPROVED")}
+                            className="rounded-lg border border-emerald-200 px-2.5 py-1 text-xs text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                          >
+                            Approve
+                          </button>
+                        )}
+                        {review.status !== "REJECTED" && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={list.busy}
+                              onClick={() => moderate(review.id, "REJECTED")}
+                              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                            >
+                              Reject
+                            </button>
+                            <button
+                              type="button"
+                              disabled={list.busy}
+                              onClick={() =>
+                                moderate(review.id, "REJECTED", "SPAM / Inappropriate")
+                              }
+                              className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                            >
+                              Spam
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyingTo(review);
+                            setReplyText(review.adminReply ?? "");
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                        >
+                          Reply
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete"
+                          aria-label="Delete review"
+                          onClick={() => setDeleting(review)}
+                          className={adminIconDangerButtonClass}
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </AdminTable>
+          </>
         )}
       </div>
 

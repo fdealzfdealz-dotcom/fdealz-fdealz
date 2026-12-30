@@ -25,6 +25,12 @@ adminReviewsRouter.get(
   reviewsController.listAdmin
 );
 
+adminReviewsRouter.get(
+  "/analytics",
+  requirePermission("catalog:read"),
+  reviewsController.analytics
+);
+
 adminReviewsRouter.post(
   "/",
   requirePermission("catalog:write"),
@@ -37,6 +43,12 @@ adminReviewsRouter.patch(
   requirePermission("catalog:write"),
   validate(moderateReviewSchema),
   reviewsController.moderate
+);
+
+adminReviewsRouter.patch(
+  "/:id/reply",
+  requirePermission("catalog:write"),
+  reviewsController.reply
 );
 
 adminReviewsRouter.delete(

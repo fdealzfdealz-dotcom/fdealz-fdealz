@@ -113,4 +113,29 @@ export const reviewsController = {
       next(error);
     }
   },
+
+  async reply(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await reviewsService.replyToReview(
+        String(req.params.id),
+        String(req.body.reply ?? "")
+      );
+      sendSuccess(res, result, "Reply saved");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async analytics(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const data = await reviewsService.getProductAnalytics();
+      sendSuccess(res, data, "Product rating analytics fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
 };
