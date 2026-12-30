@@ -38,6 +38,19 @@ adminRouter.get(
 // Notifications
 adminRouter.get("/notifications", adminManagementController.listNotifications);
 adminRouter.patch("/notifications/:id/read", adminManagementController.markRead);
+adminRouter.post(
+  "/notifications/mark-all-read",
+  adminManagementController.markAllNotificationsRead
+);
+adminRouter.get(
+  "/notifications/settings",
+  adminManagementController.getNotificationConfig
+);
+adminRouter.put(
+  "/notifications/settings",
+  requirePermission("settings:write"),
+  adminManagementController.saveNotificationConfig
+);
 
 // Customers
 const updateCustomerSchema = z.object({

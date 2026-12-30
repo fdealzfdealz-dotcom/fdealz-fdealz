@@ -44,6 +44,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Hero, Banners & SEO", href: "/admin/marketing", icon: "marketing", permission: "marketing:write" },
   { label: "Customers", href: "/admin/customers", icon: "customers", permission: "customers:read" },
   { label: "Messages", href: "/admin/messages", icon: "messages", permission: "customers:read" },
+  { label: "Notifications", href: "/admin/notifications", icon: "messages" },
   { label: "Staff & Roles", href: "/admin/staff", icon: "staff", permission: "users:read" },
   { label: "Settings", href: "/admin/settings", icon: "settings", permission: "settings:write" },
 ];

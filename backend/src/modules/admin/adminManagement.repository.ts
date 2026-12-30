@@ -602,17 +602,124 @@ export const adminManagementRepository = {
   },
 
   // Notifications
-  listNotifications(userId: string) {
+  async listNotifications(
+    userId: string,
+    filters?: { scope?: string; type?: string; isRead?: string }
+  ) {
+    if (filters?.scope === "all") {
+      const where: Prisma.NotificationWhereInput = {
+        ...(filters.type && { type: filters.type }),
+        ...(filters.isRead === "unread" && { isRead: false }),
+        ...(filters.isRead === "read" && { isRead: true }),
+      };
+      const [items, unreadCount] = await Promise.all([
+        prisma.notification.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          take: 100,
+          include: {
+            user: { select: { email: true, firstName: true, lastName: true } },
+          },
+        }),
+        prisma.notification.count({ where: { isRead: false } }),
+      ]);
+      return { items, unreadCount };
+    }
+
     return prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
       take: 20,
     });
   },
-  markNotificationRead(id: string, userId: string) {
+  markNotificationRead(id: string, userId: string, isRead = true) {
     return prisma.notification.updateMany({
-      where: { id, userId },
+      where: { id, ...(isRead ? {} : {}), userId },
+      data: { isRead, readAt: isRead ? new Date() : null },
+    });
+  },
+  markNotificationReadAdmin(id: string, isRead = true) {
+    return prisma.notification.update({
+      where: { id },
+      data: { isRead, readAt: isRead ? new Date() : null },
+    });
+  },
+  markAllNotificationsRead() {
+    return prisma.notification.updateMany({
+      where: { isRead: false },
       data: { isRead: true, readAt: new Date() },
     });
+  },
+  async getNotificationConfig() {
+    const row = await prisma.storeSetting.findUnique({
+      where: { key: "notification_config" },
+    });
+    const defaults = {
+      emailEnabled: true,
+      smsEnabled: false,
+      smsProvider: "MSG91",
+      smsSenderId: "FDEALZ",
+      smsApiKey: "",
+      whatsappEnabled: false,
+      whatsappPhoneNumberId: "",
+      whatsappAccessToken: "",
+      lowStockAlertEmail: "",
+      templates: {
+        NEW_ORDER: {
+          subject: "Order Confirmed: {{orderNumber}}",
+          body: "Hi {{customerName}}, your order {{orderNumber}} for {{totalAmount}} has been placed.",
+        },
+        PAYMENT_SUCCESS: {
+          subject: "Payment Received for {{orderNumber}}",
+          body: "Hi {{customerName}}, we received your payment of {{amount}} for {{orderNumber}}.",
+        },
+        PAYMENT_FAILED: {
+          subject: "Payment Failed for {{orderNumber}}",
+          body: "Hi {{customerName}}, your payment for {{orderNumber}} failed. Please retry.",
+        },
+        LOW_STOCK: {
+          subject: "Low Stock Alert: {{sku}}",
+          body: "SKU {{sku}} ({{productName}}) is low on stock ({{available}} remaining).",
+        },
+        ORDER_CANCELLED: {
+          subject: "Order Cancelled: {{orderNumber}}",
+          body: "Hi {{customerName}}, your order {{orderNumber}} has been cancelled. Reason: {{reason}}.",
+        },
+        RETURN_REFUND: {
+          subject: "Return / Refund Update for {{orderNumber}}",
+          body: "Hi {{customerName}}, your return/refund request for {{orderNumber}} is {{status}}.",
+        },
+        CUSTOMER_REGISTRATION: {
+          subject: "Welcome to FDealz, {{name}}!",
+          body: "Hi {{name}}, your FDealz account has been created successfully.",
+        },
+      },
+    };
+    if (!row) return defaults;
+    const raw = row.value as unknown;
+    const parsed =
+      typeof raw === "string"
+        ? (JSON.parse(raw) as Record<string, unknown>)
+        : (raw as Record<string, unknown>);
+    return {
+      ...defaults,
+      ...parsed,
+      templates: {
+        ...defaults.templates,
+        ...((parsed?.templates as Record<string, unknown>) ?? {}),
+      },
+    };
+  },
+  async saveNotificationConfig(config: Record<string, unknown>) {
+    await prisma.storeSetting.upsert({
+      where: { key: "notification_config" },
+      create: {
+        key: "notification_config",
+        value: JSON.stringify(config),
+        group: "notifications",
+      },
+      update: { value: JSON.stringify(config) },
+    });
+    return this.getNotificationConfig();
   },
 };

@@ -443,21 +443,69 @@ export const adminManagementController = {
   // Notifications
   async listNotifications(req: Request, res: Response, next: NextFunction) {
     try {
-      const items = await adminManagementRepository.listNotifications(
-        req.user!.id
+      const result = await adminManagementRepository.listNotifications(
+        req.user!.id,
+        {
+          scope: typeof req.query.scope === "string" ? req.query.scope : undefined,
+          type: typeof req.query.type === "string" ? req.query.type : undefined,
+          isRead: typeof req.query.isRead === "string" ? req.query.isRead : undefined,
+        }
       );
-      sendSuccess(res, items, "Notifications fetched");
+      sendSuccess(res, result, "Notifications fetched");
     } catch (error) {
       next(error);
     }
   },
   async markRead(req: Request, res: Response, next: NextFunction) {
     try {
-      await adminManagementRepository.markNotificationRead(
+      const isRead = req.body?.isRead !== false;
+      await adminManagementRepository.markNotificationReadAdmin(
         String(req.params.id),
-        req.user!.id
+        isRead
       );
-      sendSuccess(res, null, "Notification marked as read");
+      sendSuccess(
+        res,
+        null,
+        isRead ? "Notification marked as read" : "Notification marked as unread"
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+  async markAllNotificationsRead(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      await adminManagementRepository.markAllNotificationsRead();
+      sendSuccess(res, null, "All notifications marked as read");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async getNotificationConfig(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const cfg = await adminManagementRepository.getNotificationConfig();
+      sendSuccess(res, cfg, "Notification configuration fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async saveNotificationConfig(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      const cfg = await adminManagementRepository.saveNotificationConfig(
+        req.body
+      );
+      sendSuccess(res, cfg, "Notification settings saved");
     } catch (error) {
       next(error);
     }
