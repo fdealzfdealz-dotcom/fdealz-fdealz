@@ -152,15 +152,13 @@ export default function HomePage() {
         {/* Main Categories */}
         <section>
           <Container className="max-w-7xl">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                  Electrical &amp; Audio Departments
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                  Shop by Category
-                </h2>
-              </div>
+            <div className="flex flex-col items-center gap-1.5 text-center">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                Electrical &amp; Audio Departments
+              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Shop by Category
+              </h2>
               <Link
                 href="/categories"
                 className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 transition hover:text-teal-900"
@@ -182,6 +180,20 @@ export default function HomePage() {
                 <Link href="/products" className="btn-primary mt-4">
                   View All Products
                 </Link>
+              </div>
+            ) : displayedCategories.length <= 5 ? (
+              <div className="mt-3 flex flex-wrap justify-center gap-3 pt-1 sm:gap-4">
+                {displayedCategories.map((cat, idx) => (
+                  <CategoryCard
+                    key={cat.id}
+                    href={`/categories/${cat.fullPath}`}
+                    name={cat.name}
+                    image={getCategoryImage(cat)}
+                    productCount={cat.productCount}
+                    highlighted={idx === 0}
+                    className="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-5rem)/6)]"
+                  />
+                ))}
               </div>
             ) : (
               <div className="-mx-3 mt-2 grid scroll-px-3 snap-x snap-mandatory auto-cols-[calc((100%-0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto px-3 pb-2 pt-2 no-scrollbar sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-5rem)/6)]">
