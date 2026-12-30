@@ -642,6 +642,27 @@ export default function ProductDetailPage() {
                     </ul>
                   )}
 
+                  {(product.manufacturerImages?.length ?? 0) > 0 && (
+                    <div>
+                      <a
+                        href="#a-plus-content"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document
+                            .getElementById("a-plus-content")
+                            ?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition hover:text-teal-900 hover:underline"
+                      >
+                        <span>›</span>
+                        <span>See more details</span>
+                      </a>
+                    </div>
+                  )}
+
                   {product.warranty && (
                     <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3.5 text-xs text-slate-700">
                       <strong>Warranty:</strong>{" "}
@@ -694,7 +715,10 @@ export default function ProductDetailPage() {
             )}
 
             {(product.manufacturerImages?.length ?? 0) > 0 && (
-              <section className="card overflow-hidden p-0">
+              <section
+                id="a-plus-content"
+                className="card scroll-mt-28 overflow-hidden p-0"
+              >
                 {/* Full-width photos stacked like Amazon's A+ content */}
                 <div className="flex w-full flex-col">
                   {product.manufacturerImages!.map((img, idx) => (
