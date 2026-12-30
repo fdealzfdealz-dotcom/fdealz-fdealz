@@ -44,11 +44,37 @@ export const dashboardRepository = {
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5, 1);
     sixMonthsAgo.setHours(0, 0, 0, 0);
 
+    const paymentWhere: Prisma.PaymentWhereInput = dateFilter
+      ? { createdAt: dateFilter }
+      : {};
+    const refundWhere: Prisma.RefundWhereInput = {
+      status: RefundStatus.SUCCEEDED,
+      ...(dateFilter && { createdAt: dateFilter }),
+    };
+    const returnWhere: Prisma.ReturnRequestWhereInput = dateFilter
+      ? { createdAt: dateFilter }
+      : {};
+
+    const hasCustomRange = Boolean(startDate && endDate);
+    const prevRangeStart =
+      startDate && endDate
+        ? new Date(
+            startDate.getTime() -
+              Math.max(1, endDate.getTime() - startDate.getTime()) -
+              1
+          )
+        : startOfPrevMonth;
+    const prevRangeEnd =
+      startDate && endDate
+        ? new Date(startDate.getTime() - 1)
+        : startOfMonth;
+
     const [
       revenueAgg,
       dailyAgg,
       monthlyAgg,
       prevMonthAgg,
+      prevPeriodAgg,
       totalOrders,
       orderStatusGroups,
       refundedOrdersCount,
@@ -97,6 +123,16 @@ export const dashboardRepository = {
         _sum: { grandTotal: true },
         _count: { id: true },
       }),
+      hasCustomRange
+        ? prisma.order.aggregate({
+            where: {
+              paymentStatus: PaymentStatus.CAPTURED,
+              placedAt: { gte: prevRangeStart, lte: prevRangeEnd },
+            },
+            _sum: { grandTotal: true },
+            _count: { id: true },
+          })
+        : Promise.resolve(null),
       prisma.order.count({ where: orderWhere }),
       prisma.order.groupBy({
         by: ["status"],
@@ -111,39 +147,47 @@ export const dashboardRepository = {
           },
         },
       }),
-      prisma.returnRequest.count(),
-      prisma.payment.count({ where: { status: PaymentStatus.CAPTURED } }),
-      prisma.payment.count({ where: { status: PaymentStatus.FAILED } }),
+      prisma.returnRequest.count({ where: returnWhere }),
+      prisma.payment.count({
+        where: { status: PaymentStatus.CAPTURED, ...paymentWhere },
+      }),
+      prisma.payment.count({
+        where: { status: PaymentStatus.FAILED, ...paymentWhere },
+      }),
       prisma.payment.groupBy({
         by: ["provider"],
+        where: paymentWhere,
         _count: { id: true },
         _sum: { amount: true },
       }),
       prisma.refund.aggregate({
-        where: { status: RefundStatus.SUCCEEDED },
+        where: refundWhere,
         _sum: { amount: true },
       }),
       prisma.user.count({
         where: {
           roles: { some: { role: { name: "CUSTOMER" } } },
+          ...(dateFilter && {
+            OR: [{ createdAt: dateFilter }, { orders: { some: orderWhere } }],
+          }),
         },
       }),
       prisma.user.count({
         where: {
           roles: { some: { role: { name: "CUSTOMER" } } },
-          createdAt: { gte: thirtyDaysAgo },
+          createdAt: dateFilter ?? { gte: thirtyDaysAgo },
         },
       }),
       prisma.user.findMany({
         where: {
           roles: { some: { role: { name: "CUSTOMER" } } },
-          createdAt: { gte: sixMonthsAgo },
+          createdAt: dateFilter ?? { gte: sixMonthsAgo },
         },
         select: { createdAt: true },
       }),
       prisma.order.groupBy({
         by: ["userId"],
-        where: { userId: { not: null } },
+        where: { userId: { not: null }, ...orderWhere },
         _count: { id: true },
       }),
       prisma.order.findMany({
@@ -164,7 +208,7 @@ export const dashboardRepository = {
       prisma.order.findMany({
         where: {
           paymentStatus: PaymentStatus.CAPTURED,
-          placedAt: { gte: fiveYearsAgo },
+          placedAt: dateFilter ?? { gte: fiveYearsAgo },
         },
         select: { placedAt: true, grandTotal: true },
       }),
@@ -226,36 +270,113 @@ export const dashboardRepository = {
       (c) => c._count.id >= 2
     ).length;
 
-    const chartBuckets = new Map<string, { revenue: number; orders: number }>();
-    for (let i = 0; i < 14; i++) {
-      const d = new Date(fourteenDaysAgo);
-      d.setDate(fourteenDaysAgo.getDate() + i);
-      chartBuckets.set(d.toISOString().slice(0, 10), { revenue: 0, orders: 0 });
-    }
-    for (const o of paidOrdersHistory) {
-      if (o.placedAt < fourteenDaysAgo) continue;
-      const key = o.placedAt.toISOString().slice(0, 10);
-      const bucket = chartBuckets.get(key);
-      if (bucket) {
-        bucket.revenue += Number(o.grandTotal);
-        bucket.orders += 1;
-      }
-    }
-    const salesTrend = Array.from(chartBuckets.entries()).map(([date, val]) => ({
-      date,
-      label: new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-      }),
-      revenue: Number(val.revenue.toFixed(2)),
-      orders: val.orders,
-    }));
+    const rangeStart = startDate ?? fourteenDaysAgo;
+    const rangeEnd = endDate ?? new Date();
+    const spanDays = Math.max(
+      1,
+      Math.ceil((rangeEnd.getTime() - rangeStart.getTime()) / 86400000)
+    );
 
-    // Weekly (8 weeks)
-    const weeklyBuckets: Array<{ label: string; start: Date; end: Date; revenue: number; orders: number }> = [];
-    for (let w = 7; w >= 0; w--) {
-      const end = new Date(startOfToday);
-      end.setDate(startOfToday.getDate() - w * 7 + 1);
+    let salesTrend: Array<{
+      date: string;
+      label: string;
+      revenue: number;
+      orders: number;
+    }> = [];
+
+    if (hasCustomRange && spanDays <= 2) {
+      // Intraday 3-hour buckets for Today / Yesterday / 1-2 day custom ranges
+      const slotMs = 3 * 60 * 60 * 1000;
+      const numSlots = Math.min(
+        16,
+        Math.max(8, Math.ceil((rangeEnd.getTime() - rangeStart.getTime()) / slotMs))
+      );
+      const slots: Array<{
+        start: Date;
+        end: Date;
+        label: string;
+        revenue: number;
+        orders: number;
+      }> = [];
+      for (let i = 0; i < numSlots; i++) {
+        const s = new Date(rangeStart.getTime() + i * slotMs);
+        const e = new Date(s.getTime() + slotMs);
+        slots.push({
+          start: s,
+          end: e,
+          label: s.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }),
+          revenue: 0,
+          orders: 0,
+        });
+      }
+      for (const o of paidOrdersHistory) {
+        const t = o.placedAt.getTime();
+        for (const slot of slots) {
+          if (t >= slot.start.getTime() && t < slot.end.getTime()) {
+            slot.revenue += Number(o.grandTotal);
+            slot.orders += 1;
+            break;
+          }
+        }
+      }
+      salesTrend = slots.map((s) => ({
+        date: s.start.toISOString(),
+        label: s.label,
+        revenue: Number(s.revenue.toFixed(2)),
+        orders: s.orders,
+      }));
+    } else {
+      const daysToShow = hasCustomRange ? Math.min(31, spanDays) : 14;
+      const dailyStart = new Date(rangeEnd);
+      dailyStart.setDate(dailyStart.getDate() - (daysToShow - 1));
+      dailyStart.setHours(0, 0, 0, 0);
+
+      const chartBuckets = new Map<string, { revenue: number; orders: number }>();
+      for (let i = 0; i < daysToShow; i++) {
+        const d = new Date(dailyStart);
+        d.setDate(dailyStart.getDate() + i);
+        chartBuckets.set(d.toISOString().slice(0, 10), { revenue: 0, orders: 0 });
+      }
+      for (const o of paidOrdersHistory) {
+        if (o.placedAt < dailyStart) continue;
+        const key = o.placedAt.toISOString().slice(0, 10);
+        const bucket = chartBuckets.get(key);
+        if (bucket) {
+          bucket.revenue += Number(o.grandTotal);
+          bucket.orders += 1;
+        }
+      }
+      salesTrend = Array.from(chartBuckets.entries()).map(([date, val]) => ({
+        date,
+        label: new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+        }),
+        revenue: Number(val.revenue.toFixed(2)),
+        orders: val.orders,
+      }));
+    }
+
+    // Weekly buckets
+    const numWeeks = hasCustomRange
+      ? Math.min(12, Math.max(1, Math.ceil(spanDays / 7)))
+      : 8;
+    const weeklyBuckets: Array<{
+      label: string;
+      start: Date;
+      end: Date;
+      revenue: number;
+      orders: number;
+    }> = [];
+    const weekAnchor = new Date(rangeEnd);
+    weekAnchor.setHours(0, 0, 0, 0);
+    for (let w = numWeeks - 1; w >= 0; w--) {
+      const end = new Date(weekAnchor);
+      end.setDate(weekAnchor.getDate() - w * 7 + 1);
       const start = new Date(end);
       start.setDate(end.getDate() - 7);
       weeklyBuckets.push({
@@ -276,17 +397,38 @@ export const dashboardRepository = {
       }
     }
 
-    // Monthly (12 months)
-    const monthlyBuckets = new Map<string, { label: string; revenue: number; orders: number }>();
-    for (let m = 11; m >= 0; m--) {
-      const d = new Date(startOfMonth);
-      d.setMonth(startOfMonth.getMonth() - m);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      monthlyBuckets.set(key, {
-        label: d.toLocaleDateString("en-IN", { month: "short" }),
-        revenue: 0,
-        orders: 0,
-      });
+    // Monthly buckets
+    const monthlyBuckets = new Map<
+      string,
+      { label: string; revenue: number; orders: number }
+    >();
+    if (hasCustomRange) {
+      const startM = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), 1);
+      const endM = new Date(rangeEnd.getFullYear(), rangeEnd.getMonth(), 1);
+      const cursor = new Date(startM);
+      while (cursor <= endM && monthlyBuckets.size < 12) {
+        const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
+        monthlyBuckets.set(key, {
+          label: cursor.toLocaleDateString("en-IN", {
+            month: "short",
+            year: "2-digit",
+          }),
+          revenue: 0,
+          orders: 0,
+        });
+        cursor.setMonth(cursor.getMonth() + 1);
+      }
+    } else {
+      for (let m = 11; m >= 0; m--) {
+        const d = new Date(startOfMonth);
+        d.setMonth(startOfMonth.getMonth() - m);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        monthlyBuckets.set(key, {
+          label: d.toLocaleDateString("en-IN", { month: "short" }),
+          revenue: 0,
+          orders: 0,
+        });
+      }
     }
     for (const o of paidOrdersHistory) {
       const key = `${o.placedAt.getFullYear()}-${String(o.placedAt.getMonth() + 1).padStart(2, "0")}`;
@@ -297,10 +439,14 @@ export const dashboardRepository = {
       }
     }
 
-    // Yearly (5 years)
-    const currYear = new Date().getFullYear();
-    const yearlyBuckets = new Map<number, { label: string; revenue: number; orders: number }>();
-    for (let y = currYear - 4; y <= currYear; y++) {
+    // Yearly buckets
+    const endYear = rangeEnd.getFullYear();
+    const startYear = hasCustomRange ? rangeStart.getFullYear() : endYear - 4;
+    const yearlyBuckets = new Map<
+      number,
+      { label: string; revenue: number; orders: number }
+    >();
+    for (let y = startYear; y <= endYear; y++) {
       yearlyBuckets.set(y, { label: String(y), revenue: 0, orders: 0 });
     }
     for (const o of paidOrdersHistory) {
@@ -311,21 +457,76 @@ export const dashboardRepository = {
       }
     }
 
-    // Customer growth (last 6 months)
-    const custGrowthMap = new Map<string, { label: string; count: number }>();
-    for (let m = 5; m >= 0; m--) {
-      const d = new Date(startOfMonth);
-      d.setMonth(startOfMonth.getMonth() - m);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      custGrowthMap.set(key, {
-        label: d.toLocaleDateString("en-IN", { month: "short" }),
-        count: 0,
-      });
-    }
-    for (const u of customerGrowthDates) {
-      const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, "0")}`;
-      const cb = custGrowthMap.get(key);
-      if (cb) cb.count += 1;
+    // Customer growth buckets (adapts to selected range)
+    const custGrowthBuckets: Array<{ label: string; count: number }> = [];
+    if (hasCustomRange && spanDays <= 2) {
+      const slotMs = 3 * 60 * 60 * 1000;
+      const numSlots = 8;
+      for (let i = 0; i < numSlots; i++) {
+        const s = new Date(rangeStart.getTime() + i * slotMs);
+        const e = new Date(s.getTime() + slotMs);
+        const count = customerGrowthDates.filter(
+          (u) => u.createdAt >= s && u.createdAt < e
+        ).length;
+        custGrowthBuckets.push({
+          label: s.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }),
+          count,
+        });
+      }
+    } else if (hasCustomRange && spanDays <= 45) {
+      const daysToShow = Math.min(31, spanDays);
+      const dailyStart = new Date(rangeEnd);
+      dailyStart.setDate(dailyStart.getDate() - (daysToShow - 1));
+      dailyStart.setHours(0, 0, 0, 0);
+      const dayMap = new Map<string, { label: string; count: number }>();
+      for (let i = 0; i < daysToShow; i++) {
+        const d = new Date(dailyStart);
+        d.setDate(dailyStart.getDate() + i);
+        dayMap.set(d.toISOString().slice(0, 10), {
+          label: d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          count: 0,
+        });
+      }
+      for (const u of customerGrowthDates) {
+        const cb = dayMap.get(u.createdAt.toISOString().slice(0, 10));
+        if (cb) cb.count += 1;
+      }
+      custGrowthBuckets.push(...Array.from(dayMap.values()));
+    } else {
+      const custGrowthMap = new Map<string, { label: string; count: number }>();
+      if (hasCustomRange) {
+        const startM = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), 1);
+        const endM = new Date(rangeEnd.getFullYear(), rangeEnd.getMonth(), 1);
+        const cursor = new Date(startM);
+        while (cursor <= endM && custGrowthMap.size < 12) {
+          const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
+          custGrowthMap.set(key, {
+            label: cursor.toLocaleDateString("en-IN", { month: "short" }),
+            count: 0,
+          });
+          cursor.setMonth(cursor.getMonth() + 1);
+        }
+      } else {
+        for (let m = 5; m >= 0; m--) {
+          const d = new Date(startOfMonth);
+          d.setMonth(startOfMonth.getMonth() - m);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+          custGrowthMap.set(key, {
+            label: d.toLocaleDateString("en-IN", { month: "short" }),
+            count: 0,
+          });
+        }
+      }
+      for (const u of customerGrowthDates) {
+        const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, "0")}`;
+        const cb = custGrowthMap.get(key);
+        if (cb) cb.count += 1;
+      }
+      custGrowthBuckets.push(...Array.from(custGrowthMap.values()));
     }
 
     const paymentMethodDistribution = paymentMethodGroups.map((pg) => ({
@@ -403,8 +604,16 @@ export const dashboardRepository = {
     );
     const currMonthNum = Number(monthlyAgg._sum.grandTotal ?? 0);
     const prevMonthNum = Number(prevMonthAgg._sum.grandTotal ?? 0);
-    const salesGrowthPercent =
-      prevMonthNum > 0
+    const prevPeriodNum = Number(prevPeriodAgg?._sum.grandTotal ?? 0);
+    const salesGrowthPercent = hasCustomRange
+      ? prevPeriodNum > 0
+        ? Number(
+            (((totalRevenueNum - prevPeriodNum) / prevPeriodNum) * 100).toFixed(1)
+          )
+        : totalRevenueNum > 0
+          ? 100
+          : 0
+      : prevMonthNum > 0
         ? Number((((currMonthNum - prevMonthNum) / prevMonthNum) * 100).toFixed(1))
         : currMonthNum > 0
           ? 100
@@ -501,7 +710,7 @@ export const dashboardRepository = {
         })),
       },
       paymentMethodDistribution,
-      customerGrowth: Array.from(custGrowthMap.values()),
+      customerGrowth: custGrowthBuckets,
       recentOrders: recentOrders.map((o) => ({
         id: o.id,
         orderNumber: o.orderNumber,

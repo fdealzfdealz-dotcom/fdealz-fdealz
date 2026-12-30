@@ -112,6 +112,114 @@ function formatINR(value: string | number): string {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+type GlobalFilterPreset =
+  | "all"
+  | "today"
+  | "yesterday"
+  | "last_7_days"
+  | "last_30_days"
+  | "this_month"
+  | "last_month"
+  | "this_year"
+  | "custom";
+
+const GLOBAL_FILTER_OPTIONS: Array<{ id: GlobalFilterPreset; label: string }> = [
+  { id: "all", label: "All Time" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "last_7_days", label: "Last 7 Days" },
+  { id: "last_30_days", label: "Last 30 Days" },
+  { id: "this_month", label: "This Month" },
+  { id: "last_month", label: "Last Month" },
+  { id: "this_year", label: "This Year" },
+  { id: "custom", label: "Custom Date Range" },
+];
+
+function toInputDateValue(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function resolveDateRange(
+  preset: GlobalFilterPreset,
+  customStart: string,
+  customEnd: string
+): { startDate?: string; endDate?: string } {
+  const now = new Date();
+  const startOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+  const endOfDay = (d: Date) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+
+  switch (preset) {
+    case "today":
+      return {
+        startDate: startOfDay(now).toISOString(),
+        endDate: endOfDay(now).toISOString(),
+      };
+    case "yesterday": {
+      const y = new Date(now);
+      y.setDate(y.getDate() - 1);
+      return {
+        startDate: startOfDay(y).toISOString(),
+        endDate: endOfDay(y).toISOString(),
+      };
+    }
+    case "last_7_days": {
+      const s = new Date(now);
+      s.setDate(s.getDate() - 6);
+      return {
+        startDate: startOfDay(s).toISOString(),
+        endDate: endOfDay(now).toISOString(),
+      };
+    }
+    case "last_30_days": {
+      const s = new Date(now);
+      s.setDate(s.getDate() - 29);
+      return {
+        startDate: startOfDay(s).toISOString(),
+        endDate: endOfDay(now).toISOString(),
+      };
+    }
+    case "this_month": {
+      const s = new Date(now.getFullYear(), now.getMonth(), 1);
+      return {
+        startDate: startOfDay(s).toISOString(),
+        endDate: endOfDay(now).toISOString(),
+      };
+    }
+    case "last_month": {
+      const s = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const e = new Date(now.getFullYear(), now.getMonth(), 0);
+      return {
+        startDate: startOfDay(s).toISOString(),
+        endDate: endOfDay(e).toISOString(),
+      };
+    }
+    case "this_year": {
+      const s = new Date(now.getFullYear(), 0, 1);
+      return {
+        startDate: startOfDay(s).toISOString(),
+        endDate: endOfDay(now).toISOString(),
+      };
+    }
+    case "custom": {
+      if (!customStart || !customEnd) return {};
+      const s = new Date(`${customStart}T00:00:00`);
+      const e = new Date(`${customEnd}T23:59:59.999`);
+      if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return {};
+      return {
+        startDate: s.toISOString(),
+        endDate: e.toISOString(),
+      };
+    }
+    default:
+      return {};
+  }
+}
+
 export default function AdminDashboardPage() {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,13 +229,31 @@ export default function AdminDashboardPage() {
     "daily" | "weekly" | "monthly" | "yearly"
   >("daily");
   const [hoveredCust, setHoveredCust] = useState<number | null>(null);
+  const [filterPreset, setFilterPreset] = useState<GlobalFilterPreset>("all");
+  const [customStart, setCustomStart] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 6);
+    return toInputDateValue(d);
+  });
+  const [customEnd, setCustomEnd] = useState<string>(() =>
+    toInputDateValue(new Date())
+  );
 
   const loadMetrics = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
+      const { startDate, endDate } = resolveDateRange(
+        filterPreset,
+        customStart,
+        customEnd
+      );
+      const params = new URLSearchParams();
+      if (startDate) params.set("startDate", startDate);
+      if (endDate) params.set("endDate", endDate);
+      const query = params.toString();
       const res = await apiRequest<ApiResponse<DashboardMetrics>>(
-        "/admin/dashboard/metrics"
+        `/admin/dashboard/metrics${query ? `?${query}` : ""}`
       );
       setMetrics(res.data ?? null);
     } catch (err) {
@@ -137,15 +263,82 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filterPreset, customStart, customEnd]);
 
   useEffect(() => {
     void loadMetrics();
   }, [loadMetrics]);
 
+  const activeFilterLabel =
+    GLOBAL_FILTER_OPTIONS.find((f) => f.id === filterPreset)?.label ??
+    "All Time";
+
   return (
     <AdminShell title="Dashboard & Analytics">
       <div className="space-y-6">
+        {/* Global Date Filters Bar */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                Global Filters
+              </p>
+              <p className="text-xs text-slate-500">
+                Showing metrics, reports &amp; charts for:{" "}
+                <span className="font-semibold text-slate-800">
+                  {filterPreset === "custom"
+                    ? `${customStart} to ${customEnd}`
+                    : activeFilterLabel}
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {GLOBAL_FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setFilterPreset(opt.id);
+                    setHoveredDay(null);
+                    setHoveredCust(null);
+                  }}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                    filterPreset === opt.id
+                      ? "bg-teal-700 text-white shadow-sm"
+                      : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-teal-300 hover:bg-teal-50/50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filterPreset === "custom" && (
+            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3">
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                From
+                <input
+                  type="date"
+                  value={customStart}
+                  max={customEnd}
+                  onChange={(e) => setCustomStart(e.target.value)}
+                  className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                To
+                <input
+                  type="date"
+                  value={customEnd}
+                  min={customStart}
+                  onChange={(e) => setCustomEnd(e.target.value)}
+                  className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+                />
+              </label>
+            </div>
+          )}
+        </div>
         {error && (
           <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
             {error}
@@ -190,7 +383,8 @@ export default function AdminDashboardPage() {
                     }`}
                   >
                     {metrics.salesGrowthPercent >= 0 ? "+" : ""}
-                    {metrics.salesGrowthPercent}% MoM
+                    {metrics.salesGrowthPercent}%{" "}
+                    {filterPreset === "all" ? "MoM" : "vs prev"}
                   </span>
                 </div>
                 <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
@@ -272,8 +466,8 @@ export default function AdminDashboardPage() {
                   {metrics.customers}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {metrics.newCustomers} new (30d) · {metrics.returningCustomers}{" "}
-                  returning
+                  {metrics.newCustomers} new{filterPreset === "all" ? " (30d)" : ""} ·{" "}
+                  {metrics.returningCustomers} returning
                 </p>
               </Link>
 
