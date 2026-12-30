@@ -142,8 +142,17 @@ export const productService = {
   listAdmin(params?: {
     search?: string;
     status?: ProductStatus;
+    categoryId?: string;
+    brandId?: string;
     /** Products in this category or any of its subcategories */
     categorySlug?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    stockStatus?: "in_stock" | "low_stock" | "out_of_stock";
+    minDiscount?: number;
+    maxDiscount?: number;
+    startDate?: string;
+    endDate?: string;
     isFeatured?: boolean;
     isTrending?: boolean;
     isNewArrival?: boolean;
@@ -157,7 +166,16 @@ export const productService = {
     });
     if (params?.search) query.set("search", params.search);
     if (params?.status) query.set("status", params.status);
+    if (params?.categoryId) query.set("categoryId", params.categoryId);
+    if (params?.brandId) query.set("brandId", params.brandId);
     if (params?.categorySlug) query.set("categorySlug", params.categorySlug);
+    if (params?.minPrice !== undefined) query.set("minPrice", String(params.minPrice));
+    if (params?.maxPrice !== undefined) query.set("maxPrice", String(params.maxPrice));
+    if (params?.stockStatus) query.set("stockStatus", params.stockStatus);
+    if (params?.minDiscount !== undefined) query.set("minDiscount", String(params.minDiscount));
+    if (params?.maxDiscount !== undefined) query.set("maxDiscount", String(params.maxDiscount));
+    if (params?.startDate) query.set("startDate", params.startDate);
+    if (params?.endDate) query.set("endDate", params.endDate);
     if (params?.isFeatured !== undefined) {
       query.set("isFeatured", String(params.isFeatured));
     }
@@ -208,6 +226,45 @@ export const productService = {
     return apiRequest<ApiResponse<Array<{ prefix: string; sku: string }>>>(
       "/admin/products/next-skus"
     );
+  },
+
+  duplicate(id: string) {
+    return apiRequest<ApiResponse<ProductDetail>>(
+      `/admin/products/${id}/duplicate`,
+      { method: "POST" }
+    );
+  },
+
+  bulkUpdate(payload: {
+    productIds: string[];
+    status?: ProductStatus;
+    basePrice?: number;
+    compareAtPrice?: number | null;
+    discountPercent?: number | null;
+    stockQuantity?: number;
+    reorderLevel?: number;
+  }) {
+    return apiRequest<ApiResponse<{ updatedCount: number }>>(
+      "/admin/products/bulk-update",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  bulkImport(products: CreateProductPayload[]) {
+    return apiRequest<
+      ApiResponse<{
+        importedCount: number;
+        failedCount: number;
+        created: Array<{ id: string; sku: string; slug: string }>;
+        errors: Array<{ index: number; sku: string; message: string }>;
+      }>
+    >("/admin/products/bulk-import", {
+      method: "POST",
+      body: JSON.stringify({ products }),
+    });
   },
 
   remove(id: string) {

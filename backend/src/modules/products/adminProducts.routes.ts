@@ -11,6 +11,7 @@ import { validate } from "../../middlewares/validate";
 import { productController } from "./products.controller";
 import {
   bulkImportProductsSchema,
+  bulkUpdateProductsSchema,
   createProductSchema,
   deleteImageParamsSchema,
   listProductsSchema,
@@ -57,6 +58,20 @@ adminProductsRouter.post(
   requirePermission("catalog:write"),
   validate(bulkImportProductsSchema),
   productController.bulkImport
+);
+
+adminProductsRouter.post(
+  "/bulk-update",
+  requirePermission("catalog:write"),
+  validate(bulkUpdateProductsSchema),
+  productController.bulkUpdate
+);
+
+adminProductsRouter.post(
+  "/:id/duplicate",
+  requirePermission("catalog:write"),
+  validate(productIdParamSchema),
+  productController.duplicate
 );
 
 adminProductsRouter.post(

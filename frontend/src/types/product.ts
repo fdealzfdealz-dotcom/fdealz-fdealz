@@ -17,6 +17,7 @@ export interface ProductVariant {
   inventory: {
     quantityOnHand: number;
     quantityReserved: number;
+    reorderLevel?: number;
   } | null;
 }
 
@@ -44,6 +45,7 @@ export interface ProductDetail {
   basePrice: string;
   compareAtPrice: string | null;
   discountPercent: string | null;
+  costPrice?: string | null;
   taxRate: string;
   hsnCode: string | null;
   status: ProductStatus;
@@ -53,6 +55,12 @@ export interface ProductDetail {
   /** Hand-picked for the home page "New Arrivals" section. */
   isNewArrival?: boolean;
   weightKg: string | null;
+  dimensions?: {
+    lengthCm?: number;
+    widthCm?: number;
+    heightCm?: number;
+    sizeChart?: string | null;
+  } | null;
   shippingInfo: string | null;
   /** Large photos for the "From the manufacturer" section, like Amazon's A+ content. */
   manufacturerImages?: ManufacturerImage[] | null;
@@ -126,6 +134,7 @@ export interface CreateProductPayload {
   basePrice: number;
   compareAtPrice?: number | null;
   discountPercent?: number | null;
+  costPrice?: number | null;
   taxRate?: number;
   hsnCode?: string | null;
   status?: ProductStatus;
@@ -133,6 +142,12 @@ export interface CreateProductPayload {
   isTrending?: boolean;
   isNewArrival?: boolean;
   weightKg?: number | null;
+  dimensions?: {
+    lengthCm?: number;
+    widthCm?: number;
+    heightCm?: number;
+    sizeChart?: string | null;
+  } | null;
   shippingInfo?: string | null;
   manufacturerImages?: ManufacturerImage[];
   metaTitle?: string | null;
@@ -145,8 +160,10 @@ export interface CreateProductPayload {
     name: string;
     price: number;
     compareAtPrice?: number | null;
+    costPrice?: number | null;
     isDefault?: boolean;
     initialStock: number;
+    reorderLevel?: number;
     options?: Record<string, string>;
   }>;
   images?: Array<{ url: string; altText?: string; isPrimary?: boolean }>;

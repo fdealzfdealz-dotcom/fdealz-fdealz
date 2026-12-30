@@ -229,13 +229,60 @@ export const productController = {
   },
 
   async bulkExport(
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
   ): Promise<void> {
     try {
-      const items = await productService.bulkExport();
-      sendSuccess(res, items, "Bulk export generated successfully");
+      const format =
+        req.query.format === "csv" || req.query.format === "xlsx"
+          ? req.query.format
+          : "json";
+      const result = await productService.bulkExport(
+        req.query as unknown as ListProductsQuery,
+        format
+      );
+      if (format === "csv" || format === "xlsx") {
+        const file = result as {
+          content: string;
+          contentType: string;
+          filename: string;
+        };
+        res.setHeader("Content-Type", file.contentType);
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="${file.filename}"`
+        );
+        res.status(200).send(file.content);
+        return;
+      }
+      sendSuccess(res, result, "Bulk export generated successfully");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async duplicate(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const product = await productService.duplicate(String(req.params.id));
+      sendSuccess(res, product, "Product duplicated successfully", 201);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async bulkUpdate(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const result = await productService.bulkUpdate(req.body);
+      sendSuccess(res, result, "Bulk product update completed");
     } catch (error) {
       next(error);
     }

@@ -91,7 +91,11 @@ export const listProductsSchema = z.object({
       .enum(["true", "false"])
       .optional()
       .transform((val) => (val === undefined ? undefined : val === "true")),
+    stockStatus: z.enum(["in_stock", "low_stock", "out_of_stock"]).optional(),
     minDiscount: z.coerce.number().min(0).max(100).optional(),
+    maxDiscount: z.coerce.number().min(0).max(100).optional(),
+    startDate: z.string().trim().optional(),
+    endDate: z.string().trim().optional(),
     minWarrantyMonths: z.coerce.number().int().min(0).optional(),
     specLabel: z.string().trim().optional(),
     specValue: z.string().trim().optional(),
@@ -266,5 +270,17 @@ export const deleteImageParamsSchema = z.object({
 export const bulkImportProductsSchema = z.object({
   body: z.object({
     products: z.array(createProductSchema.shape.body).min(1).max(200),
+  }),
+});
+
+export const bulkUpdateProductsSchema = z.object({
+  body: z.object({
+    productIds: z.array(z.string().uuid()).min(1).max(200),
+    status: z.nativeEnum(ProductStatus).optional(),
+    basePrice: z.coerce.number().nonnegative().optional(),
+    compareAtPrice: z.coerce.number().nonnegative().nullable().optional(),
+    discountPercent: z.coerce.number().min(0).max(100).nullable().optional(),
+    stockQuantity: z.coerce.number().int().min(0).optional(),
+    reorderLevel: z.coerce.number().int().min(0).optional(),
   }),
 });

@@ -201,8 +201,40 @@ export const productService = {
             },
           },
         }),
-        ...(query.minDiscount !== undefined && {
-          discountPercent: { gte: String(query.minDiscount) },
+        ...(query.stockStatus === "in_stock" && {
+          variants: {
+            some: {
+              isActive: true,
+              inventory: { quantityOnHand: { gt: 0 } },
+            },
+          },
+        }),
+        ...(query.stockStatus === "out_of_stock" && {
+          variants: {
+            every: {
+              inventory: { quantityOnHand: { lte: 0 } },
+            },
+          },
+        }),
+        ...(query.stockStatus === "low_stock" && {
+          variants: {
+            some: {
+              isActive: true,
+              inventory: { quantityOnHand: { gt: 0, lte: 10 } },
+            },
+          },
+        }),
+        ...((query.minDiscount !== undefined || query.maxDiscount !== undefined) && {
+          discountPercent: {
+            ...(query.minDiscount !== undefined && { gte: String(query.minDiscount) }),
+            ...(query.maxDiscount !== undefined && { lte: String(query.maxDiscount) }),
+          },
+        }),
+        ...((query.startDate || query.endDate) && {
+          createdAt: {
+            ...(query.startDate && { gte: new Date(query.startDate) }),
+            ...(query.endDate && { lte: new Date(query.endDate) }),
+          },
         }),
         ...(query.minWarrantyMonths !== undefined && {
           warranty: { durationMonths: { gte: query.minWarrantyMonths } },
@@ -863,23 +895,261 @@ export const productService = {
     };
   },
 
-  async bulkExport() {
-    const { items } = await this.list({ page: 1, limit: 100 }, false);
-    return items.map((p) => ({
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      sku: p.sku,
-      modelNumber: p.modelNumber,
-      partNumber: p.partNumber,
-      brand: p.brand?.name ?? null,
-      basePrice: p.basePrice,
-      compareAtPrice: p.compareAtPrice,
-      taxRate: p.taxRate,
-      hsnCode: p.hsnCode,
-      status: p.status,
-      categories: p.categories.map((c) => c.category.slug),
-      variantCount: p.variants.length,
-    }));
+  async duplicate(id: string) {
+    const existing = await this.getById(id);
+    const suffix = Math.random().toString(36).slice(2, 6);
+    const primaryCat = existing.categories.find((c) => c.isPrimary)?.categoryId;
+
+    return this.create({
+      name: `${existing.name} (Copy)`,
+      slug: `${existing.slug}-copy-${suffix}`,
+      modelNumber: existing.modelNumber,
+      partNumber: existing.partNumber,
+      shortDescription: existing.shortDescription,
+      description: existing.description,
+      highlights: Array.isArray(existing.highlights)
+        ? (existing.highlights as string[])
+        : [],
+      brandId: existing.brandId,
+      categoryIds: existing.categories.map((c) => c.categoryId),
+      primaryCategoryId: primaryCat,
+      basePrice: Number(existing.basePrice),
+      compareAtPrice: existing.compareAtPrice
+        ? Number(existing.compareAtPrice)
+        : null,
+      discountPercent: existing.discountPercent
+        ? Number(existing.discountPercent)
+        : null,
+      costPrice: existing.costPrice ? Number(existing.costPrice) : null,
+      taxRate: Number(existing.taxRate),
+      hsnCode: existing.hsnCode,
+      status: ProductStatus.DRAFT,
+      isFeatured: existing.isFeatured,
+      isTrending: existing.isTrending,
+      isNewArrival: existing.isNewArrival,
+      weightKg: existing.weightKg ? Number(existing.weightKg) : null,
+      dimensions: (existing.dimensions as CreateProductDTO["dimensions"]) ?? null,
+      shippingInfo: existing.shippingInfo,
+      metaTitle: existing.metaTitle,
+      metaDescription: existing.metaDescription,
+      metaKeywords: existing.metaKeywords,
+      images: existing.images.map((img, i) => ({
+        url: img.url,
+        altText: img.altText,
+        isPrimary: img.isPrimary,
+        sortOrder: i,
+      })),
+      specifications: existing.specifications.map((s, i) => ({
+        groupName: s.groupName,
+        label: s.label,
+        value: s.value,
+        unit: s.unit,
+        sortOrder: i,
+      })),
+      variants: existing.variants.map((v, i) => ({
+        name: v.name,
+        price: Number(v.price),
+        compareAtPrice: v.compareAtPrice ? Number(v.compareAtPrice) : null,
+        costPrice: v.costPrice ? Number(v.costPrice) : null,
+        isDefault: i === 0,
+        isActive: v.isActive,
+        options: (v.options as Record<string, string | number | boolean>) ?? undefined,
+        initialStock: v.inventory?.quantityOnHand ?? 0,
+        reorderLevel: v.inventory?.reorderLevel ?? 10,
+      })),
+    });
+  },
+
+  async bulkUpdate(dto: {
+    productIds: string[];
+    status?: ProductStatus;
+    basePrice?: number;
+    compareAtPrice?: number | null;
+    discountPercent?: number | null;
+    stockQuantity?: number;
+    reorderLevel?: number;
+  }) {
+    const productData: Prisma.ProductUpdateManyMutationInput = {
+      ...(dto.status !== undefined && { status: dto.status }),
+      ...(dto.basePrice !== undefined && { basePrice: String(dto.basePrice) }),
+      ...(dto.compareAtPrice !== undefined && {
+        compareAtPrice:
+          dto.compareAtPrice !== null ? String(dto.compareAtPrice) : null,
+      }),
+      ...(dto.discountPercent !== undefined && {
+        discountPercent:
+          dto.discountPercent !== null ? String(dto.discountPercent) : null,
+      }),
+    };
+
+    const result = await withTransaction(async (tx) => {
+      if (Object.keys(productData).length > 0) {
+        await tx.product.updateMany({
+          where: { id: { in: dto.productIds } },
+          data: productData,
+        });
+      }
+
+      if (dto.basePrice !== undefined) {
+        await tx.productVariant.updateMany({
+          where: { productId: { in: dto.productIds } },
+          data: { price: String(dto.basePrice) },
+        });
+      }
+
+      if (dto.stockQuantity !== undefined || dto.reorderLevel !== undefined) {
+        const variants = await tx.productVariant.findMany({
+          where: { productId: { in: dto.productIds } },
+          select: { id: true },
+        });
+        const variantIds = variants.map((v) => v.id);
+        if (variantIds.length > 0) {
+          await tx.inventory.updateMany({
+            where: { variantId: { in: variantIds } },
+            data: {
+              ...(dto.stockQuantity !== undefined && {
+                quantityOnHand: dto.stockQuantity,
+              }),
+              ...(dto.reorderLevel !== undefined && {
+                reorderLevel: dto.reorderLevel,
+              }),
+            },
+          });
+        }
+      }
+
+      return { updatedCount: dto.productIds.length };
+    });
+
+    return result;
+  },
+
+  async bulkExport(query: ListProductsQuery = {}, format: "json" | "csv" | "xlsx" = "json") {
+    const { items } = await this.list({ ...query, page: 1, limit: 100 }, false);
+    const mapped = items.map((p) => {
+      const totalStock = p.variants.reduce(
+        (s, v) => s + (v.inventory?.quantityOnHand ?? 0),
+        0
+      );
+      return {
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        sku: p.sku,
+        modelNumber: p.modelNumber ?? "",
+        partNumber: p.partNumber ?? "",
+        brand: p.brand?.name ?? "",
+        basePrice: Number(p.basePrice).toFixed(2),
+        compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice).toFixed(2) : "",
+        costPrice: p.costPrice ? Number(p.costPrice).toFixed(2) : "",
+        discountPercent: p.discountPercent ? Number(p.discountPercent).toFixed(2) : "",
+        taxRate: Number(p.taxRate).toFixed(2),
+        hsnCode: p.hsnCode ?? "",
+        stock: totalStock,
+        status: p.status,
+        isFeatured: p.isFeatured,
+        isTrending: p.isTrending,
+        isNewArrival: p.isNewArrival,
+        weightKg: p.weightKg ? Number(p.weightKg).toFixed(3) : "",
+        tags: p.metaKeywords ?? "",
+        categories: p.categories.map((c) => c.category.slug).join("; "),
+        variantCount: p.variants.length,
+        createdAt: p.createdAt.toISOString(),
+      };
+    });
+
+    if (format === "json") return mapped;
+
+    const headers = [
+      "ID",
+      "Name",
+      "SKU",
+      "Slug",
+      "Brand",
+      "Categories",
+      "Regular Price",
+      "Selling Price",
+      "Purchase Cost",
+      "Discount %",
+      "Tax %",
+      "HSN",
+      "Stock",
+      "Variants",
+      "Status",
+      "Featured",
+      "Trending",
+      "New Arrival",
+      "Weight (kg)",
+      "Tags",
+      "Created At",
+    ];
+
+    const rows = mapped.map((m) => [
+      m.id,
+      m.name,
+      m.sku,
+      m.slug,
+      m.brand,
+      m.categories,
+      m.compareAtPrice,
+      m.basePrice,
+      m.costPrice,
+      m.discountPercent,
+      m.taxRate,
+      m.hsnCode,
+      m.stock,
+      m.variantCount,
+      m.status,
+      m.isFeatured ? "Yes" : "No",
+      m.isTrending ? "Yes" : "No",
+      m.isNewArrival ? "Yes" : "No",
+      m.weightKg,
+      m.tags,
+      m.createdAt,
+    ]);
+
+    if (format === "xlsx") {
+      const escXml = (v: unknown) =>
+        String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      const headerXml = headers
+        .map((h) => `<Cell><Data ss:Type="String">${escXml(h)}</Data></Cell>`)
+        .join("");
+      const bodyXml = rows
+        .map(
+          (r) =>
+            `<Row>${r
+              .map((c) => `<Cell><Data ss:Type="String">${escXml(c)}</Data></Cell>`)
+              .join("")}</Row>`
+        )
+        .join("");
+      return {
+        content: `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Products">
+    <Table><Row>${headerXml}</Row>${bodyXml}</Table>
+  </Worksheet>
+</Workbook>`,
+        contentType: "application/vnd.ms-excel; charset=utf-8",
+        filename: `fdealz-products-${new Date().toISOString().slice(0, 10)}.xls`,
+      };
+    }
+
+    const escCsv = (v: unknown) => {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return {
+      content: [
+        headers.map(escCsv).join(","),
+        ...rows.map((r) => r.map(escCsv).join(",")),
+      ].join("\n"),
+      contentType: "text/csv; charset=utf-8",
+      filename: `fdealz-products-${new Date().toISOString().slice(0, 10)}.csv`,
+    };
   },
 };

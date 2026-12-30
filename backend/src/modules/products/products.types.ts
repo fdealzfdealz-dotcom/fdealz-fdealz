@@ -4,6 +4,7 @@ export interface ProductDimensions {
   lengthCm?: number;
   widthCm?: number;
   heightCm?: number;
+  sizeChart?: string | null;
 }
 
 export interface ProductVariantInput {
@@ -127,7 +128,11 @@ export interface ListProductsQuery {
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;
+  stockStatus?: "in_stock" | "low_stock" | "out_of_stock";
   minDiscount?: number;
+  maxDiscount?: number;
+  startDate?: string;
+  endDate?: string;
   minWarrantyMonths?: number;
   specLabel?: string;
   specValue?: string;

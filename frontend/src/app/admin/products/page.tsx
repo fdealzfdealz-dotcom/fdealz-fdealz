@@ -39,6 +39,7 @@ import type {
   ProductDetail,
   ProductStatus,
 } from "@/types";
+import { env } from "@/utils";
 
 interface VariantDraft {
   id?: string;
@@ -49,6 +50,7 @@ interface VariantDraft {
   price: string;
   compareAtPrice: string;
   stock: string;
+  reorderLevel: string;
 }
 
 interface SpecDraft {
@@ -66,6 +68,7 @@ function createEmptyVariantDraft(index = 1, optionCount = 0): VariantDraft {
     price: "499",
     compareAtPrice: "699",
     stock: "25",
+    reorderLevel: "10",
   };
 }
 
@@ -91,6 +94,27 @@ export default function AdminProductsPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [categoryFilterId, setCategoryFilterId] = useState<string>("");
+  const [brandFilterId, setBrandFilterId] = useState<string>("");
+  const [minPriceFilter, setMinPriceFilter] = useState<string>("");
+  const [maxPriceFilter, setMaxPriceFilter] = useState<string>("");
+  const [stockStatusFilter, setStockStatusFilter] = useState<"" | "in_stock" | "low_stock" | "out_of_stock">("");
+  const [minDiscountFilter, setMinDiscountFilter] = useState<string>("");
+  const [maxDiscountFilter, setMaxDiscountFilter] = useState<string>("");
+  const [startDateFilter, setStartDateFilter] = useState<string>("");
+  const [endDateFilter, setEndDateFilter] = useState<string>("");
+  const [showFilters, setShowFilters] = useState(false);
+
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [bulkStatus, setBulkStatus] = useState<string>("");
+  const [bulkPrice, setBulkPrice] = useState<string>("");
+  const [bulkStock, setBulkStock] = useState<string>("");
+  const [bulkReorder, setBulkReorder] = useState<string>("");
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [importCsvText, setImportCsvText] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
   const [sectionFilter, setSectionFilter] = useState<
     "all" | "recent" | "featured" | "new_arrival"
   >("all");
@@ -114,8 +138,17 @@ export default function AdminProductsPage() {
   const [attributeValues, setAttributeValues] = useState<Record<string, unknown>>({});
   const [basePrice, setBasePrice] = useState("499");
   const [compareAtPrice, setCompareAtPrice] = useState("699");
+  const [costPrice, setCostPrice] = useState("");
+  const [discountPercent, setDiscountPercent] = useState("");
+  const [productStatus, setProductStatus] = useState<ProductStatus>("ACTIVE");
   const [taxRate, setTaxRate] = useState("18");
   const [hsnCode, setHsnCode] = useState("");
+  const [weightKg, setWeightKg] = useState("");
+  const [lengthCm, setLengthCm] = useState("");
+  const [widthCm, setWidthCm] = useState("");
+  const [heightCm, setHeightCm] = useState("");
+  const [sizeChart, setSizeChart] = useState("");
+  const [richDescPreview, setRichDescPreview] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isTrending, setIsTrending] = useState(false);
   const [isNewArrival, setIsNewArrival] = useState(false);
@@ -198,6 +231,15 @@ export default function AdminProductsPage() {
         productService.listAdmin({
           search: search || undefined,
           status: (statusFilter || undefined) as ProductStatus | undefined,
+          categoryId: categoryFilterId || undefined,
+          brandId: brandFilterId || undefined,
+          minPrice: minPriceFilter ? Number(minPriceFilter) : undefined,
+          maxPrice: maxPriceFilter ? Number(maxPriceFilter) : undefined,
+          stockStatus: stockStatusFilter || undefined,
+          minDiscount: minDiscountFilter ? Number(minDiscountFilter) : undefined,
+          maxDiscount: maxDiscountFilter ? Number(maxDiscountFilter) : undefined,
+          startDate: startDateFilter ? `${startDateFilter}T00:00:00` : undefined,
+          endDate: endDateFilter ? `${endDateFilter}T23:59:59.999` : undefined,
           ...(sectionFilter === "recent" ? { sort: "newest" } : {}),
           ...(sectionFilter === "featured" ? { isFeatured: true } : {}),
           ...(sectionFilter === "new_arrival" ? { isNewArrival: true } : {}),
@@ -219,7 +261,21 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, sectionFilter, page]);
+  }, [
+    search,
+    statusFilter,
+    categoryFilterId,
+    brandFilterId,
+    minPriceFilter,
+    maxPriceFilter,
+    stockStatusFilter,
+    minDiscountFilter,
+    maxDiscountFilter,
+    startDateFilter,
+    endDateFilter,
+    sectionFilter,
+    page,
+  ]);
 
   // The search in the admin header opens /admin/products?search=...
   useEffect(() => {
@@ -227,7 +283,23 @@ export default function AdminProductsPage() {
     if (wanted) setSearch(wanted);
   }, []);
 
-  useEffect(() => setPage(1), [search, statusFilter, sectionFilter]);
+  useEffect(
+    () => setPage(1),
+    [
+      search,
+      statusFilter,
+      categoryFilterId,
+      brandFilterId,
+      minPriceFilter,
+      maxPriceFilter,
+      stockStatusFilter,
+      minDiscountFilter,
+      maxDiscountFilter,
+      startDateFilter,
+      endDateFilter,
+      sectionFilter,
+    ]
+  );
 
   useEffect(() => {
     void loadAll();
@@ -248,8 +320,16 @@ export default function AdminProductsPage() {
     setAttributeValues({});
     setBasePrice("499");
     setCompareAtPrice("699");
+    setCostPrice("");
+    setDiscountPercent("");
+    setProductStatus("ACTIVE");
     setTaxRate("18");
     setHsnCode("");
+    setWeightKg("");
+    setLengthCm("");
+    setWidthCm("");
+    setHeightCm("");
+    setSizeChart("");
     setIsFeatured(false);
     setIsTrending(false);
     setIsNewArrival(false);
@@ -317,8 +397,16 @@ export default function AdminProductsPage() {
     );
     setBasePrice(String(product.basePrice));
     setCompareAtPrice(product.compareAtPrice ? String(product.compareAtPrice) : "");
+    setCostPrice(product.costPrice ? String(product.costPrice) : "");
+    setDiscountPercent(product.discountPercent ? String(product.discountPercent) : "");
+    setProductStatus(product.status);
     setTaxRate(String(product.taxRate ?? "18"));
     setHsnCode(product.hsnCode ?? "");
+    setWeightKg(product.weightKg ? String(product.weightKg) : "");
+    setLengthCm(product.dimensions?.lengthCm ? String(product.dimensions.lengthCm) : "");
+    setWidthCm(product.dimensions?.widthCm ? String(product.dimensions.widthCm) : "");
+    setHeightCm(product.dimensions?.heightCm ? String(product.dimensions.heightCm) : "");
+    setSizeChart(product.dimensions?.sizeChart ?? "");
     setIsFeatured(product.isFeatured);
     setIsTrending(Boolean(product.isTrending));
     setIsNewArrival(Boolean(product.isNewArrival));
@@ -361,6 +449,7 @@ export default function AdminProductsPage() {
             price: String(v.price),
             compareAtPrice: v.compareAtPrice ? String(v.compareAtPrice) : "",
             stock: String(v.inventory?.quantityOnHand ?? 0),
+            reorderLevel: String(v.inventory?.reorderLevel ?? 10),
           }))
         : [createEmptyVariantDraft(1)]
     );
@@ -493,6 +582,7 @@ export default function AdminProductsPage() {
           : null,
         isDefault: idx === 0,
         initialStock: Number(v.stock) || 0,
+        reorderLevel: Number(v.reorderLevel) || 10,
       }))
       .filter((v) => v.name);
 
@@ -535,6 +625,28 @@ export default function AdminProductsPage() {
         )
         .map(([attributeId, value]) => ({ attributeId, value }));
 
+      const parsedWeight = weightKg.trim() ? Number(weightKg) : null;
+      const parsedDimensions =
+        lengthCm.trim() || widthCm.trim() || heightCm.trim() || sizeChart.trim()
+          ? {
+              ...(lengthCm.trim() && { lengthCm: Number(lengthCm) }),
+              ...(widthCm.trim() && { widthCm: Number(widthCm) }),
+              ...(heightCm.trim() && { heightCm: Number(heightCm) }),
+              ...(sizeChart.trim() && { sizeChart: sizeChart.trim() }),
+            }
+          : null;
+      const computedDiscount = discountPercent.trim()
+        ? Number(discountPercent)
+        : compareAtPrice && Number(compareAtPrice) > Number(basePrice)
+          ? Number(
+              (
+                ((Number(compareAtPrice) - Number(basePrice)) /
+                  Number(compareAtPrice)) *
+                100
+              ).toFixed(2)
+            )
+          : null;
+
       if (editingProduct) {
         await productService.update(editingProduct.id, {
           name: name.trim(),
@@ -547,8 +659,13 @@ export default function AdminProductsPage() {
           primaryCategoryId: primaryCategoryId || selectedCategoryIds[0],
           basePrice: Number(basePrice),
           compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+          costPrice: costPrice ? Number(costPrice) : null,
+          discountPercent: computedDiscount,
+          status: productStatus,
           taxRate: Number(taxRate) || 0,
           hsnCode: hsnCode.trim() || null,
+          weightKg: parsedWeight,
+          dimensions: parsedDimensions,
           shortDescription: shortDescription.trim() || null,
           description: serializedDescription,
           highlights: cleanedHighlights,
@@ -585,15 +702,19 @@ export default function AdminProductsPage() {
         primaryCategoryId: primaryCategoryId || selectedCategoryIds[0],
         basePrice: Number(basePrice),
         compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+        costPrice: costPrice ? Number(costPrice) : null,
+        discountPercent: computedDiscount,
         taxRate: Number(taxRate) || 0,
         hsnCode: hsnCode.trim() || null,
+        weightKg: parsedWeight,
+        dimensions: parsedDimensions,
         shortDescription: shortDescription.trim() || null,
         description: serializedDescription,
         ...(cleanedHighlights.length > 0 ? { highlights: cleanedHighlights } : {}),
         metaTitle: metaTitle.trim() || null,
         metaDescription: metaDescription.trim() || null,
         metaKeywords: metaKeywords.trim() || null,
-        status: "ACTIVE",
+        status: productStatus,
         variants:
           cleanedVariants.length > 0
             ? cleanedVariants
@@ -657,6 +778,167 @@ export default function AdminProductsPage() {
     }
   }
 
+  async function handleDuplicate(product: ProductDetail) {
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await productService.duplicate(product.id);
+      setNotice(`Duplicated "${product.name}" as "${res.data?.name ?? "Copy"}" (Draft).`);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Duplicate failed");
+    }
+  }
+
+  function clearAllFilters() {
+    setSearch("");
+    setStatusFilter("");
+    setCategoryFilterId("");
+    setBrandFilterId("");
+    setMinPriceFilter("");
+    setMaxPriceFilter("");
+    setStockStatusFilter("");
+    setMinDiscountFilter("");
+    setMaxDiscountFilter("");
+    setStartDateFilter("");
+    setEndDateFilter("");
+    setSectionFilter("all");
+  }
+
+  async function handleBulkUpdate() {
+    if (selectedProductIds.length === 0) return;
+    setError(null);
+    setNotice(null);
+    try {
+      await productService.bulkUpdate({
+        productIds: selectedProductIds,
+        ...(bulkStatus ? { status: bulkStatus as ProductStatus } : {}),
+        ...(bulkPrice.trim() ? { basePrice: Number(bulkPrice) } : {}),
+        ...(bulkStock.trim() ? { stockQuantity: Number(bulkStock) } : {}),
+        ...(bulkReorder.trim() ? { reorderLevel: Number(bulkReorder) } : {}),
+      });
+      setNotice(`Updated ${selectedProductIds.length} product(s).`);
+      setSelectedProductIds([]);
+      setBulkStatus("");
+      setBulkPrice("");
+      setBulkStock("");
+      setBulkReorder("");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Bulk update failed");
+    }
+  }
+
+  async function handleBulkImportSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    const lines = importCsvText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length < 2) {
+      setError("Paste CSV/TSV with a header row and at least one product row.");
+      return;
+    }
+    const delim = lines[0].includes("\t") ? "\t" : ",";
+    const headers = lines[0].split(delim).map((h) => h.trim().toLowerCase());
+    const defaultCatId = categories[0]?.id;
+    const parsed: CreateProductPayload[] = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(delim).map((c) => c.trim().replace(/^"|"$/g, ""));
+      const row: Record<string, string> = {};
+      headers.forEach((h, idx) => {
+        row[h] = cols[idx] ?? "";
+      });
+      const pName = row.name || row["product name"];
+      if (!pName) continue;
+      const pSlug =
+        row.slug ||
+        pName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") +
+          `-${i}`;
+      const price = Number(row.price || row.baseprice || row["selling price"] || 499);
+      const mrp = row.mrp || row.compareatprice || row["regular price"];
+      const stock = Number(row.stock || row.quantity || 25);
+      parsed.push({
+        name: pName,
+        slug: pSlug,
+        ...(row.sku ? { sku: row.sku } : {}),
+        categoryIds: defaultCatId ? [defaultCatId] : [],
+        basePrice: price,
+        ...(mrp ? { compareAtPrice: Number(mrp) } : {}),
+        taxRate: Number(row.taxrate || row.gst || 18),
+        status: (row.status as ProductStatus) || "DRAFT",
+        variants: [
+          {
+            name: "Standard",
+            price,
+            ...(mrp ? { compareAtPrice: Number(mrp) } : {}),
+            isDefault: true,
+            initialStock: stock,
+          },
+        ],
+      });
+    }
+    if (parsed.length === 0) {
+      setError("No valid product rows found.");
+      return;
+    }
+    try {
+      const res = await productService.bulkImport(parsed);
+      setNotice(
+        `Imported ${res.data?.importedCount ?? 0} product(s)${
+          res.data?.failedCount ? ` (${res.data.failedCount} failed)` : ""
+        }.`
+      );
+      setShowBulkImport(false);
+      setImportCsvText("");
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Bulk import failed");
+    }
+  }
+
+  async function handleExportProducts(format: "csv" | "xlsx") {
+    setExporting(true);
+    try {
+      const params = new URLSearchParams({ format });
+      if (search) params.set("search", search);
+      if (statusFilter) params.set("status", statusFilter);
+      if (categoryFilterId) params.set("categoryId", categoryFilterId);
+      if (brandFilterId) params.set("brandId", brandFilterId);
+      if (minPriceFilter) params.set("minPrice", minPriceFilter);
+      if (maxPriceFilter) params.set("maxPrice", maxPriceFilter);
+      if (stockStatusFilter) params.set("stockStatus", stockStatusFilter);
+      if (minDiscountFilter) params.set("minDiscount", minDiscountFilter);
+      if (maxDiscountFilter) params.set("maxDiscount", maxDiscountFilter);
+      if (startDateFilter) params.set("startDate", `${startDateFilter}T00:00:00`);
+      if (endDateFilter) params.set("endDate", `${endDateFilter}T23:59:59.999`);
+
+      const res = await fetch(
+        `${env.apiBaseUrl}/admin/products/bulk-export?${params.toString()}`,
+        { credentials: "include" }
+      );
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fdealz-products-${new Date().toISOString().slice(0, 10)}.${format === "xlsx" ? "xls" : "csv"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("Failed to export products.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <AdminShell
       title="Product Management"
@@ -664,19 +946,296 @@ export default function AdminProductsPage() {
       onSearchChange={setSearch}
       searchPlaceholder="Search products by name, SKU, model..."
       headerFilter={
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-teal-600 focus:border-teal-700 focus:outline-none"
-        >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Published (Active)</option>
-          <option value="DRAFT">Draft</option>
-          <option value="ARCHIVED">Archived</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-teal-600 focus:border-teal-700 focus:outline-none"
+          >
+            <option value="">All Statuses</option>
+            <option value="ACTIVE">Active (Published)</option>
+            <option value="DRAFT">Draft</option>
+            <option value="ARCHIVED">Inactive / Archived</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className={`h-9 rounded-full border px-3 text-xs font-semibold transition ${
+              showFilters
+                ? "border-teal-700 bg-teal-50 text-teal-800"
+                : "border-slate-200 bg-white text-slate-700 hover:border-teal-600"
+            }`}
+          >
+            Filters
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBulkImport((v) => !v)}
+            className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-teal-600"
+          >
+            Bulk Upload
+          </button>
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={() => void handleExportProducts("csv")}
+            className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-teal-600 disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={() => void handleExportProducts("xlsx")}
+            className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-teal-600 disabled:opacity-50"
+          >
+            Export Excel
+          </button>
+        </div>
       }
     >
       <div className="space-y-4">
+        {notice && (
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+            {notice}
+          </div>
+        )}
+
+        {showFilters && !showCreate && (
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                Product Filters
+              </p>
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="text-xs font-semibold text-slate-500 hover:text-teal-700"
+              >
+                Clear all
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label>
+                <span className={adminFormLabelClass}>Category / Subcategory</span>
+                <select
+                  value={categoryFilterId}
+                  onChange={(e) => setCategoryFilterId(e.target.value)}
+                  className={adminInputClass}
+                >
+                  <option value="">All Categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={adminFormLabelClass}>Brand</span>
+                <select
+                  value={brandFilterId}
+                  onChange={(e) => setBrandFilterId(e.target.value)}
+                  className={adminInputClass}
+                >
+                  <option value="">All Brands</option>
+                  {brands.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className={adminFormLabelClass}>Stock Availability</span>
+                <select
+                  value={stockStatusFilter}
+                  onChange={(e) =>
+                    setStockStatusFilter(
+                      e.target.value as "" | "in_stock" | "low_stock" | "out_of_stock"
+                    )
+                  }
+                  className={adminInputClass}
+                >
+                  <option value="">All Stock</option>
+                  <option value="in_stock">In Stock</option>
+                  <option value="low_stock">Low Stock (1–10)</option>
+                  <option value="out_of_stock">Out of Stock</option>
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label>
+                  <span className={adminFormLabelClass}>Min Price ₹</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={minPriceFilter}
+                    onChange={(e) => setMinPriceFilter(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </label>
+                <label>
+                  <span className={adminFormLabelClass}>Max Price ₹</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={maxPriceFilter}
+                    onChange={(e) => setMaxPriceFilter(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label>
+                  <span className={adminFormLabelClass}>Min Disc %</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={minDiscountFilter}
+                    onChange={(e) => setMinDiscountFilter(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </label>
+                <label>
+                  <span className={adminFormLabelClass}>Max Disc %</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={maxDiscountFilter}
+                    onChange={(e) => setMaxDiscountFilter(e.target.value)}
+                    className={adminInputClass}
+                  />
+                </label>
+              </div>
+              <label>
+                <span className={adminFormLabelClass}>Added From</span>
+                <input
+                  type="date"
+                  value={startDateFilter}
+                  onChange={(e) => setStartDateFilter(e.target.value)}
+                  className={adminInputClass}
+                />
+              </label>
+              <label>
+                <span className={adminFormLabelClass}>Added To</span>
+                <input
+                  type="date"
+                  value={endDateFilter}
+                  onChange={(e) => setEndDateFilter(e.target.value)}
+                  className={adminInputClass}
+                />
+              </label>
+            </div>
+          </div>
+        )}
+
+        {showBulkImport && !showCreate && (
+          <form
+            onSubmit={handleBulkImportSubmit}
+            className="space-y-3 rounded-xl border border-teal-200 bg-teal-50/40 p-4 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+                  Bulk Product Upload (CSV / Excel Paste)
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  Paste CSV or Excel tab-separated rows with header:{" "}
+                  <code>name,sku,price,mrp,stock,taxRate,status</code>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowBulkImport(false)}
+                className={adminSecondaryButtonClass}
+              >
+                Close
+              </button>
+            </div>
+            <textarea
+              rows={5}
+              placeholder={"name,sku,price,mrp,stock,taxRate,status\nUSB-C Cable 1m,,299,499,50,18,ACTIVE"}
+              value={importCsvText}
+              onChange={(e) => setImportCsvText(e.target.value)}
+              className={`${adminInputClass} font-mono text-xs`}
+            />
+            <div className="flex items-center gap-2">
+              <button type="submit" className={adminPrimaryButtonClass}>
+                Import Products
+              </button>
+              <input
+                type="file"
+                accept=".csv,.txt"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  file.text().then((txt) => setImportCsvText(txt));
+                }}
+                className="text-xs text-slate-600"
+              />
+            </div>
+          </form>
+        )}
+
+        {selectedProductIds.length > 0 && !showCreate && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-3">
+            <span className="text-xs font-semibold text-teal-900">
+              {selectedProductIds.length} product(s) selected
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={bulkStatus}
+                onChange={(e) => setBulkStatus(e.target.value)}
+                className="rounded-lg border border-teal-300 bg-white px-2 py-1.5 text-xs"
+              >
+                <option value="">Keep Status</option>
+                <option value="ACTIVE">Set Active</option>
+                <option value="DRAFT">Set Draft</option>
+                <option value="ARCHIVED">Set Inactive/Archived</option>
+              </select>
+              <input
+                type="number"
+                step="0.01"
+                placeholder="New Price ₹"
+                value={bulkPrice}
+                onChange={(e) => setBulkPrice(e.target.value)}
+                className="w-28 rounded-lg border border-teal-300 bg-white px-2 py-1.5 text-xs"
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Set Stock"
+                value={bulkStock}
+                onChange={(e) => setBulkStock(e.target.value)}
+                className="w-24 rounded-lg border border-teal-300 bg-white px-2 py-1.5 text-xs"
+              />
+              <input
+                type="number"
+                min="0"
+                placeholder="Min Alert"
+                value={bulkReorder}
+                onChange={(e) => setBulkReorder(e.target.value)}
+                className="w-24 rounded-lg border border-teal-300 bg-white px-2 py-1.5 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => void handleBulkUpdate()}
+                className={adminPrimaryButtonClass}
+              >
+                Apply Bulk Update
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedProductIds([])}
+                className={adminSecondaryButtonClass}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
         {!showCreate && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Product sections">
@@ -882,6 +1441,106 @@ export default function AdminProductsPage() {
                   placeholder="e.g. 18"
                   value={taxRate}
                   onChange={(e) => setTaxRate(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Purchase Cost (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="e.g. 200"
+                  value={costPrice}
+                  onChange={(e) => setCostPrice(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Discount (%)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  placeholder="Auto from MRP"
+                  value={discountPercent}
+                  onChange={(e) => setDiscountPercent(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Status &amp; Visibility</label>
+                <select
+                  value={productStatus}
+                  onChange={(e) => setProductStatus(e.target.value as ProductStatus)}
+                  className={adminSelectClass}
+                >
+                  <option value="ACTIVE">Active (Visible)</option>
+                  <option value="DRAFT">Draft (Hidden)</option>
+                  <option value="ARCHIVED">Inactive / Archived</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Weight, Dimensions & Size Chart */}
+            <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 sm:grid-cols-4">
+              <div>
+                <label className={adminFormLabelClass}>Weight (kg)</label>
+                <input
+                  type="number"
+                  step="0.001"
+                  min="0"
+                  placeholder="e.g. 0.450"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Length (cm)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="e.g. 20"
+                  value={lengthCm}
+                  onChange={(e) => setLengthCm(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Width (cm)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="e.g. 12"
+                  value={widthCm}
+                  onChange={(e) => setWidthCm(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div>
+                <label className={adminFormLabelClass}>Height (cm)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="e.g. 5"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(e.target.value)}
+                  className={adminInputClass}
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <label className={adminFormLabelClass}>
+                  Size Chart (Optional — e.g. S: 36 in, M: 38 in, L: 40 in or cable gauge table)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Paste or enter size chart details..."
+                  value={sizeChart}
+                  onChange={(e) => setSizeChart(e.target.value)}
                   className={adminInputClass}
                 />
               </div>
@@ -1107,6 +1766,24 @@ export default function AdminProductsPage() {
                         className={adminInputClass}
                       />
                     </div>
+                    <div className="sm:col-span-1">
+                      <label className={adminFormLabelClass}>Min Alert</label>
+                      <input
+                        type="number"
+                        min={0}
+                        title="Minimum stock alert threshold"
+                        value={v.reorderLevel}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, reorderLevel: val } : item
+                            )
+                          );
+                        }}
+                        className={adminInputClass}
+                      />
+                    </div>
                     <div className="flex justify-end sm:col-span-1">
                       <button
                         type="button"
@@ -1258,17 +1935,74 @@ export default function AdminProductsPage() {
 
             <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className={`${adminFormLabelClass} mb-0`}>
-                  Product Description (Bullet Points)
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setDescriptionPoints((prev) => [...prev, ""])}
-                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
-                >
-                  + Add Point
-                </button>
+                <div>
+                  <label className={`${adminFormLabelClass} mb-0`}>
+                    Detailed Description (Rich Text / Bullet Points)
+                  </label>
+                  <p className="text-[11px] text-slate-500">
+                    Format with bold, italic, or headings, or add bullet points.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDescriptionPoints((prev) =>
+                        prev.map((item, i) =>
+                          i === prev.length - 1 ? `**${item || "Bold text"}**` : item
+                        )
+                      )
+                    }
+                    className="rounded border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    title="Bold"
+                  >
+                    B
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDescriptionPoints((prev) =>
+                        prev.map((item, i) =>
+                          i === prev.length - 1 ? `*${item || "Italic text"}*` : item
+                        )
+                      )
+                    }
+                    className="rounded border border-slate-200 bg-white px-2 py-1 text-xs italic text-slate-700 hover:bg-slate-100"
+                    title="Italic"
+                  >
+                    I
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRichDescPreview((v) => !v)}
+                    className="rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    {richDescPreview ? "Edit" : "Preview"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDescriptionPoints((prev) => [...prev, ""])}
+                    className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 transition hover:bg-teal-100"
+                  >
+                    + Add Point
+                  </button>
+                </div>
               </div>
+              {richDescPreview ? (
+                <div className="space-y-1.5 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">
+                  {descriptionPoints.filter((p) => p.trim()).length === 0 ? (
+                    <p className="text-slate-400">No description content yet.</p>
+                  ) : (
+                    <ul className="list-disc space-y-1 pl-4">
+                      {descriptionPoints
+                        .filter((p) => p.trim())
+                        .map((p, i) => (
+                          <li key={i}>{p}</li>
+                        ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
               <div className="space-y-2">
                 {descriptionPoints.map((point, idx) => (
                   <div key={idx} className="flex items-center gap-2">
@@ -1922,6 +2656,24 @@ export default function AdminProductsPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
+                  <th className="p-3.5">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all products"
+                      checked={
+                        products.length > 0 &&
+                        products.every((p) => selectedProductIds.includes(p.id))
+                      }
+                      onChange={() => {
+                        const pageIds = products.map((p) => p.id);
+                        const allSelected =
+                          pageIds.length > 0 &&
+                          pageIds.every((id) => selectedProductIds.includes(id));
+                        setSelectedProductIds(allSelected ? [] : pageIds);
+                      }}
+                      className="h-4 w-4 rounded border-slate-300 text-teal-700"
+                    />
+                  </th>
                   <th className="p-3.5">Product</th>
                   <th className="p-3.5">SKU</th>
                   <th className="p-3.5">Price</th>
@@ -1933,6 +2685,21 @@ export default function AdminProductsPage() {
               <tbody className="divide-y divide-slate-100">
                 {products.map((product) => (
                   <tr key={product.id} className="hover:bg-slate-50/70">
+                    <td className="px-3.5 py-2.5">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${product.name}`}
+                        checked={selectedProductIds.includes(product.id)}
+                        onChange={() =>
+                          setSelectedProductIds((prev) =>
+                            prev.includes(product.id)
+                              ? prev.filter((x) => x !== product.id)
+                              : [...prev, product.id]
+                          )
+                        }
+                        className="h-4 w-4 rounded border-slate-300 text-teal-700"
+                      />
+                    </td>
                     <td className="px-3.5 py-2.5">
                       <div className="flex items-center gap-2.5">
                         {product.images[0]?.url ? (
@@ -2003,6 +2770,15 @@ export default function AdminProductsPage() {
                           className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100"
                         >
                           <PencilIcon />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDuplicate(product)}
+                          aria-label="Duplicate Product"
+                          title="Duplicate Product"
+                          className="flex h-7 items-center justify-center rounded-lg border border-slate-200 px-2 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+                        >
+                          Copy
                         </button>
                         {product.status !== "ACTIVE" && (
                           <button
