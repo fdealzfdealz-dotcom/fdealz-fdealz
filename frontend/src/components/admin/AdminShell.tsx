@@ -30,6 +30,7 @@ const ADMIN_ROLE_SET = new Set([
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard & Reports", href: "/admin", icon: "dashboard" },
+  { label: "Sales & Reports", href: "/admin/reports", icon: "dashboard", permission: "orders:read", roles: ["ORDER_MANAGER"] },
   { label: "Categories", href: "/admin/categories", icon: "categories", permission: "catalog:read", roles: ["CATEGORY_MANAGER"] },
   { label: "Brands", href: "/admin/brands", icon: "brands", permission: "catalog:read", roles: ["PRODUCT_MANAGER", "CATEGORY_MANAGER"] },
   { label: "Products", href: "/admin/products", icon: "products", permission: "catalog:read", roles: ["PRODUCT_MANAGER"] },

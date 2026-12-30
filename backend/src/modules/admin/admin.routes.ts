@@ -24,6 +24,16 @@ adminRouter.use(authenticate, authorize(...ADMIN_ROLES));
 // Dashboard Metrics & Reports
 adminRouter.get("/dashboard/metrics", dashboardController.getMetrics);
 adminRouter.get("/dashboard/export", dashboardController.exportReport);
+adminRouter.get(
+  "/reports",
+  requirePermission("orders:read"),
+  adminManagementController.getReport
+);
+adminRouter.get(
+  "/reports/export",
+  requirePermission("orders:read"),
+  adminManagementController.exportReport
+);
 
 // Notifications
 adminRouter.get("/notifications", adminManagementController.listNotifications);

@@ -3,6 +3,7 @@ import { sendSuccess } from "../../utils/apiResponse";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { adminManagementRepository } from "./adminManagement.repository";
 import { adminUsersService } from "./adminUsers.service";
+import { reportsService, type ReportQuery, type ReportType } from "./reports.service";
 
 export const adminManagementController = {
   // Coupons
@@ -311,6 +312,51 @@ export const adminManagementController = {
     try {
       await adminUsersService.deleteCustomer(String(req.params.id));
       sendSuccess(res, null, "Customer deleted");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  // Sales & Reports
+  async getReport(req: Request, res: Response, next: NextFunction) {
+    try {
+      const q: ReportQuery = {
+        reportType: (req.query.reportType as ReportType) || "daily",
+        startDate: typeof req.query.startDate === "string" ? req.query.startDate : undefined,
+        endDate: typeof req.query.endDate === "string" ? req.query.endDate : undefined,
+        product: typeof req.query.product === "string" ? req.query.product : undefined,
+        categoryId: typeof req.query.categoryId === "string" ? req.query.categoryId : undefined,
+        customer: typeof req.query.customer === "string" ? req.query.customer : undefined,
+        paymentMethod: req.query.paymentMethod as ReportQuery["paymentMethod"],
+        orderStatus: req.query.orderStatus as ReportQuery["orderStatus"],
+        comparePrevious: req.query.comparePrevious === "true",
+      };
+      const report = await reportsService.generateReport(q);
+      sendSuccess(res, report, "Report generated");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async exportReport(req: Request, res: Response, next: NextFunction) {
+    try {
+      const q: ReportQuery = {
+        reportType: (req.query.reportType as ReportType) || "daily",
+        startDate: typeof req.query.startDate === "string" ? req.query.startDate : undefined,
+        endDate: typeof req.query.endDate === "string" ? req.query.endDate : undefined,
+        product: typeof req.query.product === "string" ? req.query.product : undefined,
+        categoryId: typeof req.query.categoryId === "string" ? req.query.categoryId : undefined,
+        customer: typeof req.query.customer === "string" ? req.query.customer : undefined,
+        paymentMethod: req.query.paymentMethod as ReportQuery["paymentMethod"],
+        orderStatus: req.query.orderStatus as ReportQuery["orderStatus"],
+      };
+      const format = req.query.format === "xlsx" ? "xlsx" : "csv";
+      const file = await reportsService.exportReport(q, format);
+      res.setHeader("Content-Type", file.contentType);
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${file.filename}"`
+      );
+      res.status(200).send(file.content);
     } catch (error) {
       next(error);
     }
