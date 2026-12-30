@@ -8,6 +8,7 @@ import {
   TrashIcon,
 } from "@/components/admin/AdminActionIcons";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { BrandLogoMark } from "@/components/brand/BrandLogoMark";
 import {
   adminFormCardClass,
   adminFormLabelClass,
@@ -303,18 +304,13 @@ export default function AdminBrandsPage() {
           <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-3">
-                {viewingBrand.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={viewingBrand.logoUrl}
-                    alt={viewingBrand.name}
-                    className="h-12 w-12 flex-shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+                <div className="flex h-12 min-w-[3rem] flex-shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-2">
+                  <BrandLogoMark
+                    slug={viewingBrand.slug}
+                    name={viewingBrand.name}
+                    logoUrl={viewingBrand.logoUrl}
                   />
-                ) : (
-                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-teal-50 text-base font-bold text-teal-800">
-                    {viewingBrand.name.slice(0, 1).toUpperCase()}
-                  </div>
-                )}
+                </div>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
                     Brand Details
@@ -444,18 +440,13 @@ export default function AdminBrandsPage() {
                   <tr key={brand.id} className="hover:bg-slate-50/70">
                     <td className="p-3.5">
                       <div className="flex items-center gap-3">
-                        {brand.logoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={brand.logoUrl}
-                            alt={brand.name}
-                            className="h-8 w-8 flex-shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-contain p-0.5"
+                        <div className="flex h-9 w-24 flex-shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 px-1.5">
+                          <BrandLogoMark
+                            slug={brand.slug}
+                            name={brand.name}
+                            logoUrl={brand.logoUrl}
                           />
-                        ) : (
-                          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-800">
-                            {brand.name.slice(0, 1).toUpperCase()}
-                          </div>
-                        )}
+                        </div>
                         <span className="font-semibold text-slate-900">
                           {brand.name}
                         </span>
