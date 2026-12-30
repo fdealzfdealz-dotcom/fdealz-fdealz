@@ -9,8 +9,9 @@ interface ZoomImage {
 }
 
 /**
- * The main product photo. On a computer, hovering magnifies the spot under
- * the pointer; clicking (or tapping on a phone) opens the full-screen viewer.
+ * The main product photo. On desktop, hovering shows an Amazon-style blue lens
+ * over the photo and a large side-by-side magnified preview panel; clicking
+ * (or tapping on mobile) opens the full-screen viewer.
  */
 export function ZoomableProductImage({
   image,
@@ -23,48 +24,88 @@ export function ZoomableProductImage({
   onOpen: () => void;
   className?: string;
 }) {
-  const [origin, setOrigin] = useState("50% 50%");
+  const [lensPos, setLensPos] = useState({ x: 50, y: 50, bgX: 50, bgY: 50 });
   const [hovering, setHovering] = useState(false);
+  const src = productImageUrl(image.url);
+
+  // Lens is 36% of container width/height -> 2.78x magnification
+  const LENS_HALF = 18;
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label="Zoom image"
-      className="group relative block w-full cursor-zoom-in overflow-hidden"
+    <div
+      className="relative h-full w-full"
       onMouseMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * 100;
-        const y = ((e.clientY - r.top) / r.height) * 100;
-        setOrigin(`${x}% ${y}%`);
+        const rawX = ((e.clientX - r.left) / r.width) * 100;
+        const rawY = ((e.clientY - r.top) / r.height) * 100;
+        const clampedX = Math.max(LENS_HALF, Math.min(100 - LENS_HALF, rawX));
+        const clampedY = Math.max(LENS_HALF, Math.min(100 - LENS_HALF, rawY));
+        const bgX = ((clampedX - LENS_HALF) / (100 - LENS_HALF * 2)) * 100;
+        const bgY = ((clampedY - LENS_HALF) / (100 - LENS_HALF * 2)) * 100;
+        setLensPos({ x: clampedX, y: clampedY, bgX, bgY });
       }}
-      onMouseEnter={(e) => {
-        // Hover zoom only with a real mouse, not on touch screens
-        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setHovering(true);
-        void e;
+      onMouseEnter={() => {
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          setHovering(true);
+        }
       }}
       onMouseLeave={() => setHovering(false)}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={productImageUrl(image.url)}
-        alt={image.altText ?? fallbackAlt}
-        {...protectedImageProps}
-        className={`${className ?? ""} protected-img transition-transform duration-150 ease-out`}
-        style={{
-          transformOrigin: origin,
-          transform: hovering ? "scale(2.2)" : "scale(1)",
-        }}
-      />
-      <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-slate-900/70 px-2.5 py-1 text-[11px] font-medium text-white opacity-90">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
-          <circle cx="8.5" cy="8.5" r="5.5" />
-          <path d="M12.5 12.5 17 17M8.5 6v5M6 8.5h5" strokeLinecap="round" />
-        </svg>
-        <span className="hidden sm:inline">Hover to zoom · click for full screen</span>
-        <span className="sm:hidden">Tap to zoom</span>
-      </span>
-    </button>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Zoom image"
+        className="group relative block h-full w-full cursor-zoom-in overflow-hidden rounded-2xl"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={image.altText ?? fallbackAlt}
+          {...protectedImageProps}
+          className={`${className ?? ""} protected-img`}
+        />
+
+        {/* Amazon-style blue-tinted zoom lens */}
+        {hovering && (
+          <span
+            aria-hidden="true"
+            style={{
+              left: `${lensPos.x - LENS_HALF}%`,
+              top: `${lensPos.y - LENS_HALF}%`,
+              width: `${LENS_HALF * 2}%`,
+              height: `${LENS_HALF * 2}%`,
+              backgroundImage:
+                "radial-gradient(rgba(59,130,246,0.35) 1px, transparent 1px)",
+              backgroundSize: "4px 4px",
+            }}
+            className="pointer-events-none absolute hidden border border-sky-400/80 bg-sky-300/20 shadow-sm lg:block"
+          />
+        )}
+
+        <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-teal-800 shadow-sm ring-1 ring-slate-200/80">
+          <span className="hidden sm:inline">Click to see full view</span>
+          <span className="sm:hidden">Tap to zoom</span>
+        </span>
+      </button>
+
+      {/* Side-by-side magnified flyout panel (desktop) */}
+      {hovering && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[calc(100%+16px)] top-0 z-40 hidden h-[480px] w-[480px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl xl:h-[540px] xl:w-[540px] lg:block"
+        >
+          <div
+            className="h-full w-full"
+            style={{
+              backgroundImage: `url("${src}")`,
+              backgroundRepeat: "no-repeat",
+              backgroundSize: "278% 278%",
+              backgroundPosition: `${lensPos.bgX}% ${lensPos.bgY}%`,
+            }}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 

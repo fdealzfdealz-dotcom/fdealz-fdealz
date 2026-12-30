@@ -317,10 +317,10 @@ export default function ProductDetailPage() {
               </nav>
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.08fr_1fr] lg:items-start">
                 {/* Sticky 1:1 Square Image Gallery */}
-                <div className="min-w-0 space-y-3 lg:sticky lg:top-28 lg:self-start">
+                <div className="relative z-20 min-w-0 space-y-3 lg:sticky lg:top-28 lg:self-start">
                   <div
                     ref={galleryRef}
-                    className="relative aspect-square w-full overflow-hidden rounded-2xl border border-slate-100 bg-[#F7F8F9]"
+                    className="relative aspect-square w-full rounded-2xl border border-slate-100 bg-[#F7F8F9]"
                   >
                     <button
                       type="button"
