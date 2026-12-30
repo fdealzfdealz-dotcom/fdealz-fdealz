@@ -38,6 +38,18 @@ adminInventoryRouter.get(
 );
 
 adminInventoryRouter.get(
+  "/movements",
+  requirePermission("inventory:read"),
+  inventoryController.getAllMovements
+);
+
+adminInventoryRouter.get(
+  "/export",
+  requirePermission("inventory:read"),
+  inventoryController.exportReport
+);
+
+adminInventoryRouter.get(
   "/:variantId/history",
   requirePermission("inventory:read"),
   validate(variantIdParamSchema),

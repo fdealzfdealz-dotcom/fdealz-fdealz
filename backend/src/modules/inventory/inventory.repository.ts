@@ -25,7 +25,9 @@ export const inventoryRepository = {
       include: {
         variant: {
           include: {
-            product: { select: { id: true, name: true, slug: true, sku: true } },
+            product: {
+              select: { id: true, name: true, slug: true, sku: true, costPrice: true },
+            },
           },
         },
       },
@@ -44,11 +46,44 @@ export const inventoryRepository = {
             id: true,
             sku: true,
             name: true,
-            product: { select: { name: true } },
+            price: true,
+            costPrice: true,
+            product: { select: { name: true, costPrice: true } },
           },
         },
       },
     });
+  },
+
+  findAllMovements(
+    where: Prisma.InventoryMovementWhereInput,
+    skip: number,
+    take: number,
+    db: DbClient = prisma
+  ) {
+    return Promise.all([
+      db.inventoryMovement.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: {
+          createdBy: { select: { id: true, email: true, firstName: true } },
+          inventory: {
+            select: {
+              variant: {
+                select: {
+                  sku: true,
+                  name: true,
+                  product: { select: { name: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+      db.inventoryMovement.count({ where }),
+    ]);
   },
 
   findByVariantId(variantId: string, db: DbClient = prisma) {

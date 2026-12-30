@@ -10,6 +10,7 @@ export const inventoryService = {
     limit?: number;
     search?: string;
     lowStockOnly?: boolean;
+    stockFilter?: "all" | "in_stock" | "low_stock" | "out_of_stock";
   }) {
     const { page, limit, skip } = parsePagination(query);
     const term = query.search?.trim();
@@ -33,16 +34,31 @@ export const inventoryService = {
 
     const mapped = rows.map((inv) => {
       const availableStock = Math.max(0, inv.quantityOnHand - inv.quantityReserved);
+      const unitCost = Number(
+        inv.variant.costPrice ?? inv.variant.product.costPrice ?? 0
+      );
+      const sellingPrice = Number(inv.variant.price ?? 0);
       return {
         ...inv,
         availableStock,
+        isOutOfStock: availableStock === 0,
         isLowStock: availableStock <= inv.reorderLevel,
+        unitCost: unitCost.toFixed(2),
+        sellingPrice: sellingPrice.toFixed(2),
+        stockValuation: (inv.quantityOnHand * unitCost).toFixed(2),
+        retailValuation: (inv.quantityOnHand * sellingPrice).toFixed(2),
       };
     });
 
-    const items = query.lowStockOnly
-      ? mapped.filter((i) => i.isLowStock)
-      : mapped;
+    const filterMode = query.stockFilter ?? (query.lowStockOnly ? "low_stock" : "all");
+    const items =
+      filterMode === "low_stock"
+        ? mapped.filter((i) => i.isLowStock && !i.isOutOfStock)
+        : filterMode === "out_of_stock"
+          ? mapped.filter((i) => i.isOutOfStock)
+          : filterMode === "in_stock"
+            ? mapped.filter((i) => i.availableStock > 0)
+            : mapped;
 
     return {
       items,
@@ -66,11 +82,19 @@ export const inventoryService = {
     let totalReserved = 0;
     let lowStockCount = 0;
     let outOfStockCount = 0;
+    let totalInventoryValuation = 0;
+    let totalRetailValuation = 0;
 
     for (const inv of all) {
       const available = Math.max(0, inv.quantityOnHand - inv.quantityReserved);
+      const unitCost = Number(
+        inv.variant.costPrice ?? inv.variant.product.costPrice ?? 0
+      );
+      const sellingPrice = Number(inv.variant.price ?? 0);
       totalOnHand += inv.quantityOnHand;
       totalReserved += inv.quantityReserved;
+      totalInventoryValuation += inv.quantityOnHand * unitCost;
+      totalRetailValuation += inv.quantityOnHand * sellingPrice;
       if (available === 0) outOfStockCount++;
       if (available <= inv.reorderLevel) lowStockCount++;
     }
@@ -82,6 +106,136 @@ export const inventoryService = {
       totalAvailable: Math.max(0, totalOnHand - totalReserved),
       lowStockCount,
       outOfStockCount,
+      totalInventoryValuation: totalInventoryValuation.toFixed(2),
+      totalRetailValuation: totalRetailValuation.toFixed(2),
+    };
+  },
+
+  async getAllMovements(query: {
+    page?: number;
+    limit?: number;
+    type?: InventoryMovementType;
+    search?: string;
+  }) {
+    const { page, limit, skip } = parsePagination(query);
+    const term = query.search?.trim();
+    const where: Prisma.InventoryMovementWhereInput = {
+      ...(query.type && { type: query.type }),
+      ...(term && {
+        OR: [
+          { notes: { contains: term } },
+          { referenceId: { contains: term } },
+          {
+            inventory: {
+              variant: {
+                OR: [
+                  { sku: { contains: term } },
+                  { product: { name: { contains: term } } },
+                ],
+              },
+            },
+          },
+        ],
+      }),
+    };
+    const [items, total] = await inventoryRepository.findAllMovements(
+      where,
+      skip,
+      limit
+    );
+    return {
+      items,
+      pagination: buildPaginationMeta(total, page, limit),
+    };
+  },
+
+  async exportReport(format: "csv" | "xlsx") {
+    const all = await inventoryRepository.findAllForReport();
+    const headers = [
+      "SKU",
+      "Product",
+      "Variant",
+      "On Hand",
+      "Reserved",
+      "Available",
+      "Reorder Level",
+      "Purchase Cost",
+      "Selling Price",
+      "Cost Valuation",
+      "Retail Valuation",
+      "Status",
+    ];
+
+    const rows = all.map((inv) => {
+      const available = Math.max(0, inv.quantityOnHand - inv.quantityReserved);
+      const unitCost = Number(
+        inv.variant.costPrice ?? inv.variant.product.costPrice ?? 0
+      );
+      const sellingPrice = Number(inv.variant.price ?? 0);
+      const status =
+        available === 0
+          ? "Out of Stock"
+          : available <= inv.reorderLevel
+            ? "Low Stock"
+            : "In Stock";
+      return [
+        inv.variant.sku,
+        inv.variant.product.name,
+        inv.variant.name,
+        inv.quantityOnHand,
+        inv.quantityReserved,
+        available,
+        inv.reorderLevel,
+        unitCost.toFixed(2),
+        sellingPrice.toFixed(2),
+        (inv.quantityOnHand * unitCost).toFixed(2),
+        (inv.quantityOnHand * sellingPrice).toFixed(2),
+        status,
+      ];
+    });
+
+    if (format === "xlsx") {
+      const escXml = (v: unknown) =>
+        String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      const headerXml = headers
+        .map((h) => `<Cell><Data ss:Type="String">${escXml(h)}</Data></Cell>`)
+        .join("");
+      const bodyXml = rows
+        .map(
+          (r) =>
+            `<Row>${r
+              .map((c) => `<Cell><Data ss:Type="String">${escXml(c)}</Data></Cell>`)
+              .join("")}</Row>`
+        )
+        .join("");
+      return {
+        content: `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Inventory">
+    <Table><Row>${headerXml}</Row>${bodyXml}</Table>
+  </Worksheet>
+</Workbook>`,
+        contentType: "application/vnd.ms-excel; charset=utf-8",
+        filename: `fdealz-inventory-${new Date().toISOString().slice(0, 10)}.xls`,
+      };
+    }
+
+    const escCsv = (v: unknown) => {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    return {
+      content: [
+        headers.map(escCsv).join(","),
+        ...rows.map((r) => r.map(escCsv).join(",")),
+      ].join("\n"),
+      contentType: "text/csv; charset=utf-8",
+      filename: `fdealz-inventory-${new Date().toISOString().slice(0, 10)}.csv`,
     };
   },
 
