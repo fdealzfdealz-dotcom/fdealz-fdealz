@@ -134,8 +134,9 @@ export function SiteFooter() {
         <div className="grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-5">
             <p className="max-w-sm text-sm leading-relaxed text-slate-300">
-              Precision electrical components, industrial cabling, and audio
-              electronics, delivered across India with a GST invoice.
+              Shop with factory deals for computer hardware, precision
+              electrical components, industrial cabling, and audio electronics
+              — delivered across India with a GST invoice.
             </p>
 
             <ul className="mt-6 space-y-3 text-sm">
