@@ -8,8 +8,27 @@ const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   [OrderStatus.PACKED]: [OrderStatus.SHIPPED, OrderStatus.CANCELLED],
   [OrderStatus.SHIPPED]: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED],
   [OrderStatus.OUT_FOR_DELIVERY]: [OrderStatus.DELIVERED],
-  [OrderStatus.DELIVERED]: [OrderStatus.REFUNDED],
-  [OrderStatus.CANCELLED]: [],
+  [OrderStatus.DELIVERED]: [
+    OrderStatus.RETURN_REQUESTED,
+    OrderStatus.RETURNED,
+    OrderStatus.REFUND_INITIATED,
+    OrderStatus.REFUNDED,
+  ],
+  [OrderStatus.CANCELLED]: [
+    OrderStatus.REFUND_INITIATED,
+    OrderStatus.REFUNDED,
+  ],
+  [OrderStatus.RETURN_REQUESTED]: [
+    OrderStatus.RETURNED,
+    OrderStatus.DELIVERED,
+    OrderStatus.REFUND_INITIATED,
+    OrderStatus.REFUNDED,
+  ],
+  [OrderStatus.RETURNED]: [
+    OrderStatus.REFUND_INITIATED,
+    OrderStatus.REFUNDED,
+  ],
+  [OrderStatus.REFUND_INITIATED]: [OrderStatus.REFUNDED],
   [OrderStatus.REFUNDED]: [],
 };
 

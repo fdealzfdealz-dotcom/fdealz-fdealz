@@ -6,6 +6,7 @@ import {
   ShipmentStatus,
   type Prisma,
 } from "@prisma/client";
+import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/AppError";
 import { buildWhereFilters } from "../../utils/filter";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
@@ -46,35 +47,153 @@ async function settleCashOnDelivery(
   await orderRepository.markCashCollected(order.id, payment.id, tx);
 }
 
-export const orderService = {
-  async listAdmin(query: {
-    page?: number;
-    limit?: number;
-    search?: string;
-    status?: OrderStatus;
-    paymentStatus?: PaymentStatus;
-  }) {
-    const { page, limit, skip } = parsePagination(query);
-    const term = query.search?.trim();
+export interface AdminOrderListQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: OrderStatus;
+  paymentStatus?: PaymentStatus;
+  paymentMethod?: PaymentProvider;
+  startDate?: string;
+  endDate?: string;
+  product?: string;
+  categoryId?: string;
+  customer?: string;
+  minAmount?: number;
+  maxAmount?: number;
+  location?: string;
+  shipmentStatus?: ShipmentStatus;
+}
 
-    const searchFilter: Prisma.OrderWhereInput | undefined = term
-      ? orderSearchFilter(term)
-      : undefined;
+async function buildAdminOrderWhere(
+  query: AdminOrderListQuery
+): Promise<Prisma.OrderWhereInput> {
+  const conditions: Prisma.OrderWhereInput[] = [
+    { orderNumber: { not: { startsWith: "CHK-" } } },
+  ];
 
-    const baseWhere = buildWhereFilters(
-      {
-        status: query.status,
-        paymentStatus: query.paymentStatus,
+  const term = query.search?.trim();
+  if (term) {
+    conditions.push(orderSearchFilter(term));
+  }
+
+  const baseWhere = buildWhereFilters({
+    status: query.status,
+    paymentStatus: query.paymentStatus,
+  }) as Prisma.OrderWhereInput;
+  if (Object.keys(baseWhere).length > 0) {
+    conditions.push(baseWhere);
+  }
+
+  if (query.paymentMethod) {
+    conditions.push({
+      payments: { some: { provider: query.paymentMethod } },
+    });
+  }
+
+  if (query.startDate || query.endDate) {
+    const start = query.startDate ? new Date(query.startDate) : undefined;
+    const end = query.endDate ? new Date(query.endDate) : undefined;
+    conditions.push({
+      placedAt: {
+        ...(start && !Number.isNaN(start.getTime()) && { gte: start }),
+        ...(end && !Number.isNaN(end.getTime()) && { lte: end }),
       },
-      searchFilter as Record<string, unknown> | undefined
-    ) as Prisma.OrderWhereInput;
+    });
+  }
 
-    const where: Prisma.OrderWhereInput = {
-      AND: [
-        baseWhere,
-        { orderNumber: { not: { startsWith: "CHK-" } } },
+  if (query.product?.trim()) {
+    const p = query.product.trim();
+    conditions.push({
+      items: {
+        some: {
+          OR: [
+            { productName: { contains: p } },
+            { sku: { contains: p } },
+            { productId: p },
+          ],
+        },
+      },
+    });
+  }
+
+  if (query.categoryId?.trim()) {
+    const cat = query.categoryId.trim();
+    conditions.push({
+      items: {
+        some: {
+          product: {
+            categories: { some: { categoryId: cat } },
+          },
+        },
+      },
+    });
+  }
+
+  if (query.customer?.trim()) {
+    const c = query.customer.trim();
+    conditions.push({
+      OR: [
+        { user: { email: { contains: c } } },
+        { user: { firstName: { contains: c } } },
+        { user: { lastName: { contains: c } } },
+        { user: { phone: { contains: c } } },
+        { user: { customerProfile: { customerNumber: { contains: c } } } },
+        { guestEmail: { contains: c } },
+        { guestPhone: { contains: c } },
       ],
-    };
+    });
+  }
+
+  if (query.minAmount !== undefined || query.maxAmount !== undefined) {
+    conditions.push({
+      grandTotal: {
+        ...(query.minAmount !== undefined && { gte: query.minAmount }),
+        ...(query.maxAmount !== undefined && { lte: query.maxAmount }),
+      },
+    });
+  }
+
+  if (query.shipmentStatus) {
+    conditions.push({
+      shipments: { some: { status: query.shipmentStatus } },
+    });
+  }
+
+  if (query.location?.trim()) {
+    const locPattern = `%${query.location.trim().toLowerCase()}%`;
+    const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM orders
+      WHERE LOWER(CAST(shipping_address_snapshot AS CHAR)) LIKE ${locPattern}
+    `;
+    conditions.push({
+      id: { in: rows.map((r) => r.id) },
+    });
+  }
+
+  return { AND: conditions };
+}
+
+function escapeCsv(val: unknown): string {
+  const s = String(val ?? "");
+  if (/[",\n\r]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+function escapeXml(val: unknown): string {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export const orderService = {
+  async listAdmin(query: AdminOrderListQuery) {
+    const { page, limit, skip } = parsePagination(query);
+    const where = await buildAdminOrderWhere(query);
 
     const [items, total] = await orderRepository.findMany(where, skip, limit);
     return {
@@ -324,6 +443,183 @@ export const orderService = {
         shippingTotal: order.shippingTotal,
         grandTotal: order.grandTotal,
       },
+    };
+  },
+
+  async updateNotes(id: string, notes: string) {
+    await this.getById(id);
+    return orderRepository.updateNotes(id, notes);
+  },
+
+  async notifyCustomer(id: string, customMessage?: string) {
+    const order = await this.getById(id);
+    const contact = extractOrderContact(order);
+    if (!contact.email && !order.userId) {
+      throw new AppError("No customer email or user account found for this order.", 400);
+    }
+
+    if (order.status === OrderStatus.SHIPPED) {
+      const latestShipment = order.shipments?.[0];
+      await notificationService.sendOrderShipped({
+        userId: order.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: order.orderNumber,
+        courierName: latestShipment?.carrier,
+        awbCode: latestShipment?.trackingNumber ?? undefined,
+        trackingUrl: latestShipment?.trackingUrl ?? undefined,
+      });
+    } else if (order.status === OrderStatus.CANCELLED) {
+      await notificationService.sendOrderCancelled({
+        userId: order.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: order.orderNumber,
+        reason: customMessage || "Order cancelled",
+      });
+    } else {
+      await notificationService.sendDeliveryUpdate({
+        userId: order.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: order.orderNumber,
+        status: customMessage ? `${order.status} (${customMessage})` : order.status,
+      });
+    }
+
+    return { notified: true, email: contact.email };
+  },
+
+  async bulkUpdateStatus(
+    orderIds: string[],
+    nextStatus: OrderStatus,
+    comment?: string,
+    adminUserId?: string
+  ) {
+    const updated: string[] = [];
+    const failed: Array<{ id: string; reason: string }> = [];
+
+    for (const id of orderIds) {
+      try {
+        await this.updateStatus(id, nextStatus, comment, adminUserId);
+        updated.push(id);
+      } catch (err) {
+        failed.push({
+          id,
+          reason: err instanceof Error ? err.message : "Failed to update",
+        });
+      }
+    }
+
+    return {
+      updatedCount: updated.length,
+      failedCount: failed.length,
+      updated,
+      failed,
+    };
+  },
+
+  async exportOrders(
+    query: AdminOrderListQuery,
+    format: "csv" | "xlsx"
+  ): Promise<{ content: string; contentType: string; filename: string }> {
+    const where = await buildAdminOrderWhere(query);
+    const orders = await orderRepository.findAllForExport(where);
+
+    const headers = [
+      "Order Number",
+      "Placed At",
+      "Customer Name",
+      "Customer Email",
+      "Customer Phone",
+      "Order Status",
+      "Payment Method",
+      "Payment Status",
+      "Coupon",
+      "Subtotal",
+      "Discount",
+      "Shipping",
+      "GST",
+      "Grand Total",
+      "Shipping City",
+      "Shipping State",
+      "Shipping Pincode",
+      "Courier",
+      "Tracking Number",
+      "Items",
+    ];
+
+    const rows = orders.map((o) => {
+      const snap = (o.shippingAddressSnapshot ?? {}) as Record<string, string>;
+      const payment = o.payments?.[0];
+      const shipment = o.shipments?.[0];
+      const itemsText = o.items
+        .map((i) => `${i.productName}${i.variantName ? ` (${i.variantName})` : ""} x${i.quantity}`)
+        .join("; ");
+
+      return [
+        o.orderNumber,
+        o.placedAt.toISOString(),
+        snap.fullName ??
+          ([o.user?.firstName, o.user?.lastName].filter(Boolean).join(" ") || "Guest"),
+        o.user?.email ?? o.guestEmail ?? "",
+        snap.mobile ?? o.user?.phone ?? o.guestPhone ?? "",
+        o.status,
+        payment?.provider ?? "",
+        o.paymentStatus,
+        o.couponCode ?? "",
+        Number(o.subtotal).toFixed(2),
+        Number(o.discountTotal).toFixed(2),
+        Number(o.shippingTotal).toFixed(2),
+        Number(o.taxTotal).toFixed(2),
+        Number(o.grandTotal).toFixed(2),
+        snap.city ?? "",
+        snap.state ?? "",
+        snap.postalCode ?? "",
+        shipment?.carrier ?? "",
+        shipment?.trackingNumber ?? shipment?.awbCode ?? "",
+        itemsText,
+      ];
+    });
+
+    if (format === "xlsx") {
+      const headerXml = headers
+        .map((h) => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`)
+        .join("");
+      const bodyXml = rows
+        .map(
+          (r) =>
+            `<Row>${r
+              .map((cell) => `<Cell><Data ss:Type="String">${escapeXml(cell)}</Data></Cell>`)
+              .join("")}</Row>`
+        )
+        .join("");
+      const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Orders">
+    <Table>
+      <Row>${headerXml}</Row>
+      ${bodyXml}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+      return {
+        content: xml,
+        contentType: "application/vnd.ms-excel; charset=utf-8",
+        filename: `fdealz-orders-${new Date().toISOString().slice(0, 10)}.xls`,
+      };
+    }
+
+    const csvLines = [
+      headers.map(escapeCsv).join(","),
+      ...rows.map((r) => r.map(escapeCsv).join(",")),
+    ];
+    return {
+      content: csvLines.join("\n"),
+      contentType: "text/csv; charset=utf-8",
+      filename: `fdealz-orders-${new Date().toISOString().slice(0, 10)}.csv`,
     };
   },
 };

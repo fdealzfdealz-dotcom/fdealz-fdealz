@@ -36,6 +36,18 @@ export function OrderReceipt({
                     {item.variantName}
                   </p>
                 )}
+                {item.variant?.attributes && item.variant.attributes.length > 0 && (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {item.variant.attributes.map((attr, idx) => (
+                      <span
+                        key={`${attr.attribute.name}-${idx}`}
+                        className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700"
+                      >
+                        {attr.attribute.name}: {attr.value}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {showSku && (
                   <p className="mt-0.5 font-mono text-xs font-semibold text-slate-700">
                     {item.sku}

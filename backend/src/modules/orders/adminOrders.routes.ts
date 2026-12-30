@@ -5,10 +5,13 @@ import { requirePermission } from "../../middlewares/requirePermission";
 import { validate } from "../../middlewares/validate";
 import { orderController } from "./orders.controller";
 import {
+  bulkOrderStatusSchema,
   cancelOrderSchema,
   fulfillmentSchema,
   listOrdersSchema,
+  notifyOrderSchema,
   orderIdParamSchema,
+  updateOrderNotesSchema,
   updateOrderStatusSchema,
 } from "./orders.validation";
 
@@ -24,6 +27,20 @@ adminOrdersRouter.get(
   requirePermission("orders:read"),
   validate(listOrdersSchema),
   orderController.list
+);
+
+adminOrdersRouter.get(
+  "/export",
+  requirePermission("orders:read"),
+  validate(listOrdersSchema),
+  orderController.exportOrders
+);
+
+adminOrdersRouter.post(
+  "/bulk-status",
+  requirePermission("orders:write"),
+  validate(bulkOrderStatusSchema),
+  orderController.bulkUpdateStatus
 );
 
 adminOrdersRouter.get(
@@ -45,6 +62,20 @@ adminOrdersRouter.patch(
   requirePermission("orders:write"),
   validate(updateOrderStatusSchema),
   orderController.updateStatus
+);
+
+adminOrdersRouter.patch(
+  "/:id/notes",
+  requirePermission("orders:write"),
+  validate(updateOrderNotesSchema),
+  orderController.updateNotes
+);
+
+adminOrdersRouter.post(
+  "/:id/notify",
+  requirePermission("orders:write"),
+  validate(notifyOrderSchema),
+  orderController.notify
 );
 
 adminOrdersRouter.post(

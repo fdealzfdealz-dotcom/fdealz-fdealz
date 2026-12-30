@@ -16,12 +16,31 @@ const orderDetailInclude = {
   },
   items: {
     include: {
-      variant: { include: { inventory: true } },
+      variant: {
+        include: {
+          inventory: true,
+          attributes: { include: { attribute: true } },
+        },
+      },
+      product: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          categories: {
+            select: { category: { select: { id: true, name: true } } },
+          },
+        },
+      },
     },
   },
-  payments: { include: { refunds: true } },
+  payments: { include: { refunds: { orderBy: { createdAt: "desc" as const } } } },
   statusHistory: { orderBy: { createdAt: "asc" as const } },
   shipments: { include: { trackingEvents: { orderBy: { occurredAt: "asc" as const } } } },
+  returnRequests: {
+    include: { items: true, refunds: true },
+    orderBy: { requestedAt: "desc" as const },
+  },
 } as const;
 
 export const orderRepository = {
@@ -46,6 +65,23 @@ export const orderRepository = {
   findById(id: string, db: DbClient = prisma) {
     return db.order.findUnique({
       where: { id },
+      include: orderDetailInclude,
+    });
+  },
+
+  findAllForExport(where: Prisma.OrderWhereInput, db: DbClient = prisma) {
+    return db.order.findMany({
+      where,
+      take: 5000,
+      orderBy: { placedAt: "desc" },
+      include: orderDetailInclude,
+    });
+  },
+
+  updateNotes(id: string, notes: string, db: DbClient = prisma) {
+    return db.order.update({
+      where: { id },
+      data: { notes },
       include: orderDetailInclude,
     });
   },
