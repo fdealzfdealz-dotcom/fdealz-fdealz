@@ -1,7 +1,13 @@
-import { DiscountType, ProductStatus } from "@prisma/client";
+import { ProductStatus } from "@prisma/client";
 import { AppError } from "../../utils/AppError";
 import { withTransaction } from "../../utils/transaction";
 import { discountedUnitPrice, quantityDiscountPercent } from "../../utils/quantityDiscount";
+import {
+  findBestAutomaticCoupon,
+  getAllCouponRules,
+  validateAndComputeCoupon,
+  type CartValidationItem,
+} from "../coupons/couponValidator";
 import { cartRepository } from "./cart.repository";
 import type {
   AddCartItemDTO,
@@ -39,6 +45,7 @@ async function computeTotals(
 ): Promise<CartSummaryTotals> {
   let subtotal = 0;
   let taxTotal = 0;
+  const validationItems: CartValidationItem[] = [];
 
   for (const item of cart.items) {
     const unitPrice = discountedUnitPrice(
@@ -51,6 +58,12 @@ async function computeTotals(
 
     subtotal += lineSubtotal;
     taxTotal += lineTax;
+    validationItems.push({
+      productId: item.variant.productId,
+      quantity: item.quantity,
+      unitPrice,
+      lineTotal: lineSubtotal,
+    });
   }
 
   let discountTotal = 0;
@@ -59,42 +72,32 @@ async function computeTotals(
 
   if (couponCode) {
     const coupon = await cartRepository.findCouponByCode(couponCode);
-    const now = Date.now();
-    if (
-      !coupon ||
-      !coupon.isActive ||
-      coupon.startsAt.getTime() > now ||
-      coupon.expiresAt.getTime() < now
-    ) {
+    if (!coupon) {
       throw new AppError("Coupon is invalid or expired.", 400, [
         { field: "couponCode", message: "Invalid or expired coupon", code: "INVALID_COUPON" },
       ]);
     }
-
-    if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
-      throw new AppError("Coupon usage limit reached.", 400);
-    }
-
-    if (
-      coupon.minOrderAmount !== null &&
-      subtotal < Number(coupon.minOrderAmount)
-    ) {
-      throw new AppError(
-        `Minimum order amount of ₹${coupon.minOrderAmount} required for this coupon.`,
-        400
-      );
-    }
-
+    const rulesMap = await getAllCouponRules();
+    const res = await validateAndComputeCoupon({
+      coupon,
+      rules: rulesMap[coupon.id],
+      userId: cart.userId,
+      subtotal,
+      items: validationItems,
+    });
     appliedCode = coupon.code;
-    if (coupon.discountType === DiscountType.PERCENTAGE) {
-      discountTotal = (subtotal * Number(coupon.discountValue)) / 100;
-      if (coupon.maxDiscountAmount !== null) {
-        discountTotal = Math.min(discountTotal, Number(coupon.maxDiscountAmount));
-      }
-    } else if (coupon.discountType === DiscountType.FIXED_AMOUNT) {
-      discountTotal = Math.min(subtotal, Number(coupon.discountValue));
-    } else if (coupon.discountType === DiscountType.FREE_SHIPPING) {
-      freeShipping = true;
+    discountTotal = res.discountTotal;
+    freeShipping = res.freeShipping;
+  } else if (subtotal > 0) {
+    const auto = await findBestAutomaticCoupon({
+      userId: cart.userId,
+      subtotal,
+      items: validationItems,
+    });
+    if (auto) {
+      appliedCode = auto.coupon.code;
+      discountTotal = auto.discountTotal;
+      freeShipping = auto.freeShipping;
     }
   }
 

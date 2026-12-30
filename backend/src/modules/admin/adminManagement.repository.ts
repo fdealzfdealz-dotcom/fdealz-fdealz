@@ -1,13 +1,18 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
+import {
+  getAllCouponRules,
+  saveCouponRules,
+  type CouponRules,
+} from "../coupons/couponValidator";
 
 export const adminManagementRepository = {
   // Coupons
-  listCoupons(skip: number, take: number, search?: string) {
+  async listCoupons(skip: number, take: number, search?: string) {
     const where: Prisma.CouponWhereInput = search
       ? { code: { contains: search } }
       : {};
-    return Promise.all([
+    const [coupons, total, rulesMap] = await Promise.all([
       prisma.coupon.findMany({
         where,
         skip,
@@ -15,16 +20,118 @@ export const adminManagementRepository = {
         orderBy: { createdAt: "desc" },
       }),
       prisma.coupon.count({ where }),
+      getAllCouponRules(),
     ]);
+
+    const codes = coupons.map((c) => c.code);
+    const orderAggs =
+      codes.length > 0
+        ? await prisma.order.groupBy({
+            by: ["couponCode"],
+            where: {
+              couponCode: { in: codes },
+              status: { not: "CANCELLED" },
+              orderNumber: { not: { startsWith: "CHK-" } },
+            },
+            _sum: { grandTotal: true, discountTotal: true },
+            _count: { id: true },
+          })
+        : [];
+    const perfMap = new Map(
+      orderAggs.map((o) => [
+        o.couponCode ?? "",
+        {
+          orders: o._count.id,
+          generatedRevenue: Number(o._sum.grandTotal ?? 0).toFixed(2),
+          totalDiscountUtilized: Number(o._sum.discountTotal ?? 0).toFixed(2),
+        },
+      ])
+    );
+
+    const items = coupons.map((c) => ({
+      ...c,
+      rules: rulesMap[c.id] ?? {},
+      performance: perfMap.get(c.code) ?? {
+        orders: 0,
+        generatedRevenue: "0.00",
+        totalDiscountUtilized: "0.00",
+      },
+    }));
+
+    return [items, total] as const;
   },
-  createCoupon(data: Prisma.CouponCreateInput) {
-    return prisma.coupon.create({ data });
+  async createCoupon(
+    data: Prisma.CouponCreateInput & { rules?: CouponRules }
+  ) {
+    const { rules, ...couponData } = data;
+    const created = await prisma.coupon.create({ data: couponData });
+    if (rules) {
+      await saveCouponRules(created.id, rules);
+    }
+    return { ...created, rules: rules ?? {} };
   },
-  updateCoupon(id: string, data: Prisma.CouponUpdateInput) {
-    return prisma.coupon.update({ where: { id }, data });
+  async updateCoupon(
+    id: string,
+    data: Prisma.CouponUpdateInput & { rules?: CouponRules }
+  ) {
+    const { rules, ...couponData } = data;
+    const updated =
+      Object.keys(couponData).length > 0
+        ? await prisma.coupon.update({ where: { id }, data: couponData })
+        : await prisma.coupon.findUniqueOrThrow({ where: { id } });
+    if (rules !== undefined) {
+      await saveCouponRules(id, rules);
+    }
+    const rulesMap = await getAllCouponRules();
+    return { ...updated, rules: rulesMap[id] ?? {} };
   },
-  deleteCoupon(id: string) {
+  async deleteCoupon(id: string) {
+    await saveCouponRules(id, null);
     return prisma.coupon.delete({ where: { id } });
+  },
+  async getCouponUsages(couponId: string) {
+    const coupon = await prisma.coupon.findUniqueOrThrow({
+      where: { id: couponId },
+    });
+    const [usages, orders] = await Promise.all([
+      prisma.couponUsage.findMany({
+        where: { couponId },
+        orderBy: { usedAt: "desc" },
+        take: 100,
+        include: {
+          user: { select: { email: true, firstName: true, lastName: true } },
+          order: {
+            select: {
+              id: true,
+              orderNumber: true,
+              grandTotal: true,
+              discountTotal: true,
+              placedAt: true,
+              status: true,
+            },
+          },
+        },
+      }),
+      prisma.order.findMany({
+        where: {
+          couponCode: coupon.code,
+          orderNumber: { not: { startsWith: "CHK-" } },
+        },
+        orderBy: { placedAt: "desc" },
+        take: 100,
+        select: {
+          id: true,
+          orderNumber: true,
+          grandTotal: true,
+          discountTotal: true,
+          placedAt: true,
+          status: true,
+          guestEmail: true,
+          user: { select: { email: true, firstName: true, lastName: true } },
+        },
+      }),
+    ]);
+    return { coupon, usages, orders };
   },
 
   // Banners

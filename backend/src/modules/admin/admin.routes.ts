@@ -81,6 +81,11 @@ adminRouter.delete(
   requirePermission("marketing:write"),
   adminManagementController.deleteCoupon
 );
+adminRouter.get(
+  "/coupons/:id/usages",
+  requirePermission("marketing:write"),
+  adminManagementController.getCouponUsages
+);
 
 // Banners
 adminRouter.get(

@@ -54,6 +54,16 @@ export const adminManagementController = {
       next(error);
     }
   },
+  async getCouponUsages(req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await adminManagementRepository.getCouponUsages(
+        String(req.params.id)
+      );
+      sendSuccess(res, data, "Coupon usage history fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
 
   // Banners
   async listBanners(_req: Request, res: Response, next: NextFunction) {

@@ -1,5 +1,4 @@
 import {
-  DiscountType,
   OrderStatus,
   PaymentStatus,
   ProductStatus,
@@ -9,6 +8,11 @@ import { AppError } from "../../utils/AppError";
 import { nextSequenceNumber, temporaryOrderReference } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
 import { discountedUnitPrice, quantityDiscountPercent } from "../../utils/quantityDiscount";
+import {
+  findBestAutomaticCoupon,
+  getAllCouponRules,
+  validateAndComputeCoupon,
+} from "../coupons/couponValidator";
 import { notificationService } from "../notifications/notification.service";
 import { ensureCustomerAccount } from "../customer/ensureCustomerAccount";
 import { cartRepository } from "../cart/cart.repository";
@@ -86,40 +90,41 @@ async function loadAndValidateCheckoutCart(
   let discountTotal = 0;
   let freeShipping = false;
   let appliedCoupon: { id: string; code: string } | null = null;
+  const validationItems = lineItems.map((li) => ({
+    productId: li.cartItem.variant.productId,
+    quantity: li.cartItem.quantity,
+    unitPrice: li.unitPrice,
+    lineTotal: li.lineSubtotal,
+  }));
 
   if (couponCode) {
     const coupon = await cartRepository.findCouponByCode(couponCode);
-    const now = Date.now();
-    if (
-      !coupon ||
-      !coupon.isActive ||
-      coupon.startsAt.getTime() > now ||
-      coupon.expiresAt.getTime() < now
-    ) {
+    if (!coupon) {
       throw new AppError("Coupon is invalid or expired.", 400, [
         { field: "couponCode", message: "Invalid or expired coupon", code: "INVALID_COUPON" },
       ]);
     }
-    if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
-      throw new AppError("Coupon usage limit reached.", 400);
-    }
-    if (coupon.minOrderAmount !== null && subtotal < Number(coupon.minOrderAmount)) {
-      throw new AppError(
-        `Minimum order amount of ₹${coupon.minOrderAmount} required.`,
-        400
-      );
-    }
-
+    const rulesMap = await getAllCouponRules();
+    const res = await validateAndComputeCoupon({
+      coupon,
+      rules: rulesMap[coupon.id],
+      userId: actor.userId ?? cart.userId,
+      subtotal,
+      items: validationItems,
+    });
     appliedCoupon = { id: coupon.id, code: coupon.code };
-    if (coupon.discountType === DiscountType.PERCENTAGE) {
-      discountTotal = (subtotal * Number(coupon.discountValue)) / 100;
-      if (coupon.maxDiscountAmount !== null) {
-        discountTotal = Math.min(discountTotal, Number(coupon.maxDiscountAmount));
-      }
-    } else if (coupon.discountType === DiscountType.FIXED_AMOUNT) {
-      discountTotal = Math.min(subtotal, Number(coupon.discountValue));
-    } else if (coupon.discountType === DiscountType.FREE_SHIPPING) {
-      freeShipping = true;
+    discountTotal = res.discountTotal;
+    freeShipping = res.freeShipping;
+  } else if (subtotal > 0) {
+    const auto = await findBestAutomaticCoupon({
+      userId: actor.userId ?? cart.userId,
+      subtotal,
+      items: validationItems,
+    });
+    if (auto) {
+      appliedCoupon = { id: auto.coupon.id, code: auto.coupon.code };
+      discountTotal = auto.discountTotal;
+      freeShipping = auto.freeShipping;
     }
   }
 
@@ -318,6 +323,16 @@ export const checkoutService = {
 
       if (appliedCoupon) {
         await checkoutRepository.incrementCouponUsage(appliedCoupon.id, tx);
+        if (orderUserId) {
+          await tx.couponUsage.create({
+            data: {
+              couponId: appliedCoupon.id,
+              userId: orderUserId,
+              orderId: order.id,
+              discountApplied: discountTotal.toFixed(2),
+            },
+          });
+        }
       }
 
       await checkoutRepository.clearCartItems(cart.id, tx);

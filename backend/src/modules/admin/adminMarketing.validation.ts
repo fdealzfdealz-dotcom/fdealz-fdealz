@@ -16,6 +16,19 @@ const hasFields = [
   { message: "At least one field must be provided for update" },
 ] as const;
 
+const couponRulesSchema = z
+  .object({
+    firstOrderOnly: z.boolean().optional(),
+    productIds: z.array(z.string().uuid()).optional(),
+    categoryIds: z.array(z.string().uuid()).optional(),
+    customerIds: z.array(z.string().uuid()).optional(),
+    isAutomatic: z.boolean().optional(),
+    buyX: z.coerce.number().int().min(0).optional(),
+    getY: z.coerce.number().int().min(0).optional(),
+    isArchived: z.boolean().optional(),
+  })
+  .optional();
+
 const couponBody = z.object({
   code: z
     .string()
@@ -29,10 +42,12 @@ const couponBody = z.object({
   minOrderAmount: optional(z.coerce.number().nonnegative()),
   maxDiscountAmount: optional(z.coerce.number().nonnegative()),
   usageLimit: optional(z.coerce.number().int().positive()),
+  usageLimitPerUser: optional(z.coerce.number().int().positive()),
   startsAt: dateSchema,
   expiresAt: dateSchema,
   isActive: z.boolean().optional(),
   isPublic: z.boolean().optional(),
+  rules: couponRulesSchema,
 });
 
 export const createCouponSchema = z.object({ body: couponBody });
