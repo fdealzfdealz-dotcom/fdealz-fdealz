@@ -5,6 +5,7 @@ import {
   AdminNotice,
   AdminTable,
   StatusPill,
+  statusLabel,
 } from "@/components/admin/AdminList";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -12,10 +13,13 @@ import {
   adminFormLabelClass,
   adminInputClass,
   adminPrimaryButtonClass,
+  adminSecondaryButtonClass,
 } from "@/components/admin/formStyles";
 import { useAdminList } from "@/components/admin/useAdminList";
 import { apiRequest } from "@/services";
+import type { ApiResponse } from "@/types";
 import { formatINR } from "@/utils";
+import { formatDate } from "@/utils/format";
 
 interface AdminReturnRow {
   id: string;
@@ -23,7 +27,19 @@ interface AdminReturnRow {
   status: string;
   reason: string;
   customerNotes: string | null;
+  images?: string[] | null;
+  pickupCarrier?: string | null;
+  pickupTrackingNumber?: string | null;
   inspectionPassed: boolean | null;
+  inspectionNotes?: string | null;
+  requestedAt: string;
+  exchange?: {
+    productId: string;
+    productName: string;
+    variantName?: string;
+    sku?: string;
+    notes?: string;
+  } | null;
   order: {
     orderNumber: string;
     subtotal: string;
@@ -32,7 +48,14 @@ interface AdminReturnRow {
     payments: Array<{ provider: string }>;
   };
   user: { email: string };
-  refunds: Array<{ status: string }>;
+  refunds: Array<{
+    id: string;
+    amount: string;
+    status: string;
+    providerRefundId?: string | null;
+    reason?: string | null;
+    createdAt: string;
+  }>;
   items: Array<{
     id: string;
     quantity: number;
@@ -42,7 +65,6 @@ interface AdminReturnRow {
 
 type Step = "reject" | "fail" | "refund";
 
-/** What the customer paid for the returned units: GST included, coupon taken off. */
 function itemsValue(ret: AdminReturnRow): number {
   const value = ret.items.reduce(
     (sum, { quantity, orderItem }) =>
@@ -70,13 +92,28 @@ function returnStatusLabel(ret: AdminReturnRow): string | undefined {
 }
 
 export default function AdminReturnsPage() {
+  const [statusFilter, setStatusFilter] = useState("");
   const [windowDays, setWindowDays] = useState("7");
   const [dialog, setDialog] = useState<{ step: Step; ret: AdminReturnRow } | null>(
     null
   );
   const [note, setNote] = useState("");
   const [amount, setAmount] = useState("");
-  const list = useAdminList<AdminReturnRow>("/admin/returns");
+
+  const [pickupTarget, setPickupTarget] = useState<AdminReturnRow | null>(null);
+  const [pickupCarrier, setPickupCarrier] = useState("");
+  const [pickupTracking, setPickupTracking] = useState("");
+
+  const [exchangeTarget, setExchangeTarget] = useState<AdminReturnRow | null>(null);
+  const [exchangeProductId, setExchangeProductId] = useState("");
+  const [exchangeNotes, setExchangeNotes] = useState("");
+  const [catalogProducts, setCatalogProducts] = useState<
+    Array<{ id: string; name: string; sku: string }>
+  >([]);
+
+  const list = useAdminList<AdminReturnRow>("/admin/returns", {
+    status: statusFilter,
+  });
 
   useEffect(() => {
     apiRequest<{ data?: { returnWindowDays: number } }>("/admin/returns/settings")
@@ -84,6 +121,11 @@ export default function AdminReturnsPage() {
         if (data) setWindowDays(String(data.returnWindowDays));
       })
       .catch(() => undefined);
+    apiRequest<ApiResponse<{ items: Array<{ id: string; name: string; sku: string }> }>>(
+      "/admin/products?limit=100"
+    )
+      .then((res) => setCatalogProducts(res.data?.items ?? []))
+      .catch(() => {});
   }, []);
 
   function handleSaveWindow(e: FormEvent) {
@@ -143,6 +185,50 @@ export default function AdminReturnsPage() {
     }
   }
 
+  async function handleSchedulePickup(e: FormEvent) {
+    e.preventDefault();
+    if (!pickupTarget) return;
+    const target = pickupTarget;
+    const ok = await list.act(
+      () =>
+        apiRequest(`/admin/returns/${target.id}/pickup`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            pickupCarrier: pickupCarrier.trim(),
+            pickupTrackingNumber: pickupTracking.trim(),
+          }),
+        }),
+      `Pickup scheduled for ${target.returnNumber}.`
+    );
+    if (ok) {
+      setPickupTarget(null);
+      setPickupCarrier("");
+      setPickupTracking("");
+    }
+  }
+
+  async function handleSelectExchange(e: FormEvent) {
+    e.preventDefault();
+    if (!exchangeTarget || !exchangeProductId) return;
+    const target = exchangeTarget;
+    const ok = await list.act(
+      () =>
+        apiRequest(`/admin/returns/${target.id}/exchange`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            productId: exchangeProductId,
+            notes: exchangeNotes.trim() || undefined,
+          }),
+        }),
+      `Exchange product selected for ${target.returnNumber}.`
+    );
+    if (ok) {
+      setExchangeTarget(null);
+      setExchangeProductId("");
+      setExchangeNotes("");
+    }
+  }
+
   const dialogText = dialog && {
     reject: {
       title: `Reject ${dialog.ret.returnNumber}?`,
@@ -165,7 +251,7 @@ export default function AdminReturnsPage() {
 
   const button = (
     label: string,
-    tone: "good" | "bad",
+    tone: "good" | "bad" | "neutral",
     onClick: () => void
   ) => (
     <button
@@ -175,7 +261,9 @@ export default function AdminReturnsPage() {
       className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-50 ${
         tone === "good"
           ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-          : "border-red-200 text-red-600 hover:bg-red-50"
+          : tone === "bad"
+            ? "border-red-200 text-red-600 hover:bg-red-50"
+            : "border-slate-200 text-slate-700 hover:bg-slate-50"
       }`}
     >
       {label}
@@ -183,7 +271,24 @@ export default function AdminReturnsPage() {
   );
 
   return (
-    <AdminShell title="Returns & Refunds">
+    <AdminShell
+      title="Returns, Refunds & Exchanges"
+      headerFilter={
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+        >
+          <option value="">All Statuses</option>
+          <option value="REQUESTED">Requested</option>
+          <option value="APPROVED">Approved</option>
+          <option value="ITEM_RECEIVED">Item Received / Inspected</option>
+          <option value="REFUNDED">Refunded</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      }
+    >
       <div className="space-y-5">
         <form
           onSubmit={handleSaveWindow}
@@ -191,7 +296,7 @@ export default function AdminReturnsPage() {
         >
           <div>
             <label htmlFor="return-window" className={adminFormLabelClass}>
-              Customers can return within (days)
+              Return eligibility period (days after delivery)
             </label>
             <input
               id="return-window"
@@ -215,79 +320,251 @@ export default function AdminReturnsPage() {
 
         <AdminNotice error={list.error} notice={list.notice} />
 
+        {pickupTarget && (
+          <form
+            onSubmit={handleSchedulePickup}
+            className="space-y-3 rounded-2xl border border-teal-200 bg-white p-4 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900">
+                Schedule Return Pickup · {pickupTarget.returnNumber}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPickupTarget(null)}
+                className={adminSecondaryButtonClass}
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                required
+                placeholder="Pickup Courier (e.g. Shiprocket / Delhivery)"
+                value={pickupCarrier}
+                onChange={(e) => setPickupCarrier(e.target.value)}
+                className={adminInputClass}
+              />
+              <input
+                type="text"
+                required
+                placeholder="Pickup Tracking / AWB #"
+                value={pickupTracking}
+                onChange={(e) => setPickupTracking(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+            <button type="submit" disabled={list.busy} className={adminPrimaryButtonClass}>
+              Save Pickup Tracking
+            </button>
+          </form>
+        )}
+
+        {exchangeTarget && (
+          <form
+            onSubmit={handleSelectExchange}
+            className="space-y-3 rounded-2xl border border-teal-200 bg-white p-4 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900">
+                Select Exchange Replacement Product · {exchangeTarget.returnNumber}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setExchangeTarget(null)}
+                className={adminSecondaryButtonClass}
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <select
+                required
+                value={exchangeProductId}
+                onChange={(e) => setExchangeProductId(e.target.value)}
+                className={adminInputClass}
+              >
+                <option value="">Select replacement product...</option>
+                {catalogProducts.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.sku} · {p.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder="Exchange notes (optional)"
+                value={exchangeNotes}
+                onChange={(e) => setExchangeNotes(e.target.value)}
+                className={adminInputClass}
+              />
+            </div>
+            <button type="submit" disabled={list.busy} className={adminPrimaryButtonClass}>
+              Confirm Exchange Product
+            </button>
+          </form>
+        )}
+
         <AdminTable
-          columns={["Return", "Customer", "Items", "Reason", "Status", "Actions"]}
+          columns={[
+            "Return",
+            "Customer & Items",
+            "Reason & Images",
+            "Pickup & Exchange",
+            "Refund History",
+            "Status",
+            "Actions",
+          ]}
           loading={list.loading}
           isEmpty={list.items.length === 0}
           emptyText="No return requests yet."
           pagination={list.pagination}
           onPage={list.setPage}
         >
-          {list.items.map((ret) => (
-            <tr key={ret.id} className="align-top hover:bg-slate-50/70">
-              <td className="p-3.5 font-mono font-semibold text-slate-900">
-                {ret.returnNumber}
-                <span className="block text-xs font-normal text-slate-500">
-                  {ret.order.orderNumber}
-                </span>
-              </td>
-              <td className="p-3.5 text-xs text-slate-600">{ret.user.email}</td>
-              <td className="max-w-xs p-3.5 text-xs text-slate-700">
-                {ret.items.map((item) => (
-                  <span key={item.id} className="line-clamp-2">
-                    {item.quantity} × {item.orderItem.productName}
+          {list.items.map((ret) => {
+            const imgs = Array.isArray(ret.images) ? ret.images : [];
+            return (
+              <tr key={ret.id} className="align-top hover:bg-slate-50/70">
+                <td className="p-3.5 font-mono font-semibold text-slate-900">
+                  {ret.returnNumber}
+                  <span className="block text-xs font-normal text-slate-500">
+                    {ret.order.orderNumber}
                   </span>
-                ))}
-              </td>
-              <td className="max-w-xs break-words p-3.5 text-xs text-slate-700">
-                {ret.reason}
-                {ret.customerNotes && (
-                  <span className="mt-1 block text-slate-500">
-                    {ret.customerNotes}
+                  <span className="block text-[11px] font-normal text-slate-400">
+                    {formatDate(ret.requestedAt)}
                   </span>
-                )}
-              </td>
-              <td className="p-3.5">
-                <StatusPill status={ret.status} label={returnStatusLabel(ret)} />
-              </td>
-              <td className="p-3.5">
-                <div className="flex flex-wrap justify-end gap-1.5">
-                  {ret.status === "REQUESTED" && (
-                    <>
-                      {button("Approve", "good", () =>
-                        send(
-                          ret,
-                          "approve",
-                          {},
-                          `${ret.returnNumber} approved. Check the item when it arrives.`
-                        )
-                      )}
-                      {button("Reject", "bad", () => openDialog("reject", ret))}
-                    </>
+                </td>
+                <td className="max-w-xs p-3.5 text-xs text-slate-700">
+                  <span className="block font-semibold text-slate-900">
+                    {ret.user.email}
+                  </span>
+                  {ret.items.map((item) => (
+                    <span key={item.id} className="mt-0.5 block line-clamp-2">
+                      {item.quantity} × {item.orderItem.productName}
+                    </span>
+                  ))}
+                </td>
+                <td className="max-w-xs break-words p-3.5 text-xs text-slate-700">
+                  {ret.reason}
+                  {ret.customerNotes && (
+                    <span className="mt-1 block text-slate-500">
+                      {ret.customerNotes}
+                    </span>
                   )}
-                  {ret.status === "APPROVED" && (
-                    <>
-                      {button("Received, item OK", "good", () =>
-                        send(
-                          ret,
-                          "inspect",
-                          { inspectionPassed: true },
-                          `${ret.returnNumber} received. You can refund it now.`
-                        )
-                      )}
-                      {button("Received, not OK", "bad", () =>
-                        openDialog("fail", ret)
-                      )}
-                    </>
+                  {imgs.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {imgs.map((url, idx) => (
+                        <a
+                          key={idx}
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block overflow-hidden rounded border border-slate-200"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={url}
+                            alt={`Return evidence ${idx + 1}`}
+                            className="h-10 w-10 object-cover"
+                          />
+                        </a>
+                      ))}
+                    </div>
                   )}
-                  {ret.status === "ITEM_RECEIVED" &&
-                    ret.inspectionPassed &&
-                    !refundStarted(ret) &&
-                    button("Refund", "good", () => openDialog("refund", ret))}
-                </div>
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td className="p-3.5 text-xs text-slate-700">
+                  {ret.pickupCarrier ? (
+                    <div>
+                      <span className="font-semibold">{ret.pickupCarrier}</span>
+                      <span className="block font-mono text-[11px] text-slate-500">
+                        {ret.pickupTrackingNumber ?? "Pending"}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-slate-400">No pickup yet</span>
+                  )}
+                  {ret.exchange && (
+                    <div className="mt-1.5 rounded bg-teal-50 p-1.5 text-[11px] text-teal-900">
+                      <strong>Exchange:</strong> {ret.exchange.productName}
+                    </div>
+                  )}
+                </td>
+                <td className="p-3.5 text-xs">
+                  {ret.refunds.length === 0 ? (
+                    <span className="text-slate-400">—</span>
+                  ) : (
+                    <div className="space-y-1">
+                      {ret.refunds.map((rf) => (
+                        <div key={rf.id} className="font-mono text-[11px]">
+                          <span className="font-bold text-slate-900">
+                            {formatINR(rf.amount)}
+                          </span>{" "}
+                          · {statusLabel(rf.status)}
+                          {rf.providerRefundId && (
+                            <span className="block text-[10px] text-slate-500">
+                              {rf.providerRefundId}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </td>
+                <td className="p-3.5">
+                  <StatusPill status={ret.status} label={returnStatusLabel(ret)} />
+                </td>
+                <td className="p-3.5">
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {ret.status === "REQUESTED" && (
+                      <>
+                        {button("Approve", "good", () =>
+                          send(
+                            ret,
+                            "approve",
+                            {},
+                            `${ret.returnNumber} approved. Check the item when it arrives.`
+                          )
+                        )}
+                        {button("Reject", "bad", () => openDialog("reject", ret))}
+                      </>
+                    )}
+                    {ret.status === "APPROVED" && (
+                      <>
+                        {button("Pickup", "neutral", () => {
+                          setPickupTarget(ret);
+                          setPickupCarrier(ret.pickupCarrier ?? "");
+                          setPickupTracking(ret.pickupTrackingNumber ?? "");
+                        })}
+                        {button("Received, item OK", "good", () =>
+                          send(
+                            ret,
+                            "inspect",
+                            { inspectionPassed: true },
+                            `${ret.returnNumber} received & stock restored. You can refund or exchange it now.`
+                          )
+                        )}
+                        {button("Received, not OK", "bad", () =>
+                          openDialog("fail", ret)
+                        )}
+                      </>
+                    )}
+                    {(ret.status === "APPROVED" ||
+                      ret.status === "ITEM_RECEIVED") &&
+                      button("Exchange", "neutral", () => {
+                        setExchangeTarget(ret);
+                        setExchangeProductId(ret.exchange?.productId ?? "");
+                        setExchangeNotes(ret.exchange?.notes ?? "");
+                      })}
+                    {ret.status === "ITEM_RECEIVED" &&
+                      ret.inspectionPassed &&
+                      !refundStarted(ret) &&
+                      button("Refund", "good", () => openDialog("refund", ret))}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </AdminTable>
       </div>
 
@@ -320,6 +597,7 @@ export default function AdminReturnsPage() {
               <input
                 type="text"
                 required
+                minLength={3}
                 maxLength={500}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}

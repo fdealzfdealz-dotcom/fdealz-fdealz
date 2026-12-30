@@ -62,6 +62,12 @@ adminReturnsRouter.patch(
 );
 
 adminReturnsRouter.patch(
+  "/:id/exchange",
+  requirePermission("orders:write"),
+  returnsController.selectExchange
+);
+
+adminReturnsRouter.patch(
   "/:id/inspect",
   requirePermission("orders:write"),
   validate(returnInspectionSchema),

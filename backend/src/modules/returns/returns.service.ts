@@ -1,11 +1,34 @@
 import { OrderStatus, RefundStatus, ReturnStatus, type Prisma } from "@prisma/client";
+import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/AppError";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { nextSequenceNumber } from "../../utils/sequence";
 import { withTransaction } from "../../utils/transaction";
+import { inventoryRepository } from "../inventory/inventory.repository";
 import { notificationService, extractOrderContact } from "../notifications/notification.service";
 import { paymentService } from "../payments/payments.service";
 import { returnsRepository } from "./returns.repository";
+
+async function getExchangeMap(): Promise<
+  Record<string, { productId: string; productName: string; variantName?: string; sku?: string; notes?: string }>
+> {
+  const row = await prisma.storeSetting.findUnique({
+    where: { key: "return_exchanges" },
+  });
+  if (!row) return {};
+  const val = row.value as unknown;
+  if (typeof val === "string") {
+    try {
+      return JSON.parse(val);
+    } catch {
+      return {};
+    }
+  }
+  return (val && typeof val === "object" ? val : {}) as Record<
+    string,
+    { productId: string; productName: string; variantName?: string; sku?: string; notes?: string }
+  >;
+}
 
 const DEFAULT_RETURN_WINDOW_DAYS = 7;
 
@@ -29,9 +52,15 @@ export const returnsService = {
     const where: Prisma.ReturnRequestWhereInput = query.status
       ? { status: query.status }
       : {};
-    const [items, total] = await returnsRepository.findMany(where, skip, limit);
+    const [[items, total], exchangeMap] = await Promise.all([
+      returnsRepository.findMany(where, skip, limit),
+      getExchangeMap(),
+    ]);
     return {
-      items,
+      items: items.map((r) => ({
+        ...r,
+        exchange: exchangeMap[r.id] ?? null,
+      })),
       pagination: buildPaginationMeta(total, page, limit),
     };
   },
@@ -230,17 +259,43 @@ export const returnsService = {
 
   async recordInspection(
     id: string,
-    dto: { inspectionPassed: boolean; inspectionNotes?: string }
+    dto: { inspectionPassed: boolean; inspectionNotes?: string },
+    adminUserId?: string
   ) {
     const ret = await returnsRepository.findById(id);
     if (!ret) throw new AppError("Return request not found.", 404);
     if (ret.status !== ReturnStatus.APPROVED) {
       throw new AppError("Return must be APPROVED before inspection.", 400);
     }
-    const updated = await returnsRepository.updateReturn(id, {
-      status: ReturnStatus.ITEM_RECEIVED,
-      inspectionPassed: dto.inspectionPassed,
-      inspectionNotes: dto.inspectionNotes,
+    const updated = await withTransaction(async (tx) => {
+      const saved = await returnsRepository.updateReturn(
+        id,
+        {
+          status: ReturnStatus.ITEM_RECEIVED,
+          inspectionPassed: dto.inspectionPassed,
+          inspectionNotes: dto.inspectionNotes,
+        },
+        tx
+      );
+
+      if (dto.inspectionPassed) {
+        for (const retItem of ret.items) {
+          const variantId = retItem.orderItem.variantId;
+          if (!variantId) continue;
+          const inv = await inventoryRepository.findByVariantId(variantId, tx);
+          if (inv) {
+            await inventoryRepository.restoreSoldStock(
+              inv.id,
+              retItem.quantity,
+              ret.returnNumber,
+              adminUserId,
+              tx
+            );
+          }
+        }
+      }
+
+      return saved;
     });
     const contact = ret.order ? extractOrderContact(ret.order) : { email: null, customerName: "Customer" };
     notificationService
@@ -254,6 +309,61 @@ export const returnsService = {
       })
       .catch(() => {});
     return updated;
+  },
+
+  async selectExchangeProduct(
+    id: string,
+    dto: { productId: string; variantId?: string; notes?: string }
+  ) {
+    const ret = await returnsRepository.findById(id);
+    if (!ret) throw new AppError("Return request not found.", 404);
+
+    const product = await prisma.product.findUnique({
+      where: { id: dto.productId },
+      include: { variants: true },
+    });
+    if (!product) throw new AppError("Exchange product not found.", 404);
+
+    const variant = dto.variantId
+      ? product.variants.find((v) => v.id === dto.variantId)
+      : product.variants[0];
+
+    const map = await getExchangeMap();
+    map[id] = {
+      productId: product.id,
+      productName: product.name,
+      variantName: variant?.name,
+      sku: variant?.sku ?? product.sku,
+      notes: dto.notes,
+    };
+
+    await prisma.storeSetting.upsert({
+      where: { key: "return_exchanges" },
+      create: {
+        key: "return_exchanges",
+        value: JSON.stringify(map),
+        group: "after_sales",
+      },
+      update: { value: JSON.stringify(map) },
+    });
+
+    await returnsRepository.updateReturn(id, {
+      adminNotes: `Exchange selected: ${product.name}${variant ? ` (${variant.name})` : ""}${dto.notes ? ` — ${dto.notes}` : ""}`,
+    });
+
+    const contact = ret.order ? extractOrderContact(ret.order) : { email: null, customerName: "Customer" };
+    notificationService
+      .sendReturnStatus({
+        userId: ret.userId,
+        email: contact.email,
+        customerName: contact.customerName,
+        orderNumber: ret.order?.orderNumber ?? ret.orderId,
+        status: "EXCHANGE_SELECTED",
+        notes: `Replacement item: ${product.name}${variant ? ` (${variant.name})` : ""}`,
+      })
+      .catch(() => {});
+
+    return map[id];
   },
 
   async initiateRefundForReturn(

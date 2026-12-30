@@ -113,9 +113,26 @@ export const returnsController = {
     try {
       const ret = await returnsService.recordInspection(
         String(req.params.id),
-        req.body
+        req.body,
+        req.user?.id
       );
       sendSuccess(res, ret, "Return inspection recorded");
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async selectExchange(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const exchange = await returnsService.selectExchangeProduct(
+        String(req.params.id),
+        req.body
+      );
+      sendSuccess(res, exchange, "Exchange product selected");
     } catch (error) {
       next(error);
     }
