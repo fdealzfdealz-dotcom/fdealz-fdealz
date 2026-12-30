@@ -64,10 +64,13 @@ export const storeSettingsService = {
         supportEmail:
           settingText(data?.support_email) ||
           DEFAULT_STORE_SETTINGS.supportEmail,
-        supportPhone: settingText(data?.support_phone),
+        supportPhone:
+          settingText(data?.support_phone) ||
+          DEFAULT_STORE_SETTINGS.supportPhone,
         whatsappNumber:
           settingText(data?.whatsapp_number) ||
-          settingText(data?.support_phone),
+          settingText(data?.support_phone) ||
+          DEFAULT_STORE_SETTINGS.whatsappNumber,
         supportHours:
           settingText(data?.support_hours) ||
           DEFAULT_STORE_SETTINGS.supportHours,
