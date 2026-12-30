@@ -34,12 +34,17 @@ async function getSeoSettings() {
     // API not reachable (for example during a build): use the built-in text
   }
   const name = settingText(data.store_name) || defaultAppName;
+  const rawTitle = settingText(data.seo_default_title);
+  const cleanTitle =
+    rawTitle && rawTitle.toLowerCase() !== "desktop"
+      ? rawTitle
+      : `${name} — Computer Hardware, Electrical & Audio Components`;
   return {
     name,
-    title: settingText(data.seo_default_title) || name,
+    title: cleanTitle,
     description:
       settingText(data.seo_default_description) ||
-      "Professional electrical components, cables, and audio electronics.",
+      "Shop with factory deals for computer hardware, precision electrical components, industrial cabling, and audio electronics.",
   };
 }
 

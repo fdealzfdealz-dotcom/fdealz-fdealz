@@ -1968,6 +1968,33 @@ async function ensureComputerHardwareBrands(): Promise<void> {
   );
 }
 
+const CLEANUP_SEO_TITLE_MARKER = "cleanup_fix_desktop_seo_title_v1";
+
+async function fixDesktopSeoTitle(): Promise<void> {
+  const marker = await prisma.storeSetting.findUnique({
+    where: { key: CLEANUP_SEO_TITLE_MARKER },
+  });
+  if (marker) return;
+
+  const existing = await prisma.storeSetting.findUnique({
+    where: { key: "seo_default_title" },
+  });
+  const val =
+    typeof existing?.value === "string" ? existing.value.trim().toLowerCase() : "";
+  if (val === "desktop") {
+    await prisma.storeSetting.update({
+      where: { key: "seo_default_title" },
+      data: { value: "FDealz — Computer Hardware, Electrical & Audio Components" },
+    });
+  }
+
+  await prisma.storeSetting.upsert({
+    where: { key: CLEANUP_SEO_TITLE_MARKER },
+    create: { key: CLEANUP_SEO_TITLE_MARKER, value: "true" },
+    update: { value: "true" },
+  });
+}
+
 /**
  * Seeds sample rows on startup so both Admin and Customer views have realistic
  * data in every table and field to inspect and test CRUD. Each table is seeded
@@ -1977,6 +2004,7 @@ async function ensureComputerHardwareBrands(): Promise<void> {
 export async function seedDummyTablesIfEmpty(): Promise<void> {
   const tasks: Array<[string, () => Promise<void>]> = [
     ["super_admin_name", ensureSuperAdminName],
+    ["fix_desktop_seo_title", fixDesktopSeoTitle],
     ["cleanup_unpaid_ord003", cleanupUnpaidOrd003],
     ["remove_bulbs_and_capacitors_categories", removeBulbsAndCapacitorsCategories],
     ["computer_hardware_brands", ensureComputerHardwareBrands],
