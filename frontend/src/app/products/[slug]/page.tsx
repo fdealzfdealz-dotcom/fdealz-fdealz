@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { PanelSkeleton } from "@/components/ui/Skeletons";
 import { ApiClientError, cartService, productService } from "@/services";
+import type { ProductReview } from "@/services/productService";
 import { useStorefront } from "@/store";
 import type { ProductDetail } from "@/types";
 import { formatINR, productImageUrl, protectedImageProps } from "@/utils";
@@ -35,6 +36,8 @@ export default function ProductDetailPage() {
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [related, setRelated] = useState<ProductDetail[]>([]);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [reviewFilter, setReviewFilter] = useState<"top" | "5" | "1">("top");
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -57,11 +60,15 @@ export default function ProductDetailPage() {
       productService
         .getRelated(slug)
         .catch(() => ({ data: [] as ProductDetail[] })),
+      productService
+        .getReviews(slug)
+        .catch(() => ({ data: [] as ProductReview[] })),
     ])
-      .then(([prodRes, relRes]) => {
+      .then(([prodRes, relRes, revRes]) => {
         const loaded = prodRes.data ?? null;
         setProduct(loaded);
         setRelated(relRes.data ?? []);
+        setReviews(revRes.data ?? []);
         if (loaded) {
           recordRecentlyViewed(loaded);
           if (loaded.variants?.[0]) {
@@ -308,24 +315,44 @@ export default function ProductDetailPage() {
                   {product.name}
                 </span>
               </nav>
-              <div className="card grid grid-cols-1 gap-6 p-3.5 sm:gap-8 sm:p-7 lg:grid-cols-2">
-                {/* Sticky Image Gallery */}
-                <div className="min-w-0 space-y-3 lg:sticky lg:top-32 lg:self-start">
-                  <div ref={galleryRef} className="relative overflow-hidden rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-teal-50/60">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.08fr_1fr] lg:items-start">
+                {/* Sticky 1:1 Square Image Gallery */}
+                <div className="min-w-0 space-y-3 lg:sticky lg:top-28 lg:self-start">
+                  <div
+                    ref={galleryRef}
+                    className="relative aspect-square w-full overflow-hidden rounded-2xl border border-slate-100 bg-[#F7F8F9]"
+                  >
+                    <button
+                      type="button"
+                      aria-label="Share product"
+                      title="Copy product link"
+                      onClick={() => {
+                        if (typeof navigator !== "undefined" && navigator.clipboard) {
+                          void navigator.clipboard.writeText(window.location.href);
+                        }
+                      }}
+                      className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm transition hover:bg-white"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4" aria-hidden="true">
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                        <polyline points="16 6 12 2 8 6" />
+                        <line x1="12" y1="2" x2="12" y2="15" />
+                      </svg>
+                    </button>
                     {activeImage || activeVideo ? (
                       <>
                         {activeVideo ? (
                           <ProductVideoPlayer
                             url={activeVideo.url}
                             title={`${product.name} video`}
-                            className="h-64 w-full bg-black object-contain sm:h-[440px]"
+                            className="h-full w-full bg-black object-contain"
                           />
                         ) : (
                           <ZoomableProductImage
                             image={activeImage}
                             fallbackAlt={product.name}
                             onOpen={() => setLightboxOpen(true)}
-                            className="h-64 w-full object-contain p-3 mix-blend-multiply sm:h-[440px] sm:p-5"
+                            className="h-full w-full object-contain p-4 mix-blend-multiply sm:p-6"
                           />
                         )}
                         {mediaCount > 1 && (
@@ -338,7 +365,7 @@ export default function ProductDetailPage() {
                                   prev === 0 ? mediaCount - 1 : prev - 1
                                 )
                               }
-                              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-sm font-bold text-slate-800 shadow-sm hover:bg-white"
+                              className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-base font-bold text-slate-800 shadow-sm hover:bg-white"
                             >
                               ‹
                             </button>
@@ -350,31 +377,31 @@ export default function ProductDetailPage() {
                                   prev === mediaCount - 1 ? 0 : prev + 1
                                 )
                               }
-                              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-1 text-sm font-bold text-slate-800 shadow-sm hover:bg-white"
+                              className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-base font-bold text-slate-800 shadow-sm hover:bg-white"
                             >
                               ›
                             </button>
-                            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
                               {activeMediaIdx + 1} / {mediaCount}
                             </span>
                           </>
                         )}
                       </>
                     ) : (
-                      <div className="flex h-96 items-center justify-center text-sm text-slate-400">
+                      <div className="flex h-full items-center justify-center text-sm text-slate-400">
                         No Product Image
                       </div>
                     )}
                   </div>
 
                   {mediaCount > 1 && (
-                    <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+                    <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
                       {product.images.map((img, idx) => (
                         <button
                           key={img.id}
                           type="button"
                           onClick={() => setActiveMediaIdx(idx)}
-                          className={`h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition sm:h-14 sm:w-14 ${
+                          className={`h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border-2 bg-[#F7F8F9] p-1 transition sm:h-16 sm:w-16 ${
                             idx === activeMediaIdx
                               ? "border-teal-700 ring-2 ring-teal-200"
                               : "border-slate-200 hover:border-teal-500"
@@ -384,7 +411,7 @@ export default function ProductDetailPage() {
                             src={productImageUrl(img.url)}
                             alt={img.altText ?? product.name}
                             {...protectedImageProps}
-                            className="protected-img h-full w-full object-contain"
+                            className="protected-img h-full w-full object-contain mix-blend-multiply"
                           />
                         </button>
                       ))}
@@ -396,7 +423,7 @@ export default function ProductDetailPage() {
                             type="button"
                             aria-label={`Play video ${videoIdx + 1}`}
                             onClick={() => setActiveMediaIdx(idx)}
-                            className={`h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition sm:h-14 sm:w-14 ${
+                            className={`h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl border-2 p-0.5 transition sm:h-16 sm:w-16 ${
                               idx === activeMediaIdx
                                 ? "border-teal-700 ring-2 ring-teal-200"
                                 : "border-slate-200 hover:border-teal-500"
@@ -410,62 +437,99 @@ export default function ProductDetailPage() {
                   )}
                 </div>
 
-                {/* Product Details */}
+                {/* Right Column: Amazon-style Buy Card + Customers Say */}
                 <div className="min-w-0 space-y-4">
-                  {product.brand && (
-                    <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-                      {product.brand.name}
-                    </p>
-                  )}
-                  <h1 className="text-xl font-extrabold leading-snug tracking-tight text-slate-900 [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
-                    {product.name}
-                  </h1>
-
-                  {product.shortDescription && (
-                    <p className="text-sm leading-relaxed text-slate-600">
-                      {product.shortDescription}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                      {formatINR(activePrice)}
-                    </span>
-                    {mrpPrice > activePrice && (
-                      <span className="text-base text-slate-400 line-through">
-                        MRP {formatINR(mrpPrice)}
-                      </span>
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    {product.brand && (
+                      <Link
+                        href={`/products?brandSlug=${encodeURIComponent(product.brand.slug)}`}
+                        className="text-xs font-semibold text-teal-700 hover:underline"
+                      >
+                        {product.brand.name}
+                      </Link>
                     )}
-                    {discountPct > 0 && (
-                      <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800">
-                        Save {discountPct}%
+                    <h1 className="mt-1 text-lg font-medium leading-snug text-slate-900 [overflow-wrap:anywhere] sm:text-[20px]">
+                      {product.name}
+                    </h1>
+
+                    {reviews.length > 0 && (() => {
+                      const avg = (
+                        reviews.reduce((sum, r) => sum + r.rating, 0) /
+                        reviews.length
+                      ).toFixed(1);
+                      return (
+                        <div className="mt-1.5 flex items-center justify-end gap-1.5 text-xs">
+                          <span className="font-semibold text-slate-800">{avg}</span>
+                          <span className="text-amber-500">
+                            {"★".repeat(Math.round(Number(avg)))}
+                            {"☆".repeat(5 - Math.round(Number(avg)))}
+                          </span>
+                          <a
+                            href="#reviews-section"
+                            className="text-teal-700 hover:underline"
+                          >
+                            ({reviews.length})
+                          </a>
+                        </div>
+                      );
+                    })()}
+
+                    <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                      {discountPct > 0 && (
+                        <span className="text-2xl font-normal text-[#CC0C39]">
+                          -{discountPct}%
+                        </span>
+                      )}
+                      {(() => {
+                        const [whole, dec = "00"] = activePrice.toFixed(2).split(".");
+                        return (
+                          <span className="inline-flex items-start font-semibold leading-none text-slate-900">
+                            <span className="mt-0.5 text-xs">₹</span>
+                            <span className="text-[28px] tracking-tight">
+                              {Number(whole).toLocaleString("en-IN")}
+                            </span>
+                            <span className="mt-0.5 text-xs">{dec}</span>
+                          </span>
+                        );
+                      })()}
+                      {mrpPrice > activePrice && (
+                        <span className="text-xs text-slate-500">
+                          M.R.P.:{" "}
+                          <span className="line-through">
+                            {formatINR(mrpPrice)}
+                          </span>
+                        </span>
+                      )}
+                      <span className="text-xs text-slate-500">
+                        + {Number(product.taxRate)}% GST
                       </span>
+                    </div>
+
+                    <p className="mt-2 text-xs text-slate-700">
+                      <span className="font-semibold">FREE delivery</span>{" "}
+                      {product.shippingInfo || "on orders over ₹499 · Pan-India"}
+                    </p>
+
+                    {(product.quantityDiscounts?.length ?? 0) > 0 && (
+                      <div className="mt-3">
+                        <QuantityDiscountTable
+                          tiers={product.quantityDiscounts ?? []}
+                          unitPrice={activePrice}
+                          quantity={shownQuantity}
+                          onPick={changeQuantity}
+                        />
+                      </div>
                     )}
-                    <span className="text-xs text-slate-500">
-                      + {Number(product.taxRate)}% GST
-                    </span>
-                  </div>
 
-                  {(product.quantityDiscounts?.length ?? 0) > 0 && (
-                    <QuantityDiscountTable
-                      tiers={product.quantityDiscounts ?? []}
-                      unitPrice={activePrice}
-                      quantity={shownQuantity}
-                      onPick={changeQuantity}
-                    />
-                  )}
-
-                  <p
-                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                      isAvailable
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "bg-red-50 text-red-700"
-                    }`}
-                  >
-                    {isAvailable
-                      ? `In Stock (${stockQty} available)`
-                      : "Out of Stock"}
-                  </p>
+                    <p
+                      className={`mt-2 text-sm font-semibold ${
+                        isAvailable ? "text-[#007600]" : "text-red-600"
+                      }`}
+                    >
+                      {isAvailable
+                        ? `In stock (${stockQty} available)`
+                        : "Out of Stock"}
+                    </p>
 
                   {optionGroups.length > 0 && (
                     <div className="space-y-3 pt-1">
@@ -643,7 +707,7 @@ export default function ProductDetailPage() {
                   )}
 
                   {(product.manufacturerImages?.length ?? 0) > 0 && (
-                    <div>
+                    <div className="mt-4 border-t border-slate-200 pt-3">
                       <a
                         href="#a-plus-content"
                         onClick={(e) => {
@@ -655,16 +719,18 @@ export default function ProductDetailPage() {
                               block: "start",
                             });
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition hover:text-teal-900 hover:underline"
+                        className="flex items-center justify-between text-sm font-medium text-slate-800 transition hover:text-teal-700"
                       >
-                        <span>›</span>
-                        <span>See more details</span>
+                        <span>See all details</span>
+                        <span aria-hidden="true" className="text-slate-500">
+                          ›
+                        </span>
                       </a>
                     </div>
                   )}
 
                   {product.warranty && (
-                    <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3.5 text-xs text-slate-700">
+                    <div className="mt-3 rounded-xl border border-teal-100 bg-teal-50/60 p-3 text-xs text-slate-700">
                       <strong>Warranty:</strong>{" "}
                       {product.warranty.durationMonths} months (
                       {product.warranty.warrantyType})
@@ -672,7 +738,7 @@ export default function ProductDetailPage() {
                   )}
 
                   {product.documents.length > 0 && (
-                    <div className="space-y-1.5 pt-2">
+                    <div className="mt-3 space-y-1.5">
                       <p className="text-xs font-semibold uppercase text-slate-500">
                         Product Documents
                       </p>
@@ -691,6 +757,97 @@ export default function ProductDetailPage() {
                       </div>
                     </div>
                   )}
+                  </div>
+
+                  {/* Customers say & filterable review cards (Amazon-style right column card) */}
+                  {reviews.length > 0 && (() => {
+                    const filtered =
+                      reviewFilter === "5"
+                        ? reviews.filter((r) => r.rating === 5)
+                        : reviewFilter === "1"
+                          ? reviews.filter((r) => r.rating === 1)
+                          : reviews;
+                    const shown = (filtered.length > 0 ? filtered : reviews).slice(0, 2);
+                    return (
+                      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <h2 className="text-base font-bold text-slate-900">
+                          Customers say
+                        </h2>
+                        <p className="mt-1 text-xs text-slate-600">
+                          Verified customer feedback from {reviews.length}{" "}
+                          {reviews.length === 1 ? "review" : "reviews"}.
+                        </p>
+
+                        <div className="mt-3">
+                          <p className="text-xs font-semibold text-slate-800">
+                            Filter reviews by
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {[
+                              { id: "top" as const, label: "Top reviews" },
+                              { id: "5" as const, label: "5-star reviews" },
+                              { id: "1" as const, label: "1-star reviews" },
+                            ].map((chip) => (
+                              <button
+                                key={chip.id}
+                                type="button"
+                                onClick={() => setReviewFilter(chip.id)}
+                                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                                  reviewFilter === chip.id
+                                    ? "border border-teal-700 bg-teal-50 text-teal-800"
+                                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                                }`}
+                              >
+                                {chip.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          {shown.map((rev) => (
+                            <div
+                              key={rev.id}
+                              className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                <span className="truncate font-semibold text-slate-800">
+                                  {rev.user?.firstName || "Customer"}
+                                </span>
+                                <span>
+                                  {new Date(rev.createdAt).toLocaleDateString("en-IN", {
+                                    day: "numeric",
+                                    month: "short",
+                                  })}
+                                </span>
+                              </div>
+                              <div className="mt-1 flex items-center gap-1.5">
+                                <span className="text-amber-500">
+                                  {"★".repeat(rev.rating)}
+                                  {"☆".repeat(5 - rev.rating)}
+                                </span>
+                                {rev.isVerifiedPurchase && (
+                                  <span className="text-[10px] font-semibold text-[#C45500]">
+                                    Verified Purchase
+                                  </span>
+                                )}
+                              </div>
+                              {rev.title && (
+                                <p className="mt-1 line-clamp-1 font-bold text-slate-900">
+                                  {rev.title}
+                                </p>
+                              )}
+                              {rev.comment && (
+                                <p className="mt-0.5 line-clamp-2 text-slate-600">
+                                  {rev.comment}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -736,7 +893,9 @@ export default function ProductDetailPage() {
               </section>
             )}
 
-            <ProductReviews slug={product.slug} />
+            <div id="reviews-section" className="scroll-mt-28">
+              <ProductReviews slug={product.slug} />
+            </div>
 
             {related.length > 0 && (
               <section className="space-y-4">
