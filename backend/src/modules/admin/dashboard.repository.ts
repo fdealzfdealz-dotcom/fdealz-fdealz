@@ -36,6 +36,14 @@ export const dashboardRepository = {
     fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 13);
     fourteenDaysAgo.setHours(0, 0, 0, 0);
 
+    const fiveYearsAgo = new Date();
+    fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 4, 0, 1);
+    fiveYearsAgo.setHours(0, 0, 0, 0);
+
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5, 1);
+    sixMonthsAgo.setHours(0, 0, 0, 0);
+
     const [
       revenueAgg,
       dailyAgg,
@@ -47,12 +55,14 @@ export const dashboardRepository = {
       returnRequestCount,
       successfulPayments,
       failedPayments,
+      paymentMethodGroups,
       refundAgg,
       customerCount,
       newCustomerCount,
+      customerGrowthDates,
       customerOrderCounts,
       recentOrders,
-      recentPaidOrdersForChart,
+      paidOrdersHistory,
       bestSellingItems,
       paidOrderItemsWithMeta,
       inventories,
@@ -104,6 +114,11 @@ export const dashboardRepository = {
       prisma.returnRequest.count(),
       prisma.payment.count({ where: { status: PaymentStatus.CAPTURED } }),
       prisma.payment.count({ where: { status: PaymentStatus.FAILED } }),
+      prisma.payment.groupBy({
+        by: ["provider"],
+        _count: { id: true },
+        _sum: { amount: true },
+      }),
       prisma.refund.aggregate({
         where: { status: RefundStatus.SUCCEEDED },
         _sum: { amount: true },
@@ -118,6 +133,13 @@ export const dashboardRepository = {
           roles: { some: { role: { name: "CUSTOMER" } } },
           createdAt: { gte: thirtyDaysAgo },
         },
+      }),
+      prisma.user.findMany({
+        where: {
+          roles: { some: { role: { name: "CUSTOMER" } } },
+          createdAt: { gte: sixMonthsAgo },
+        },
+        select: { createdAt: true },
       }),
       prisma.order.groupBy({
         by: ["userId"],
@@ -142,7 +164,7 @@ export const dashboardRepository = {
       prisma.order.findMany({
         where: {
           paymentStatus: PaymentStatus.CAPTURED,
-          placedAt: { gte: fourteenDaysAgo },
+          placedAt: { gte: fiveYearsAgo },
         },
         select: { placedAt: true, grandTotal: true },
       }),
@@ -210,7 +232,8 @@ export const dashboardRepository = {
       d.setDate(fourteenDaysAgo.getDate() + i);
       chartBuckets.set(d.toISOString().slice(0, 10), { revenue: 0, orders: 0 });
     }
-    for (const o of recentPaidOrdersForChart) {
+    for (const o of paidOrdersHistory) {
+      if (o.placedAt < fourteenDaysAgo) continue;
       const key = o.placedAt.toISOString().slice(0, 10);
       const bucket = chartBuckets.get(key);
       if (bucket) {
@@ -226,6 +249,89 @@ export const dashboardRepository = {
       }),
       revenue: Number(val.revenue.toFixed(2)),
       orders: val.orders,
+    }));
+
+    // Weekly (8 weeks)
+    const weeklyBuckets: Array<{ label: string; start: Date; end: Date; revenue: number; orders: number }> = [];
+    for (let w = 7; w >= 0; w--) {
+      const end = new Date(startOfToday);
+      end.setDate(startOfToday.getDate() - w * 7 + 1);
+      const start = new Date(end);
+      start.setDate(end.getDate() - 7);
+      weeklyBuckets.push({
+        label: start.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+        start,
+        end,
+        revenue: 0,
+        orders: 0,
+      });
+    }
+    for (const o of paidOrdersHistory) {
+      for (const wb of weeklyBuckets) {
+        if (o.placedAt >= wb.start && o.placedAt < wb.end) {
+          wb.revenue += Number(o.grandTotal);
+          wb.orders += 1;
+          break;
+        }
+      }
+    }
+
+    // Monthly (12 months)
+    const monthlyBuckets = new Map<string, { label: string; revenue: number; orders: number }>();
+    for (let m = 11; m >= 0; m--) {
+      const d = new Date(startOfMonth);
+      d.setMonth(startOfMonth.getMonth() - m);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      monthlyBuckets.set(key, {
+        label: d.toLocaleDateString("en-IN", { month: "short" }),
+        revenue: 0,
+        orders: 0,
+      });
+    }
+    for (const o of paidOrdersHistory) {
+      const key = `${o.placedAt.getFullYear()}-${String(o.placedAt.getMonth() + 1).padStart(2, "0")}`;
+      const mb = monthlyBuckets.get(key);
+      if (mb) {
+        mb.revenue += Number(o.grandTotal);
+        mb.orders += 1;
+      }
+    }
+
+    // Yearly (5 years)
+    const currYear = new Date().getFullYear();
+    const yearlyBuckets = new Map<number, { label: string; revenue: number; orders: number }>();
+    for (let y = currYear - 4; y <= currYear; y++) {
+      yearlyBuckets.set(y, { label: String(y), revenue: 0, orders: 0 });
+    }
+    for (const o of paidOrdersHistory) {
+      const yb = yearlyBuckets.get(o.placedAt.getFullYear());
+      if (yb) {
+        yb.revenue += Number(o.grandTotal);
+        yb.orders += 1;
+      }
+    }
+
+    // Customer growth (last 6 months)
+    const custGrowthMap = new Map<string, { label: string; count: number }>();
+    for (let m = 5; m >= 0; m--) {
+      const d = new Date(startOfMonth);
+      d.setMonth(startOfMonth.getMonth() - m);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      custGrowthMap.set(key, {
+        label: d.toLocaleDateString("en-IN", { month: "short" }),
+        count: 0,
+      });
+    }
+    for (const u of customerGrowthDates) {
+      const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, "0")}`;
+      const cb = custGrowthMap.get(key);
+      if (cb) cb.count += 1;
+    }
+
+    const paymentMethodDistribution = paymentMethodGroups.map((pg) => ({
+      provider: pg.provider,
+      count: pg._count.id,
+      amount: Number(pg._sum.amount ?? 0).toFixed(2),
     }));
 
     const categoryStats = new Map<
@@ -376,6 +482,26 @@ export const dashboardRepository = {
       lowStockCount: lowStockOnlyCount,
       outOfStockCount,
       salesTrend,
+      salesCharts: {
+        daily: salesTrend.map(({ label, revenue, orders }) => ({ label, revenue, orders })),
+        weekly: weeklyBuckets.map(({ label, revenue, orders }) => ({
+          label,
+          revenue: Number(revenue.toFixed(2)),
+          orders,
+        })),
+        monthly: Array.from(monthlyBuckets.values()).map((v) => ({
+          label: v.label,
+          revenue: Number(v.revenue.toFixed(2)),
+          orders: v.orders,
+        })),
+        yearly: Array.from(yearlyBuckets.values()).map((v) => ({
+          label: v.label,
+          revenue: Number(v.revenue.toFixed(2)),
+          orders: v.orders,
+        })),
+      },
+      paymentMethodDistribution,
+      customerGrowth: Array.from(custGrowthMap.values()),
       recentOrders: recentOrders.map((o) => ({
         id: o.id,
         orderNumber: o.orderNumber,
