@@ -161,7 +161,14 @@ export const categoryController = {
 
   async remove(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const category = await categoryService.remove(String(req.params.id));
+      const reassignTo =
+        typeof req.query.reassignTo === "string" && req.query.reassignTo
+          ? req.query.reassignTo
+          : undefined;
+      const category = await categoryService.remove(
+        String(req.params.id),
+        reassignTo
+      );
       sendSuccess(res, category, "Category deleted successfully");
     } catch (error) {
       next(error);

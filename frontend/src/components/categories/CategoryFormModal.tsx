@@ -11,7 +11,12 @@ interface CategoryFormModalProps {
   initialParentId: string | null;
   tree: CategoryTreeNode[];
   isFeatured?: boolean;
+  initialExtras?: { banner?: string; icon?: string };
   onSaveFeatured?: (categoryId: string, featured: boolean) => Promise<void>;
+  onSaveExtras?: (
+    categoryId: string,
+    extras: { banner?: string; icon?: string }
+  ) => Promise<void>;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
@@ -83,7 +88,9 @@ export function CategoryFormModal({
   initialParentId,
   tree,
   isFeatured = false,
+  initialExtras,
   onSaveFeatured,
+  onSaveExtras,
   onClose,
   onSaved,
 }: CategoryFormModalProps) {
@@ -91,12 +98,17 @@ export function CategoryFormModal({
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
+  const [banner, setBanner] = useState("");
+  const [icon, setIcon] = useState("");
+  const [sortOrder, setSortOrder] = useState("0");
   const [parentId, setParentId] = useState<string>("");
   const [isActive, setIsActive] = useState(true);
   const [featured, setFeatured] = useState(false);
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
+  const [metaKeywords, setMetaKeywords] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -108,16 +120,23 @@ export function CategoryFormModal({
       setSlug(editingCategory.slug);
       setDescription(editingCategory.description ?? "");
       setImage(editingCategory.image ?? "");
+      setBanner(initialExtras?.banner ?? "");
+      setIcon(initialExtras?.icon ?? "");
+      setSortOrder(String(editingCategory.sortOrder ?? 0));
       setParentId(editingCategory.parentId ?? "");
       setIsActive(editingCategory.isActive);
       setFeatured(isFeatured);
       setMetaTitle(editingCategory.metaTitle ?? "");
       setMetaDescription(editingCategory.metaDescription ?? "");
+      setMetaKeywords(editingCategory.metaKeywords ?? "");
     } else {
       setName("");
       setSlug("");
       setDescription("");
       setImage("");
+      setBanner("");
+      setIcon("");
+      setSortOrder("0");
       setParentId(
         mode === "main"
           ? ""
@@ -127,8 +146,9 @@ export function CategoryFormModal({
       setFeatured(false);
       setMetaTitle("");
       setMetaDescription("");
+      setMetaKeywords("");
     }
-  }, [isOpen, mode, editingCategory, initialParentId, tree, isFeatured]);
+  }, [isOpen, mode, editingCategory, initialParentId, tree, isFeatured, initialExtras]);
 
   const parentOptions = useMemo(() => {
     const excluded = editingCategory
@@ -156,6 +176,23 @@ export function CategoryFormModal({
     }
   }
 
+  async function handleBannerFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingBanner(true);
+    setError(null);
+    try {
+      const uploaded = await categoryService.uploadImage(file);
+      setBanner(uploaded.url);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError ? err.message : "Banner upload failed"
+      );
+    } finally {
+      setUploadingBanner(false);
+    }
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitting(true);
@@ -168,9 +205,10 @@ export function CategoryFormModal({
       image: image.trim() || null,
       parentId: parentId || null,
       isActive,
-      sortOrder: editingCategory?.sortOrder ?? 0,
+      sortOrder: Number.parseInt(sortOrder, 10) || 0,
       metaTitle: metaTitle.trim() || null,
       metaDescription: metaDescription.trim() || null,
+      metaKeywords: metaKeywords.trim() || null,
     };
 
     try {
@@ -180,6 +218,12 @@ export function CategoryFormModal({
       const savedId = editingCategory?.id ?? saved.data?.id;
       if (savedId && onSaveFeatured) {
         await onSaveFeatured(savedId, featured);
+      }
+      if (savedId && onSaveExtras) {
+        await onSaveExtras(savedId, {
+          ...(banner.trim() ? { banner: banner.trim() } : {}),
+          ...(icon.trim() ? { icon: icon.trim() } : {}),
+        });
       }
       await onSaved();
       onClose();
@@ -349,6 +393,53 @@ export function CategoryFormModal({
           </div>
         </div>
 
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className={labelClass}>Category Icon (Emoji or Icon URL)</label>
+            <input
+              type="text"
+              placeholder="e.g. ⚡ or https://..."
+              value={icon}
+              onChange={(e) => setIcon(e.target.value)}
+              className={fieldClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Display Order</label>
+            <input
+              type="number"
+              min={0}
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className={fieldClass}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className={labelClass}>
+            Category Banner (Wide Header Image URL or Upload)
+          </label>
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+            <input
+              type="text"
+              placeholder="https://..."
+              value={banner}
+              onChange={(e) => setBanner(e.target.value)}
+              className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 transition focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-100"
+            />
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 transition hover:bg-teal-100">
+              <span>{uploadingBanner ? "Uploading..." : "Upload Banner"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleBannerFileChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-300">
             <span>Visible on Storefront (Active)</span>
@@ -392,6 +483,16 @@ export function CategoryFormModal({
                 placeholder="Meta description for search engines"
                 value={metaDescription}
                 onChange={(e) => setMetaDescription(e.target.value)}
+                className={fieldClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass}>SEO Keywords</label>
+              <input
+                type="text"
+                placeholder="Comma-separated keywords"
+                value={metaKeywords}
+                onChange={(e) => setMetaKeywords(e.target.value)}
                 className={fieldClass}
               />
             </div>

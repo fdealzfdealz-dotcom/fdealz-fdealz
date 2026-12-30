@@ -56,6 +56,12 @@ export default function AdminCategoriesPage() {
   } | null>(null);
   const [initialParentId, setInitialParentId] = useState<string | null>(null);
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [categoryExtras, setCategoryExtras] = useState<
+    Record<string, { banner?: string; icon?: string }>
+  >({});
+  const [draggedCatId, setDraggedCatId] = useState<string | null>(null);
+  const [reassignCat, setReassignCat] = useState<CategoryTreeNode | null>(null);
+  const [reassignTargetId, setReassignTargetId] = useState<string>("");
 
   const loadTree = useCallback(async () => {
     setLoading(true);
@@ -67,6 +73,7 @@ export default function AdminCategoriesPage() {
       ]);
       setTree(res.data ?? []);
       setFeaturedIds(settings.featuredCategoryIds ?? []);
+      setCategoryExtras(settings.categoryExtras ?? {});
     } catch (err) {
       setError(
         err instanceof ApiClientError
@@ -77,6 +84,19 @@ export default function AdminCategoriesPage() {
       setLoading(false);
     }
   }, []);
+
+  async function saveCategoryExtras(
+    categoryId: string,
+    extras: { banner?: string; icon?: string }
+  ) {
+    const next = { ...categoryExtras, [categoryId]: extras };
+    setCategoryExtras(next);
+    await storeSettingsService.save(
+      "category_extras",
+      JSON.stringify(next),
+      "catalog"
+    );
+  }
 
   async function saveFeaturedCategory(
     categoryId: string,
@@ -145,13 +165,56 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleDelete(category: CategoryTreeNode) {
+    const assignedCount = category.totalProductCount ?? category.productCount ?? 0;
+    if (assignedCount > 0) {
+      const firstOther = tree.find((c) => c.id !== category.id);
+      setReassignTargetId(firstOther?.id ?? "");
+      setReassignCat(category);
+      return;
+    }
     if (!window.confirm(`Delete category "${category.name}"?`)) return;
     setError(null);
     try {
       await categoryService.remove(category.id);
       await loadTree();
     } catch (err) {
+      if (err instanceof ApiClientError && err.message.toLowerCase().includes("product")) {
+        const firstOther = tree.find((c) => c.id !== category.id);
+        setReassignTargetId(firstOther?.id ?? "");
+        setReassignCat(category);
+        return;
+      }
       setError(err instanceof ApiClientError ? err.message : "Delete failed");
+    }
+  }
+
+  async function handleConfirmReassignDelete() {
+    if (!reassignCat || !reassignTargetId) return;
+    setError(null);
+    try {
+      await categoryService.remove(reassignCat.id, reassignTargetId);
+      setReassignCat(null);
+      await loadTree();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Reassign & delete failed");
+    }
+  }
+
+  async function handleDropMainCategory(targetId: string) {
+    if (!draggedCatId || draggedCatId === targetId) return;
+    const ids = tree.map((c) => c.id);
+    const fromIdx = ids.indexOf(draggedCatId);
+    const toIdx = ids.indexOf(targetId);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const reordered = [...ids];
+    const [moved] = reordered.splice(fromIdx, 1);
+    reordered.splice(toIdx, 0, moved);
+    setDraggedCatId(null);
+    try {
+      await categoryService.reorder(moved, toIdx, reordered);
+      await loadTree();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Reorder failed");
     }
   }
 
@@ -246,6 +309,47 @@ export default function AdminCategoriesPage() {
           </div>
         )}
 
+        {reassignCat && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-4 shadow-sm">
+            <h3 className="text-sm font-bold text-amber-900">
+              Reassign Products Before Deleting &ldquo;{reassignCat.name}&rdquo;
+            </h3>
+            <p className="mt-1 text-xs text-amber-800">
+              This category has assigned products. Select another category to move them to before deleting:
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <select
+                value={reassignTargetId}
+                onChange={(e) => setReassignTargetId(e.target.value)}
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900"
+              >
+                {tree
+                  .filter((c) => c.id !== reassignCat.id)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+              </select>
+              <button
+                type="button"
+                disabled={!reassignTargetId}
+                onClick={() => void handleConfirmReassignDelete()}
+                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                Reassign &amp; Delete
+              </button>
+              <button
+                type="button"
+                onClick={() => setReassignCat(null)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
         {modalOpen ? (
           <CategoryFormModal
             isOpen={modalOpen}
@@ -256,7 +360,11 @@ export default function AdminCategoriesPage() {
             isFeatured={
               editingCategory ? featuredIds.includes(editingCategory.id) : false
             }
+            initialExtras={
+              editingCategory ? categoryExtras[editingCategory.id] : undefined
+            }
             onSaveFeatured={saveFeaturedCategory}
+            onSaveExtras={saveCategoryExtras}
             onClose={() => setModalOpen(false)}
             onSaved={loadTree}
           />
@@ -414,9 +522,25 @@ export default function AdminCategoriesPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {visibleMainCategories.map((cat) => (
-                      <tr key={cat.id} className="hover:bg-slate-50/70">
+                      <tr
+                        key={cat.id}
+                        draggable
+                        onDragStart={() => setDraggedCatId(cat.id)}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={() => void handleDropMainCategory(cat.id)}
+                        title="Drag to reorder category"
+                        className={`cursor-move hover:bg-slate-50/70 ${
+                          draggedCatId === cat.id ? "opacity-50" : ""
+                        }`}
+                      >
                         <td className="p-3.5">
                           <div className="flex items-center gap-3">
+                            <span className="text-slate-400 select-none" aria-hidden="true">⋮⋮</span>
+                            {categoryExtras[cat.id]?.icon && (
+                              <span className="text-base" aria-hidden="true">
+                                {categoryExtras[cat.id].icon}
+                              </span>
+                            )}
                             {cat.image ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img

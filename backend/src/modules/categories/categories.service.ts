@@ -460,7 +460,7 @@ export const categoryService = {
     return moved;
   },
 
-  async remove(id: string) {
+  async remove(id: string, reassignTo?: string) {
     const deleted = await withTransaction(async (tx) => {
       const existing = await categoryRepository.findParentLink(id, tx);
       if (!existing) {
@@ -483,11 +483,54 @@ export const categoryService = {
       }
 
       if (productCount > 0) {
-        throw new AppError(
-          "Cannot delete a category that has assigned products.",
-          400,
-          [{ field: "id", message: "Reassign or remove products from this category first", code: "HAS_PRODUCTS" }]
-        );
+        if (!reassignTo) {
+          throw new AppError(
+            "Cannot delete a category that has assigned products unless you reassign them to another category.",
+            400,
+            [{ field: "id", message: "Reassign or remove products from this category first", code: "HAS_PRODUCTS" }]
+          );
+        }
+        if (reassignTo === id) {
+          throw new AppError("Cannot reassign products to the same category being deleted.", 400);
+        }
+        const target = await categoryRepository.findParentLink(reassignTo, tx);
+        if (!target) {
+          throw new AppError("Target category for reassignment not found.", 404);
+        }
+
+        const links = await tx.productCategory.findMany({
+          where: { categoryId: id },
+        });
+        for (const link of links) {
+          const existsInTarget = await tx.productCategory.findUnique({
+            where: {
+              productId_categoryId: {
+                productId: link.productId,
+                categoryId: reassignTo,
+              },
+            },
+          });
+          if (existsInTarget) {
+            await tx.productCategory.delete({
+              where: {
+                productId_categoryId: {
+                  productId: link.productId,
+                  categoryId: id,
+                },
+              },
+            });
+          } else {
+            await tx.productCategory.update({
+              where: {
+                productId_categoryId: {
+                  productId: link.productId,
+                  categoryId: id,
+                },
+              },
+              data: { categoryId: reassignTo },
+            });
+          }
+        }
       }
 
       return categoryRepository.delete(id, tx);

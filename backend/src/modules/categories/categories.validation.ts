@@ -25,6 +25,11 @@ export const categoryIdParamSchema = z.object({
   params: z.object({
     id: z.string().uuid("Invalid category ID format"),
   }),
+  query: z
+    .object({
+      reassignTo: z.string().uuid("Invalid target category ID").optional(),
+    })
+    .optional(),
 });
 
 export const categorySlugParamSchema = z.object({

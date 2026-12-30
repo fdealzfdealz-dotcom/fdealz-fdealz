@@ -11,6 +11,7 @@ export const DEFAULT_STORE_SETTINGS = {
   showPromo: true,
   featuredCategoryIds: [] as string[],
   trendyCategoryIds: [] as string[],
+  categoryExtras: {} as Record<string, { banner?: string; icon?: string }>,
   /** Footer social links; blank ones are not shown. */
   social: {
     instagram: "",
@@ -80,6 +81,16 @@ export const storeSettingsService = {
         showPromo: data?.homepage_show_promo !== false,
         featuredCategoryIds: parseIdList(data?.homepage_featured_category_ids),
         trendyCategoryIds: parseIdList(data?.homepage_trendy_category_ids),
+        categoryExtras: (() => {
+          const raw = settingText(data?.category_extras);
+          if (!raw) return {};
+          try {
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === "object" ? parsed : {};
+          } catch {
+            return {};
+          }
+        })(),
         social: {
           instagram: webUrl(data?.social_instagram),
           facebook: webUrl(data?.social_facebook),

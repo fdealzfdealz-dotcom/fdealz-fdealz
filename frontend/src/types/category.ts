@@ -41,6 +41,7 @@ export interface CategoryPayload {
   sortOrder?: number;
   metaTitle?: string | null;
   metaDescription?: string | null;
+  metaKeywords?: string | null;
 }
 
 export interface CategoryProductSummary {

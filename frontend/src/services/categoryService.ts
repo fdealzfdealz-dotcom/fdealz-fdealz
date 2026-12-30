@@ -148,8 +148,9 @@ export const categoryService = {
     });
   },
 
-  remove(id: string) {
-    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}`, {
+  remove(id: string, reassignTo?: string) {
+    const qs = reassignTo ? `?reassignTo=${encodeURIComponent(reassignTo)}` : "";
+    return writeCategory<ApiResponse<Category>>(`/admin/categories/${id}${qs}`, {
       method: "DELETE",
     });
   },
