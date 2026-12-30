@@ -421,6 +421,12 @@ export default function ProductDetailPage() {
                     {product.name}
                   </h1>
 
+                  {product.shortDescription && (
+                    <p className="text-sm leading-relaxed text-slate-600">
+                      {product.shortDescription}
+                    </p>
+                  )}
+
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                       {formatINR(activePrice)}
@@ -609,6 +615,19 @@ export default function ProductDetailPage() {
                     <p role="alert" className="alert-error">
                       {addError}
                     </p>
+                  )}
+
+                  {(product.highlights?.length ?? 0) > 0 && (
+                    <div className="border-t border-slate-100 pt-4">
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-teal-700">
+                        Key Highlights
+                      </p>
+                      <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+                        {product.highlights!.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
 
                   {product.description && (
