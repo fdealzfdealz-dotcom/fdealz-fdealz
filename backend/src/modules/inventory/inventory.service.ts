@@ -1,5 +1,6 @@
 import { InventoryMovementType, type Prisma } from "@prisma/client";
 import { AppError } from "../../utils/AppError";
+import { recordAdminAudit } from "../../utils/auditLog";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { withTransaction } from "../../utils/transaction";
 import { inventoryRepository } from "./inventory.repository";
@@ -306,6 +307,20 @@ export const inventoryService = {
         },
         tx
       );
+
+      void recordAdminAudit({
+        adminUserId,
+        action: "STOCK_ADJUSTED",
+        entityType: "INVENTORY",
+        entityId: dto.variantId,
+        changes: {
+          type: dto.type,
+          quantityDelta: dto.quantityDelta,
+          previousOnHand: inv.quantityOnHand,
+          newOnHand: nextOnHand,
+          notes: dto.notes,
+        },
+      });
 
       return {
         inventory: {

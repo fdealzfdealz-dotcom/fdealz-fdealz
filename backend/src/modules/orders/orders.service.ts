@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { AppError } from "../../utils/AppError";
+import { recordAdminAudit } from "../../utils/auditLog";
 import { buildWhereFilters } from "../../utils/filter";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { withTransaction } from "../../utils/transaction";
@@ -244,6 +245,18 @@ export const orderService = {
     });
 
     const contact = extractOrderContact(result.order);
+    void recordAdminAudit({
+      adminUserId,
+      action: "ORDER_STATUS_UPDATED",
+      entityType: "ORDER",
+      entityId: id,
+      changes: {
+        orderNumber: result.order.orderNumber,
+        fromStatus: result.order.status,
+        toStatus: nextStatus,
+        comment,
+      },
+    });
     if (nextStatus === OrderStatus.SHIPPED) {
       notificationService
         .sendOrderShipped({
@@ -317,6 +330,16 @@ export const orderService = {
     });
 
     const contact = extractOrderContact(result.order);
+    void recordAdminAudit({
+      adminUserId,
+      action: "ORDER_CANCELLED",
+      entityType: "ORDER",
+      entityId: id,
+      changes: {
+        orderNumber: result.order.orderNumber,
+        reason,
+      },
+    });
     notificationService
       .sendOrderCancelled({
         userId: result.order.userId,

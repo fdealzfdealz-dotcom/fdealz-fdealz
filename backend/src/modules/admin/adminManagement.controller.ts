@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { sendSuccess } from "../../utils/apiResponse";
+import { recordAdminAudit } from "../../utils/auditLog";
 import { buildPaginationMeta, parsePagination } from "../../utils/pagination";
 import { adminManagementRepository } from "./adminManagement.repository";
 import { adminUsersService } from "./adminUsers.service";
@@ -411,6 +412,50 @@ export const adminManagementController = {
     try {
       const perms = await adminManagementRepository.listPermissions();
       sendSuccess(res, perms, "Permissions fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async updateRolePermissions(req: Request, res: Response, next: NextFunction) {
+    try {
+      const role = await adminManagementRepository.updateRolePermissions(
+        String(req.params.id),
+        Array.isArray(req.body.permissionIds) ? req.body.permissionIds : []
+      );
+      void recordAdminAudit({
+        adminUserId: req.user!.id,
+        action: "ROLE_PERMISSIONS_UPDATED",
+        entityType: "ROLE",
+        entityId: String(req.params.id),
+        changes: { permissionCount: (req.body.permissionIds ?? []).length },
+      });
+      sendSuccess(res, role, "Role permissions updated");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async listAuditLogs(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { page, limit, skip } = parsePagination(req.query);
+      const [items, total] = await adminManagementRepository.listAuditLogs(
+        skip,
+        limit,
+        {
+          entityType:
+            typeof req.query.entityType === "string"
+              ? req.query.entityType
+              : undefined,
+          action:
+            typeof req.query.action === "string" ? req.query.action : undefined,
+          search:
+            typeof req.query.search === "string" ? req.query.search : undefined,
+        }
+      );
+      sendSuccess(
+        res,
+        { items, pagination: buildPaginationMeta(total, page, limit) },
+        "Audit logs fetched"
+      );
     } catch (error) {
       next(error);
     }

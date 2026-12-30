@@ -223,6 +223,16 @@ adminRouter.get(
   requirePermission("users:read"),
   adminManagementController.listPermissions
 );
+adminRouter.put(
+  "/roles/:id/permissions",
+  authorize("SUPER_ADMIN"),
+  adminManagementController.updateRolePermissions
+);
+adminRouter.get(
+  "/audit-logs",
+  requirePermission("users:read"),
+  adminManagementController.listAuditLogs
+);
 
 // Store Settings
 adminRouter.get(

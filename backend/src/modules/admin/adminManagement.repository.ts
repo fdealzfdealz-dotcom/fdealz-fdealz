@@ -573,14 +573,116 @@ export const adminManagementRepository = {
       },
     });
   },
-  listRoles() {
+  async listRoles() {
+    // Ensure standard roles & granular permissions exist
+    const standardRoles = [
+      { name: "SUPER_ADMIN", description: "Full system access" },
+      { name: "ORDER_MANAGER", description: "Manage orders, shipments & returns" },
+      { name: "PRODUCT_MANAGER", description: "Manage products, brands & reviews" },
+      { name: "INVENTORY_MANAGER", description: "Manage stock & warehouse alerts" },
+      { name: "FINANCE_MANAGER", description: "Manage payments, refunds, taxes & reports" },
+      { name: "CUSTOMER_SUPPORT", description: "Assist customers, orders & returns" },
+    ];
+    for (const r of standardRoles) {
+      await prisma.role.upsert({
+        where: { name: r.name },
+        create: { name: r.name, description: r.description, isSystem: true },
+        update: {},
+      });
+    }
+
     return prisma.role.findMany({
       include: { permissions: { include: { permission: true } } },
       orderBy: { name: "asc" },
     });
   },
-  listPermissions() {
-    return prisma.permission.findMany({ orderBy: { code: "asc" } });
+  async listPermissions() {
+    const standardPerms = [
+      { code: "orders:read", module: "Orders", description: "View orders" },
+      { code: "orders:write", module: "Orders", description: "Create & edit orders" },
+      { code: "orders:approve", module: "Orders", description: "Approve returns & cancellations" },
+      { code: "orders:export", module: "Orders", description: "Export orders" },
+      { code: "catalog:read", module: "Products & Categories", description: "View products & categories" },
+      { code: "catalog:write", module: "Products & Categories", description: "Create & edit products" },
+      { code: "catalog:delete", module: "Products & Categories", description: "Delete products & categories" },
+      { code: "catalog:export", module: "Products & Categories", description: "Export catalog data" },
+      { code: "inventory:read", module: "Inventory", description: "View stock levels" },
+      { code: "inventory:write", module: "Inventory", description: "Adjust stock & thresholds" },
+      { code: "inventory:export", module: "Inventory", description: "Export inventory reports" },
+      { code: "payments:read", module: "Payments & Finance", description: "View payments & reports" },
+      { code: "payments:approve", module: "Payments & Finance", description: "Approve refunds & reconciliation" },
+      { code: "payments:export", module: "Payments & Finance", description: "Export financial reports" },
+      { code: "customers:read", module: "Customers", description: "View customer profiles" },
+      { code: "customers:export", module: "Customers", description: "Export customer data" },
+      { code: "marketing:write", module: "Marketing & CMS", description: "Manage coupons, banners & CMS" },
+      { code: "users:read", module: "Staff & Roles", description: "View staff & roles" },
+      { code: "users:write", module: "Staff & Roles", description: "Manage staff & permissions" },
+      { code: "settings:write", module: "Settings", description: "Configure store settings" },
+    ];
+    for (const p of standardPerms) {
+      await prisma.permission.upsert({
+        where: { code: p.code },
+        create: p,
+        update: {},
+      });
+    }
+    return prisma.permission.findMany({
+      orderBy: [{ module: "asc" }, { code: "asc" }],
+    });
+  },
+  async updateRolePermissions(roleId: string, permissionIds: string[]) {
+    const role = await prisma.role.findUniqueOrThrow({ where: { id: roleId } });
+    await prisma.$transaction([
+      prisma.rolePermission.deleteMany({ where: { roleId } }),
+      ...(permissionIds.length > 0
+        ? [
+            prisma.rolePermission.createMany({
+              data: permissionIds.map((permissionId) => ({
+                roleId,
+                permissionId,
+              })),
+              skipDuplicates: true,
+            }),
+          ]
+        : []),
+    ]);
+    return prisma.role.findUnique({
+      where: { id: role.id },
+      include: { permissions: { include: { permission: true } } },
+    });
+  },
+  async listAuditLogs(
+    skip: number,
+    take: number,
+    filters?: { entityType?: string; action?: string; search?: string }
+  ) {
+    const where: Prisma.AdminActivityLogWhereInput = {
+      ...(filters?.entityType && { entityType: filters.entityType }),
+      ...(filters?.action && { action: { contains: filters.action } }),
+      ...(filters?.search && {
+        OR: [
+          { action: { contains: filters.search } },
+          { entityType: { contains: filters.search } },
+          { entityId: { contains: filters.search } },
+          { adminUser: { email: { contains: filters.search } } },
+        ],
+      }),
+    };
+    const [items, total] = await Promise.all([
+      prisma.adminActivityLog.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: {
+          adminUser: {
+            select: { id: true, email: true, firstName: true, lastName: true },
+          },
+        },
+      }),
+      prisma.adminActivityLog.count({ where }),
+    ]);
+    return [items, total] as const;
   },
 
   // Settings
