@@ -46,6 +46,21 @@ adminRouter.get(
   requirePermission("customers:read"),
   adminManagementController.listCustomers
 );
+adminRouter.get(
+  "/customers/export",
+  requirePermission("customers:read"),
+  adminManagementController.exportCustomers
+);
+adminRouter.get(
+  "/customers/:id",
+  requirePermission("customers:read"),
+  adminManagementController.getCustomerDetail
+);
+adminRouter.patch(
+  "/customers/:id/notes",
+  requirePermission("users:write"),
+  adminManagementController.updateCustomerNotes
+);
 adminRouter.patch(
   "/customers/:id",
   requirePermission("users:write"),

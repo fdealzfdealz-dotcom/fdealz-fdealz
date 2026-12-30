@@ -165,7 +165,21 @@ export const adminManagementRepository = {
   },
 
   // Customers
-  listCustomers(skip: number, take: number, search?: string) {
+  async listCustomers(
+    skip: number,
+    take: number,
+    search?: string,
+    filters?: {
+      segment?: string;
+      startDate?: string;
+      endDate?: string;
+      minSpent?: number;
+      maxSpent?: number;
+      minOrders?: number;
+      maxOrders?: number;
+      location?: string;
+    }
+  ) {
     const where: Prisma.UserWhereInput = {
       roles: { some: { role: { name: "CUSTOMER" } } },
       ...(search
@@ -179,13 +193,145 @@ export const adminManagementRepository = {
             ],
           }
         : {}),
+      ...((filters?.startDate || filters?.endDate) && {
+        createdAt: {
+          ...(filters.startDate && { gte: new Date(filters.startDate) }),
+          ...(filters.endDate && { lte: new Date(filters.endDate) }),
+        },
+      }),
+      ...(filters?.location?.trim() && {
+        addresses: {
+          some: {
+            OR: [
+              { city: { contains: filters.location.trim() } },
+              { state: { contains: filters.location.trim() } },
+              { postalCode: { contains: filters.location.trim() } },
+            ],
+          },
+        },
+      }),
     };
-    return Promise.all([
-      prisma.user.findMany({
-        where,
-        skip,
-        take,
-        orderBy: { createdAt: "desc" },
+
+    const allUsers = await prisma.user.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        phone: true,
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: true,
+        createdAt: true,
+        customerProfile: {
+          select: {
+            customerNumber: true,
+            companyName: true,
+            taxId: true,
+          },
+        },
+        addresses: {
+          orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+          select: {
+            id: true,
+            label: true,
+            fullName: true,
+            phone: true,
+            addressLine1: true,
+            addressLine2: true,
+            city: true,
+            state: true,
+            postalCode: true,
+            country: true,
+            isDefault: true,
+          },
+        },
+        orders: {
+          where: {
+            status: { not: "CANCELLED" },
+            orderNumber: { not: { startsWith: "CHK-" } },
+          },
+          orderBy: { placedAt: "desc" },
+          select: {
+            id: true,
+            orderNumber: true,
+            grandTotal: true,
+            status: true,
+            paymentStatus: true,
+            placedAt: true,
+          },
+        },
+        _count: {
+          select: {
+            orders: {
+              where: {
+                status: { not: "CANCELLED" },
+                orderNumber: { not: { startsWith: "CHK-" } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const ninetyDaysAgo = Date.now() - 90 * 24 * 60 * 60 * 1000;
+
+    const enriched = allUsers.map((u) => {
+      const totalOrders = u.orders.length;
+      const totalSpentNum = u.orders.reduce((s, o) => s + Number(o.grandTotal), 0);
+      const aovNum = totalOrders > 0 ? totalSpentNum / totalOrders : 0;
+      const lastOrderDate = u.orders[0]?.placedAt ?? null;
+
+      let segment: "VIP" | "High-Value" | "Returning" | "New" | "Inactive" = "New";
+      if (!u.isActive || (lastOrderDate && lastOrderDate.getTime() < ninetyDaysAgo)) {
+        segment = "Inactive";
+      } else if (totalOrders >= 5 || totalSpentNum >= 25000) {
+        segment = "VIP";
+      } else if (totalSpentNum >= 10000) {
+        segment = "High-Value";
+      } else if (totalOrders >= 2) {
+        segment = "Returning";
+      } else if (u.createdAt.getTime() >= thirtyDaysAgo || totalOrders <= 1) {
+        segment = "New";
+      }
+
+      return {
+        ...u,
+        orders: u.orders.slice(0, 5),
+        totalSpent: totalSpentNum.toFixed(2),
+        averageOrderValue: aovNum.toFixed(2),
+        lastOrderDate: lastOrderDate ? lastOrderDate.toISOString() : null,
+        segment,
+      };
+    });
+
+    const filtered = enriched.filter((c) => {
+      const spent = Number(c.totalSpent);
+      const ordCount = c._count.orders;
+      if (filters?.segment && filters.segment !== "all") {
+        if (filters.segment === "vip" && c.segment !== "VIP") return false;
+        if (filters.segment === "high_value" && c.segment !== "High-Value" && spent < 10000) return false;
+        if (filters.segment === "returning" && ordCount < 2) return false;
+        if (filters.segment === "new" && c.segment !== "New") return false;
+        if (filters.segment === "inactive" && c.segment !== "Inactive" && c.isActive) return false;
+      }
+      if (filters?.minSpent !== undefined && spent < filters.minSpent) return false;
+      if (filters?.maxSpent !== undefined && spent > filters.maxSpent) return false;
+      if (filters?.minOrders !== undefined && ordCount < filters.minOrders) return false;
+      if (filters?.maxOrders !== undefined && ordCount > filters.maxOrders) return false;
+      return true;
+    });
+
+    return [filtered.slice(skip, skip + take), filtered.length] as const;
+  },
+
+  async getCustomerDetail(id: string) {
+    const [user, notesSetting] = await Promise.all([
+      prisma.user.findUniqueOrThrow({
+        where: { id },
         select: {
           id: true,
           email: true,
@@ -197,50 +343,109 @@ export const adminManagementRepository = {
           lastLoginAt: true,
           createdAt: true,
           customerProfile: {
-            select: {
-              customerNumber: true,
-              companyName: true,
-              taxId: true,
-            },
+            select: { customerNumber: true, companyName: true, taxId: true },
           },
-          addresses: {
-            orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
-            select: {
-              id: true,
-              label: true,
-              fullName: true,
-              phone: true,
-              addressLine1: true,
-              addressLine2: true,
-              city: true,
-              state: true,
-              postalCode: true,
-              country: true,
-              isDefault: true,
-            },
-          },
+          addresses: { orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] },
           orders: {
-            where: { status: { not: "CANCELLED" } },
+            where: { orderNumber: { not: { startsWith: "CHK-" } } },
             orderBy: { placedAt: "desc" },
-            take: 5,
-            select: {
-              id: true,
-              orderNumber: true,
-              grandTotal: true,
-              status: true,
-              paymentStatus: true,
-              placedAt: true,
+            include: {
+              payments: { include: { refunds: true } },
             },
           },
-          _count: {
-            select: {
-              orders: { where: { status: { not: "CANCELLED" } } },
+          returnRequests: {
+            orderBy: { requestedAt: "desc" },
+            include: {
+              order: { select: { orderNumber: true } },
+              refunds: true,
+            },
+          },
+          couponUsages: {
+            orderBy: { usedAt: "desc" },
+            include: {
+              coupon: { select: { code: true, discountType: true } },
+              order: { select: { orderNumber: true, grandTotal: true } },
+            },
+          },
+          wishlists: {
+            include: {
+              items: {
+                orderBy: { createdAt: "desc" },
+                include: {
+                  product: { select: { id: true, name: true, slug: true, basePrice: true } },
+                  variant: { select: { name: true, sku: true, price: true } },
+                },
+              },
+            },
+          },
+          reviews: {
+            orderBy: { createdAt: "desc" },
+            include: {
+              product: { select: { id: true, name: true, slug: true } },
             },
           },
         },
       }),
-      prisma.user.count({ where }),
+      prisma.storeSetting.findUnique({ where: { key: "customer_notes" } }),
     ]);
+
+    let notesMap: Record<string, string> = {};
+    if (notesSetting) {
+      const val = notesSetting.value as unknown;
+      if (typeof val === "string") {
+        try {
+          notesMap = JSON.parse(val);
+        } catch {
+          notesMap = {};
+        }
+      } else if (val && typeof val === "object") {
+        notesMap = val as Record<string, string>;
+      }
+    }
+
+    const validOrders = user.orders.filter((o) => o.status !== "CANCELLED");
+    const totalSpent = validOrders.reduce((s, o) => s + Number(o.grandTotal), 0);
+    const aov = validOrders.length > 0 ? totalSpent / validOrders.length : 0;
+
+    return {
+      ...user,
+      wishlistItems: user.wishlists.flatMap((w) => w.items),
+      totalOrders: validOrders.length,
+      totalSpent: totalSpent.toFixed(2),
+      averageOrderValue: aov.toFixed(2),
+      lastOrderDate: validOrders[0]?.placedAt ?? null,
+      notes: notesMap[id] ?? "",
+    };
+  },
+
+  async updateCustomerNotes(id: string, notes: string) {
+    const row = await prisma.storeSetting.findUnique({
+      where: { key: "customer_notes" },
+    });
+    let map: Record<string, string> = {};
+    if (row) {
+      const val = row.value as unknown;
+      if (typeof val === "string") {
+        try {
+          map = JSON.parse(val);
+        } catch {
+          map = {};
+        }
+      } else if (val && typeof val === "object") {
+        map = val as Record<string, string>;
+      }
+    }
+    map[id] = notes;
+    await prisma.storeSetting.upsert({
+      where: { key: "customer_notes" },
+      create: {
+        key: "customer_notes",
+        value: JSON.stringify(map),
+        group: "customers",
+      },
+      update: { value: JSON.stringify(map) },
+    });
+    return { id, notes };
   },
 
   updateCustomer(

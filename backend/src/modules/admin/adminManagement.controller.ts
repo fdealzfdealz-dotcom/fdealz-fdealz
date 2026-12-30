@@ -152,12 +152,145 @@ export const adminManagementController = {
       const [items, total] = await adminManagementRepository.listCustomers(
         skip,
         limit,
-        search
+        search,
+        {
+          segment: typeof req.query.segment === "string" ? req.query.segment : undefined,
+          startDate: typeof req.query.startDate === "string" ? req.query.startDate : undefined,
+          endDate: typeof req.query.endDate === "string" ? req.query.endDate : undefined,
+          minSpent: req.query.minSpent ? Number(req.query.minSpent) : undefined,
+          maxSpent: req.query.maxSpent ? Number(req.query.maxSpent) : undefined,
+          minOrders: req.query.minOrders ? Number(req.query.minOrders) : undefined,
+          maxOrders: req.query.maxOrders ? Number(req.query.maxOrders) : undefined,
+          location: typeof req.query.location === "string" ? req.query.location : undefined,
+        }
       );
       sendSuccess(
         res,
         { items, pagination: buildPaginationMeta(total, page, limit) },
         "Customers fetched"
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+  async getCustomerDetail(req: Request, res: Response, next: NextFunction) {
+    try {
+      const customer = await adminManagementRepository.getCustomerDetail(
+        String(req.params.id)
+      );
+      sendSuccess(res, customer, "Customer details fetched");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async updateCustomerNotes(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await adminManagementRepository.updateCustomerNotes(
+        String(req.params.id),
+        String(req.body.notes ?? "")
+      );
+      sendSuccess(res, result, "Customer notes saved");
+    } catch (error) {
+      next(error);
+    }
+  },
+  async exportCustomers(req: Request, res: Response, next: NextFunction) {
+    try {
+      const search =
+        typeof req.query.search === "string" ? req.query.search : undefined;
+      const [items] = await adminManagementRepository.listCustomers(
+        0,
+        5000,
+        search,
+        {
+          segment: typeof req.query.segment === "string" ? req.query.segment : undefined,
+          startDate: typeof req.query.startDate === "string" ? req.query.startDate : undefined,
+          endDate: typeof req.query.endDate === "string" ? req.query.endDate : undefined,
+          minSpent: req.query.minSpent ? Number(req.query.minSpent) : undefined,
+          maxSpent: req.query.maxSpent ? Number(req.query.maxSpent) : undefined,
+          minOrders: req.query.minOrders ? Number(req.query.minOrders) : undefined,
+          maxOrders: req.query.maxOrders ? Number(req.query.maxOrders) : undefined,
+          location: typeof req.query.location === "string" ? req.query.location : undefined,
+        }
+      );
+      const format = req.query.format === "xlsx" ? "xlsx" : "csv";
+      const headers = [
+        "Customer #",
+        "Name",
+        "Email",
+        "Phone",
+        "Segment",
+        "Status",
+        "Total Orders",
+        "Total Spent",
+        "AOV",
+        "Last Order Date",
+        "Registered At",
+        "City",
+        "State",
+      ];
+      const rows = items.map((c) => {
+        const addr = c.addresses?.[0];
+        const name = [c.firstName, c.lastName].filter(Boolean).join(" ") || c.email;
+        return [
+          c.customerProfile?.customerNumber ?? "",
+          name,
+          c.email,
+          c.phone ?? "",
+          c.segment,
+          c.isActive ? "Active" : "Blocked/Inactive",
+          c._count.orders,
+          c.totalSpent,
+          c.averageOrderValue,
+          c.lastOrderDate ?? "",
+          c.createdAt.toISOString(),
+          addr?.city ?? "",
+          addr?.state ?? "",
+        ];
+      });
+
+      if (format === "xlsx") {
+        const escXml = (v: unknown) =>
+          String(v ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        const headerXml = headers
+          .map((h) => `<Cell><Data ss:Type="String">${escXml(h)}</Data></Cell>`)
+          .join("");
+        const bodyXml = rows
+          .map(
+            (r) =>
+              `<Row>${r
+                .map((c) => `<Cell><Data ss:Type="String">${escXml(c)}</Data></Cell>`)
+                .join("")}</Row>`
+          )
+          .join("");
+        res.setHeader("Content-Type", "application/vnd.ms-excel; charset=utf-8");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="fdealz-customers-${new Date().toISOString().slice(0, 10)}.xls"`
+        );
+        res.status(200).send(`<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Customers"><Table><Row>${headerXml}</Row>${bodyXml}</Table></Worksheet>
+</Workbook>`);
+        return;
+      }
+
+      const escCsv = (v: unknown) => {
+        const s = String(v ?? "");
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="fdealz-customers-${new Date().toISOString().slice(0, 10)}.csv"`
+      );
+      res.status(200).send(
+        [headers.map(escCsv).join(","), ...rows.map((r) => r.map(escCsv).join(","))].join("\n")
       );
     } catch (error) {
       next(error);
